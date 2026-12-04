@@ -1,0 +1,218 @@
+import { useState } from 'react';
+import { ArrowRight, GraduationCap, Menu, User, X } from 'lucide-react';
+import {
+  CAMPUS_UI_CLASSES,
+  SUBJECT_CHROMATIC_THEMES,
+  type SubjectThemeKey,
+} from '../designTokens';
+import type { CampusCopy, CampusLanguage } from '../i18n';
+import {
+  type CampusRoute,
+  getActiveSubjects,
+  routeToHref,
+} from '../subjectRegistry';
+import type { ActiveSubjectId } from '../studentAggregator';
+import { LanguageSwitcher } from '../ui/Primitives';
+
+interface CampusHeaderProps {
+  route: CampusRoute;
+  language: CampusLanguage;
+  onChangeLanguage: (lang: CampusLanguage) => void;
+  copy: CampusCopy;
+  totalXp: number;
+  lastVisitedSubject: ActiveSubjectId | null;
+}
+
+export function CampusHeader({
+  route,
+  language,
+  onChangeLanguage,
+  copy,
+  totalXp,
+  lastVisitedSubject,
+}: CampusHeaderProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const activeSubjects = getActiveSubjects();
+  const isInsideSubject = route !== 'inicio' && route !== 'panel';
+
+  const activeThemeKey: SubjectThemeKey =
+    route === 'matematicas'
+      ? 'matematicas'
+      : route === 'musica'
+      ? 'musica'
+      : route === 'euskara'
+      ? 'euskara'
+      : 'campus';
+  const activeTheme = SUBJECT_CHROMATIC_THEMES[activeThemeKey];
+
+  const navLinks: {
+    id: CampusRoute;
+    label: string;
+    href: string;
+    themeKey: SubjectThemeKey;
+  }[] = [
+    { id: 'inicio', label: copy.nav.home, href: routeToHref('inicio'), themeKey: 'campus' },
+    ...activeSubjects.map((subj) => ({
+      id: subj.slug as CampusRoute,
+      label: subj.subjectLabel[language],
+      href: routeToHref(subj.slug as CampusRoute),
+      themeKey: subj.theme.id,
+    })),
+    { id: 'panel', label: copy.nav.studentPanel, href: routeToHref('panel'), themeKey: 'campus' },
+  ];
+
+  // Primary CTA adapts cleanly to current route while maintaining a strict 3-zone header
+  const lastSubjectDef = activeSubjects.find((s) => s.slug === lastVisitedSubject);
+  const primaryAction =
+    route === 'panel'
+      ? {
+          href: routeToHref(lastVisitedSubject ?? 'matematicas'),
+          label: lastSubjectDef
+            ? `${copy.nav.resumePrefix} ${lastSubjectDef.subjectLabel[language]}`
+            : copy.nav.math,
+        }
+      : {
+          href: routeToHref('panel'),
+          label: `${copy.nav.openPanelCta} · ${totalXp} XP`,
+        };
+
+  return (
+    <header
+      className={`no-print border-b border-slate-200/90 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 ${
+        isInsideSubject ? 'relative z-30' : 'sticky top-0 z-40'
+      }`}
+    >
+      {/* Subtle 2px chromatic identity bar for active subject/campus */}
+      <div
+        aria-hidden="true"
+        className={`h-[3px] w-full transition-colors duration-200 ${activeTheme.topStripClass}`}
+      />
+
+      <div
+        className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-4 md:h-16 md:gap-8`}
+      >
+        {/* Zone 1: Single-line brand wordmark */}
+        <a
+          href={routeToHref('inicio')}
+          onClick={() => setMobileOpen(false)}
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-lg text-slate-950 transition-colors hover:text-indigo-700 dark:text-white dark:hover:text-indigo-300 whitespace-nowrap"
+        >
+          <span
+            className={`grid h-8 w-8 place-items-center rounded-lg text-white transition-colors ${activeTheme.accentBgClass}`}
+          >
+            <GraduationCap className="h-4.5 w-4.5" aria-hidden="true" />
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight sm:text-xl">
+            IkasiGune
+          </span>
+        </a>
+
+        {/* Zone 2: Clean typographic single-line navigation links (tablet & desktop) */}
+        <nav
+          aria-label={copy.nav.campusNavLabel}
+          className="hidden h-full md:flex items-center gap-6 lg:gap-8"
+        >
+          {navLinks.map((item) => {
+            const isCurrent = route === item.id;
+            const itemTheme = SUBJECT_CHROMATIC_THEMES[item.themeKey];
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={`relative inline-flex h-full items-center text-sm transition-colors whitespace-nowrap shrink-0 ${
+                  isCurrent
+                    ? `font-semibold ${itemTheme.activeNavClass}`
+                    : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                {item.label}
+                {isCurrent && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[2.5px] rounded-t-full ${itemTheme.topStripClass}`}
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Single primary action (desktop/tablet) + mobile menu trigger */}
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={primaryAction.href}
+            onClick={() => setMobileOpen(false)}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 tabular-nums sm:text-sm ${activeTheme.accentBgClass} ${activeTheme.accentHoverBgClass}`}
+          >
+            {route === 'panel' ? (
+              <>
+                <span>{primaryAction.label}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{primaryAction.label}</span>
+              </>
+            )}
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Responsive mobile drawer menu (< md) */}
+      {mobileOpen && (
+        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden dark:border-slate-800 dark:bg-slate-900">
+          <nav aria-label={copy.nav.campusNavLabel} className="flex flex-col gap-1">
+            {navLinks.map((item) => {
+              const isCurrent = route === item.id;
+              const itemTheme = SUBJECT_CHROMATIC_THEMES[item.themeKey];
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+                    isCurrent
+                      ? `${itemTheme.softSurfaceClass} ${itemTheme.activeNavClass}`
+                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight className="h-4 w-4 opacity-60" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {copy.footer.languageLabel}
+            </span>
+            <LanguageSwitcher
+              language={language}
+              onChange={onChangeLanguage}
+              ariaLabel={copy.footer.languageLabel}
+            />
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

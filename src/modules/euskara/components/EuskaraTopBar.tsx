@@ -1,0 +1,168 @@
+import React from 'react';
+import {
+  BookOpen,
+  Compass,
+  Gamepad2,
+  Home,
+  Sliders,
+  Sparkles,
+  Trophy,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getEuskaraLevelInfo } from '../logic/progressStore';
+import type { EuskaraProgress, EuskaraViewId } from '../types';
+
+interface EuskaraTopBarProps {
+  activeView: EuskaraViewId;
+  progress: EuskaraProgress;
+  onNavigate: (view: EuskaraViewId) => void;
+  onStartDaily: () => void;
+  onToggleSound: () => void;
+}
+
+const NAV_ITEMS: {
+  id: EuskaraViewId;
+  labelEu: string;
+  labelEs: string;
+  labelEn: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [
+  { id: 'hasiera', labelEu: 'Hasiera', labelEs: 'Inicio', labelEn: 'Home', icon: Home },
+  { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
+  { id: 'jolasak', labelEu: 'Jolasak', labelEs: 'Juegos', labelEn: 'Games', icon: Gamepad2 },
+  { id: 'tailerra', labelEu: 'Tailerra', labelEs: 'Taller', labelEn: 'Lab', icon: Sliders },
+  { id: 'irakurmena', labelEu: 'Irakurmena', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
+  { id: 'aurrerapena', labelEu: 'Aurrerapena', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
+];
+
+export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
+  activeView,
+  progress,
+  onNavigate,
+  onStartDaily,
+  onToggleSound,
+}) => {
+  const levelInfo = getEuskaraLevelInfo(progress.xp);
+  const dailyDoneToday = progress.completedDailyDates.includes(getTodayDateKey());
+  const lang = progress.supportLanguage;
+
+  const dailyCtaLabel = dailyDoneToday
+    ? lang === 'eu'
+      ? 'Erronka egina'
+      : lang === 'en'
+        ? 'Daily done'
+        : 'Reto hecho'
+    : lang === 'eu'
+      ? 'Eguneko erronka'
+      : lang === 'en'
+        ? 'Daily challenge'
+        : 'Reto diario';
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-emerald-200/80 bg-[#FAF9F6]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        {/* Zone 1: Brand Identity */}
+        <button
+          type="button"
+          onClick={() => onNavigate('hasiera')}
+          className="flex shrink-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white shadow-xs">
+            Eu
+          </span>
+          <div className="leading-tight">
+            <div className="font-display text-sm font-bold tracking-tight text-zinc-900 whitespace-nowrap">
+              Euskara Gunea
+            </div>
+            <div className="hidden text-[11px] font-medium text-emerald-700 sm:block whitespace-nowrap">
+              Lv. {levelInfo.level} · <span className="tabular-nums">{progress.xp} XP</span>
+            </div>
+          </div>
+        </button>
+
+        {/* Zone 2: Primary Navigation (Desktop/Tablet) */}
+        <nav
+          aria-label="Euskara Gunea"
+          className="hidden items-center gap-1 md:flex"
+        >
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeView === item.id;
+            const label =
+              lang === 'eu' ? item.labelEu : lang === 'en' ? item.labelEn : item.labelEu;
+            const titleTooltip =
+              lang === 'es'
+                ? `${item.labelEu} (${item.labelEs})`
+                : lang === 'en'
+                  ? `${item.labelEu} (${item.labelEn})`
+                  : item.labelEu;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={titleTooltip}
+                onClick={() => onNavigate(item.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-zinc-600 hover:bg-emerald-50 hover:text-emerald-800'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Sound toggle + Daily Challenge CTA */}
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('aurrerapena')}
+            aria-label="Aurrerapena"
+            className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
+              activeView === 'aurrerapena'
+                ? 'border-emerald-600 bg-emerald-600 text-white'
+                : 'border-zinc-200 bg-white text-zinc-700'
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5 shrink-0" />
+            <span>{progress.xp}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={progress.soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
+            title={progress.soundEnabled ? 'Soinua aktibatuta' : 'Soinua isilduta'}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+          >
+            {progress.soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-zinc-400" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onStartDaily}
+            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+              dailyDoneToday
+                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">{dailyCtaLabel}</span>
+            <span className="sm:hidden">Erronka</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+};

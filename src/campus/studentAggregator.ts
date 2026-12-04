@@ -1,0 +1,648 @@
+/**
+ * Pure Campus Student Progress Aggregator
+ *
+ * Reads existing Ábaco Vivo (`abaco_vivo_progress_v1`) and MusikaLab (`musikalab_progress_v1`)
+ * data shapes without modifying their schemas, computing normalized snapshots for
+ * the IkasiGune Campus Home and Student Panel.
+ */
+
+import {
+  StudentProgress as AbacoProgress,
+  computeAchievements as computeAbacoAchievements,
+  createInitialProgress as createInitialAbacoProgress,
+  getLevelInfo as getAbacoLevelInfo,
+  getOverallAccuracy as getAbacoAccuracy,
+  getTotalAdventureStars,
+} from '../modules/abaco/math/progressStore';
+import {
+  generateDailyChallenge as generateAbacoDaily,
+  getTodayDateKey,
+} from '../modules/abaco/math/dailyChallenge';
+import {
+  ACHIEVEMENTS as MUSIKA_ACHIEVEMENTS,
+  createInitialProgress as createInitialMusikaProgress,
+  getDailyChallengeForDate as getMusikaDaily,
+  getLevelInfo as getMusikaLevelInfo,
+} from '../modules/musika/store/progressLogic';
+import type { UserProgress as MusikaProgress } from '../modules/musika/types/music';
+import { es as musikaEs } from '../modules/musika/i18n/es';
+import { eu as musikaEu } from '../modules/musika/i18n/eu';
+import { en as musikaEn } from '../modules/musika/i18n/en';
+import {
+  computeEuskaraAchievements,
+  getEuskaraLevelInfo,
+  normalizeEuskaraProgress,
+} from '../modules/euskara/logic/progressStore';
+import { generateEuskaraDailyChallenge } from '../modules/euskara/logic/euskaraEngine';
+import type { CampusLanguage, CampusProfileStorage } from './i18n';
+import type { SubjectThemeKey } from './designTokens';
+
+export type ActiveSubjectId = 'matematicas' | 'musica' | 'euskara';
+
+export interface CampusMissionItem {
+  id: string;
+  subjectId: ActiveSubjectId;
+  subjectLabel: string;
+  appName: string;
+  title: string;
+  description: string;
+  rewardXp: number;
+  completedToday: boolean;
+  themeKey: SubjectThemeKey;
+}
+
+export interface CampusAchievementItem {
+  id: string;
+  subjectId: ActiveSubjectId;
+  subjectLabel: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  progressLabel: string;
+  themeKey: SubjectThemeKey;
+}
+
+export interface CampusActivityItem {
+  id: string;
+  subjectId: ActiveSubjectId;
+  subjectLabel: string;
+  title: string;
+  detail: string;
+  xpEarned: number;
+  timestampMs: number;
+  themeKey: SubjectThemeKey;
+}
+
+export interface SubjectMetric {
+  label: string;
+  value: string;
+}
+
+export interface SubjectProgressSnapshot {
+  subjectId: ActiveSubjectId;
+  appName: string;
+  subjectLabel: string;
+  themeKey: SubjectThemeKey;
+  xp: number;
+  level: number;
+  levelTitle: string;
+  levelPercent: number;
+  streakDays: number;
+  bestStreakDays: number;
+  studentName: string | null;
+  dailyMission: CampusMissionItem;
+  achievements: CampusAchievementItem[];
+  recentActivities: CampusActivityItem[];
+  metrics: SubjectMetric[];
+  hasActivity: boolean;
+}
+
+export interface CampusRankInfo {
+  rankNumber: number;
+  title: string;
+  currentXp: number;
+  xpIntoRank: number;
+  xpPerRank: number;
+  progressPercent: number;
+  xpToNextRank: number;
+}
+
+export interface AggregatedStudentSummary {
+  displayName: string;
+  totalXp: number;
+  campusRank: CampusRankInfo;
+  activeStreakDays: number;
+  completedDailyMissionsCount: number;
+  totalDailyMissionsCount: number;
+  unlockedAchievementsCount: number;
+  totalAchievementsCount: number;
+  subjects: SubjectProgressSnapshot[];
+  dailyMissions: CampusMissionItem[];
+  achievements: CampusAchievementItem[];
+  recentActivities: CampusActivityItem[];
+  recommendedSubjectId: ActiveSubjectId;
+}
+
+const MUSIKA_DICTS: Record<CampusLanguage, Record<string, unknown>> = {
+  es: musikaEs as unknown as Record<string, unknown>,
+  eu: musikaEu as unknown as Record<string, unknown>,
+  en: musikaEn as unknown as Record<string, unknown>,
+};
+
+function resolveDictPath(dict: Record<string, unknown>, path: string): string {
+  const parts = path.split('.');
+  let curr: unknown = dict;
+  for (const part of parts) {
+    if (curr && typeof curr === 'object' && part in (curr as Record<string, unknown>)) {
+      curr = (curr as Record<string, unknown>)[part];
+    } else {
+      return path;
+    }
+  }
+  return typeof curr === 'string' ? curr : path;
+}
+
+const RANK_TITLES: Record<CampusLanguage, string[]> = {
+  es: [
+    'Curioso del Campus',
+    'Explorador Activo',
+    'Aprendiz Versátil',
+    'Constructor de Ideas',
+    'Creador Interdisciplinar',
+    'Maestro de IkasiGune',
+  ],
+  eu: [
+    'Kanpuseko Jakin-mina',
+    'Esploratzaile Aktiboa',
+    'Ikasle Polibalentea',
+    'Ideien Eraikitzailea',
+    'Sortzaile Diziplinartekoa',
+    'IkasiGuneko Maisua',
+  ],
+  en: [
+    'Campus Curious',
+    'Active Explorer',
+    'Versatile Learner',
+    'Idea Builder',
+    'Interdisciplinary Creator',
+    'IkasiGune Master',
+  ],
+};
+
+export function computeCampusRank(totalXp: number, language: CampusLanguage = 'es'): CampusRankInfo {
+  const safeXp = Math.max(0, Math.floor(Number.isFinite(totalXp) ? totalXp : 0));
+  const xpPerRank = 300;
+  const rankNumber = Math.floor(safeXp / xpPerRank) + 1;
+  const xpIntoRank = safeXp % xpPerRank;
+  const titles = RANK_TITLES[language] ?? RANK_TITLES.es;
+  const title = titles[Math.min(rankNumber - 1, titles.length - 1)];
+
+  return {
+    rankNumber,
+    title,
+    currentXp: safeXp,
+    xpIntoRank,
+    xpPerRank,
+    progressPercent: Math.round((xpIntoRank / xpPerRank) * 100),
+    xpToNextRank: xpPerRank - xpIntoRank,
+  };
+}
+
+export function normalizeAbacoProgress(raw: unknown): AbacoProgress {
+  const fallback = createInitialAbacoProgress();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
+  const parsed = raw as Partial<AbacoProgress>;
+  return {
+    ...fallback,
+    ...parsed,
+    xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0,
+    totalSolved:
+      typeof parsed.totalSolved === 'number' && Number.isFinite(parsed.totalSolved)
+        ? Math.max(0, parsed.totalSolved)
+        : 0,
+    totalAttempted:
+      typeof parsed.totalAttempted === 'number' && Number.isFinite(parsed.totalAttempted)
+        ? Math.max(0, parsed.totalAttempted)
+        : 0,
+    dailyStreak:
+      typeof parsed.dailyStreak === 'number' && Number.isFinite(parsed.dailyStreak)
+        ? Math.max(0, parsed.dailyStreak)
+        : 0,
+    bestDailyStreak:
+      typeof parsed.bestDailyStreak === 'number' && Number.isFinite(parsed.bestDailyStreak)
+        ? Math.max(0, parsed.bestDailyStreak)
+        : 0,
+    completedDailyDates: Array.isArray(parsed.completedDailyDates)
+      ? parsed.completedDailyDates.filter((d): d is string => typeof d === 'string')
+      : [],
+    labsExplored: Array.isArray(parsed.labsExplored) ? parsed.labsExplored : [],
+    completedLabInquiries: Array.isArray(parsed.completedLabInquiries)
+      ? parsed.completedLabInquiries
+      : [],
+    arcadeBestScore: {
+      ...fallback.arcadeBestScore,
+      ...(parsed.arcadeBestScore ?? {}),
+    },
+    adventureStars: {
+      ...fallback.adventureStars,
+      ...(parsed.adventureStars ?? {}),
+    },
+    topics: {
+      ...fallback.topics,
+      ...(parsed.topics ?? {}),
+    },
+    recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
+  };
+}
+
+export function normalizeMusikaProgress(raw: unknown): MusikaProgress {
+  const fallback = createInitialMusikaProgress();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
+  const parsed = raw as Partial<MusikaProgress>;
+  return {
+    ...fallback,
+    ...parsed,
+    xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0,
+    streakDays:
+      typeof parsed.streakDays === 'number' && Number.isFinite(parsed.streakDays)
+        ? Math.max(0, parsed.streakDays)
+        : 0,
+    completedDailyDates: Array.isArray(parsed.completedDailyDates)
+      ? parsed.completedDailyDates.filter((d): d is string => typeof d === 'string')
+      : [],
+    completedLessonIds: Array.isArray(parsed.completedLessonIds)
+      ? parsed.completedLessonIds.filter((id): id is string => typeof id === 'string')
+      : [],
+    unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
+      ? parsed.unlockedAchievements.filter((id): id is string => typeof id === 'string')
+      : [],
+    attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+    savedCompositions: Array.isArray(parsed.savedCompositions) ? parsed.savedCompositions : [],
+    favoriteGames: Array.isArray(parsed.favoriteGames)
+      ? parsed.favoriteGames
+      : fallback.favoriteGames,
+    conceptStats:
+      parsed.conceptStats && typeof parsed.conceptStats === 'object'
+        ? parsed.conceptStats
+        : {},
+    bestScores:
+      parsed.bestScores && typeof parsed.bestScores === 'object' ? parsed.bestScores : {},
+  };
+}
+
+export function buildMathSnapshot(
+  rawProgress: unknown,
+  todayKey: string = getTodayDateKey(),
+  language: CampusLanguage = 'es'
+): SubjectProgressSnapshot {
+  const progress = normalizeAbacoProgress(rawProgress);
+  const levelInfo = getAbacoLevelInfo(progress.xp);
+  const accuracy = getAbacoAccuracy(progress);
+  const adventureStars = getTotalAdventureStars(progress);
+  const dailyChallenge = generateAbacoDaily(progress.selectedTrack, todayKey, progress.selectedInterest);
+  const completedToday = progress.completedDailyDates.includes(todayKey);
+
+  const subjectLabel =
+    language === 'eu' ? 'Matematika' : language === 'en' ? 'Mathematics' : 'Matemáticas';
+
+  const rawAchievements = computeAbacoAchievements(progress);
+  const achievements: CampusAchievementItem[] = rawAchievements.map((badge) => ({
+    id: `math:${badge.id}`,
+    subjectId: 'matematicas',
+    subjectLabel,
+    title: badge.title,
+    description: badge.description,
+    unlocked: badge.unlocked,
+    progressLabel: badge.progressLabel,
+    themeKey: 'matematicas',
+  }));
+
+  const recentActivities: CampusActivityItem[] = progress.recentSessions.slice(0, 6).map((session) => {
+    const parsedTime = Date.parse(session.dateIso);
+    return {
+      id: `math:${session.id}`,
+      subjectId: 'matematicas',
+      subjectLabel,
+      title: session.topicTitle,
+      detail: `${session.correct}/${session.total}`,
+      xpEarned: session.xpEarned,
+      timestampMs: Number.isFinite(parsedTime) ? parsedTime : 0,
+      themeKey: 'matematicas',
+    };
+  });
+
+  const metrics: SubjectMetric[] =
+    language === 'eu'
+      ? [
+          { label: 'Asmatutakoak', value: String(progress.totalSolved) },
+          { label: 'Zehaztasuna', value: `${accuracy}%` },
+          { label: 'Izarrak', value: String(adventureStars) },
+          { label: 'Laborategiak', value: String(progress.labsExplored.length) },
+        ]
+      : language === 'en'
+      ? [
+          { label: 'Solved', value: String(progress.totalSolved) },
+          { label: 'Accuracy', value: `${accuracy}%` },
+          { label: 'Adventure stars', value: String(adventureStars) },
+          { label: 'Labs explored', value: String(progress.labsExplored.length) },
+        ]
+      : [
+          { label: 'Aciertos', value: String(progress.totalSolved) },
+          { label: 'Precisión', value: `${accuracy}%` },
+          { label: 'Estrellas', value: String(adventureStars) },
+          { label: 'Laboratorios', value: String(progress.labsExplored.length) },
+        ];
+
+  const customName =
+    progress.studentName && progress.studentName.trim() !== '' && progress.studentName !== 'Estudiante'
+      ? progress.studentName.trim()
+      : null;
+
+  return {
+    subjectId: 'matematicas',
+    appName: 'Ábaco Vivo',
+    subjectLabel,
+    themeKey: 'matematicas',
+    xp: progress.xp,
+    level: levelInfo.level,
+    levelTitle: levelInfo.title,
+    levelPercent: levelInfo.progressPercent,
+    streakDays: progress.dailyStreak,
+    bestStreakDays: Math.max(progress.bestDailyStreak, progress.dailyStreak),
+    studentName: customName,
+    dailyMission: {
+      id: `math-daily-${todayKey}`,
+      subjectId: 'matematicas',
+      subjectLabel,
+      appName: 'Ábaco Vivo',
+      title: dailyChallenge.title,
+      description: dailyChallenge.subtitle,
+      rewardXp: dailyChallenge.xpReward,
+      completedToday,
+      themeKey: 'matematicas',
+    },
+    achievements,
+    recentActivities,
+    metrics,
+    hasActivity:
+      progress.xp > 0 ||
+      progress.totalAttempted > 0 ||
+      progress.labsExplored.length > 0 ||
+      progress.recentSessions.length > 0,
+  };
+}
+
+export function buildMusicSnapshot(
+  rawProgress: unknown,
+  todayKey: string = getTodayDateKey(),
+  language: CampusLanguage = 'es'
+): SubjectProgressSnapshot {
+  const progress = normalizeMusikaProgress(rawProgress);
+  const levelInfo = getMusikaLevelInfo(progress.xp);
+  const daily = getMusikaDaily(todayKey);
+  const completedToday = progress.completedDailyDates.includes(todayKey);
+  const dict = MUSIKA_DICTS[language] ?? MUSIKA_DICTS.es;
+
+  const subjectLabel =
+    language === 'eu' ? 'Musika' : language === 'en' ? 'Music' : 'Música';
+
+  const levelPrefix =
+    language === 'eu' ? `${levelInfo.level}. maila` : language === 'en' ? `Level ${levelInfo.level}` : `Nivel ${levelInfo.level}`;
+
+  const totalStars = progress.attempts.reduce((sum, a) => sum + (a.stars ?? 0), 0);
+
+  const achievements: CampusAchievementItem[] = MUSIKA_ACHIEVEMENTS.map((ach) => {
+    const unlocked = progress.unlockedAchievements.includes(ach.id) || ach.check(progress);
+    return {
+      id: `music:${ach.id}`,
+      subjectId: 'musica',
+      subjectLabel,
+      title: resolveDictPath(dict, ach.titleKey),
+      description: resolveDictPath(dict, ach.descKey),
+      unlocked,
+      progressLabel: unlocked
+        ? language === 'eu'
+          ? 'Osatuta'
+          : language === 'en'
+          ? 'Completed'
+          : 'Completado'
+        : language === 'eu'
+        ? 'Egiteke'
+        : language === 'en'
+        ? 'Pending'
+        : 'Pendiente',
+      themeKey: 'musica',
+    };
+  });
+
+  const recentActivities: CampusActivityItem[] = progress.attempts.slice(0, 6).map((attempt) => {
+    const gameName = resolveDictPath(dict, `gameCatalog.${attempt.gameId}.title`);
+    return {
+      id: `music:${attempt.id}`,
+      subjectId: 'musica',
+      subjectLabel,
+      title: gameName !== `gameCatalog.${attempt.gameId}.title` ? gameName : attempt.gameId,
+      detail: `${attempt.score}/${attempt.total} · ${attempt.stars}★`,
+      xpEarned: attempt.xpEarned,
+      timestampMs: Number.isFinite(attempt.timestamp) ? attempt.timestamp : 0,
+      themeKey: 'musica',
+    };
+  });
+
+  const metrics: SubjectMetric[] =
+    language === 'eu'
+      ? [
+          { label: 'Ikasgaiak', value: String(progress.completedLessonIds.length) },
+          { label: 'Partidak', value: String(progress.attempts.length) },
+          { label: 'Izarrak', value: String(totalStars) },
+          { label: 'Konposizioak', value: String(progress.savedCompositions.length) },
+        ]
+      : language === 'en'
+      ? [
+          { label: 'Lessons', value: String(progress.completedLessonIds.length) },
+          { label: 'Sessions', value: String(progress.attempts.length) },
+          { label: 'Stars', value: String(totalStars) },
+          { label: 'Compositions', value: String(progress.savedCompositions.length) },
+        ]
+      : [
+          { label: 'Lecciones', value: String(progress.completedLessonIds.length) },
+          { label: 'Partidas', value: String(progress.attempts.length) },
+          { label: 'Estrellas', value: String(totalStars) },
+          { label: 'Composiciones', value: String(progress.savedCompositions.length) },
+        ];
+
+  const customName =
+    progress.displayName && progress.displayName.trim() !== '' && progress.displayName !== 'Músico'
+      ? progress.displayName.trim()
+      : null;
+
+  return {
+    subjectId: 'musica',
+    appName: 'MusikaLab',
+    subjectLabel,
+    themeKey: 'musica',
+    xp: progress.xp,
+    level: levelInfo.level,
+    levelTitle: levelPrefix,
+    levelPercent: levelInfo.percent,
+    streakDays: progress.streakDays,
+    bestStreakDays: progress.streakDays,
+    studentName: customName,
+    dailyMission: {
+      id: `music-daily-${todayKey}`,
+      subjectId: 'musica',
+      subjectLabel,
+      appName: 'MusikaLab',
+      title: resolveDictPath(dict, daily.titleKey),
+      description: resolveDictPath(dict, daily.descKey),
+      rewardXp: daily.bonusXp,
+      completedToday,
+      themeKey: 'musica',
+    },
+    achievements,
+    recentActivities,
+    metrics,
+    hasActivity:
+      progress.xp > 0 ||
+      progress.attempts.length > 0 ||
+      progress.completedLessonIds.length > 0 ||
+      progress.savedCompositions.length > 0,
+  };
+}
+
+export function buildEuskaraSnapshot(
+  rawProgress: unknown,
+  todayKey: string = getTodayDateKey(),
+  language: CampusLanguage = 'es'
+): SubjectProgressSnapshot {
+  const progress = normalizeEuskaraProgress(rawProgress);
+  const levelInfo = getEuskaraLevelInfo(progress.xp);
+  const daily = generateEuskaraDailyChallenge(todayKey);
+  const completedToday = progress.completedDailyDates.includes(todayKey);
+
+  const subjectLabel =
+    language === 'en' ? 'Basque (Euskara)' : 'Euskara';
+
+  const rawAchievements = computeEuskaraAchievements(progress);
+  const achievements: CampusAchievementItem[] = rawAchievements.map((badge) => ({
+    id: `euskara:${badge.id}`,
+    subjectId: 'euskara',
+    subjectLabel,
+    title:
+      language === 'eu' ? badge.titleEu : language === 'en' ? badge.titleEn : badge.titleEs,
+    description:
+      language === 'eu' ? badge.descEu : language === 'en' ? badge.descEn : badge.descEs,
+    unlocked: badge.unlocked,
+    progressLabel: badge.progressLabel,
+    themeKey: 'euskara',
+  }));
+
+  const recentActivities: CampusActivityItem[] = progress.recentSessions
+    .slice(0, 6)
+    .map((session) => {
+      const parsedTime = Date.parse(session.dateIso);
+      return {
+        id: `euskara:${session.id}`,
+        subjectId: 'euskara',
+        subjectLabel,
+        title: session.title,
+        detail: `${session.correct}/${session.total} · ${session.stars}★`,
+        xpEarned: session.xpEarned,
+        timestampMs: Number.isFinite(parsedTime) ? parsedTime : 0,
+        themeKey: 'euskara',
+      };
+    });
+
+  const metrics: SubjectMetric[] =
+    language === 'eu'
+      ? [
+          { label: 'Hitzak', value: String(progress.masteredVocabIds.length) },
+          { label: 'Esaldiak', value: String(progress.sentencesBuilt) },
+          { label: 'Ikasgaiak', value: String(progress.completedUnitIds.length) },
+          { label: 'Irakurmenak', value: String(progress.completedReadingIds.length) },
+        ]
+      : language === 'en'
+      ? [
+          { label: 'Words', value: String(progress.masteredVocabIds.length) },
+          { label: 'Sentences', value: String(progress.sentencesBuilt) },
+          { label: 'Units', value: String(progress.completedUnitIds.length) },
+          { label: 'Readings', value: String(progress.completedReadingIds.length) },
+        ]
+      : [
+          { label: 'Palabras', value: String(progress.masteredVocabIds.length) },
+          { label: 'Frases', value: String(progress.sentencesBuilt) },
+          { label: 'Unidades', value: String(progress.completedUnitIds.length) },
+          { label: 'Lecturas', value: String(progress.completedReadingIds.length) },
+        ];
+
+  const customName =
+    progress.studentName &&
+    progress.studentName.trim() !== '' &&
+    progress.studentName !== 'Ikaslea'
+      ? progress.studentName.trim()
+      : null;
+
+  return {
+    subjectId: 'euskara',
+    appName: 'Euskara Gunea',
+    subjectLabel,
+    themeKey: 'euskara',
+    xp: progress.xp,
+    level: levelInfo.level,
+    levelTitle:
+      language === 'eu' ? levelInfo.titleEu : language === 'en' ? levelInfo.titleEn : levelInfo.titleEs,
+    levelPercent: levelInfo.progressPercent,
+    streakDays: progress.dailyStreak,
+    bestStreakDays: Math.max(progress.bestDailyStreak, progress.dailyStreak),
+    studentName: customName,
+    dailyMission: {
+      id: `euskara-daily-${todayKey}`,
+      subjectId: 'euskara',
+      subjectLabel,
+      appName: 'Euskara Gunea',
+      title: language === 'eu' ? daily.titleEu : language === 'en' ? daily.titleEn : daily.titleEs,
+      description:
+        language === 'eu' ? daily.descEu : language === 'en' ? daily.descEn : daily.descEs,
+      rewardXp: daily.rewardXp,
+      completedToday,
+      themeKey: 'euskara',
+    },
+    achievements,
+    recentActivities,
+    metrics,
+    hasActivity:
+      progress.xp > 0 ||
+      progress.totalAttempted > 0 ||
+      progress.completedUnitIds.length > 0 ||
+      progress.completedReadingIds.length > 0 ||
+      progress.recentSessions.length > 0,
+  };
+}
+
+export function aggregateCampusStudent(params: {
+  snapshots: SubjectProgressSnapshot[];
+  profile: CampusProfileStorage;
+  language: CampusLanguage;
+  defaultStudentName: string;
+}): AggregatedStudentSummary {
+  const { snapshots, profile, language, defaultStudentName } = params;
+
+  const totalXp = snapshots.reduce((sum, s) => sum + s.xp, 0);
+  const campusRank = computeCampusRank(totalXp, language);
+  const activeStreakDays = snapshots.reduce((max, s) => Math.max(max, s.streakDays), 0);
+
+  const dailyMissions = snapshots.map((s) => s.dailyMission);
+  const completedDailyMissionsCount = dailyMissions.filter((m) => m.completedToday).length;
+
+  const achievements = snapshots.flatMap((s) => s.achievements);
+  const unlockedAchievementsCount = achievements.filter((a) => a.unlocked).length;
+
+  const recentActivities = snapshots
+    .flatMap((s) => s.recentActivities)
+    .sort((a, b) => b.timestampMs - a.timestampMs)
+    .slice(0, 10);
+
+  const customProfileName = profile.displayName?.trim() || null;
+  const fallbackSubjectName = snapshots.find((s) => s.studentName)?.studentName ?? null;
+  const displayName = customProfileName ?? fallbackSubjectName ?? defaultStudentName;
+
+  const pendingMission = dailyMissions.find((m) => !m.completedToday);
+  const recommendedSubjectId: ActiveSubjectId =
+    pendingMission?.subjectId ?? snapshots[0]?.subjectId ?? 'matematicas';
+
+  return {
+    displayName,
+    totalXp,
+    campusRank,
+    activeStreakDays,
+    completedDailyMissionsCount,
+    totalDailyMissionsCount: dailyMissions.length,
+    unlockedAchievementsCount,
+    totalAchievementsCount: achievements.length,
+    subjects: snapshots,
+    dailyMissions,
+    achievements,
+    recentActivities,
+    recommendedSubjectId,
+  };
+}

@@ -63,6 +63,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      window.localStorage.setItem('ikasigune_lang_v1', prefs.language);
+      window.dispatchEvent(new Event('ikasigune:prefs-changed'));
     } catch {
       // Ignore storage quota errors
     }
@@ -78,7 +80,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     return () => {
       document.documentElement.classList.remove('dark');
-      document.documentElement.lang = 'es';
     };
   }, []);
 

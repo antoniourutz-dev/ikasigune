@@ -1,0 +1,490 @@
+import React, { useMemo, useState } from 'react';
+import { BookMarked, CheckCircle2, Search, Sliders, Table2, Volume2 } from 'lucide-react';
+import { VERB_REFERENCE_TABLE } from '../data/grammarAndReadings';
+import {
+  EUSKARA_ASSETS,
+  VOCAB_CATEGORIES,
+  VOCABULARY_BANK,
+} from '../data/vocabulary';
+import {
+  inflectBasqueNoun,
+  WORKSHOP_NOUN_STEMS,
+} from '../logic/euskaraEngine';
+import { euskaraSfx, speakBasqueText } from '../logic/soundFx';
+import type { BasqueCaseId, EuskaraProgress, VocabCategoryId } from '../types';
+
+interface GrammarWorkshopViewProps {
+  progress: EuskaraProgress;
+  onExploreWorkshop: (workshopId: string) => void;
+}
+
+const CASES: { id: BasqueCaseId; label: string; question: string }[] = [
+  { id: 'nor', label: 'NOR', question: 'Nor / Zer?' },
+  { id: 'nork', label: 'NORK', question: 'Nork?' },
+  { id: 'non', label: 'NON', question: 'Non?' },
+  { id: 'nora', label: 'NORA', question: 'Nora?' },
+  { id: 'nondik', label: 'NONDIK', question: 'Nondik?' },
+  { id: 'norekin', label: 'NOREKIN', question: 'Norekin?' },
+];
+
+type WorkshopTab = 'deklinabidea' | 'aditzak' | 'hiztegia';
+
+export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
+  progress,
+  onExploreWorkshop,
+}) => {
+  const [activeTab, setActiveTab] = useState<WorkshopTab>('deklinabidea');
+  const [selectedStemIdx, setSelectedStemIdx] = useState(0);
+  const [selectedCase, setSelectedCase] = useState<BasqueCaseId>('non');
+  const [activeVerbRowIdx, setActiveVerbRowIdx] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [vocabCat, setVocabCat] = useState<VocabCategoryId | 'all'>('all');
+
+  const lang = progress.supportLanguage;
+  const soundOn = progress.soundEnabled;
+  const t = (eu: string, es: string, en: string) =>
+    lang === 'eu' ? eu : lang === 'en' ? en : es;
+
+  const selectedNoun = WORKSHOP_NOUN_STEMS[selectedStemIdx];
+  const inflected = useMemo(
+    () => inflectBasqueNoun(selectedNoun, selectedCase),
+    [selectedNoun, selectedCase]
+  );
+
+  const filteredVocab = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return VOCABULARY_BANK.filter((entry) => {
+      if (vocabCat !== 'all' && entry.category !== vocabCat) return false;
+      if (!q) return true;
+      return (
+        entry.eu.toLowerCase().includes(q) ||
+        entry.es.toLowerCase().includes(q) ||
+        entry.en.toLowerCase().includes(q)
+      );
+    });
+  }, [searchQuery, vocabCat]);
+
+  const handleSelectStem = (idx: number) => {
+    setSelectedStemIdx(idx);
+    euskaraSfx.tap(soundOn);
+    onExploreWorkshop('deklinabide-makina');
+  };
+
+  const handleSelectCase = (caseId: BasqueCaseId) => {
+    setSelectedCase(caseId);
+    euskaraSfx.tap(soundOn);
+    onExploreWorkshop('deklinabide-makina');
+  };
+
+  const handleTabChange = (tab: WorkshopTab) => {
+    setActiveTab(tab);
+    if (tab === 'aditzak') onExploreWorkshop('aditz-taula');
+    if (tab === 'hiztegia') onExploreWorkshop('hiztegi-bisuala');
+  };
+
+  const activeVerbRow = VERB_REFERENCE_TABLE[activeVerbRowIdx];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+      {/* Header Banner */}
+      <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white">
+        <div className="grid items-stretch md:grid-cols-12">
+          <div className="flex flex-col justify-between p-6 md:col-span-8">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+                {t('Hizkuntza-laborategia', 'Laboratorio lingüístico interactivo', 'Interactive Basque lab')}
+              </p>
+              <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+                {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos y Diccionario', 'Declension, Verbs & Visual Dictionary')}
+              </h1>
+              <p className="text-sm text-zinc-600">
+                {t(
+                  'Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taula eta bilatu 60 hitz adibideekin.',
+                  'Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta los verbos y busca entre 60 palabras.',
+                  'See Basque morphophonology live, inspect core verb tables, and explore 60 words with spoken examples.'
+                )}
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {(
+                [
+                  {
+                    id: 'deklinabidea',
+                    label: t('Deklinabide-Makina', 'Máquina de Sufijos', 'Suffix Builder'),
+                    icon: Sliders,
+                  },
+                  {
+                    id: 'aditzak',
+                    label: t('Aditz-Taula', 'Tabla de Verbos', 'Verb Matrix'),
+                    icon: Table2,
+                  },
+                  {
+                    id: 'hiztegia',
+                    label: t('Hiztegi Bisuala (60)', 'Diccionario (60)', 'Dictionary (60)'),
+                    icon: BookMarked,
+                  },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-emerald-300'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="relative hidden min-h-[180px] bg-emerald-950 md:col-span-4 md:block">
+            <img
+              src={EUSKARA_ASSETS.workshop}
+              alt="Deklinabide-Tailerra"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* TAB 1: Interactive Declension Machine */}
+      {activeTab === 'deklinabidea' && (
+        <section className="space-y-5">
+          {/* Live Result Equation Card */}
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-emerald-800">
+                <span className="tracking-wider uppercase">{inflected.caseId}</span> ·{' '}
+                <span>{inflected.questionEu}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => speakBasqueText(inflected.form, soundOn)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>{t('Entzun forma', 'Escuchar', 'Listen')}</span>
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 font-display text-2xl font-bold sm:text-4xl">
+              <span className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-zinc-800">
+                {inflected.stem}
+              </span>
+              <span className="text-zinc-400">+</span>
+              <span className="rounded-xl border border-emerald-300 bg-emerald-100 px-3.5 py-2 text-emerald-900">
+                {inflected.suffix}
+              </span>
+              <span className="text-zinc-400">=</span>
+              <span className="rounded-xl bg-emerald-600 px-4 py-2 text-white shadow-xs">
+                {inflected.form}
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-1 border-t border-emerald-200/70 pt-3.5 text-sm">
+              <p className="font-semibold text-zinc-900">
+                {lang === 'en' ? inflected.meaningEn : inflected.meaningEs}
+              </p>
+              <p className="text-zinc-600">
+                {lang === 'en' ? inflected.ruleEn : inflected.ruleEs}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {/* Noun Stem Selector */}
+            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+              <h2 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
+                1. {t('Aukeratu izen-oina (bokalez edo kontsonantez)', 'Elige una raíz (vocal o consonante)', 'Pick a noun stem (vowel or consonant)')}
+              </h2>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {WORKSHOP_NOUN_STEMS.map((item, idx) => {
+                  const selected = idx === selectedStemIdx;
+                  return (
+                    <button
+                      key={item.stem}
+                      type="button"
+                      onClick={() => handleSelectStem(idx)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        selected
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
+                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-emerald-300'
+                      }`}
+                    >
+                      <div className="font-display text-base font-bold">{item.stem}</div>
+                      <div className="text-xs text-zinc-500">
+                        {lang === 'en' ? item.en : item.es} ·{' '}
+                        {item.endsInOrganicA
+                          ? '-a'
+                          : item.endsInVowel
+                            ? t('bokala', 'vocal', 'vowel')
+                            : t('konts.', 'cons.', 'cons.')}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Case Selector */}
+            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+              <h2 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
+                2. {t('Aukeratu deklinabide-kasua', 'Elige el caso de declinación', 'Pick the grammatical case')}
+              </h2>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {CASES.map((c) => {
+                  const selected = selectedCase === c.id;
+                  const preview = inflectBasqueNoun(selectedNoun, c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => handleSelectCase(c.id)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        selected
+                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-emerald-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold">{c.label}</span>
+                        <span
+                          className={`font-mono text-xs ${
+                            selected ? 'text-emerald-100' : 'text-emerald-700'
+                          }`}
+                        >
+                          {preview.suffix}
+                        </span>
+                      </div>
+                      <div
+                        className={`mt-0.5 text-xs ${
+                          selected ? 'text-emerald-50' : 'text-zinc-500'
+                        }`}
+                      >
+                        {c.question}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 2: Interactive Verb Matrix */}
+      {activeTab === 'aditzak' && (
+        <section className="space-y-4">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-emerald-800">
+                  {t('Hautatutako pertsona', 'Persona seleccionada', 'Selected pronoun')}
+                </p>
+                <h2 className="font-display text-xl font-bold text-zinc-900">
+                  NOR: {activeVerbRow.pronounNor} · NORK: {activeVerbRow.pronounNork}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  speakBasqueText(
+                    `${activeVerbRow.pronounNor} ${activeVerbRow.izan}. ${activeVerbRow.pronounNor} ${activeVerbRow.egon}. ${activeVerbRow.pronounNork} ${activeVerbRow.ukanSg}.`,
+                    soundOn
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>{t('Entzun lerroa', 'Escuchar fila', 'Listen to row')}</span>
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
+                <div className="text-zinc-500">IZAN (ser)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+                  {activeVerbRow.pronounNor} {activeVerbRow.izan}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
+                <div className="text-zinc-500">EGON (estar)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+                  {activeVerbRow.pronounNor} {activeVerbRow.egon}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
+                <div className="text-zinc-500">JOAN (ir)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+                  {activeVerbRow.pronounNor} {activeVerbRow.joan}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
+                <div className="text-zinc-500">UKAN (sg)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-emerald-700">
+                  {activeVerbRow.pronounNork} {activeVerbRow.ukanSg}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
+                <div className="text-zinc-500">UKAN (pl)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-emerald-700">
+                  {activeVerbRow.pronounNork} {activeVerbRow.ukanPl}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                  <th className="px-4 py-3">NOR</th>
+                  <th className="px-4 py-3">IZAN</th>
+                  <th className="px-4 py-3">EGON</th>
+                  <th className="px-4 py-3">JOAN</th>
+                  <th className="px-4 py-3">NORK</th>
+                  <th className="px-4 py-3">UKAN (sg)</th>
+                  <th className="px-4 py-3">UKAN (pl)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {VERB_REFERENCE_TABLE.map((row, idx) => {
+                  const selected = idx === activeVerbRowIdx;
+                  return (
+                    <tr
+                      key={row.pronounNor}
+                      onClick={() => {
+                        setActiveVerbRowIdx(idx);
+                        euskaraSfx.tap(soundOn);
+                      }}
+                      className={`cursor-pointer transition-colors ${
+                        selected ? 'bg-emerald-50 font-semibold' : 'hover:bg-zinc-50'
+                      }`}
+                    >
+                      <td className="px-4 py-3 font-bold text-zinc-900">{row.pronounNor}</td>
+                      <td className="px-4 py-3 text-zinc-800">{row.izan}</td>
+                      <td className="px-4 py-3 text-zinc-800">{row.egon}</td>
+                      <td className="px-4 py-3 text-zinc-800">{row.joan}</td>
+                      <td className="px-4 py-3 font-bold text-emerald-800">{row.pronounNork}</td>
+                      <td className="px-4 py-3 text-emerald-700">{row.ukanSg}</td>
+                      <td className="px-4 py-3 text-emerald-700">{row.ukanPl}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 3: Searchable 60-word Visual Dictionary */}
+      {activeTab === 'hiztegia' && (
+        <section className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t(
+                  'Bilatu euskaraz, gaztelaniaz edo ingelesez...',
+                  'Buscar en euskera, español o inglés...',
+                  'Search in Basque, Spanish, or English...'
+                )}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pr-3 pl-9 text-sm text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setVocabCat('all')}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                  vocabCat === 'all'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
+                }`}
+              >
+                {t('Guztiak', 'Todas', 'All')}
+              </button>
+              {VOCAB_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setVocabCat(cat.id)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                    vocabCat === cat.id
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
+                  }`}
+                >
+                  {t(cat.labelEu, cat.labelEs, cat.labelEn)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredVocab.map((entry) => {
+              const mastered = progress.masteredVocabIds.includes(entry.id);
+              return (
+                <div
+                  key={entry.id}
+                  className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 transition-colors hover:border-emerald-300"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <h3 className="font-display text-lg font-bold text-zinc-900">
+                            {entry.eu}
+                          </h3>
+                          {mastered && (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                          )}
+                        </div>
+                        <p className="text-xs font-semibold text-emerald-700">
+                          {lang === 'en' ? entry.en : entry.es}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakBasqueText(entry.eu, soundOn)}
+                        aria-label={`Entzun ${entry.eu}`}
+                        className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-700">
+                      “{entry.exampleEu}”
+                    </p>
+                    {lang !== 'eu' && (
+                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                        {lang === 'en' ? entry.exampleEn : entry.exampleEs}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

@@ -370,7 +370,7 @@ export default function App() {
     (nextView: AppView) => {
       if (nextView === 'desafio') {
         setAdventureLaunch({
-          world: progress.selectedTrack === 'exploradores' ? 'exploradores' : 'constructores',
+          world: progress.selectedTrack,
           nonce: Date.now(),
         });
       }
@@ -404,11 +404,7 @@ export default function App() {
               setView('mapa');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            onStartArcade={() =>
-              handleOpenAdventure(
-                progress.selectedTrack === 'exploradores' ? 'exploradores' : 'constructores'
-              )
-            }
+            onStartArcade={() => handleOpenAdventure(progress.selectedTrack)}
             onLaunchAdventure={handleOpenAdventure}
             onKiboHighFive={handleKiboHighFive}
             onKiboRiddleSolved={handleKiboRiddleSolved}

@@ -7,6 +7,41 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  /* IkasiGune Global Design System Tokens */
+  --ig-canvas: #F8FAFC;
+  --ig-surface: #FFFFFF;
+  --ig-surface-subtle: #F1F5F9;
+  --ig-border: #E2E8F0;
+  --ig-ink: #0F172A;
+  --ig-ink-muted: #475569;
+  --ig-brand: #3730A3;
+  --ig-brand-hover: #312E81;
+  --ig-brand-soft: #EEF2FF;
+
+  /* Differentiated Subject Chromatic Identities */
+  --ig-subject-math: #2563EB;
+  --ig-subject-math-hover: #1D4ED8;
+  --ig-subject-math-soft: #EFF6FF;
+  --ig-subject-music: #7C3AED;
+  --ig-subject-music-hover: #6D28D9;
+  --ig-subject-music-soft: #F5F3FF;
+  --ig-subject-euskara: #059669;
+  --ig-subject-euskara-soft: #ECFDF5;
+}
+
+.dark {
+  --ig-canvas: #0B1120;
+  --ig-surface: #0F172A;
+  --ig-surface-subtle: #1E293B;
+  --ig-border: #1E293B;
+  --ig-ink: #F1F5F9;
+  --ig-ink-muted: #94A3B8;
+  --ig-brand: #818CF8;
+  --ig-brand-hover: #6366F1;
+  --ig-brand-soft: #1E1B4B;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
