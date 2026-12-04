@@ -1,0 +1,8 @@
+{
+  "name": "IkasiGune",
+  "description": "Campus educativo modular con Ábaco Vivo y MusikaLab: matemáticas, música, juegos y laboratorios interactivos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

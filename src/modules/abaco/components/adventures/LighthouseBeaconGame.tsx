@@ -1,0 +1,523 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Flame, Lightbulb } from 'lucide-react';
+import {
+  ADVENTURE_ASSETS,
+  LighthouseWave,
+  calculateAdventureStars,
+  generateLighthouseWave,
+  getAdventureChapterById,
+} from '../../game/adventureEngine';
+import { gameSfx } from '../../game/soundFx';
+import {
+  GameHudHeader,
+  GameStageFrame,
+  GameVictoryModal,
+} from './GameResponsiveShell';
+import {
+  FloatingPopup,
+  SparkParticle,
+  drawKiboMini,
+  spawnBurst,
+  spawnFloatingText,
+  updateAndDrawFloatingTexts,
+  updateAndDrawParticles,
+} from './kiboCanvasSprite';
+
+interface LighthouseBeaconGameProps {
+  soundEnabled?: boolean;
+  onToggleSound?: (enabled: boolean) => void;
+  onBackToMap: () => void;
+  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+}
+
+const TOTAL_WAVES = 6;
+
+export function LighthouseBeaconGame({
+  soundEnabled,
+  onToggleSound,
+  onBackToMap,
+  onComplete,
+}: LighthouseBeaconGameProps) {
+  const chapter = getAdventureChapterById('faro-isla');
+  const [waveIndex, setWaveIndex] = useState(0);
+  const [wave, setWave] = useState<LighthouseWave>(() => generateLighthouseWave(0));
+  const [mistakes, setMistakes] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [showHint, setShowHint] = useState(false);
+  const [localMuted, setLocalMuted] = useState(false);
+  const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
+  const handleToggleMute = useCallback(() => {
+    if (onToggleSound) {
+      onToggleSound(muted);
+    } else {
+      setLocalMuted((m) => !m);
+    }
+  }, [onToggleSound, muted]);
+  const [locked, setLocked] = useState(false);
+  const [wrongChoice, setWrongChoice] = useState<string | null>(null);
+  const [status, setStatus] = useState<'PLAYING' | 'VICTORY'>('PLAYING');
+  const [feedback, setFeedback] = useState<{
+    kind: 'idle' | 'ok' | 'retry';
+    text: string;
+  }>({
+    kind: 'idle',
+    text: '¡Elige la respuesta exacta para disparar el rayo arcoíris del faro y convertir la nube en luciérnagas!',
+  });
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const particlesRef = useRef<SparkParticle[]>([]);
+  const popupsRef = useRef<FloatingPopup[]>([]);
+
+  const animRef = useRef({
+    cloudX: 735,
+    cloudY: 118,
+    beamTimer: 0,
+    beamPower: 1,
+    beamTargetX: 735,
+    beamTargetY: 118,
+    mood: 'idle' as 'idle' | 'happy' | 'cheer' | 'oops',
+    expression: wave.expression,
+    cloudTag: wave.cloudTag,
+    waveIdx: 0,
+    victory: false,
+    safetyBubbleActive: false,
+  });
+
+  useEffect(() => {
+    animRef.current.expression = wave.expression;
+    animRef.current.cloudTag = wave.cloudTag;
+    animRef.current.waveIdx = waveIndex;
+    animRef.current.cloudX = 735;
+    animRef.current.safetyBubbleActive = false;
+  }, [wave, waveIndex]);
+
+  useEffect(() => {
+    animRef.current.victory = status === 'VICTORY';
+  }, [status]);
+
+  useEffect(() => {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = ADVENTURE_ASSETS.lighthouseScene;
+    img.onload = () => {
+      bgImgRef.current = img;
+    };
+  }, []);
+
+  const handleRestart = useCallback(() => {
+    const w0 = generateLighthouseWave(0);
+    setWaveIndex(0);
+    setWave(w0);
+    setMistakes(0);
+    setStreak(0);
+    setShowHint(false);
+    setLocked(false);
+    setWrongChoice(null);
+    setStatus('PLAYING');
+    setFeedback({
+      kind: 'idle',
+      text: '¡Nueva guardia del faro! Ilumina las 6 nubes dormilonas junto a Kibo.',
+    });
+    particlesRef.current = [];
+    popupsRef.current = [];
+    animRef.current.cloudX = 735;
+    animRef.current.beamTimer = 0;
+    animRef.current.mood = 'idle';
+    animRef.current.victory = false;
+  }, []);
+
+  const handleAnswer = useCallback(
+    (choice: string) => {
+      if (locked || status !== 'PLAYING') return;
+
+      if (choice === wave.answer) {
+        const nextStreak = streak + 1;
+        setLocked(true);
+        setWrongChoice(null);
+        setShowHint(false);
+        setStreak(nextStreak);
+        gameSfx.beacon(muted);
+
+        animRef.current.beamTargetX = animRef.current.cloudX;
+        animRef.current.beamTargetY = animRef.current.cloudY;
+        animRef.current.beamTimer = 38;
+        animRef.current.beamPower = Math.min(3, nextStreak);
+        animRef.current.mood = 'cheer';
+
+        spawnBurst(
+          particlesRef.current,
+          animRef.current.cloudX,
+          animRef.current.cloudY,
+          ['#FDE047', '#38BDF8', '#F472B6', '#34D399', '#FBBF24'],
+          24 + nextStreak * 6
+        );
+        spawnFloatingText(
+          popupsRef.current,
+          animRef.current.cloudX,
+          animRef.current.cloudY - 46,
+          nextStreak >= 2 ? `¡Super Rayo x${nextStreak}!` : '+Luz Solar',
+          '#FDE047'
+        );
+
+        const nextIdx = waveIndex + 1;
+        setFeedback({
+          kind: 'ok',
+          text:
+            nextIdx >= TOTAL_WAVES
+              ? '¡Rayo maestro activado! El cielo de la Isla de los Números brilla lleno de luciérnagas.'
+              : `¡Bzzzt de luz! ${choice} era perfecto. ¡La nube se transformó en luciérnagas doradas!`,
+        });
+
+        window.setTimeout(() => {
+          if (nextIdx >= TOTAL_WAVES) {
+            const stars = calculateAdventureStars(mistakes);
+            setStatus('VICTORY');
+            gameSfx.victory(muted);
+            onComplete(stars, chapter.xpReward, TOTAL_WAVES);
+          } else {
+            gameSfx.success(muted);
+            setWaveIndex(nextIdx);
+            setWave(generateLighthouseWave(nextIdx));
+            setLocked(false);
+            animRef.current.mood = 'happy';
+          }
+        }, 760);
+      } else {
+        setMistakes((m) => m + 1);
+        setStreak(0);
+        setWrongChoice(choice);
+        setShowHint(true);
+        gameSfx.gentleRetry(muted);
+        animRef.current.mood = 'oops';
+        setFeedback({
+          kind: 'retry',
+          text: `¡Casi! El foco necesita otra respuesta. ${wave.hint}`,
+        });
+      }
+    },
+    [locked, status, wave, streak, muted, waveIndex, mistakes, onComplete, chapter.xpReward]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (status !== 'PLAYING' || locked) return;
+      const num = Number(e.key);
+      if (num >= 1 && num <= 4) {
+        const picked = wave.choices[num - 1];
+        if (picked !== undefined) {
+          handleAnswer(picked);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [status, locked, wave.choices, handleAnswer]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const startTs = performance.now();
+
+    const draw = (now: number) => {
+      const t = (now - startTs) / 1000;
+      const w = canvas.width;
+      const h = canvas.height;
+      const anim = animRef.current;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (bgImgRef.current && bgImgRef.current.complete && bgImgRef.current.naturalWidth > 0) {
+        ctx.drawImage(bgImgRef.current, 0, 0, w, h);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#1E1B4B');
+        sky.addColorStop(0.6, '#4338CA');
+        sky.addColorStop(1, '#0F172A');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.save();
+      for (let i = 0; i < 16; i++) {
+        const sx = (i * 61 + 28) % w;
+        const sy = 24 + ((i * 37) % 130);
+        const alpha = 0.35 + 0.5 * Math.sin(t * 2.5 + i);
+        ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const lanternX = 148;
+      const lanternY = 128;
+
+      ctx.save();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath();
+      ctx.moveTo(114, 340);
+      ctx.lineTo(128, 152);
+      ctx.lineTo(168, 152);
+      ctx.lineTo(182, 340);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#EF4444';
+      ctx.fillRect(123, 194, 50, 26);
+      ctx.fillRect(118, 256, 60, 28);
+
+      const halo = ctx.createRadialGradient(lanternX, lanternY, 8, lanternX, lanternY, 64);
+      halo.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+      halo.addColorStop(0.5, 'rgba(251, 191, 36, 0.32)');
+      halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(lanternX, lanternY, 64, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.roundRect(130, 108, 36, 40, 8);
+      ctx.fill();
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.moveTo(124, 110);
+      ctx.lineTo(148, 86);
+      ctx.lineTo(172, 110);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(98, 290, 136, 14, 6);
+      ctx.fill();
+      ctx.restore();
+
+      drawKiboMini(ctx, 200, 292, 0.95, t, anim.victory ? 'cheer' : anim.mood);
+
+      if (!anim.victory) {
+        if (anim.beamTimer <= 0 && anim.cloudX > 355) {
+          anim.cloudX -= 0.28;
+        }
+        if (anim.cloudX <= 360) {
+          anim.safetyBubbleActive = true;
+        }
+        const floatY = 122 + Math.sin(t * 2.1) * 10;
+        anim.cloudY = floatY;
+
+        if (anim.beamTimer <= 18) {
+          ctx.save();
+          const cx = anim.cloudX;
+          const cy = floatY;
+
+          if (anim.safetyBubbleActive) {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.fillStyle = '#E0E7FF';
+          ctx.beginPath();
+          ctx.arc(cx - 48, cy + 8, 32, 0, Math.PI * 2);
+          ctx.arc(cx - 12, cy - 16, 42, 0, Math.PI * 2);
+          ctx.arc(cx + 34, cy - 10, 36, 0, Math.PI * 2);
+          ctx.arc(cx + 58, cy + 12, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(cx - 64, cy - 2, 132, 42, 20);
+          ctx.fill();
+
+          ctx.fillStyle = '#4338CA';
+          ctx.font = '700 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(anim.cloudTag.toUpperCase(), cx, cy - 14);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText(anim.expression, cx, cy + 14);
+          ctx.restore();
+        }
+      }
+
+      if (anim.beamTimer > 0) {
+        anim.beamTimer -= 1;
+        const alpha = Math.min(1, anim.beamTimer / 18);
+        const powerBoost = anim.beamPower * 3;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const beamColors = ['#FDE047', '#38BDF8', '#A78BFA'];
+        beamColors.forEach((col, i) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 18 + powerBoost - i * 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(lanternX + 12, lanternY);
+          ctx.lineTo(anim.beamTargetX, anim.beamTargetY);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      updateAndDrawParticles(ctx, particlesRef.current, -0.02);
+      updateAndDrawFloatingTexts(ctx, popupsRef.current);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(18, 16, 224, 34, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`Nube ${Math.min(anim.waveIdx + 1, TOTAL_WAVES)} / ${TOTAL_WAVES}`, 30, 33);
+      for (let i = 0; i < TOTAL_WAVES; i++) {
+        ctx.fillStyle =
+          i < anim.waveIdx ? '#FDE047' : i === anim.waveIdx ? '#38BDF8' : 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc(138 + i * 16, 33, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      rafId = window.requestAnimationFrame(draw);
+    };
+
+    rafId = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const earnedStars = calculateAdventureStars(mistakes);
+
+  return (
+    <GameStageFrame>
+      {({ isFocusMode, toggleFocusMode }) => (
+        <>
+          <GameHudHeader
+            backLabel="Mapa de la isla"
+            eyebrow="Capítulo 4 · Gran reto del faro 2D"
+            eyebrowColorClass="text-[#2563EB]"
+            title={chapter.title}
+            borderClass="border-2 border-[#EEDFC8]"
+            muted={muted}
+            onToggleMute={handleToggleMute}
+            onBackToMap={onBackToMap}
+            isFocusMode={isFocusMode}
+            onToggleFocusMode={toggleFocusMode}
+            statsSlot={
+              <>
+                <span className="text-blue-900">
+                  Ola {Math.min(waveIndex + 1, TOTAL_WAVES)}/{TOTAL_WAVES}
+                </span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1 text-[#2563EB]">
+                  <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                  x{Math.max(1, streak)}
+                </span>
+                <span className="hidden sm:inline text-slate-500">
+                  Extra: {mistakes}
+                </span>
+              </>
+            }
+          />
+
+          <div className="bg-white border-2 border-[#EEDFC8] rounded-2xl overflow-hidden shadow-xs">
+            <div className="relative bg-slate-950">
+              <canvas
+                ref={canvasRef}
+                width={880}
+                height={340}
+                aria-label="Escenario 2D de El Guardián del Faro al atardecer con Kibo Mini y nubes matemáticas"
+                className="w-full h-auto block select-none touch-none"
+              />
+            </div>
+
+            <div className="p-4 sm:p-6 bg-[#FFFDF8] border-t border-[#EEDFC8] space-y-3.5 sm:space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-indigo-700">
+                    {wave.cloudTag} · {wave.prompt}
+                  </div>
+                  <div className="font-mono text-2xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
+                    {wave.expression}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start sm:self-center whitespace-nowrap"
+                >
+                  <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                  {showHint ? 'Ocultar truco' : 'Truco de Kibo'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                {wave.choices.map((choice, idx) => {
+                  const isWrong = wrongChoice === choice;
+                  return (
+                    <button
+                      key={`${wave.id}-${choice}`}
+                      type="button"
+                      disabled={locked || status !== 'PLAYING'}
+                      onClick={() => handleAnswer(choice)}
+                      className={`min-h-[54px] py-3 px-3 rounded-xl font-mono text-lg sm:text-xl font-extrabold transition-all border-b-[3px] active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-2 tabular-nums ${
+                        isWrong
+                          ? 'bg-rose-50 text-rose-700 border-rose-300 ring-1 ring-rose-300'
+                          : 'bg-white hover:bg-blue-50 text-slate-900 border-blue-400 ring-1 ring-blue-200'
+                      }`}
+                    >
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-400">
+                        [{idx + 1}]
+                      </span>
+                      <span>{choice}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className={`rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium ${
+                  feedback.kind === 'ok'
+                    ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+                    : feedback.kind === 'retry'
+                    ? 'bg-amber-50 text-amber-950 border border-amber-200'
+                    : 'bg-indigo-50 text-indigo-950 border border-indigo-200'
+                }`}
+              >
+                <strong className="font-bold">Kibo Mini:</strong>{' '}
+                {showHint && feedback.kind === 'idle' ? wave.hint : feedback.text}
+              </div>
+            </div>
+          </div>
+
+          <GameVictoryModal
+            open={status === 'VICTORY'}
+            eyebrow="¡Isla iluminada!"
+            title="¡Eres el Héroe del Faro de la Isla!"
+            stars={earnedStars}
+            xpEarned={chapter.xpReward}
+            rewardTitle={chapter.rewardTitle}
+            accentHex="#2563EB"
+            borderClass="border-blue-300"
+            onRestart={handleRestart}
+            onBackToMap={onBackToMap}
+          />
+        </>
+      )}
+    </GameStageFrame>
+  );
+}

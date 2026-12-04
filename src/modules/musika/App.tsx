@@ -1,0 +1,400 @@
+import React, { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Gamepad2,
+  Home,
+  Library,
+  Maximize2,
+  Menu,
+  Minimize2,
+  Moon,
+  Music,
+  Piano,
+  Sliders,
+  Sun,
+  Trophy,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import type {
+  AppSection,
+  GameLaunchConfig,
+  Language,
+  LearningCategory,
+} from './types/music';
+import { I18nProvider, useI18n } from './i18n';
+import { ProgressProvider, useProgress } from './store/progressContext';
+import { audioEngine } from './audio/audioEngine';
+import { musikaMidiEngine } from './audio/MusikaMidiEngine';
+import { getLevelInfo } from './store/progressLogic';
+import { HomeView } from './components/views/HomeView';
+import { GamesCatalogView } from './components/views/GamesCatalogView';
+import { CoursesView } from './components/views/CoursesView';
+import { InstrumentsView } from './components/instruments/InstrumentsView';
+import { LabView } from './components/lab/LabView';
+import { SoundLibraryView } from './components/library/SoundLibraryView';
+import { ProgressView } from './components/views/ProgressView';
+import { GameRunner } from './components/games/GameRunner';
+
+function AppContent() {
+  const { t, language, setLanguage, notation, setNotation, theme, toggleTheme } = useI18n();
+  const { progress } = useProgress();
+
+  const [section, setSection] = useState<AppSection>('home');
+  const [gamesFilter, setGamesFilter] = useState<LearningCategory | undefined>(undefined);
+  const [activeGame, setActiveGame] = useState<GameLaunchConfig | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const levelInfo = getLevelInfo(progress.xp);
+
+  useEffect(() => {
+    return () => {
+      musikaMidiEngine.stop();
+      audioEngine.stopAll();
+      audioEngine.setMuted(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const navigate = (nextSection: AppSection, filter?: LearningCategory) => {
+    musikaMidiEngine.stop();
+    audioEngine.stopAll();
+    setActiveGame(null);
+    setGamesFilter(filter);
+    setSection(nextSection);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const launchGame = (config: GameLaunchConfig) => {
+    musikaMidiEngine.stop();
+    audioEngine.stopAll();
+    setActiveGame(config);
+    setSection('games');
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    audioEngine.setMuted(next);
+  };
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Fullscreen may be blocked in embedded iframe
+    }
+  };
+
+  const navItems: { id: AppSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'home', label: t('nav.home'), icon: Home },
+    { id: 'games', label: t('nav.games'), icon: Gamepad2 },
+    { id: 'courses', label: t('nav.courses'), icon: BookOpen },
+    { id: 'instruments', label: t('nav.instruments'), icon: Piano },
+    { id: 'lab', label: t('nav.lab'), icon: Sliders },
+    { id: 'library', label: t('nav.library'), icon: Library },
+    { id: 'progress', label: t('nav.progress'), icon: Trophy },
+  ];
+
+  const SidebarControls = () => (
+    <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+      {/* Language Selector */}
+      <div className="space-y-1">
+        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          {t('app.languageLabel')}
+        </span>
+        <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+          {(['es', 'eu', 'en'] as Language[]).map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setLanguage(lang)}
+              className={`py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                language === lang
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              {lang.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Notation Selector */}
+      <div className="space-y-1">
+        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          {t('app.notationLabel')}
+        </span>
+        <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+          <button
+            type="button"
+            onClick={() => setNotation('latin')}
+            className={`py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              notation === 'latin'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            {t('app.notationLatin')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setNotation('anglo')}
+            className={`py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              notation === 'anglo'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            {t('app.notationAnglo')}
+          </button>
+        </div>
+      </div>
+
+      {/* Utility Icon Row: Theme, Sound, Classroom Fullscreen */}
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
+          title={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
+          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={muted ? t('app.soundOff') : t('app.soundOn')}
+          title={muted ? t('app.soundOff') : t('app.soundOn')}
+          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          {muted ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
+          title={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
+          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 justify-between">
+        <div className="space-y-6">
+          {/* Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
+            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+              <Music className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+              {t('app.name')}
+            </span>
+          </button>
+
+          {/* Navigation */}
+          <nav aria-label="Main navigation" className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = section === item.id && !activeGame;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Mini XP + Preferences Footer */}
+        <div className="space-y-4">
+          <button
+            type="button"
+            onClick={() => navigate('progress')}
+            className="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-left hover:border-sky-400 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
+              <span className="text-slate-800 dark:text-slate-200">
+                {t('courses.levelPrefix', { n: levelInfo.level })}
+              </span>
+              <span className="text-sky-700 dark:text-sky-400">{progress.xp} XP</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-sky-600 dark:bg-sky-500"
+                style={{ width: `${levelInfo.percent}%` }}
+              />
+            </div>
+          </button>
+
+          <SidebarControls />
+        </div>
+      </aside>
+
+      {/* Mobile Header */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => navigate('home')}
+          className="flex items-center gap-2 cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+            <Music className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+            {t('app.name')}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
+            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
+            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-40 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)}>
+          <div
+            className="w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 p-5 flex flex-col justify-between overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                  {t('app.name')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close"
+                  className="p-1.5 rounded-lg text-slate-500"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <nav aria-label="Mobile navigation" className="space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = section === item.id && !activeGame;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigate(item.id)}
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
+                        isActive
+                          ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+            <SidebarControls />
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Workspace */}
+      <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 sm:py-8">
+        <div className="max-w-6xl mx-auto">
+          {activeGame ? (
+            <GameRunner
+              config={activeGame}
+              onExit={() => {
+                audioEngine.stopAll();
+                setActiveGame(null);
+              }}
+            />
+          ) : section === 'home' ? (
+            <HomeView onNavigate={navigate} onLaunchGame={launchGame} />
+          ) : section === 'games' ? (
+            <GamesCatalogView
+              initialFilter={gamesFilter}
+              onLaunchGame={launchGame}
+            />
+          ) : section === 'courses' ? (
+            <CoursesView onLaunchGame={launchGame} />
+          ) : section === 'instruments' ? (
+            <InstrumentsView />
+          ) : section === 'lab' ? (
+            <LabView />
+          ) : section === 'library' ? (
+            <SoundLibraryView />
+          ) : (
+            <ProgressView onLaunchGame={launchGame} />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <ProgressProvider>
+        <AppContent />
+      </ProgressProvider>
+    </I18nProvider>
+  );
+}

@@ -1,0 +1,542 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AgeTrackId, LabId, TopicId, getTopicsForTrack } from './math/curriculum';
+import { InterestId } from './math/interests';
+import {
+  StudentProgress,
+  ViewMode,
+  completeOnboarding,
+  createInitialProgress,
+  getLevelInfo,
+  getUnlockedKiboAccessories,
+  loadProgress,
+  markLabExplored,
+  markLabInquiryCompleted,
+  recordAdventureComplete,
+  recordArcadeResult,
+  recordCompletedSession,
+  recordDailyChallengeComplete,
+  recordKiboHighFive,
+  recordKiboRiddleSolved,
+  recordPracticeAnswer,
+  recordTopicNeedsReview,
+  reopenOnboarding,
+  saveProgress,
+  setKiboAccessory,
+  setSoundEnabled,
+  setViewMode,
+} from './math/progressStore';
+import {
+  AdventureChapterId,
+  AdventureWorldId,
+  getAdventureChapterById,
+} from './game/adventureEngine';
+import { AppView, TopBar } from './components/TopBar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { CurriculumView } from './components/CurriculumView';
+import { KnowledgeMapView } from './components/KnowledgeMapView';
+import { PracticeView } from './components/PracticeView';
+import { LabsView } from './components/labs/LabsView';
+import { AdventureHubView } from './components/adventures/AdventureHubView';
+import { ProgressView } from './components/ProgressView';
+import { KiboMilestoneEvent, KiboMilestoneToast } from './components/KiboMilestoneToast';
+import {
+  CompanionId,
+  KIBO_ACCESSORIES,
+  KiboAccessoryId,
+  getDefaultCompanionForTrack,
+  getStageTheme,
+} from './math/stageTheme';
+
+function resolveInitialView(): AppView {
+  if (typeof window === 'undefined') return 'ruta';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('autostart') === '1') {
+    return 'practica';
+  }
+  return 'ruta';
+}
+
+export default function App() {
+  const [progress, setProgress] = useState<StudentProgress>(() => loadProgress());
+  const [view, setView] = useState<AppView>(() => resolveInitialView());
+  const [activeTopicId, setActiveTopicId] = useState<TopicId>(() => {
+    const initial = loadProgress();
+    const trackTopics = getTopicsForTrack(initial.selectedTrack);
+    return trackTopics[0]?.id ?? 'tablas-multiplicar';
+  });
+  const [activeLabId, setActiveLabId] = useState<LabId>('tablas-multiplicar');
+  const [adventureLaunch, setAdventureLaunch] = useState<{
+    world?: AdventureWorldId;
+    chapterId?: AdventureChapterId;
+    nonce: number;
+  } | null>(null);
+  const [isPlayingAdventureGame, setIsPlayingAdventureGame] = useState(false);
+  const [milestoneToast, setMilestoneToast] = useState<KiboMilestoneEvent | null>(null);
+
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
+  const handleSelectKiboAccessory = useCallback((accessoryId: KiboAccessoryId) => {
+    setProgress((prev) => setKiboAccessory(prev, accessoryId));
+  }, []);
+
+  /**
+   * Checks whether transitioning from `prev` to `next` unlocked a new Kibo accessory
+   * or crossed a new XP level, and pops a cheerful non-blocking Kibo celebration toast.
+   */
+  const detectAndCelebrateMilestone = useCallback(
+    (
+      prev: StudentProgress,
+      next: StudentProgress,
+      fallbackEvent?: Omit<KiboMilestoneEvent, 'id'>
+    ) => {
+      const prevAccessories = getUnlockedKiboAccessories(prev);
+      const nextAccessories = getUnlockedKiboAccessories(next);
+      const newlyUnlockedId = nextAccessories.find((id) => !prevAccessories.includes(id));
+
+      if (newlyUnlockedId) {
+        const acc = KIBO_ACCESSORIES.find((a) => a.id === newlyUnlockedId);
+        if (acc) {
+          setMilestoneToast({
+            id: `acc-${newlyUnlockedId}-${Date.now()}`,
+            eyebrow: '¡Nuevo accesorio para Kibo!',
+            title: `Desbloqueaste: ${acc.name}`,
+            message: '¡Qué pasada! Pónmelo ahora mismo para lucirlo en tu mapa y tus aventuras.',
+            actionLabel: `Equipar ${acc.shortTag}`,
+            onAction: () => handleSelectKiboAccessory(acc.id),
+          });
+          return;
+        }
+      }
+
+      const prevLevel = getLevelInfo(prev.xp).level;
+      const nextLevelInfo = getLevelInfo(next.xp);
+      if (nextLevelInfo.level > prevLevel) {
+        setMilestoneToast({
+          id: `lvl-${nextLevelInfo.level}-${Date.now()}`,
+          eyebrow: '¡Subida de nivel!',
+          title: `Nivel ${nextLevelInfo.level} · ${nextLevelInfo.title}`,
+          message: `¡Choca esos cinco! Ya sumas ${next.xp} XP y tu progreso no para de crecer.`,
+        });
+        return;
+      }
+
+      if (fallbackEvent) {
+        setMilestoneToast({
+          ...fallbackEvent,
+          id: `evt-${Date.now()}`,
+        });
+      }
+    },
+    [handleSelectKiboAccessory]
+  );
+
+  const handleSelectTrack = useCallback((trackId: AgeTrackId) => {
+    setProgress((prev) => ({
+      ...prev,
+      selectedTrack: trackId,
+      selectedCompanion: getDefaultCompanionForTrack(trackId),
+    }));
+  }, []);
+
+  const handleSelectCompanion = useCallback((companionId: CompanionId) => {
+    setProgress((prev) => ({ ...prev, selectedCompanion: companionId }));
+  }, []);
+
+  const handleSelectInterest = useCallback((interestId: InterestId) => {
+    setProgress((prev) => ({ ...prev, selectedInterest: interestId }));
+  }, []);
+
+  const handleCompleteOnboarding = useCallback(
+    (payload: { studentName: string; trackId: AgeTrackId; interestId: InterestId }) => {
+      setProgress((prev) => {
+        const next = completeOnboarding(prev, payload);
+        const nameGreeting =
+          next.studentName !== 'Estudiante' ? `, ${next.studentName}` : '';
+        setMilestoneToast({
+          id: `onboard-${Date.now()}`,
+          eyebrow: '¡Todo listo!',
+          title: `¡Bienvenido a Ábaco Vivo${nameGreeting}!`,
+          message: 'Ya he preparado tu mundo, tu Reto del Día y tus misiones. ¡Cuando quieras empezamos!',
+        });
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleSkipOnboarding = useCallback(() => {
+    setProgress((prev) => ({ ...prev, onboardingCompleted: true }));
+  }, []);
+
+  const handleReopenOnboarding = useCallback(() => {
+    setProgress((prev) => reopenOnboarding(prev));
+    setView('ruta');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSetViewMode = useCallback((mode: ViewMode) => {
+    setProgress((prev) => setViewMode(prev, mode));
+  }, []);
+
+  const handleToggleSound = useCallback((enabled: boolean) => {
+    setProgress((prev) => setSoundEnabled(prev, enabled));
+  }, []);
+
+  const handleTopicMissedInDaily = useCallback((topicId: TopicId) => {
+    setProgress((prev) => recordTopicNeedsReview(prev, topicId));
+  }, []);
+
+  const handleStartTopic = useCallback((topicId: TopicId) => {
+    setActiveTopicId(topicId);
+    setView('practica');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenLab = useCallback((labId: LabId) => {
+    setActiveLabId(labId);
+    setView('laboratorios');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenAdventure = useCallback(
+    (world?: AdventureWorldId, chapterId?: AdventureChapterId) => {
+      if (world) {
+        setProgress((prev) => ({
+          ...prev,
+          selectedTrack: world,
+          selectedCompanion: getDefaultCompanionForTrack(world),
+        }));
+      }
+      setAdventureLaunch({ world, chapterId, nonce: Date.now() });
+      setView('desafio');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    []
+  );
+
+  const handleQuickPractice = useCallback(() => {
+    const trackTopics = getTopicsForTrack(progress.selectedTrack);
+    const recommended =
+      trackTopics.find((t) => (progress.topics[t.id]?.mastery ?? 0) < 80) ?? trackTopics[0];
+    if (recommended) {
+      handleStartTopic(recommended.id);
+    }
+  }, [progress.selectedTrack, progress.topics, handleStartTopic]);
+
+  const handleAnswerSubmitted = useCallback(
+    (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => {
+      let earned = 0;
+      setProgress((prev) => {
+        const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint);
+        earned = res.xpDelta;
+        if (isCorrect) {
+          detectAndCelebrateMilestone(prev, res.next);
+        }
+        return res.next;
+      });
+      return { xpDelta: earned };
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleSessionComplete = useCallback(
+    (topicTitle: string, correct: number, total: number, xpEarned: number) => {
+      setProgress((prev) =>
+        recordCompletedSession(prev, {
+          mode: 'practica',
+          topicTitle,
+          correct,
+          total,
+          xpEarned,
+        })
+      );
+    },
+    []
+  );
+
+  const handleLabExplored = useCallback(
+    (labId: LabId) => {
+      setProgress((prev) => {
+        const next = markLabExplored(prev, labId);
+        detectAndCelebrateMilestone(prev, next);
+        return next;
+      });
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleLabInquiryCompleted = useCallback(
+    (labId: LabId) => {
+      setProgress((prev) => {
+        const next = markLabInquiryCompleted(prev, labId);
+        detectAndCelebrateMilestone(prev, next);
+        return next;
+      });
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleCompleteArcade = useCallback(
+    (trackId: AgeTrackId, score: number, correct: number, total: number) => {
+      let meta = { isNewRecord: false, xpEarned: 0 };
+      setProgress((prev) => {
+        const res = recordArcadeResult(prev, trackId, score, correct, total);
+        meta = { isNewRecord: res.isNewRecord, xpEarned: res.xpEarned };
+        detectAndCelebrateMilestone(prev, res.next);
+        return res.next;
+      });
+      return meta;
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleCompleteAdventure = useCallback(
+    (
+      chapterId: AdventureChapterId,
+      stars: 1 | 2 | 3,
+      xpEarned: number,
+      solvedCount: number
+    ) => {
+      const chapter = getAdventureChapterById(chapterId);
+      setProgress((prev) => {
+        const res = recordAdventureComplete(prev, chapterId, stars, xpEarned, solvedCount);
+        detectAndCelebrateMilestone(prev, res.next, {
+          eyebrow: '¡Aventura superada!',
+          title: `${chapter.shortTitle} · ${stars} ${stars === 1 ? 'estrella' : 'estrellas'}`,
+          message: `¡Ganaste +${xpEarned} XP jugando conmigo! Cada estrella nos acerca a nuevos accesorios.`,
+        });
+        return res.next;
+      });
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleCompleteDailyChallenge = useCallback(
+    (correct: number, total: number) => {
+      let resultMeta = { xpEarned: 0, alreadyCompletedToday: false };
+      setProgress((prev) => {
+        const res = recordDailyChallengeComplete(prev, prev.selectedTrack, correct, total);
+        resultMeta = {
+          xpEarned: res.xpEarned,
+          alreadyCompletedToday: res.alreadyCompletedToday,
+        };
+        if (!res.alreadyCompletedToday) {
+          detectAndCelebrateMilestone(prev, res.next, {
+            eyebrow: '¡Reto del Día completado!',
+            title: `Racha diaria: ${res.next.dailyStreak} ${
+              res.next.dailyStreak === 1 ? 'día' : 'días'
+            } (+${res.xpEarned} XP)`,
+            message: '¡Qué constancia! Vuelve mañana para mantener encendida tu llama matemática.',
+          });
+        }
+        return res.next;
+      });
+      return resultMeta;
+    },
+    [detectAndCelebrateMilestone]
+  );
+
+  const handleUpdateName = useCallback((studentName: string) => {
+    setProgress((prev) => ({ ...prev, studentName }));
+  }, []);
+
+  const handleKiboHighFive = useCallback(() => {
+    setProgress((prev) => {
+      const next = recordKiboHighFive(prev);
+      detectAndCelebrateMilestone(prev, next);
+      return next;
+    });
+  }, [detectAndCelebrateMilestone]);
+
+  const handleKiboRiddleSolved = useCallback(() => {
+    setProgress((prev) => {
+      const next = recordKiboRiddleSolved(prev);
+      detectAndCelebrateMilestone(prev, next);
+      return next;
+    });
+  }, [detectAndCelebrateMilestone]);
+
+  const handleResetProgress = useCallback(() => {
+    const fresh = createInitialProgress();
+    setProgress(fresh);
+  }, []);
+
+  const stageTheme = getStageTheme(progress.selectedTrack);
+  const inActiveGameView = view === 'desafio' && isPlayingAdventureGame;
+
+  const handleNavigate = useCallback(
+    (nextView: AppView) => {
+      if (nextView === 'desafio') {
+        setAdventureLaunch({
+          world: progress.selectedTrack === 'exploradores' ? 'exploradores' : 'constructores',
+          nonce: Date.now(),
+        });
+      }
+      if (nextView !== 'desafio') {
+        setIsPlayingAdventureGame(false);
+      }
+      setView(nextView);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [progress.selectedTrack]
+  );
+
+  return (
+    <div className={`min-h-screen flex flex-col text-[#0F172A] transition-colors ${stageTheme.pageBgClass}`}>
+      <TopBar
+        activeView={view}
+        onNavigate={handleNavigate}
+        onQuickPractice={handleQuickPractice}
+      />
+
+      <main className={`flex-1 ${inActiveGameView ? '' : 'pb-[72px] md:pb-0'}`}>
+        {view === 'ruta' && (
+          <CurriculumView
+            progress={progress}
+            onSelectTrack={handleSelectTrack}
+            onSelectCompanion={handleSelectCompanion}
+            onSelectInterest={handleSelectInterest}
+            onStartTopic={handleStartTopic}
+            onOpenLab={handleOpenLab}
+            onOpenMap={() => {
+              setView('mapa');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onStartArcade={() =>
+              handleOpenAdventure(
+                progress.selectedTrack === 'exploradores' ? 'exploradores' : 'constructores'
+              )
+            }
+            onLaunchAdventure={handleOpenAdventure}
+            onKiboHighFive={handleKiboHighFive}
+            onKiboRiddleSolved={handleKiboRiddleSolved}
+            onSelectKiboAccessory={handleSelectKiboAccessory}
+            onUpdateStudentName={handleUpdateName}
+            onCompleteOnboarding={handleCompleteOnboarding}
+            onSkipOnboarding={handleSkipOnboarding}
+            onReopenOnboarding={handleReopenOnboarding}
+            onSetViewMode={handleSetViewMode}
+            onToggleSound={handleToggleSound}
+            onTopicMissedInDaily={handleTopicMissedInDaily}
+            onCompleteDailyChallenge={handleCompleteDailyChallenge}
+          />
+        )}
+
+        {view === 'mapa' && (
+          <KnowledgeMapView
+            progress={progress}
+            onStartTopic={handleStartTopic}
+            onOpenLab={handleOpenLab}
+          />
+        )}
+
+        {view === 'practica' && (
+          <PracticeView
+            topicId={activeTopicId}
+            progress={progress}
+            selectedInterest={progress.selectedInterest}
+            onSelectInterest={handleSelectInterest}
+            onToggleSound={handleToggleSound}
+            onAnswerSubmitted={handleAnswerSubmitted}
+            onSessionComplete={handleSessionComplete}
+            onOpenLab={handleOpenLab}
+            onBackToCurriculum={() => setView('ruta')}
+          />
+        )}
+
+        {view === 'laboratorios' && (
+          <LabsView
+            activeLabId={activeLabId}
+            completedLabInquiries={progress.completedLabInquiries}
+            onSelectLab={setActiveLabId}
+            onLabExplored={handleLabExplored}
+            onLabInquiryCompleted={handleLabInquiryCompleted}
+            onPracticeTopic={handleStartTopic}
+          />
+        )}
+
+        {view === 'desafio' && (
+          <AdventureHubView
+            progress={progress}
+            launchRequest={adventureLaunch}
+            onSelectTrack={handleSelectTrack}
+            onToggleSound={handleToggleSound}
+            onActiveGameChange={setIsPlayingAdventureGame}
+            onCompleteAdventure={handleCompleteAdventure}
+            onCompleteArcade={handleCompleteArcade}
+          />
+        )}
+
+        {view === 'progreso' && (
+          <ProgressView
+            progress={progress}
+            onUpdateName={handleUpdateName}
+            onPracticeTopic={handleStartTopic}
+            onResetProgress={handleResetProgress}
+            onReopenOnboarding={handleReopenOnboarding}
+          />
+        )}
+      </main>
+
+      <KiboMilestoneToast
+        event={milestoneToast}
+        companionId={progress.selectedCompanion}
+        accessoryId={progress.kiboAccessoryId}
+        onDismiss={() => setMilestoneToast(null)}
+      />
+
+      {!inActiveGameView && (
+        <MobileBottomNav activeView={view} onNavigate={handleNavigate} />
+      )}
+
+      {!inActiveGameView && (
+        <footer className="border-t border-slate-200 bg-white mt-12 mb-[58px] md:mb-0">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span className="text-center sm:text-left">
+              Ábaco Vivo · Aprendizaje matemático visual para edades de 8 a 16 años
+            </span>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <button
+                type="button"
+                onClick={() => handleNavigate('ruta')}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Ruta de temas
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('mapa')}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Mapa M01–M18
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('laboratorios')}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Laboratorios
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('desafio')}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Aventuras
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('progreso')}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Progreso
+              </button>
+            </div>
+          </div>
+        </footer>
+      )}
+    </div>
+  );
+}

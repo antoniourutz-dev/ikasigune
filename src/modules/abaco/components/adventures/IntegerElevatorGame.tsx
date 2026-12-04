@@ -1,0 +1,524 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronsDown,
+  ChevronsUp,
+  Lightbulb,
+} from 'lucide-react';
+import {
+  ADVENTURE_ASSETS,
+  calculateAdventureStars,
+  getAdventureChapterById,
+} from '../../game/adventureEngine';
+import {
+  ELEVATOR_MAX_FLOOR,
+  ELEVATOR_MIN_FLOOR,
+  ElevatorMission,
+  formatFloor,
+  generateElevatorMission,
+  getFloorZoneName,
+} from '../../game/constructorAdventureEngine';
+import { gameSfx } from '../../game/soundFx';
+import {
+  FloatingPopup,
+  SparkParticle,
+  drawKiboTaller,
+  spawnBurst,
+  spawnFloatingText,
+  updateAndDrawFloatingTexts,
+  updateAndDrawParticles,
+} from './kiboCanvasSprite';
+
+import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
+import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+
+interface IntegerElevatorGameProps {
+  onBackToMap: () => void;
+  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  soundEnabled?: boolean;
+  onToggleSound?: (enabled: boolean) => void;
+}
+
+const TOTAL_MISSIONS = 6;
+const START_FLOOR = 2;
+
+export function IntegerElevatorGame({
+  onBackToMap,
+  onComplete,
+  soundEnabled,
+  onToggleSound,
+}: IntegerElevatorGameProps) {
+  const chapter = getAdventureChapterById('ascensor-enteros');
+  const [missionIndex, setMissionIndex] = useState(0);
+  const [floor, setFloor] = useState(START_FLOOR);
+  const [mission, setMission] = useState<ElevatorMission>(() =>
+    generateElevatorMission(0, START_FLOOR)
+  );
+  const [mistakes, setMistakes] = useState(0);
+  const [showHint, setShowHint] = useState(false);
+  const [localMuted, setLocalMuted] = useState(false);
+  const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
+  const handleToggleMute = useCallback(() => {
+    if (onToggleSound) {
+      onToggleSound(muted);
+    } else {
+      setLocalMuted((m) => !m);
+    }
+  }, [onToggleSound, muted]);
+  const [status, setStatus] = useState<'PLAYING' | 'VICTORY'>('PLAYING');
+  const [feedback, setFeedback] = useState<{ kind: 'idle' | 'ok' | 'retry'; text: string }>({
+    kind: 'idle',
+    text: 'Mueve la cabina con los mandos o tocando el hueco del ascensor hasta la planta exacta y pulsa «Confirmar planta».',
+  });
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const particlesRef = useRef<SparkParticle[]>([]);
+  const popupsRef = useRef<FloatingPopup[]>([]);
+
+  const animRef = useRef({
+    renderFloor: START_FLOOR,
+    targetFloor: START_FLOOR,
+    mood: 'idle' as 'idle' | 'happy' | 'cheer' | 'oops',
+    missionIdx: 0,
+    victory: false,
+  });
+
+  useEffect(() => {
+    animRef.current.targetFloor = floor;
+    animRef.current.missionIdx = missionIndex;
+    animRef.current.victory = status === 'VICTORY';
+  }, [floor, missionIndex, status]);
+
+  useEffect(() => {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = ADVENTURE_ASSETS.elevatorScene;
+    img.onload = () => {
+      bgImgRef.current = img;
+    };
+  }, []);
+
+  const handleRestart = useCallback(() => {
+    const m0 = generateElevatorMission(0, START_FLOOR);
+    setMissionIndex(0);
+    setFloor(START_FLOOR);
+    setMission(m0);
+    setMistakes(0);
+    setShowHint(false);
+    setStatus('PLAYING');
+    setFeedback({
+      kind: 'idle',
+      text: '¡Ascensor reiniciado en la planta +2! A por las 6 rutas de números enteros.',
+    });
+    particlesRef.current = [];
+    popupsRef.current = [];
+    animRef.current.renderFloor = START_FLOOR;
+    animRef.current.mood = 'idle';
+  }, []);
+
+  const moveCabin = useCallback(
+    (delta: number) => {
+      if (status !== 'PLAYING') return;
+      setFloor((prev) => {
+        const next = Math.max(ELEVATOR_MIN_FLOOR, Math.min(ELEVATOR_MAX_FLOOR, prev + delta));
+        if (next !== prev) {
+          gameSfx.step(muted);
+          animRef.current.mood = 'idle';
+        } else {
+          gameSfx.gentleRetry(muted);
+        }
+        return next;
+      });
+    },
+    [status, muted]
+  );
+
+  const handleShaftPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (status !== 'PLAYING') return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const pt = mapPointerToCanvasCoords(
+        e.clientX,
+        e.clientY,
+        canvas.getBoundingClientRect(),
+        460,
+        368
+      );
+      if (!pt) return;
+      const topY = 26;
+      const bottomY = 342;
+      const span = ELEVATOR_MAX_FLOOR - ELEVATOR_MIN_FLOOR;
+      const ratio = Math.max(0, Math.min(1, (pt.y - topY) / (bottomY - topY)));
+      const target = Math.round(ELEVATOR_MAX_FLOOR - ratio * span);
+      const clamped = Math.max(ELEVATOR_MIN_FLOOR, Math.min(ELEVATOR_MAX_FLOOR, target));
+      if (clamped !== floor) {
+        setFloor(clamped);
+        gameSfx.step(muted);
+        animRef.current.mood = 'idle';
+      }
+    },
+    [status, floor, muted]
+  );
+
+  const handleConfirm = useCallback(() => {
+    if (status !== 'PLAYING') return;
+    const cabinY = 26 + ((ELEVATOR_MAX_FLOOR - floor) / (ELEVATOR_MAX_FLOOR - ELEVATOR_MIN_FLOOR)) * 316;
+
+    if (floor === mission.targetFloor) {
+      animRef.current.mood = 'cheer';
+      spawnBurst(particlesRef.current, 230, cabinY, ['#2DD4BF', '#FBBF24', '#38BDF8', '#34D399'], 24);
+      spawnFloatingText(popupsRef.current, 230, cabinY - 26, `¡Planta ${formatFloor(floor)}!`, '#5EEAD4');
+
+      const nextIdx = missionIndex + 1;
+      setShowHint(false);
+      if (nextIdx >= TOTAL_MISSIONS) {
+        const stars = calculateAdventureStars(mistakes);
+        setStatus('VICTORY');
+        gameSfx.victory(muted);
+        setFeedback({
+          kind: 'ok',
+          text: '¡Ruta completa! Dominas los números enteros desde el mirador hasta las cavernas.',
+        });
+        onComplete(stars, chapter.xpReward, TOTAL_MISSIONS);
+      } else {
+        gameSfx.success(muted);
+        const nextM = generateElevatorMission(nextIdx, floor);
+        setMissionIndex(nextIdx);
+        setMission(nextM);
+        setFeedback({
+          kind: 'ok',
+          text: `¡Exacto! Aterrizaste en la planta ${formatFloor(floor)} (${getFloorZoneName(floor)}). Siguiente orden recibida.`,
+        });
+      }
+    } else {
+      setMistakes((m) => m + 1);
+      setShowHint(true);
+      animRef.current.mood = 'oops';
+      gameSfx.gentleRetry(muted);
+      const dir = mission.targetFloor > floor ? 'más arriba' : 'más abajo';
+      spawnFloatingText(popupsRef.current, 230, cabinY - 22, 'Ajusta el piso', '#FDA4AF');
+      setFeedback({
+        kind: 'retry',
+        text: `Ahora estás en ${formatFloor(floor)}, pero el destino queda ${dir}. ${mission.hint}`,
+      });
+    }
+  }, [status, floor, mission, missionIndex, mistakes, muted, onComplete, chapter.xpReward]);
+
+  // Keyboard ↑ / ↓ / Enter
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (status !== 'PLAYING') return;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        moveCabin(1);
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        moveCabin(-1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleConfirm();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [status, moveCabin, handleConfirm]);
+
+  // 2D Elevator Shaft Canvas Renderer
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const startTs = performance.now();
+
+    const draw = (now: number) => {
+      const t = (now - startTs) / 1000;
+      const w = canvas.width;
+      const h = canvas.height;
+      const anim = animRef.current;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (bgImgRef.current && bgImgRef.current.complete && bgImgRef.current.naturalWidth > 0) {
+        ctx.drawImage(bgImgRef.current, 0, 0, w, h);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0EA5E9');
+        bg.addColorStop(0.5, '#78716C');
+        bg.addColorStop(1, '#0F172A');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const shaftX = 230;
+      const topY = 26;
+      const bottomY = 342;
+      const span = ELEVATOR_MAX_FLOOR - ELEVATOR_MIN_FLOOR;
+
+      // Vertical Brass Shaft Rails
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(shaftX - 58, 12, 116, h - 24, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Floor Scale Ruler (-8 to +8) on the Left of the Shaft
+      for (let f = ELEVATOR_MIN_FLOOR; f <= ELEVATOR_MAX_FLOOR; f++) {
+        const fy = topY + ((ELEVATOR_MAX_FLOOR - f) / span) * (bottomY - topY);
+        const isZero = f === 0;
+        const isCurrent = f === anim.targetFloor;
+
+        // Tick mark
+        ctx.strokeStyle = isZero ? '#FBBF24' : isCurrent ? '#2DD4BF' : 'rgba(226, 232, 240, 0.35)';
+        ctx.lineWidth = isZero ? 2.5 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(shaftX - 58, fy);
+        ctx.lineTo(shaftX + 58, fy);
+        ctx.stroke();
+
+        // Floor number badge on left column
+        if (f % 2 === 0 || isCurrent) {
+          ctx.fillStyle = isCurrent
+            ? '#0F766E'
+            : isZero
+            ? '#B45309'
+            : 'rgba(15, 23, 42, 0.8)';
+          ctx.beginPath();
+          ctx.roundRect(shaftX - 114, fy - 10, 46, 20, 6);
+          ctx.fill();
+
+          ctx.fillStyle = isCurrent ? '#FFFFFF' : isZero ? '#FEF08A' : '#E2E8F0';
+          ctx.font = '700 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(formatFloor(f), shaftX - 91, fy);
+        }
+      }
+
+      // Zone labels on right side
+      const zones = [
+        { y: 58, label: 'MIRADOR (+)', color: '#BAE6FD' },
+        { y: 184, label: 'NIVEL 0', color: '#FDE68A' },
+        { y: 312, label: 'CAVERNAS (−)', color: '#5EEAD4' },
+      ];
+      zones.forEach((z) => {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(shaftX + 70, z.y - 12, 114, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = z.color;
+        ctx.font = '700 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(z.label, shaftX + 127, z.y);
+      });
+
+      // Smoothly interpolate elevator cabin
+      anim.renderFloor += (anim.targetFloor - anim.renderFloor) * 0.2;
+      const cabinY = topY + ((ELEVATOR_MAX_FLOOR - anim.renderFloor) / span) * (bottomY - topY);
+
+      // Suspension cable
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(shaftX, 12);
+      ctx.lineTo(shaftX, cabinY - 32);
+      ctx.stroke();
+
+      // Brass-and-Glass Elevator Cabin
+      ctx.fillStyle = 'rgba(20, 184, 166, 0.25)';
+      ctx.beginPath();
+      ctx.roundRect(shaftX - 42, cabinY - 34, 84, 62, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Cabin floor platform
+      ctx.fillStyle = '#B45309';
+      ctx.fillRect(shaftX - 42, cabinY + 20, 84, 8);
+
+      // Kibo Taller riding inside the cabin!
+      drawKiboTaller(ctx, shaftX, cabinY + 20, 0.56, t, anim.victory ? 'cheer' : anim.mood);
+      ctx.restore();
+
+      updateAndDrawParticles(ctx, particlesRef.current, 0.05);
+      updateAndDrawFloatingTexts(ctx, popupsRef.current);
+
+      rafId = window.requestAnimationFrame(draw);
+    };
+
+    rafId = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const earnedStars = calculateAdventureStars(mistakes);
+
+  return (
+    <GameStageFrame>
+      {({ isFocusMode, toggleFocusMode }) => (
+        <>
+          <GameHudHeader
+            backLabel="Mapa de la Ciudadela"
+            eyebrow="Capítulo 1 (11–13 años) · Simulador vertical 2D"
+            eyebrowColorClass="text-[#0F766E]"
+            title={chapter.title}
+            muted={muted}
+            onToggleMute={handleToggleMute}
+            onBackToMap={onBackToMap}
+            isFocusMode={isFocusMode}
+            onToggleFocusMode={toggleFocusMode}
+            statsSlot={
+              <>
+                <span className="text-slate-700">
+                  Misión {Math.min(missionIndex + 1, TOTAL_MISSIONS)}/{TOTAL_MISSIONS}
+                </span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-[#0F766E]">Planta {formatFloor(floor)}</span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="text-slate-700">Ajustes: {mistakes}</span>
+              </>
+            }
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            <div className="lg:col-span-6 relative bg-slate-950 border border-slate-300 rounded-2xl overflow-hidden flex items-center justify-center">
+              <canvas
+                ref={canvasRef}
+                width={460}
+                height={368}
+                onPointerDown={handleShaftPointerDown}
+                aria-label="Ascensor de los Enteros de planta +8 a -8 con Kibo Taller"
+                className="w-full max-w-[360px] sm:max-w-none max-h-[40svh] sm:max-h-none h-auto block select-none touch-none cursor-pointer"
+              />
+            </div>
+
+        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#0F766E]">
+                  {mission.tag} · Misión {mission.missionNumber} de {TOTAL_MISSIONS}
+                </div>
+                <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                  {mission.operationLabel}
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed">{mission.storyPrompt}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHint((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors shrink-0 whitespace-nowrap"
+              >
+                <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                {showHint ? 'Ocultar pista' : 'Pista de Kibo'}
+              </button>
+            </div>
+
+            {/* Digital Cabin Readout */}
+            <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] text-slate-400">Planta actual de la cabina</div>
+                <div className="text-xs font-medium text-teal-300">{getFloorZoneName(floor)}</div>
+              </div>
+              <div className="font-mono text-3xl font-extrabold text-amber-300 tabular-nums">
+                {formatFloor(floor)}
+              </div>
+            </div>
+
+            {/* Tactile Elevator Controls */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                onClick={() => moveCabin(1)}
+                aria-label="Subir 1 planta"
+                className="min-h-[46px] py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-mono text-sm font-bold border-b-[3px] border-teal-800 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
+              >
+                <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                Subir +1
+              </button>
+              <button
+                type="button"
+                onClick={() => moveCabin(-1)}
+                aria-label="Bajar 1 planta"
+                className="min-h-[46px] py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-mono text-sm font-bold border-b-[3px] border-teal-800 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
+              >
+                <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                Bajar −1
+              </button>
+              <button
+                type="button"
+                onClick={() => moveCabin(5)}
+                aria-label="Subir 5 plantas"
+                className="min-h-[46px] py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-sm font-bold border-b-[3px] border-slate-300 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
+              >
+                <ChevronsUp className="w-4 h-4" aria-hidden="true" />
+                +5 pisos
+              </button>
+              <button
+                type="button"
+                onClick={() => moveCabin(-5)}
+                aria-label="Bajar 5 plantas"
+                className="min-h-[46px] py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-sm font-bold border-b-[3px] border-slate-300 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
+              >
+                <ChevronsDown className="w-4 h-4" aria-hidden="true" />
+                −5 pisos
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleConfirm}
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold border-b-[3px] border-[#064E3B] active:border-b-0 active:translate-y-[2px] transition-all"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>
+                Confirmar planta {formatFloor(floor)}{' '}
+                <span className="hidden sm:inline">(Enter)</span>
+              </span>
+            </button>
+          </div>
+
+          <div
+            className={`rounded-xl px-4 py-3 text-sm font-medium ${
+              feedback.kind === 'ok'
+                ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+                : feedback.kind === 'retry'
+                ? 'bg-amber-50 text-amber-950 border border-amber-200'
+                : 'bg-slate-50 text-slate-700 border border-slate-200'
+            }`}
+          >
+            <strong className="font-bold">Kibo Taller:</strong>{' '}
+            {showHint && feedback.kind === 'idle' ? mission.hint : feedback.text}
+          </div>
+        </div>
+      </div>
+
+          <GameVictoryModal
+            open={status === 'VICTORY'}
+            eyebrow="¡6 rutas exactas!"
+            title="¡Piloto de Números Enteros!"
+            stars={earnedStars}
+            xpEarned={chapter.xpReward}
+            rewardTitle={chapter.rewardTitle}
+            accentHex="#0F766E"
+            borderClass="border-teal-400"
+            onRestart={handleRestart}
+            onBackToMap={onBackToMap}
+          />
+        </>
+      )}
+    </GameStageFrame>
+  );
+}

@@ -1,0 +1,379 @@
+import React from 'react';
+import {
+  ArrowRight,
+  Award,
+  CalendarCheck2,
+  CheckCircle2,
+  Flame,
+  Play,
+  Star,
+  Trophy,
+} from 'lucide-react';
+import type { AppSection, GameLaunchConfig, LearningCategory } from '../../types/music';
+import { GAME_CATALOG } from '../../data/curriculum';
+import {
+  ACHIEVEMENTS,
+  getDailyChallengeForDate,
+  getLevelInfo,
+  getTodayDateString,
+} from '../../store/progressLogic';
+import { useI18n } from '../../i18n';
+import { useProgress } from '../../store/progressContext';
+
+const HERO_IMG = '/src/assets/images/hero_musikalab_studio_1796325790196.jpg';
+const AREA_IMAGES = {
+  theory: '/src/assets/images/card_music_theory_1796325789371.jpg',
+  rhythm: '/src/assets/images/card_rhythm_lab_1796325791435.jpg',
+  ear: '/src/assets/images/card_ear_training_1796325791746.jpg',
+  instruments: '/src/assets/images/card_instruments_lab_1796325790952.jpg',
+};
+
+interface HomeViewProps {
+  onNavigate: (section: AppSection, gamesFilter?: LearningCategory) => void;
+  onLaunchGame: (config: GameLaunchConfig) => void;
+}
+
+export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) => {
+  const { t } = useI18n();
+  const { progress, toggleFavorite } = useProgress();
+
+  const levelInfo = getLevelInfo(progress.xp);
+  const todayStr = getTodayDateString();
+  const daily = getDailyChallengeForDate(todayStr);
+  const dailyDone = progress.completedDailyDates.includes(todayStr);
+
+  const favoriteGameItems = GAME_CATALOG.filter((g) =>
+    progress.favoriteGames.includes(g.id)
+  );
+  const recommendedGames = GAME_CATALOG.slice(0, 4);
+  const recentUnlocked = ACHIEVEMENTS.filter((a) =>
+    progress.unlockedAchievements.includes(a.id)
+  ).slice(0, 3);
+
+  const areas = [
+    {
+      id: 'theory',
+      title: t('home.areaTheoryTitle'),
+      desc: t('home.areaTheoryDesc'),
+      img: AREA_IMAGES.theory,
+      accent: 'text-sky-700 dark:text-sky-400',
+      onClick: () => onNavigate('games', 'theory'),
+    },
+    {
+      id: 'rhythm',
+      title: t('home.areaRhythmTitle'),
+      desc: t('home.areaRhythmDesc'),
+      img: AREA_IMAGES.rhythm,
+      accent: 'text-amber-700 dark:text-amber-400',
+      onClick: () => onNavigate('games', 'rhythm'),
+    },
+    {
+      id: 'ear',
+      title: t('home.areaEarTitle'),
+      desc: t('home.areaEarDesc'),
+      img: AREA_IMAGES.ear,
+      accent: 'text-emerald-700 dark:text-emerald-400',
+      onClick: () => onNavigate('games', 'ear'),
+    },
+    {
+      id: 'instruments',
+      title: t('home.areaInstrumentsTitle'),
+      desc: t('home.areaInstrumentsDesc'),
+      img: AREA_IMAGES.instruments,
+      accent: 'text-rose-700 dark:text-rose-400',
+      onClick: () => onNavigate('instruments'),
+    },
+  ];
+
+  return (
+    <div className="space-y-10">
+      {/* Hero Split */}
+      <section className="grid lg:grid-cols-[1.15fr_1fr] gap-6 items-stretch">
+        <div className="p-7 sm:p-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
+          <div className="space-y-4">
+            <p className="text-sm font-semibold text-sky-700 dark:text-sky-400">
+              {t('home.welcome', { name: progress.displayName })}
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
+              {t('home.heroTitle')}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+              {t('home.heroSubtitle')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('courses')}
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Play className="w-4 h-4" aria-hidden="true" />
+              <span>{t('home.continueLearning')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onLaunchGame(daily.config)}
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <CalendarCheck2 className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>{t('home.openDailyChallenge')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Hero Editorial Illustration */}
+        <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 min-h-[240px]">
+          <img
+            src={HERO_IMG}
+            alt={t('home.heroTitle')}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </section>
+
+      {/* Progress Strip + Daily Challenge Row */}
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {t('home.statsXp')}
+          </p>
+          <p
+            data-testid="home-xp"
+            className="text-2xl font-display font-bold text-slate-900 dark:text-slate-100 tabular-nums"
+          >
+            {progress.xp} XP
+          </p>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-sky-600 dark:bg-sky-500"
+              style={{ width: `${levelInfo.percent}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {t('home.statsLevel')}
+          </p>
+          <p className="text-2xl font-display font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            {levelInfo.level}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            {levelInfo.currentLevelXp} / {levelInfo.nextLevelXp} XP
+          </p>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {t('home.statsStreak')}
+          </p>
+          <div className="flex items-center gap-2">
+            <Flame className="w-5 h-5 text-amber-500" aria-hidden="true" />
+            <p className="text-2xl font-display font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              {progress.streakDays} {t('home.statsDays')}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onLaunchGame(daily.config)}
+          className="p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-left flex flex-col justify-between gap-2 hover:border-amber-400 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+              {dailyDone ? t('home.dailyCompleted') : t('home.dailyChallenge')}
+            </span>
+            {dailyDone && (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            )}
+          </div>
+          <p className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
+            {t(daily.titleKey)}
+          </p>
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+            {t('home.dailyReward', { xp: daily.bonusXp })}
+          </span>
+        </button>
+      </section>
+
+      {/* Learning Areas with Original Editorial Illustrations */}
+      <section className="space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+            {t('home.categoriesTitle')}
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('games')}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+          >
+            <span>{t('home.viewAllGames')}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {areas.map((area) => (
+            <button
+              key={area.id}
+              type="button"
+              onClick={area.onClick}
+              className="group rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-600 text-left flex flex-col transition-all cursor-pointer"
+            >
+              <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <img
+                  src={area.img}
+                  alt={area.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                />
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    {area.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {area.desc}
+                  </p>
+                </div>
+                <span className={`inline-flex items-center gap-1 text-xs font-semibold ${area.accent}`}>
+                  <span>{t('home.exploreArea')}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Recommended Games */}
+      <section className="space-y-5">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+          {t('home.recommendedGames')}
+        </h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {recommendedGames.map((item) => {
+            const isFav = progress.favoriteGames.includes(item.id);
+            return (
+              <div
+                key={item.id}
+                className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                      {t(`games.catalog.${item.id}.title`)}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(item.id)}
+                      aria-label={isFav ? t('games.favoriteRemove') : t('games.favoriteAdd')}
+                      className="p-1 rounded-md text-slate-400 hover:text-amber-500 cursor-pointer"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-500' : ''}`}
+                      />
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {t(`games.catalog.${item.id}.desc`)}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame(item.defaultConfig)}
+                  className="w-full py-2 px-4 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  {t('games.play')}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Favorites + Recent Achievements */}
+      <section className="grid lg:grid-cols-2 gap-6">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            {t('home.favoritesTitle')}
+          </h2>
+          {favoriteGameItems.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {t('home.noFavorites')}
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {favoriteGameItems.map((g) => (
+                <div key={g.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {t(`games.catalog.${g.id}.title`)}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      {progress.bestScores[g.id] !== undefined
+                        ? `${t('games.bestScore')}: ${progress.bestScores[g.id]}%`
+                        : t('games.notPlayed')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onLaunchGame(g.defaultConfig)}
+                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+                  >
+                    {t('games.play')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              {t('home.recentAchievements')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('progress')}
+              className="text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+            >
+              {t('home.viewProgress')}
+            </button>
+          </div>
+          {recentUnlocked.length === 0 ? (
+            <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+              <Trophy className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
+              <p>{t('home.noAchievements')}</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentUnlocked.map((ach) => (
+                <div
+                  key={ach.id}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800"
+                >
+                  <Award className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {t(ach.titleKey)}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {t(ach.descKey)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
