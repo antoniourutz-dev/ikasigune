@@ -140,19 +140,19 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
       en: 'Basque (Euskara)',
     },
     ageRange: {
-      es: 'A1 → B1',
-      eu: 'A1 → B1',
-      en: 'Levels A1–B1',
+      es: 'A1 → C1 (EGA)',
+      eu: 'A1 → C1 (EGA)',
+      en: 'Levels A1–C1',
     },
     summary: {
-      es: 'Ruta E01–E09 en Euskara Batua, constructor de frases SOV, taller de declinaciones en vivo, diccionario y lecturas con glosario.',
-      eu: 'E01–E09 ibilbidea Euskara Batuan, SOV esaldi-eraikitzailea, deklinabide-tailer interaktiboa, hiztegia eta irakurmenak.',
-      en: 'E01–E09 Basque pathway, SOV sentence builder, live declension workshop, 60-word dictionary, and interactive short readings.',
+      es: '4 mundos ilustrados con 12 juegos interactivos desde A1 hasta C1/EGA: puentes 2D, sopa de letras, Tximista 60s, bertsolaritza, berridazketak y 7 lecturas.',
+      eu: '4 mundu ilustratu eta 12 jolas A1etik C1/EGA mailaraino: 2D zubiak, hitz-zopa, Tximista 60s, bertsolaritza, berridazketak eta 7 irakurmen.',
+      en: '4 illustrated Basque worlds and 12 games from A1 to C1/EGA: 2D crossings, word search, Tximista 60s arcade, bertsolaritza, rewrites, and 7 readings.',
     },
     highlights: {
-      es: ['5 juegos interactivos', 'Taller de declinaciones', 'Lecturas con glosario'],
-      eu: ['5 jolas interaktibo', 'Deklinabide-tailerra', 'Irakurmen-txokoa'],
-      en: ['5 interactive games', 'Declension workshop', 'Stories with glossary'],
+      es: ['4 mundos · 12 juegos', 'Nivel hasta C1 / EGA', 'Taller y 7 lecturas'],
+      eu: ['4 mundu · 12 jolas', 'C1 / EGA mailaraino', 'Tailerra eta 7 irakurmen'],
+      en: ['4 worlds · 12 games', 'Up to C1 / EGA level', 'Lab & 7 readings'],
     },
     supportedLanguages: ['eu', 'es', 'en'],
     storageKeys: ['euskara_gunea_progress_v1'],
@@ -219,8 +219,26 @@ export function parseCampusRoute(hash: string): CampusRoute {
   return 'inicio';
 }
 
-export function routeToHref(route: CampusRoute): string {
-  return route === 'inicio' ? '#/' : `#/${route}`;
+export function parseCampusHashParams(hash: string): URLSearchParams {
+  const queryIndex = hash.indexOf('?');
+  if (queryIndex === -1) return new URLSearchParams();
+  return new URLSearchParams(hash.slice(queryIndex + 1));
+}
+
+export function routeToHref(
+  route: CampusRoute,
+  params?: Record<string, string | undefined>
+): string {
+  const base = route === 'inicio' ? '#/' : `#/${route}`;
+  if (!params) return base;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') {
+      search.set(key, value);
+    }
+  }
+  const qs = search.toString();
+  return qs ? `${base}?${qs}` : base;
 }
 
 export function readLastVisitedSubject(): ActiveSubjectId | null {

@@ -5,6 +5,11 @@ import type {
   SentencePuzzle,
   VerbDrill,
 } from '../types';
+import {
+  ADVANCED_VERB_DRILLS,
+  B2_C1_READINGS,
+  B2_C1_SENTENCE_PUZZLES,
+} from './c1AndWorldsContent';
 
 export const SENTENCE_PUZZLES: SentencePuzzle[] = [
   // HASIBERRIAK (A1)
@@ -192,6 +197,7 @@ export const SENTENCE_PUZZLES: SentencePuzzle[] = [
     hintEs: 'Origen (Leihotik) + sujeto compuesto + «ikusten dira».',
     hintEn: 'Origin (Leihotik) + compound subject + "ikusten dira".',
   },
+  ...B2_C1_SENTENCE_PUZZLES,
 ];
 
 export const DECLENSION_CHALLENGES: DeclensionChallenge[] = [
@@ -635,6 +641,7 @@ export const VERB_DRILLS: VerbDrill[] = [
     tipEs: '2.ª persona plural de IZAN: Zuek zarete.',
     tipEn: '2nd person plural of IZAN: Zuek zarete.',
   },
+  ...ADVANCED_VERB_DRILLS,
 ];
 
 export const VERB_REFERENCE_TABLE = [
@@ -867,6 +874,7 @@ export const READING_PASSAGES: ReadingPassage[] = [
       },
     ],
   },
+  ...B2_C1_READINGS,
 ];
 
 export const BASQUE_PROVERBS: BasqueProverb[] = [

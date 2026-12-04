@@ -1,17 +1,29 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  AlertCircle,
   ArrowRight,
   Award,
+  BarChart3,
   Check,
   CheckCircle2,
   Clock,
+  Download,
   Flame,
   HardDrive,
   Lock,
   Pencil,
+  PieChart,
+  Printer,
   Target,
   Trophy,
+  Upload,
 } from 'lucide-react';
+import {
+  applyCampusBackupToStorage,
+  downloadCampusBackupFile,
+  exportCampusBackupFromStorage,
+  parseCampusBackupJson,
+} from '../backupManager';
 import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
@@ -27,6 +39,7 @@ import {
   CampusSectionHeader,
   LanguageSwitcher,
 } from '../ui/Primitives';
+import { getTodayDateKey } from '../../modules/abaco/math/dailyChallenge';
 
 interface StudentPanelViewProps {
   language: CampusLanguage;
@@ -34,6 +47,7 @@ interface StudentPanelViewProps {
   copy: CampusCopy;
   summary: AggregatedStudentSummary;
   onSaveDisplayName: (name: string) => void;
+  onBackupRestored: () => void;
 }
 
 type AchievementFilter = 'all' | ActiveSubjectId | 'unlocked';
@@ -57,11 +71,17 @@ export function StudentPanelView({
   copy,
   summary,
   onSaveDisplayName,
+  onBackupRestored,
 }: StudentPanelViewProps) {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(summary.displayName);
   const [nameSavedFeedback, setNameSavedFeedback] = useState(false);
   const [achievementFilter, setAchievementFilter] = useState<AchievementFilter>('all');
+  const [backupFeedback, setBackupFeedback] = useState<{
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmitName = (e: FormEvent) => {
     e.preventDefault();
@@ -72,6 +92,52 @@ export function StudentPanelView({
     setNameSavedFeedback(true);
     window.setTimeout(() => setNameSavedFeedback(false), 2200);
   };
+
+  const handleExportBackup = () => {
+    const payload = exportCampusBackupFromStorage();
+    downloadCampusBackupFile(payload, getTodayDateKey());
+    setBackupFeedback({
+      kind: 'success',
+      message: copy.panel.backupExportedMsg,
+    });
+  };
+
+  const handleImportFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseCampusBackupJson(text);
+      if (!parsed.ok) {
+        const message =
+          parsed.errorCode === 'invalid_json'
+            ? copy.panel.backupErrorInvalidJson
+            : parsed.errorCode === 'empty_backup'
+            ? copy.panel.backupErrorEmpty
+            : copy.panel.backupErrorInvalidFormat;
+        setBackupFeedback({ kind: 'error', message });
+        return;
+      }
+      applyCampusBackupToStorage(parsed.backup);
+      onBackupRestored();
+      setBackupFeedback({
+        kind: 'success',
+        message: copy.panel.backupImportedMsg,
+      });
+    } catch {
+      setBackupFeedback({
+        kind: 'error',
+        message: copy.panel.backupErrorInvalidJson,
+      });
+    }
+  };
+
+  const maxWeeklySessions = Math.max(
+    1,
+    ...summary.weeklyActivity.map((d) => d.sessionsCount)
+  );
+  const hasAnyWeeklyActivity = summary.weeklyActivity.some((d) => d.sessionsCount > 0);
 
   const filteredAchievements = summary.achievements.filter((ach) => {
     if (achievementFilter === 'all') return true;
@@ -173,12 +239,45 @@ export function StudentPanelView({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-start">
-            <LanguageSwitcher
-              language={language}
-              onChange={onChangeLanguage}
-              ariaLabel={copy.footer.languageLabel}
-            />
+          <div className="flex flex-wrap items-center gap-3 self-start">
+            {summary.activeCompanions.length > 0 && (
+              <div
+                aria-label={copy.panel.companionsTitle}
+                className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-950/60"
+              >
+                <div className="flex -space-x-2">
+                  {summary.activeCompanions.map((comp) => (
+                    <img
+                      key={`${comp.subjectId}-${comp.name}`}
+                      src={comp.imageSrc}
+                      alt={`${comp.name} (${comp.subjectLabel})`}
+                      title={`${comp.name} · ${comp.subjectLabel}`}
+                      className="h-8 w-8 rounded-full border-2 border-white object-cover dark:border-slate-900"
+                    />
+                  ))}
+                </div>
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  {summary.activeCompanions.map((c) => c.name).join(' · ')}
+                </span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="no-print inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{copy.panel.backupPrintCta}</span>
+            </button>
+
+            <div className="no-print">
+              <LanguageSwitcher
+                language={language}
+                onChange={onChangeLanguage}
+                ariaLabel={copy.footer.languageLabel}
+              />
+            </div>
           </div>
         </div>
 
@@ -246,6 +345,180 @@ export function StudentPanelView({
         </div>
       </section>
 
+      {/* 1b. Visual Learning Insights: 7-Day Activity Chart + Subject XP Balance */}
+      <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]" aria-label={copy.panel.weeklyTitle}>
+        {/* 7-Day Activity Bar Chart */}
+        <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-5 p-6`}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-950 dark:text-white">
+                <BarChart3 className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{copy.panel.weeklyTitle}</span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {copy.panel.weeklySub}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="list"
+            aria-label={copy.panel.weeklyTitle}
+            className="grid grid-cols-7 items-end gap-2 pt-2 sm:gap-3"
+          >
+            {summary.weeklyActivity.map((day) => {
+              const barPct =
+                day.sessionsCount > 0
+                  ? Math.max(18, Math.round((day.sessionsCount / maxWeeklySessions) * 100))
+                  : 8;
+              return (
+                <div
+                  key={day.dateKey}
+                  role="listitem"
+                  aria-label={`${day.shortLabel}: ${day.sessionsCount} ${copy.panel.weeklySessionsUnit}`}
+                  className="flex flex-col items-center gap-2"
+                >
+                  <span className="font-mono text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
+                    {day.sessionsCount > 0 ? day.sessionsCount : '·'}
+                  </span>
+                  <div className="flex h-24 w-full items-end justify-center rounded-xl bg-slate-100/80 p-1.5 dark:bg-slate-800/60">
+                    <div
+                      style={{ height: `${barPct}%` }}
+                      className={`w-full rounded-lg transition-all duration-300 ${
+                        day.sessionsCount > 0
+                          ? day.isToday
+                            ? 'bg-indigo-600 dark:bg-indigo-400'
+                            : 'bg-indigo-400/90 dark:bg-indigo-500/80'
+                          : 'bg-slate-200 dark:bg-slate-700/70'
+                      }`}
+                    />
+                  </div>
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      day.isToday
+                        ? 'text-indigo-700 dark:text-indigo-300'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {day.isToday ? copy.panel.weeklyToday : day.shortLabel}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {!hasAnyWeeklyActivity && (
+            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-950/60 dark:text-slate-400">
+              {copy.panel.weeklyEmpty}
+            </p>
+          )}
+        </div>
+
+        {/* 3-Subject XP Balance Visual */}
+        <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-5 p-6`}>
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-950 dark:text-white">
+                <PieChart className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{copy.panel.balanceTitle}</span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {copy.panel.balanceSub}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Segmented proportional bar */}
+              <div
+                role="img"
+                aria-label={copy.panel.balanceTitle}
+                className="flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                {summary.totalXp > 0 ? (
+                  summary.subjectXpShares.map((share) => {
+                    const theme = SUBJECT_CHROMATIC_THEMES[share.themeKey];
+                    if (share.xp <= 0) return null;
+                    return (
+                      <div
+                        key={share.subjectId}
+                        style={{ width: `${Math.max(4, share.percent)}%` }}
+                        className={`h-full transition-all duration-300 ${theme.progressBarClass}`}
+                        title={`${share.subjectLabel}: ${share.xp} XP (${share.percent}%)`}
+                      />
+                    );
+                  })
+                ) : (
+                  <div className="h-full w-full bg-slate-200/80 dark:bg-slate-700/60" />
+                )}
+              </div>
+
+              {/* Subject share legend */}
+              <ul className="space-y-2.5">
+                {summary.subjectXpShares.map((share) => {
+                  const theme = SUBJECT_CHROMATIC_THEMES[share.themeKey];
+                  return (
+                    <li
+                      key={share.subjectId}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className={`h-3 w-3 shrink-0 rounded-sm ${theme.progressBarClass}`}
+                        />
+                        <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                          {share.subjectLabel}
+                        </span>
+                        <span className="hidden text-xs text-slate-400 sm:inline">
+                          {share.appName}
+                        </span>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-slate-600 tabular-nums dark:text-slate-300">
+                        {share.xp} XP · {share.percent}%
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+
+          {summary.totalXp === 0 ? (
+            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-950/60 dark:text-slate-400">
+              {copy.panel.balanceEmpty}
+            </p>
+          ) : (
+            (() => {
+              const recMission =
+                summary.dailyMissions.find((m) => m.subjectId === summary.recommendedSubjectId) ??
+                summary.dailyMissions[0];
+              if (!recMission) return null;
+              const recTheme = SUBJECT_CHROMATIC_THEMES[recMission.themeKey];
+              return (
+                <a
+                  href={recMission.dailyHref}
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-2.5 text-xs transition-colors hover:border-slate-300 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
+                >
+                  <div className="min-w-0">
+                    <span className={`font-semibold ${recTheme.accentTextClass}`}>
+                      {recMission.subjectLabel}
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400"> · </span>
+                    <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                      {recMission.title}
+                    </span>
+                  </div>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })()
+          )}
+        </div>
+      </section>
+
       {/* 2. Daily Missions across Active Subjects */}
       <section className="space-y-5" aria-labelledby="panel-missions-heading">
         <CampusSectionHeader
@@ -310,7 +583,7 @@ export function StudentPanelView({
                     </span>
 
                     <a
-                      href={routeToHref(mission.subjectId)}
+                      href={mission.dailyHref}
                       className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
                     >
                       <span>{copy.panel.missionGoCta}</span>
@@ -570,9 +843,9 @@ export function StudentPanelView({
           )}
         </div>
 
-        <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-4 p-6`}>
+        <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-5 p-6`}>
           <div className="space-y-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
               <HardDrive className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
@@ -583,7 +856,56 @@ export function StudentPanelView({
             </p>
           </div>
 
-          <div className="border-t border-slate-200/80 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <div className="no-print space-y-3">
+            <div className="flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={handleExportBackup}
+                className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} min-h-[40px] flex-1 px-3.5 py-2 text-xs`}
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>{copy.panel.backupExportCta}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary} min-h-[40px] flex-1 px-3.5 py-2 text-xs`}
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>{copy.panel.backupImportCta}</span>
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFileChange}
+                aria-label={copy.panel.backupImportCta}
+                className="sr-only"
+              />
+            </div>
+
+            {backupFeedback && (
+              <div
+                role="status"
+                className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                  backupFeedback.kind === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300'
+                }`}
+              >
+                {backupFeedback.kind === 'success' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{backupFeedback.message}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-slate-200/80 pt-3.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
             Ábaco Vivo · MusikaLab · Euskara Gunea
           </div>
         </div>

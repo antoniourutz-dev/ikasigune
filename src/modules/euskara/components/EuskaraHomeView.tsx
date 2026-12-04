@@ -1,17 +1,20 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Compass,
   Flame,
-  Gamepad2,
-  Languages,
+  Map as MapIcon,
   Sliders,
   Sparkles,
+  Star,
   Volume2,
+  Zap,
 } from 'lucide-react';
 import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
+import { getEuskaraCompanionById } from '../data/companions';
 import { BASQUE_PROVERBS, READING_PASSAGES } from '../data/grammarAndReadings';
 import {
   CURRICULUM_UNITS,
@@ -20,43 +23,79 @@ import {
   VOCABULARY_BANK,
 } from '../data/vocabulary';
 import { generateEuskaraDailyChallenge } from '../logic/euskaraEngine';
-import { getEuskaraLevelInfo } from '../logic/progressStore';
+import {
+  TOTAL_EUSKARA_CHAPTER_STARS,
+  getEuskaraLevelInfo,
+  getTotalEuskaraChapterStars,
+} from '../logic/progressStore';
 import { speakBasqueText } from '../logic/soundFx';
 import type {
-  EuskaraGameMode,
+  EuskaraAccessoryId,
+  EuskaraChapterId,
+  EuskaraCompanionId,
   EuskaraLevelId,
   EuskaraProgress,
   EuskaraViewId,
+  EuskaraWorldId,
   SupportLanguage,
 } from '../types';
+import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import { EuskaraCompanionPanel } from './EuskaraCompanionPanel';
+import { EuskaraOnboardingCard } from './EuskaraOnboardingCard';
 
 interface EuskaraHomeViewProps {
   progress: EuskaraProgress;
   onNavigate: (view: EuskaraViewId) => void;
-  onLaunchGame: (mode: EuskaraGameMode) => void;
+  onOpenWorld: (worldId: EuskaraWorldId) => void;
+  onLaunchChapter: (chapter: EuskaraChapterId | 'eguneko-erronka') => void;
   onSelectLevel: (level: EuskaraLevelId) => void;
   onSelectSupportLang: (lang: SupportLanguage) => void;
+  onSelectCompanion: (id: EuskaraCompanionId) => void;
+  onEquipAccessory: (id: EuskaraAccessoryId) => void;
+  onCompanionHighFive: () => void;
+  onSolveExpressChallenge: () => void;
+  onCompleteOnboarding: (setup: {
+    studentName: string;
+    selectedCompanion: EuskaraCompanionId;
+    selectedLevel: EuskaraLevelId;
+    supportLanguage: SupportLanguage;
+  }) => void;
+  onDismissOnboarding: () => void;
 }
 
-const LEVELS: EuskaraLevelId[] = ['hasiberriak', 'esploratzaileak', 'bidelariak'];
+const LEVELS: EuskaraLevelId[] = [
+  'hasiberriak',
+  'esploratzaileak',
+  'bidelariak',
+  'adituak',
+  'maisuak',
+];
 
 export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
   progress,
   onNavigate,
-  onLaunchGame,
+  onOpenWorld,
+  onLaunchChapter,
   onSelectLevel,
   onSelectSupportLang,
+  onSelectCompanion,
+  onEquipAccessory,
+  onCompanionHighFive,
+  onSolveExpressChallenge,
+  onCompleteOnboarding,
+  onDismissOnboarding,
 }) => {
+  const [heroBurst, setHeroBurst] = useState(false);
   const todayKey = getTodayDateKey();
   const dailyChallenge = useMemo(() => generateEuskaraDailyChallenge(todayKey), [todayKey]);
   const dailyCompleted = progress.completedDailyDates.includes(todayKey);
   const levelInfo = getEuskaraLevelInfo(progress.xp);
+  const totalStars = getTotalEuskaraChapterStars(progress);
   const lang = progress.supportLanguage;
+  const activeCompanion = getEuskaraCompanionById(progress.selectedCompanion);
 
   const proverb = useMemo(() => {
-    const dayIndex = todayKey
-      .split('')
-      .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const dayIndex = todayKey.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
     return BASQUE_PROVERBS[dayIndex % BASQUE_PROVERBS.length];
   }, [todayKey]);
 
@@ -67,52 +106,52 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
 
   const studioCards = [
     {
-      id: 'hitz-ehiza',
-      eyebrow: t('Hiztegia · 60 hitz', 'Vocabulario · 60 palabras', 'Vocabulary · 60 words'),
-      title: 'Hitz-Ehiza',
+      id: 'tximista',
+      eyebrow: t('60 segundoko Arcade-a', 'Arcade contrarreloj 60s', '60s Lightning Arcade'),
+      title: 'Atzizki-Erlojua · Tximista',
       desc: t(
-        'Eguneroko hitzak, natura, merkatua eta kultura entzumenarekin praktikatzeko.',
-        'Practica vocabulario cotidiano, naturaleza, mercado y cultura con pronunciación.',
-        'Practice everyday vocabulary, nature, food, and culture with spoken audio.'
+        'Deklinabideak, aditzak eta C1 esapideak erlojuaren aurka ×4 biderkatzailearekin.',
+        'Sufijos, verbos y modismos C1 contrarreloj con multiplicador ×1→×4 y récord personal.',
+        'Declensions, verbs, and C1 idioms against the clock with ×1→×4 streaks.'
       ),
-      meta: `${progress.masteredVocabIds.length} / ${VOCABULARY_BANK.length}`,
-      icon: Gamepad2,
-      action: () => onLaunchGame('hitz-ehiza'),
+      meta: `${t('Errekorra', 'Récord', 'Best')}: ${progress.tximistaBestScore} pts`,
+      icon: Zap,
+      action: () => onLaunchChapter('erloju-tximista'),
     },
     {
-      id: 'esaldi-eraikitzailea',
-      eyebrow: t('Sintaxia · SOV ordena', 'Sintaxis · Orden SOV', 'Syntax · SOV order'),
-      title: 'Esaldi-Eraikitzailea',
+      id: 'c1-forge',
+      eyebrow: t('C1 · EGA Entrenamendua', 'Nivel C1 · EGA Oficial', 'C1 · EGA Mastery'),
+      title: 'EGA Berridazketa Forja',
       desc: t(
-        'Ordenatu hitzak euskarazko esaldi naturalak sortzeko, aditza amaieran jarriz.',
-        'Ordena piezas para construir frases naturales en euskera colocando el verbo al final.',
-        'Arrange word tiles into authentic Basque sentences with the verb at the end.'
+        'Berridazketak (bait-, arren, ezean, -z gero), esapide aberatsak eta subjuntiboa.',
+        'Transformaciones estilo EGA, torre de 8 modismos cultos y cumbre verbal C1.',
+        'Official-style C1 sentence rewrites, 8-floor idiom tower, and advanced verb summit.'
       ),
-      meta: `${progress.sentencesBuilt} ${t('esaldi', 'frases', 'built')}`,
-      icon: Languages,
-      action: () => onLaunchGame('esaldi-eraikitzailea'),
+      meta: `${progress.c1ChallengesSolved} ${t('C1 ebatzita', 'retos C1', 'C1 solved')}`,
+      icon: Sparkles,
+      action: () => onLaunchChapter('ega-berridazketa'),
     },
     {
       id: 'tailerra',
-      eyebrow: t('Gramatika bizia', 'Gramática interactiva', 'Interactive grammar'),
+      eyebrow: t('Gramatika eta 100 hitz', 'Taller A1–C1 · 100 palabras', 'Grammar & 100 words'),
       title: 'Deklinabide-Tailerra',
       desc: t(
-        'Konbinatu oinak eta atzizkiak (-a, -k, -an, -ra, -tik, -rekin) eta arakatu aditz-taula.',
-        'Combina raíces y sufijos (-a, -k, -an, -ra, -tik, -rekin) y explora los verbos clave.',
-        'Combine stems and suffixes (-a, -k, -an, -ra, -tik, -rekin) and explore core verbs.'
+        'Atzizki-makina, NOR-NORI-NORK, Baldintza/Ahalera/Subjuntiboa taulak eta 100 hitzeko hiztegia.',
+        'Máquina de sufijos, tablas NOR-NORI-NORK + C1 (hipotético/subjuntivo) y diccionario de 100 palabras.',
+        'Live suffix builder, NOR-NORI-NORK & C1 verb matrices, and 100-word spoken dictionary.'
       ),
-      meta: t('6 kasu · 6 aditz-lerro', '6 casos · Tabla verbal', '6 cases · Verb matrix'),
+      meta: `${VOCABULARY_BANK.length} ${t('hitz · B2–C1 taulak', 'palabras · Tablas C1', 'words · C1 tables')}`,
       icon: Sliders,
       action: () => onNavigate('tailerra'),
     },
     {
       id: 'irakurmena',
-      eyebrow: t('Irakurketa eta ulermena', 'Lectura comprensiva', 'Reading comprehension'),
+      eyebrow: t('7 irakurmen · A1 → C1', '7 lecturas · A1 → C1', '7 readings · A1 → C1'),
       title: 'Irakurmen-Txokoa',
       desc: t(
-        'Ipuin laburrak glosario elkarreragilearekin: sakatu edozein hitz esanahia ikusteko.',
-        'Relatos breves con glosario interactivo: pulsa cualquier palabra destacada al leer.',
-        'Short stories with inline interactive glossary cards and comprehension checks.'
+        'Ipuinak, bertsolaritza-kronika eta C1 mailako saiakera zientifikoak glosario biziarekin.',
+        'Relatos cotidianos, crónica cultural B2 y ensayos C1 sobre IA y Urdaibai con glosario interactivo.',
+        'Everyday tales, B2 cultural chronicle, and C1 essays on AI & Urdaibai with tap glossary.'
       ),
       meta: `${progress.completedReadingIds.length} / ${READING_PASSAGES.length}`,
       icon: BookOpen,
@@ -122,6 +161,15 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+      {/* First-Time Inline Guided Onboarding */}
+      {!progress.onboardingCompleted && (
+        <EuskaraOnboardingCard
+          progress={progress}
+          onComplete={onCompleteOnboarding}
+          onDismiss={onDismissOnboarding}
+        />
+      )}
+
       {/* Editorial Hero */}
       <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-xs">
         <div className="grid items-stretch lg:grid-cols-12">
@@ -129,7 +177,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-                  Euskara Batua · {activeLevelMeta.code} · {activeLevelMeta.labelEu}
+                  Euskara Batua · A1 → C1 (EGA)
                 </p>
 
                 {/* Support Language Switcher */}
@@ -164,49 +212,49 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
               <div className="space-y-2">
                 <h1 className="font-display text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
                   {t(
-                    'Ongi etorri Euskara Gunera',
-                    'Euskara Gunea: aprende euskera jugando y creando',
-                    'Euskara Gunea: learn Basque by building and reading'
+                    'Euskara Gunea: 4 mundu, 12 abentura eta C1 gailurra',
+                    'Euskara Gunea: 4 mundos, 12 juegos y ruta completa hasta C1',
+                    'Euskara Gunea: 4 worlds, 12 games, and full A1–C1 mastery'
                   )}
                 </h1>
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
                   {t(
-                    'Ikasi hiztegia, eraiki esaldiak, ulertu deklinabidea modu bisualean eta gozatu irakurmen laburrekin zure erritmoan.',
-                    'Domina vocabulario vivo, construye frases en orden SOV, experimenta con declinaciones en vivo y practica con lecturas breves.',
-                    'Build practical vocabulary, craft SOV sentences, explore Basque declensions interactively, and read short cultural stories.'
+                    `Esploratu kostaldea, harana, bertso-plaza eta Gailur Akademikoa ${activeCompanion.name}(r)ekin: 2D jolasak, hitz-zopak, bertsoak eta EGA berridazketak.`,
+                    `Explora junto a ${activeCompanion.name} la costa, el bosque, la plaza de bertsolaris y la Cumbre C1: aventuras 2D, sopa de letras, memoria, arcade 60s y Berridazketak EGA.`,
+                    `Explore coast, forest, bertso plaza, and the C1 Academic Summit with ${activeCompanion.name}: 2D games, word searches, memory match, 60s sprint, and EGA rewrites.`
                   )}
                 </p>
               </div>
 
-              {/* Level Selector */}
+              {/* 5-Level CEFR Selector (A1 -> C1) */}
               <div className="space-y-2 pt-1">
                 <p className="text-xs font-semibold text-zinc-500">
-                  {t('Zure ibilbide-maila', 'Tu itinerario activo', 'Active learning track')}
+                  {t('Aukeratu zure CEFR maila (A1 – C1)', 'Tu nivel activo (A1 – C1 / EGA)', 'Active CEFR track (A1 – C1)')}
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="flex flex-wrap gap-2">
                   {LEVELS.map((lvl) => {
                     const meta = LEVEL_METADATA[lvl];
                     const selected = progress.selectedLevel === lvl;
+                    const shortLabel = meta.labelEu.replace(/\s*·\s*C1$/, '');
                     return (
                       <button
                         key={lvl}
                         type="button"
                         onClick={() => onSelectLevel(lvl)}
-                        className={`rounded-xl border px-3 py-2.5 text-left transition-all ${
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
                           selected
-                            ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 shadow-xs'
+                            ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold">{meta.labelEu}</span>
-                          <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                            {meta.code}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-                          {lang === 'en' ? meta.labelEn : meta.labelEs}
-                        </p>
+                        <span
+                          className={`font-mono text-xs font-black ${
+                            selected ? 'text-emerald-100' : 'text-emerald-700'
+                          }`}
+                        >
+                          {meta.code}
+                        </span>
+                        <span className="text-xs font-bold whitespace-nowrap">{shortLabel}</span>
                       </button>
                     );
                   })}
@@ -222,29 +270,31 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onLaunchGame('eguneko-erronka')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                  onClick={() => onNavigate('munduak')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 whitespace-nowrap"
                 >
-                  <Sparkles className="h-4 w-4" />
+                  <MapIcon className="h-4 w-4" />
                   <span>
-                    {dailyCompleted
-                      ? t('Errepikatu eguneko erronka', 'Repetir reto diario', 'Replay daily challenge')
-                      : t('Hasi eguneko erronka', 'Empezar reto diario', 'Start daily challenge')}
+                    {t('Ireki 4 munduak', 'Explorar 4 mundos', 'Explore 4 worlds')}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('ibilbidea')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:border-emerald-300 hover:text-emerald-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap"
                 >
                   <Compass className="h-4 w-4 text-emerald-600" />
                   <span>
-                    {t('Ikusi ibilbidea', 'Ver ruta (9 unidades)', 'Explore 9 units')}
+                    {t('Ibilbidea (15 ikasgai)', 'Ruta A1–C1 (15 uds.)', 'A1–C1 Path (15)')}
                   </span>
                 </button>
               </div>
 
               <div className="flex items-center gap-4 text-xs font-semibold text-zinc-600 tabular-nums">
+                <span className="inline-flex items-center gap-1 text-amber-700">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                  {totalStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
+                </span>
                 <span className="inline-flex items-center gap-1 text-emerald-700">
                   <Flame className="h-4 w-4" />
                   {progress.dailyStreak}{' '}
@@ -254,16 +304,12 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                     progress.dailyStreak === 1 ? 'day' : 'days'
                   )}
                 </span>
-                <span>
-                  {progress.completedUnitIds.length}/{CURRICULUM_UNITS.length}{' '}
-                  {t('ikasgai', 'unidades', 'units')}
-                </span>
               </div>
             </div>
           </div>
 
-          {/* Right Hero Illustration */}
-          <div className="relative min-h-[220px] bg-emerald-950 lg:col-span-5">
+          {/* Right Hero Illustration + Active Watercolor Companion Badge */}
+          <div className="relative min-h-[250px] bg-emerald-950 lg:col-span-5">
             <img
               src={EUSKARA_ASSETS.hero}
               alt="Euskara Gunea — Txoko eta paisaia euskalduna"
@@ -273,24 +319,133 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 e.currentTarget.style.display = 'none';
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-zinc-950/15 to-transparent" />
-            <div className="absolute right-4 bottom-4 left-4 rounded-xl bg-white/95 p-3.5 backdrop-blur-sm">
-              <div className="flex items-center justify-between text-xs font-semibold text-zinc-800">
-                <span>
-                  {t(levelInfo.titleEu, levelInfo.titleEs, levelInfo.titleEn)}
-                </span>
-                <span className="font-mono text-emerald-700 tabular-nums">
-                  Lv. {levelInfo.level} · {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP
-                </span>
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/20 to-transparent" />
+            <button
+              type="button"
+              onClick={() => {
+                setHeroBurst(true);
+                speakBasqueText(activeCompanion.cheerEu, progress.soundEnabled);
+                window.setTimeout(() => setHeroBurst(false), 1200);
+              }}
+              className="absolute right-4 bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white/95 p-3.5 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
+            >
+              <EuskaraCompanionAvatar
+                companionId={activeCompanion.id}
+                mood={heroBurst ? 'celebrate' : 'happy'}
+                accessory={progress.equippedAccessory}
+                size="sm"
+                animated={heroBurst}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-zinc-800">
+                  <span className="truncate">
+                    {progress.studentName} &amp; {activeCompanion.name} ·{' '}
+                    {t(levelInfo.titleEu, levelInfo.titleEs, levelInfo.titleEn)}
+                  </span>
+                  <span className="shrink-0 font-mono text-emerald-700 tabular-nums">
+                    Lv. {levelInfo.level}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200">
+                  <div
+                    className="h-full rounded-full bg-emerald-600 transition-all"
+                    style={{ width: `${levelInfo.progressPercent}%` }}
+                  />
+                </div>
+                <p className="mt-1 text-[11px] font-medium text-zinc-500 tabular-nums">
+                  {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP ·{' '}
+                  {progress.completedUnitIds.length}/{CURRICULUM_UNITS.length}{' '}
+                  {t('ikasgai', 'unidades', 'units')}
+                </p>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-200">
-                <div
-                  className="h-full rounded-full bg-emerald-600 transition-all"
-                  style={{ width: `${levelInfo.progressPercent}%` }}
-                />
-              </div>
-            </div>
+            </button>
           </div>
+        </div>
+      </section>
+
+      {/* INTERACTIVE COMPANION STUDIO (Lur, Axeri, Mendi + Wardrobe + Express Challenge) */}
+      <EuskaraCompanionPanel
+        progress={progress}
+        onSelectCompanion={onSelectCompanion}
+        onEquipAccessory={onEquipAccessory}
+        onCompanionHighFive={onCompanionHighFive}
+        onSolveExpressChallenge={onSolveExpressChallenge}
+      />
+
+      {/* 4 ILLUSTRATED ADVENTURE WORLDS STRIP */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+              {t('4 Mundu Ilustratu · 36 Izar', '4 Mundos Ilustrados · 36 Estrellas', '4 Illustrated Worlds · 36 Stars')}
+            </p>
+            <h2 className="font-display text-xl font-bold text-zinc-900">
+              {t(
+                'Aukeratu zure abentura-mapa',
+                'Elige un mundo y comienza tu aventura',
+                'Pick a Basque world and start exploring'
+              )}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('munduak')}
+            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap"
+          >
+            {t('Ireki mapa interaktiboa →', 'Abrir mapa interactivo →', 'Open interactive map →')}
+          </button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {EUSKARA_WORLDS.map((world) => {
+            const earned = world.chapters.reduce(
+              (sum, ch) => sum + (progress.chapterStars[ch.id] ?? 0),
+              0
+            );
+            return (
+              <button
+                key={world.id}
+                type="button"
+                onClick={() => onOpenWorld(world.id)}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-xs transition-all hover:border-emerald-400 hover:shadow-md"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-950">
+                  <img
+                    src={world.mapImage}
+                    alt={lang === 'eu' ? world.nameEu : world.nameEs}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/55" />
+                  <span className="absolute left-3 top-2.5 text-[11px] font-extrabold tracking-wider text-white drop-shadow-sm uppercase">
+                    {world.cefrRange}
+                  </span>
+                  <span className="absolute right-3 bottom-2.5 inline-flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums drop-shadow-xs">
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    {earned}/9
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h3 className="font-display text-base font-bold text-zinc-900 group-hover:text-emerald-800">
+                      {lang === 'eu' ? world.nameEu : lang === 'en' ? world.nameEn : world.nameEs}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-600 line-clamp-2">
+                      {lang === 'eu'
+                        ? world.taglineEu
+                        : lang === 'en'
+                          ? world.taglineEn
+                          : world.taglineEs}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs font-bold text-emerald-700">
+                    <span>{t('3 misio', '3 juegos', '3 games')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -321,8 +476,8 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => onLaunchGame('eguneko-erronka')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+            onClick={() => onLaunchChapter('eguneko-erronka')}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
           >
             <span>
               {dailyCompleted
@@ -334,28 +489,19 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
         </div>
       </section>
 
-      {/* 4 Core Studio Areas */}
+      {/* 4 Featured Studios & C1 / Arcade Launchers */}
       <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-              {t('Ikaskuntza-guneak', 'Áreas interactivas', 'Learning studios')}
-            </p>
-            <h2 className="font-display text-xl font-bold text-zinc-900">
-              {t(
-                'Aukeratu nola praktikatu gaur',
-                'Elige cómo practicar euskera hoy',
-                'Choose how to practice today'
-              )}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('jolasak')}
-            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap"
-          >
-            {t('Jolas guztiak →', 'Todos los juegos →', 'All games →')}
-          </button>
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+            {t('Modu bereziak eta laborategiak', 'Arcade, nivel C1 y laboratorios', 'Arcade, C1 mastery & labs')}
+          </p>
+          <h2 className="font-display text-xl font-bold text-zinc-900">
+            {t(
+              'Sakontzeko eta abiadura lantzeko guneak',
+              'Entrena reflejos, domina el C1 y consulta tus herramientas',
+              'Train speed, master C1, and explore interactive reference tools'
+            )}
+          </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -387,7 +533,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
 
                 <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-semibold">
                   <span className="text-zinc-500 tabular-nums">{card.meta}</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-700 group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 transition-transform group-hover:translate-x-0.5">
                     {t('Sartu', 'Entrar', 'Open')}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>

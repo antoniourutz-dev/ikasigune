@@ -1,9 +1,17 @@
 import type { CurriculumUnit, EuskaraLevelId, VocabCategoryId, VocabEntry } from '../types';
+import {
+  B2_C1_CURRICULUM_UNITS,
+  B2_C1_VOCABULARY,
+  EUSKARA_WORLD_ASSETS,
+} from './c1AndWorldsContent';
+
+export { EUSKARA_WORLD_ASSETS };
 
 export const EUSKARA_ASSETS = {
   hero: '/src/assets/images/hero_euskara_gunea_1796383013205.jpg',
   reading: '/src/assets/images/euskara_reading_corner_1796383014121.jpg',
   workshop: '/src/assets/images/euskara_morphology_workshop_1796383013006.jpg',
+  companionLur: EUSKARA_WORLD_ASSETS.companionLur,
 } as const;
 
 export const LEVEL_METADATA: Record<
@@ -45,6 +53,24 @@ export const LEVEL_METADATA: Record<
     descEs: 'Cultura vasca, estructuras SOV completas, lectura y refranes.',
     descEn: 'Basque culture, full SOV sentences, reading passages, and proverbs.',
   },
+  adituak: {
+    code: 'B2',
+    labelEu: 'Adituak',
+    labelEs: 'Avanzado · B2',
+    labelEn: 'Upper-Int · B2',
+    descEu: 'NOR-NORI-NORK, lokailuak, bertsolaritza eta iritzi argudiatuak.',
+    descEs: 'NOR-NORI-NORK, conectores complejos, bertsolaritza y argumentación B2.',
+    descEn: 'NOR-NORI-NORK, complex connectors, bertsolaritza, and B2 argumentation.',
+  },
+  maisuak: {
+    code: 'C1',
+    labelEu: 'Maisuak · C1',
+    labelEs: 'Superior · C1 / EGA',
+    labelEn: 'Mastery · C1 / EGA',
+    descEu: 'Berridazketak, esapide aberatsak, baldintza hipotetikoa, ahalera eta subjuntiboa.',
+    descEs: 'Berridazketak tipo EGA, modismos cultos, hipotético, potencial y subjuntivo.',
+    descEn: 'EGA rewrites, high-register idioms, conditional, potential, and subjunctive.',
+  },
 };
 
 export const VOCAB_CATEGORIES: {
@@ -59,6 +85,8 @@ export const VOCAB_CATEGORIES: {
   { id: 'janaria', labelEu: 'Janaria eta merkatua', labelEs: 'Comida y mercado', labelEn: 'Food & market' },
   { id: 'herria', labelEu: 'Herria eta mugimendua', labelEs: 'Pueblo y movimiento', labelEn: 'Town & travel' },
   { id: 'kultura', labelEu: 'Kultura eta denbora', labelEs: 'Cultura y tiempo', labelEn: 'Culture & time' },
+  { id: 'gizartea', labelEu: 'Gizartea eta iritzia (B2)', labelEs: 'Sociedad y opinión (B2)', labelEn: 'Society & opinion (B2)' },
+  { id: 'akademikoa', labelEu: 'Euskara jasoa (C1)', labelEs: 'Registro culto (C1/EGA)', labelEn: 'Formal register (C1/EGA)' },
 ];
 
 export const VOCABULARY_BANK: VocabEntry[] = [
@@ -853,6 +881,7 @@ export const VOCABULARY_BANK: VocabEntry[] = [
     noteEs: '«Amets egin» significa soñar.',
     noteEn: '"Amets egin" means to dream.',
   },
+  ...B2_C1_VOCABULARY,
 ];
 
 export const CURRICULUM_UNITS: CurriculumUnit[] = [
@@ -868,7 +897,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Aprende a saludar, presentarte y usar las primeras formas del verbo IZAN (NOR).',
     summaryEn: 'Learn to greet, introduce yourself, and use the core forms of IZAN (to be).',
     category: 'agurrak',
-    recommendedGame: 'hitz-ehiza',
+    recommendedChapter: 'portu-hitzak',
     keyPoints: [
       {
         eu: 'Ni naiz / Zu zara / Hura da',
@@ -897,7 +926,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'En euskera el artículo no va delante sino pegado al final del sintagma.',
     summaryEn: 'In Basque, the article attaches to the end of the noun phrase as a suffix.',
     category: 'etxea',
-    recommendedGame: 'deklinabide-erronka',
+    recommendedChapter: 'kaia-zubia',
     keyPoints: [
       {
         eu: 'Singularra: etxe → etxea · liburu → liburua.',
@@ -926,7 +955,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Describe tu entorno cotidiano construyendo frases cortas con el verbo al final.',
     summaryEn: 'Describe your surroundings using short verb-final Basque sentences.',
     category: 'natura',
-    recommendedGame: 'esaldi-eraikitzailea',
+    recommendedChapter: 'azoka-bikoteak',
     keyPoints: [
       {
         eu: 'Ordena naturala: Subjektua + Deskribapena + Aditza.',
@@ -957,7 +986,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Domina los sufijos de ubicación y movimiento: -an/-ean (NON), -ra/-era (NORA) y -tik/-etik (NONDIK).',
     summaryEn: 'Master location and movement suffixes: -an/-ean (in), -ra/-era (to), and -tik/-etik (from).',
     category: 'herria',
-    recommendedGame: 'deklinabide-erronka',
+    recommendedChapter: 'kaia-zubia',
     keyPoints: [
       {
         eu: 'Bokalaren ondoren: etxean, mendira, herritik.',
@@ -986,7 +1015,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Cuando el verbo tiene objeto directo, el sujeto lleva siempre la marca ergativa -k.',
     summaryEn: 'Whenever a verb takes a direct object, the subject carries the ergative -k marker.',
     category: 'janaria',
-    recommendedGame: 'aditz-erronka',
+    recommendedChapter: 'erreka-aditzak',
     keyPoints: [
       {
         eu: 'Nik dut · Zuk duzu · Hark du · Guk dugu · Zuek duzue · Haiek dute.',
@@ -1015,7 +1044,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Combina los verbos sintéticos egon (estar) y joan (ir) con acciones habituales.',
     summaryEn: 'Combine synthetic verbs egon (to be located) and joan (to go) with daily habits.',
     category: 'etxea',
-    recommendedGame: 'esaldi-eraikitzailea',
+    recommendedChapter: 'baserri-esaldiak',
     keyPoints: [
       {
         eu: 'EGON: nago, zaude, dago, gaude, zaudete, daude.',
@@ -1046,7 +1075,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Construye frases fluidas con compañía (-rekin), tiempo y lugar manteniendo el orden SOV.',
     summaryEn: 'Build fluid sentences combining companionship (-rekin), time, and place in SOV order.',
     category: 'kultura',
-    recommendedGame: 'esaldi-eraikitzailea',
+    recommendedChapter: 'baserri-esaldiak',
     keyPoints: [
       {
         eu: 'Singularra: lagunarekin · Plurala: lagunekin · Izen propioa: Anerekin.',
@@ -1075,7 +1104,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Explora el bertsolarismo, la mitología vasca y refranes tradicionales mediante lecturas.',
     summaryEn: 'Explore Basque sung poetry, mythology, and proverbs through short readings.',
     category: 'kultura',
-    recommendedGame: 'hitz-ehiza',
+    recommendedChapter: 'bertso-errima',
     keyPoints: [
       {
         eu: 'Hitz elkartuak oso ohikoak dira: liburu + tegi = liburutegi, su + alde = sukalde.',
@@ -1104,7 +1133,7 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
     summaryEs: 'Lee textos breves en Euskara Batua apoyándote en el glosario interactivo.',
     summaryEn: 'Read short stories in Euskara Batua with the interactive tap-to-inspect glossary.',
     category: 'herria',
-    recommendedGame: 'aditz-erronka',
+    recommendedChapter: 'baso-zopa',
     keyPoints: [
       {
         eu: 'Testuinguruak hitz ezezagunak ulertzen laguntzen du.',
@@ -1121,4 +1150,5 @@ export const CURRICULUM_UNITS: CurriculumUnit[] = [
       { eu: 'Testua lasai irakurri eta galderak erantzun.', es: 'Lee el texto con calma y responde las preguntas.', en: 'Read the passage calmly and answer the questions.' },
     ],
   },
+  ...B2_C1_CURRICULUM_UNITS,
 ];

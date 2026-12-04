@@ -1,4 +1,5 @@
 import {
+  Component,
   lazy,
   Suspense,
   useCallback,
@@ -6,7 +7,9 @@ import {
   useMemo,
   useState,
   type ComponentType,
+  type ErrorInfo,
   type LazyExoticComponent,
+  type ReactNode,
 } from 'react';
 import { getTodayDateKey } from './modules/abaco/math/dailyChallenge';
 import {
@@ -33,14 +36,143 @@ import { CampusHeader } from './campus/components/CampusHeader';
 import { CampusHomeView } from './campus/components/CampusHomeView';
 import { StudentPanelView } from './campus/components/StudentPanelView';
 import { CampusFooter } from './campus/components/CampusFooter';
+import { CampusCommandSearch } from './campus/components/CampusCommandSearch';
+
+const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
+
+function isDynamicImportFailure(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return (
+    message.includes('Failed to fetch dynamically imported module') ||
+    message.includes('Importing a module script failed') ||
+    message.includes('error loading dynamically imported module') ||
+    message.includes('ChunkLoadError')
+  );
+}
+
+function createLazySubject(
+  loader: () => Promise<{ default: ComponentType }>
+): LazyExoticComponent<ComponentType> {
+  return lazy(async () => {
+    const delays = [0, 300, 700];
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < delays.length; attempt++) {
+      if (delays[attempt] > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, delays[attempt]));
+      }
+      try {
+        const mod = await loader();
+        try {
+          window.sessionStorage.removeItem(DYNAMIC_IMPORT_RETRY_KEY);
+        } catch {
+          // Ignore storage restrictions
+        }
+        return mod;
+      } catch (err) {
+        lastError = err;
+        if (!isDynamicImportFailure(err)) {
+          throw err;
+        }
+      }
+    }
+
+    // If a stale browser tab failed to fetch after a dev-server restart or rebuild,
+    // recover automatically once with a full reload so fresh module URLs load cleanly.
+    if (isDynamicImportFailure(lastError)) {
+      try {
+        if (!window.sessionStorage.getItem(DYNAMIC_IMPORT_RETRY_KEY)) {
+          window.sessionStorage.setItem(DYNAMIC_IMPORT_RETRY_KEY, '1');
+          window.location.reload();
+          return new Promise(() => {});
+        }
+      } catch {
+        // Fall through to error boundary if sessionStorage is unavailable
+      }
+    }
+
+    throw lastError;
+  });
+}
 
 // Build lazy module map dynamically from SUBJECT_REGISTRY so new subjects scale cleanly.
-const LAZY_SUBJECT_MODULES: Record<string, LazyExoticComponent<ComponentType>> =
+const SUBJECT_LOADERS: Record<string, () => Promise<{ default: ComponentType }>> =
   Object.fromEntries(
     getActiveSubjects()
       .filter((subject) => typeof subject.loader === 'function')
-      .map((subject) => [subject.slug, lazy(subject.loader!)])
+      .map((subject) => [subject.slug, subject.loader!])
   );
+
+const LAZY_SUBJECT_MODULES: Record<string, LazyExoticComponent<ComponentType>> =
+  Object.fromEntries(
+    Object.entries(SUBJECT_LOADERS).map(([slug, loader]) => [slug, createLazySubject(loader)])
+  );
+
+class SubjectErrorBoundary extends Component<
+  {
+    subjectKey: string;
+    onRetry: () => void;
+    children: ReactNode;
+  },
+  { hasError: boolean }
+> {
+  constructor(props: { subjectKey: string; onRetry: () => void; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { subjectKey: string }): void {
+    if (prevProps.subjectKey !== this.props.subjectKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('Error al cargar aula de IkasiGune:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="grid min-h-[65vh] place-items-center bg-[#F8FAFC] p-6">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+            <h2 className="font-display text-lg font-bold text-slate-900">
+              No se pudo cargar este módulo
+            </h2>
+            <p className="text-sm text-slate-600">
+              Puede deberse a una actualización reciente del servidor. Inténtalo de nuevo o recarga
+              la página.
+            </p>
+            <div className="flex items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false });
+                  this.props.onRetry();
+                }}
+                className="rounded-xl bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800"
+              >
+                Reintentar
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Recargar página
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function LoadingSubject({ label }: { label: string }) {
   return (
@@ -65,6 +197,7 @@ export default function App() {
   );
   const [language, setLanguage] = useState<CampusLanguage>(() => loadCampusLanguage());
   const [refreshToken, setRefreshToken] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const copy = CAMPUS_COPY[language];
 
@@ -74,7 +207,12 @@ export default function App() {
     document.documentElement.lang = nextLang;
   }, []);
 
-  // Listen for hash navigation and cross-tab localStorage updates
+  const handleBackupRestored = useCallback(() => {
+    setLanguage(loadCampusLanguage());
+    setRefreshToken((n) => n + 1);
+  }, []);
+
+  // Listen for hash navigation, cross-tab localStorage updates, and global Ctrl/Cmd+K shortcut
   useEffect(() => {
     const onHashChange = () => {
       const nextRoute = parseCampusRoute(window.location.hash);
@@ -90,13 +228,24 @@ export default function App() {
       setRefreshToken((n) => n + 1);
     };
 
+    const onGlobalKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('storage', onStorage);
     window.addEventListener('ikasigune:prefs-changed', onStorage);
+    window.addEventListener('ikasigune:backup-restored', onStorage);
+    window.addEventListener('keydown', onGlobalKeyDown);
     return () => {
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('ikasigune:prefs-changed', onStorage);
+      window.removeEventListener('ikasigune:backup-restored', onStorage);
+      window.removeEventListener('keydown', onGlobalKeyDown);
     };
   }, []);
 
@@ -146,6 +295,15 @@ export default function App() {
     setRefreshToken((n) => n + 1);
   }, []);
 
+  const [retryNonce, setRetryNonce] = useState(0);
+
+  const handleRetrySubject = useCallback(() => {
+    if (route !== 'inicio' && route !== 'panel' && SUBJECT_LOADERS[route]) {
+      LAZY_SUBJECT_MODULES[route] = createLazySubject(SUBJECT_LOADERS[route]);
+      setRetryNonce((n) => n + 1);
+    }
+  }, [route]);
+
   const ActiveSubjectComponent =
     route !== 'inicio' && route !== 'panel' ? LAZY_SUBJECT_MODULES[route] : null;
 
@@ -158,6 +316,7 @@ export default function App() {
         copy={copy}
         totalXp={studentSummary.totalXp}
         lastVisitedSubject={lastVisitedSubject}
+        onOpenSearch={() => setSearchOpen(true)}
       />
 
       {route === 'inicio' && (
@@ -169,6 +328,7 @@ export default function App() {
               copy={copy}
               summary={studentSummary}
               lastVisitedSubject={lastVisitedSubject}
+              onOpenSearch={() => setSearchOpen(true)}
             />
           </div>
           <CampusFooter
@@ -188,6 +348,7 @@ export default function App() {
               copy={copy}
               summary={studentSummary}
               onSaveDisplayName={handleSaveDisplayName}
+              onBackupRestored={handleBackupRestored}
             />
           </div>
           <CampusFooter
@@ -200,11 +361,23 @@ export default function App() {
 
       {ActiveSubjectComponent && (
         <div className="flex-1">
-          <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
-            <ActiveSubjectComponent />
-          </Suspense>
+          <SubjectErrorBoundary
+            subjectKey={`${route}-${retryNonce}`}
+            onRetry={handleRetrySubject}
+          >
+            <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
+              <ActiveSubjectComponent key={`${route}-${retryNonce}`} />
+            </Suspense>
+          </SubjectErrorBoundary>
         </div>
       )}
+
+      <CampusCommandSearch
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        language={language}
+        copy={copy}
+      />
     </div>
   );
 }

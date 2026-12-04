@@ -27,7 +27,11 @@ import { I18nProvider, useI18n } from './i18n';
 import { ProgressProvider, useProgress } from './store/progressContext';
 import { audioEngine } from './audio/audioEngine';
 import { musikaMidiEngine } from './audio/MusikaMidiEngine';
-import { getLevelInfo } from './store/progressLogic';
+import {
+  getDailyChallengeForDate,
+  getLevelInfo,
+  getTodayDateString,
+} from './store/progressLogic';
 import { HomeView } from './components/views/HomeView';
 import { GamesCatalogView } from './components/views/GamesCatalogView';
 import { CoursesView } from './components/views/CoursesView';
@@ -37,13 +41,51 @@ import { SoundLibraryView } from './components/library/SoundLibraryView';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
 
+const VALID_MUSIKA_SECTIONS: AppSection[] = [
+  'home',
+  'games',
+  'courses',
+  'instruments',
+  'lab',
+  'library',
+  'progress',
+];
+
+const VALID_MUSIKA_FILTERS: LearningCategory[] = [
+  'theory',
+  'rhythm',
+  'ear',
+  'culture',
+];
+
+function readMusikaHashParams(): URLSearchParams {
+  if (typeof window === 'undefined') return new URLSearchParams();
+  const hash = window.location.hash || '';
+  const qIdx = hash.indexOf('?');
+  return qIdx === -1 ? new URLSearchParams() : new URLSearchParams(hash.slice(qIdx + 1));
+}
+
 function AppContent() {
   const { t, language, setLanguage, notation, setNotation, theme, toggleTheme } = useI18n();
   const { progress } = useProgress();
 
-  const [section, setSection] = useState<AppSection>('home');
-  const [gamesFilter, setGamesFilter] = useState<LearningCategory | undefined>(undefined);
-  const [activeGame, setActiveGame] = useState<GameLaunchConfig | null>(null);
+  const [section, setSection] = useState<AppSection>(() => {
+    const params = readMusikaHashParams();
+    if (params.get('daily') === '1') return 'games';
+    const sec = params.get('section') as AppSection | null;
+    return sec && VALID_MUSIKA_SECTIONS.includes(sec) ? sec : 'home';
+  });
+  const [gamesFilter, setGamesFilter] = useState<LearningCategory | undefined>(() => {
+    const f = readMusikaHashParams().get('filter') as LearningCategory | null;
+    return f && VALID_MUSIKA_FILTERS.includes(f) ? f : undefined;
+  });
+  const [activeGame, setActiveGame] = useState<GameLaunchConfig | null>(() => {
+    const params = readMusikaHashParams();
+    if (params.get('daily') === '1') {
+      return getDailyChallengeForDate(getTodayDateString()).config;
+    }
+    return null;
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -51,7 +93,28 @@ function AppContent() {
   const levelInfo = getLevelInfo(progress.xp);
 
   useEffect(() => {
+    const applyHashParams = () => {
+      const params = readMusikaHashParams();
+      if (params.get('daily') === '1') {
+        musikaMidiEngine.stop();
+        audioEngine.stopAll();
+        setActiveGame(getDailyChallengeForDate(getTodayDateString()).config);
+        setSection('games');
+        return;
+      }
+      const sec = params.get('section') as AppSection | null;
+      const f = params.get('filter') as LearningCategory | null;
+      if (sec && VALID_MUSIKA_SECTIONS.includes(sec)) {
+        musikaMidiEngine.stop();
+        audioEngine.stopAll();
+        setActiveGame(null);
+        setGamesFilter(f && VALID_MUSIKA_FILTERS.includes(f) ? f : undefined);
+        setSection(sec);
+      }
+    };
+    window.addEventListener('hashchange', applyHashParams);
     return () => {
+      window.removeEventListener('hashchange', applyHashParams);
       musikaMidiEngine.stop();
       audioEngine.stopAll();
       audioEngine.setMuted(false);

@@ -8,24 +8,40 @@ import {
   Sparkles,
   Star,
   Target,
+  Trophy,
+  Zap,
 } from 'lucide-react';
 import { READING_PASSAGES } from '../data/grammarAndReadings';
 import { CURRICULUM_UNITS, VOCABULARY_BANK } from '../data/vocabulary';
 import {
   computeEuskaraAchievements,
   getEuskaraLevelInfo,
+  getTotalEuskaraChapterStars,
+  TOTAL_EUSKARA_CHAPTER_STARS,
 } from '../logic/progressStore';
-import type { EuskaraProgress } from '../types';
+import type {
+  EuskaraAccessoryId,
+  EuskaraCompanionId,
+  EuskaraProgress,
+} from '../types';
+import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import { EuskaraCompanionPanel } from './EuskaraCompanionPanel';
 
 interface EuskaraProgressViewProps {
   progress: EuskaraProgress;
   onUpdateName: (name: string) => void;
+  onSelectCompanion: (id: EuskaraCompanionId) => void;
+  onEquipAccessory: (id: EuskaraAccessoryId) => void;
+  onCompanionHighFive: () => void;
   onResetProgress: () => void;
 }
 
 export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
   progress,
   onUpdateName,
+  onSelectCompanion,
+  onEquipAccessory,
+  onCompanionHighFive,
   onResetProgress,
 }) => {
   const [nameInput, setNameInput] = useState(progress.studentName);
@@ -39,6 +55,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const achievements = computeEuskaraAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const worldStars = getTotalEuskaraChapterStars(progress);
   const accuracy =
     progress.totalAttempted > 0
       ? Math.round((progress.totalCorrect / progress.totalAttempted) * 100)
@@ -58,18 +75,26 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
       {/* Header + Name editor */}
       <section className="rounded-2xl border border-emerald-200/80 bg-white p-6">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-              {t('Zure bilakaera', 'Tu progreso en Euskara Gunea', 'Your Euskara Gunea progress')}
-            </p>
-            <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
-              {progress.studentName} · {t(levelInfo.titleEu, levelInfo.titleEs, levelInfo.titleEn)}
-            </h1>
-            <p className="text-sm text-zinc-600 tabular-nums">
-              {t('Maila', 'Nivel', 'Level')} {levelInfo.level} · {progress.xp} XP ·{' '}
-              {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP{' '}
-              {t('hurrengo mailarako', 'para el siguiente nivel', 'to next level')}
-            </p>
+          <div className="flex items-center gap-4">
+            <EuskaraCompanionAvatar
+              companionId={progress.selectedCompanion}
+              mood="happy"
+              accessory={progress.equippedAccessory}
+              size="md"
+            />
+            <div className="space-y-1">
+              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+                {t('Zure bilakaera', 'Tu progreso en Euskara Gunea', 'Your Euskara Gunea progress')}
+              </p>
+              <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+                {progress.studentName} · {t(levelInfo.titleEu, levelInfo.titleEs, levelInfo.titleEn)}
+              </h1>
+              <p className="text-sm text-zinc-600 tabular-nums">
+                {t('Maila', 'Nivel', 'Level')} {levelInfo.level} · {progress.xp} XP ·{' '}
+                {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP{' '}
+                {t('hurrengo mailarako', 'para el siguiente nivel', 'to next level')}
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleSaveName} className="flex items-center gap-2">
@@ -98,6 +123,16 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
           />
         </div>
       </section>
+
+      {/* Companion Wardrobe & Switcher */}
+      <EuskaraCompanionPanel
+        progress={progress}
+        onSelectCompanion={onSelectCompanion}
+        onEquipAccessory={onEquipAccessory}
+        onCompanionHighFive={onCompanionHighFive}
+        onSolveExpressChallenge={onCompanionHighFive}
+        compact
+      />
 
       {/* Metrics Grid */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -157,7 +192,47 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
         </div>
       </section>
 
-      {/* Achievements (8 real badges) */}
+      {/* Adventures, Arcade & C1 Highlights */}
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/40 px-4 py-3.5">
+          <div>
+            <div className="text-xs font-semibold text-emerald-800">
+              {t('Munduetako izarrak', 'Estrellas de Mundos', 'World Adventure Stars')}
+            </div>
+            <div className="mt-0.5 font-display text-xl font-bold text-zinc-900 tabular-nums">
+              {worldStars}
+              <span className="text-sm font-medium text-zinc-500">/{TOTAL_EUSKARA_CHAPTER_STARS}</span>
+            </div>
+          </div>
+          <Star className="h-5 w-5 fill-amber-400 text-amber-500" />
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-amber-200/80 bg-amber-50/40 px-4 py-3.5">
+          <div>
+            <div className="text-xs font-semibold text-amber-800">
+              {t('Tximista 60s errekorra', 'Récord Tximista 60s', 'Tximista 60s Record')}
+            </div>
+            <div className="mt-0.5 font-display text-xl font-bold text-zinc-900 tabular-nums">
+              {progress.tximistaBestScore} <span className="text-xs font-medium text-zinc-500">pts</span>
+            </div>
+          </div>
+          <Zap className="h-5 w-5 text-amber-600" />
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3.5">
+          <div>
+            <div className="text-xs font-semibold text-zinc-600">
+              {t('B2–C1 erronkak gaindituta', 'Retos B2–C1 superados', 'B2–C1 challenges solved')}
+            </div>
+            <div className="mt-0.5 font-display text-xl font-bold text-zinc-900 tabular-nums">
+              {progress.c1ChallengesSolved}
+            </div>
+          </div>
+          <Trophy className="h-5 w-5 text-emerald-600" />
+        </div>
+      </section>
+
+      {/* Achievements (12 real badges) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-zinc-900">

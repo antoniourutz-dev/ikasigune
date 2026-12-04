@@ -11,7 +11,7 @@ import { CURRICULUM_UNITS, LEVEL_METADATA } from '../data/vocabulary';
 import { speakBasqueText } from '../logic/soundFx';
 import type {
   CurriculumUnit,
-  EuskaraGameMode,
+  EuskaraChapterId,
   EuskaraLevelId,
   EuskaraProgress,
 } from '../types';
@@ -19,20 +19,28 @@ import type {
 interface CurriculumPathViewProps {
   progress: EuskaraProgress;
   onCompleteUnit: (unit: CurriculumUnit) => void;
-  onLaunchGame: (mode: EuskaraGameMode, category?: CurriculumUnit['category']) => void;
+  onLaunchChapter: (chapter: EuskaraChapterId, category?: CurriculumUnit['category']) => void;
 }
 
-const GAME_LABELS: Record<Exclude<EuskaraGameMode, 'eguneko-erronka'>, string> = {
-  'hitz-ehiza': 'Hitz-Ehiza',
-  'esaldi-eraikitzailea': 'Esaldi-Eraikitzailea',
-  'deklinabide-erronka': 'Deklinabide-Erronka',
-  'aditz-erronka': 'Aditz-Erronka',
+const CHAPTER_LABELS: Record<EuskaraChapterId, string> = {
+  'portu-hitzak': 'Portuko Hitz-Ehiza',
+  'kaia-zubia': 'Kaiako Zubia (2D)',
+  'azoka-bikoteak': 'Azokako Bikoteak (Memory)',
+  'baso-zopa': 'Basoko Hitz-Zopa',
+  'erreka-aditzak': 'Errekako Harriak (2D)',
+  'baserri-esaldiak': 'Baserriko Esaldiak (SOV)',
+  'bertso-errima': 'Bertso-Oholtza (B2)',
+  'plaza-konektoreak': 'Konektore-Labirintoa (B2)',
+  'erloju-tximista': 'Tximista 60s Arcade',
+  'ega-berridazketa': 'EGA Berridazketa Forja (C1)',
+  'esapide-dorrea': 'Esapideen Dorrea (C1)',
+  'aditz-gailurra': 'Aditz-Gailurra (C1)',
 };
 
 export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
   progress,
   onCompleteUnit,
-  onLaunchGame,
+  onLaunchChapter,
 }) => {
   const [levelFilter, setLevelFilter] = useState<EuskaraLevelId | 'all'>('all');
   const [expandedUnitId, setExpandedUnitId] = useState<string>(CURRICULUM_UNITS[0].id);
@@ -55,16 +63,16 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1">
           <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-            {t('Ikaskuntza-ibilbidea · A1 → B1', 'Ruta de aprendizaje · A1 → B1', 'Learning pathway · A1 → B1')}
+            {t('Ikaskuntza-ibilbidea · A1 → C1 (EGA)', 'Ruta de aprendizaje · A1 → C1 (EGA)', 'Learning pathway · A1 → C1 (EGA)')}
           </p>
           <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
-            {t('Euskara Ibilbidea (E01 – E09)', 'Ruta de Euskera (E01 – E09)', 'Basque Curriculum (E01 – E09)')}
+            {t('Euskara Ibilbidea (E01 – E15)', 'Ruta de Euskera (E01 – E15)', 'Basque Curriculum (E01 – E15)')}
           </h1>
           <p className="text-sm text-zinc-600">
             {t(
-              'Ikasgai bakoitzak gako gramatikalak, adibide entzungarriak eta praktika-jolasa ditu.',
-              'Cada unidad reúne claves gramaticales claras, ejemplos con audio y su juego de práctica.',
-              'Each unit pairs clear grammar essentials, spoken examples, and a matching practice game.'
+              'Hasiberrietatik C1/EGA mailaraino: gako gramatikalak, adibide entzungarriak eta munduetako jolas-kapitulu lotuak.',
+              'Desde los primeros saludos hasta nivel C1/EGA: claves gramaticales, ejemplos con audio y su capítulo jugable.',
+              'From beginner basics to C1/EGA mastery: clear grammar essentials, spoken examples, and linked adventure chapters.'
             )}
           </p>
         </div>
@@ -86,10 +94,12 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { id: 'all', label: t('Guztiak (9)', 'Todas (9)', 'All (9)') },
+            { id: 'all', label: t(`Guztiak (${CURRICULUM_UNITS.length})`, `Todas (${CURRICULUM_UNITS.length})`, `All (${CURRICULUM_UNITS.length})`) },
             { id: 'hasiberriak', label: 'Hasiberriak · A1' },
             { id: 'esploratzaileak', label: 'Esploratzaileak · A2' },
             { id: 'bidelariak', label: 'Bidelariak · B1' },
+            { id: 'adituak', label: 'Adituak · B2' },
+            { id: 'maisuak', label: 'Maisuak · C1' },
           ] as const
         ).map((tab) => (
           <button
@@ -221,13 +231,13 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/70 pt-4">
                     <button
                       type="button"
-                      onClick={() => onLaunchGame(unit.recommendedGame, unit.category)}
+                      onClick={() => onLaunchChapter(unit.recommendedChapter, unit.category)}
                       className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
                     >
                       <Gamepad2 className="h-4 w-4" />
                       <span>
                         {t('Praktikatu:', 'Practicar en', 'Practice in')}{' '}
-                        {GAME_LABELS[unit.recommendedGame]}
+                        {CHAPTER_LABELS[unit.recommendedChapter]}
                       </span>
                     </button>
 

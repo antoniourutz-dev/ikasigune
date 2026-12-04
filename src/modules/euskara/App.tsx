@@ -1,20 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { CurriculumPathView } from './components/CurriculumPathView';
-import {
-  EuskaraGamesHub,
-  type EuskaraSessionResultPayload,
-} from './components/EuskaraGamesHub';
+import type { EuskaraSessionResultPayload } from './components/EuskaraGamesHub';
 import { EuskaraHomeView } from './components/EuskaraHomeView';
+import {
+  EuskaraMilestoneToast,
+  type EuskaraMilestoneNotice,
+} from './components/EuskaraMilestoneToast';
 import { EuskaraMobileNav } from './components/EuskaraMobileNav';
 import { EuskaraProgressView } from './components/EuskaraProgressView';
 import { EuskaraTopBar } from './components/EuskaraTopBar';
+import { EuskaraWorldsHub } from './components/EuskaraWorldsHub';
 import { GrammarWorkshopView } from './components/GrammarWorkshopView';
 import { ReadingCornerView } from './components/ReadingCornerView';
 import {
+  EUSKARA_ACCESSORIES,
+  getUnlockedEuskaraAccessories,
+} from './data/companions';
+import {
+  computeEuskaraAchievements,
   createInitialEuskaraProgress,
+  getEuskaraLevelInfo,
   loadEuskaraProgress,
   markUnitCompleted,
   markWorkshopExplored,
+  recordCompanionInteraction,
   recordGameSession,
   recordReadingComplete,
   saveEuskaraProgress,
@@ -22,48 +31,189 @@ import {
 import { euskaraSfx, stopBasqueSpeech } from './logic/soundFx';
 import type {
   CurriculumUnit,
-  EuskaraGameMode,
+  EuskaraAccessoryId,
+  EuskaraChapterId,
+  EuskaraCompanionId,
   EuskaraLevelId,
   EuskaraProgress,
   EuskaraViewId,
+  EuskaraWorldId,
   SupportLanguage,
   VocabCategoryId,
 } from './types';
 
-function readInitialAutostart(): boolean {
-  if (typeof window === 'undefined') return false;
+const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
+  'hasiera',
+  'munduak',
+  'ibilbidea',
+  'tailerra',
+  'irakurmena',
+  'aurrerapena',
+];
+
+function readEuskaraHashParams(): URLSearchParams {
+  if (typeof window === 'undefined') return new URLSearchParams();
   const hash = window.location.hash || '';
-  return hash.includes('autostart=1') || window.location.search.includes('autostart=1');
+  const qIdx = hash.indexOf('?');
+  if (qIdx !== -1) {
+    return new URLSearchParams(hash.slice(qIdx + 1));
+  }
+  return new URLSearchParams(window.location.search);
+}
+
+function readInitialAutostart(): boolean {
+  const params = readEuskaraHashParams();
+  return params.get('autostart') === '1' || params.get('daily') === '1';
+}
+
+function detectMilestone(
+  prev: EuskaraProgress,
+  next: EuskaraProgress
+): EuskaraMilestoneNotice | null {
+  const lang = next.supportLanguage;
+  const t = (eu: string, es: string, en: string) =>
+    lang === 'eu' ? eu : lang === 'en' ? en : es;
+
+  const prevLevel = getEuskaraLevelInfo(prev.xp);
+  const nextLevel = getEuskaraLevelInfo(next.xp);
+  if (nextLevel.level > prevLevel.level) {
+    return {
+      id: `lvl_${nextLevel.level}_${Date.now()}`,
+      eyebrow: t('Maila berria!', '¡Subiste de nivel!', 'Level up!'),
+      title: `${t('Maila', 'Nivel', 'Level')} ${nextLevel.level} · ${t(
+        nextLevel.titleEu,
+        nextLevel.titleEs,
+        nextLevel.titleEn
+      )}`,
+      subtitle: t(
+        'Zure euskara indartzen ari da urratsez urrats!',
+        '¡Tu dominio del euskera crece paso a paso!',
+        'Your Basque mastery is growing step by step!'
+      ),
+    };
+  }
+
+  const prevAccessories = new Set(getUnlockedEuskaraAccessories(prev));
+  const newAccessoryId = getUnlockedEuskaraAccessories(next).find(
+    (id) => !prevAccessories.has(id)
+  );
+  if (newAccessoryId) {
+    const acc = EUSKARA_ACCESSORIES.find((a) => a.id === newAccessoryId);
+    if (acc) {
+      return {
+        id: `acc_${acc.id}_${Date.now()}`,
+        eyebrow: t('Osagarri berria!', '¡Nuevo accesorio!', 'New accessory!'),
+        title: t(acc.nameEu, acc.nameEs, acc.nameEn),
+        subtitle: t(
+          'Jantzi dezakezu jantzigelan zure bidailagunarentzat.',
+          'Ya puedes equiparlo en el armario de tu compañero.',
+          'Equip it right away in your companion wardrobe.'
+        ),
+      };
+    }
+  }
+
+  const prevBadges = new Set(
+    computeEuskaraAchievements(prev)
+      .filter((b) => b.unlocked)
+      .map((b) => b.id)
+  );
+  const newBadge = computeEuskaraAchievements(next).find(
+    (b) => b.unlocked && !prevBadges.has(b.id)
+  );
+  if (newBadge) {
+    return {
+      id: `ach_${newBadge.id}_${Date.now()}`,
+      eyebrow: t('Lorpen berria!', '¡Logro desbloqueado!', 'Achievement unlocked!'),
+      title: t(newBadge.titleEu, newBadge.titleEs, newBadge.titleEn),
+      subtitle: t(newBadge.descEu, newBadge.descEs, newBadge.descEn),
+    };
+  }
+
+  return null;
 }
 
 export default function EuskaraApp() {
   const [progress, setProgress] = useState<EuskaraProgress>(() => loadEuskaraProgress());
-  const [activeView, setActiveView] = useState<EuskaraViewId>(() =>
-    readInitialAutostart() ? 'jolasak' : 'hasiera'
+  const [activeView, setActiveView] = useState<EuskaraViewId>(() => {
+    if (readInitialAutostart()) return 'munduak';
+    const params = readEuskaraHashParams();
+    const viewParam = params.get('view') as EuskaraViewId | null;
+    if (viewParam && VALID_EUSKARA_VIEWS.includes(viewParam)) return viewParam;
+    if (params.get('world') || params.get('chapter')) return 'munduak';
+    return 'hasiera';
+  });
+  const [pendingWorld, setPendingWorld] = useState<EuskaraWorldId | null>(
+    () => (readEuskaraHashParams().get('world') as EuskaraWorldId | null) ?? null
   );
-  const [pendingGameMode, setPendingGameMode] = useState<EuskaraGameMode | null>(() =>
-    readInitialAutostart() ? 'eguneko-erronka' : null
-  );
+  const [pendingChapter, setPendingChapter] = useState<
+    EuskaraChapterId | 'eguneko-erronka' | null
+  >(() => {
+    if (readInitialAutostart()) return 'eguneko-erronka';
+    return (readEuskaraHashParams().get('chapter') as EuskaraChapterId | null) ?? null;
+  });
   const [pendingCategory, setPendingCategory] = useState<VocabCategoryId | 'all'>('all');
+  const [milestone, setMilestone] = useState<EuskaraMilestoneNotice | null>(null);
 
   useEffect(() => {
     saveEuskaraProgress(progress);
   }, [progress]);
 
-  // Keep student name & support language gently synced if changed in Campus header/panel
   useEffect(() => {
     const onExternalChange = () => {
       const latest = loadEuskaraProgress();
       setProgress((prev) =>
-        prev.studentName === latest.studentName && prev.xp === latest.xp ? prev : latest
+        prev.studentName === latest.studentName &&
+        prev.xp === latest.xp &&
+        prev.selectedCompanion === latest.selectedCompanion
+          ? prev
+          : latest
       );
     };
+    const onHashDeepLink = () => {
+      const params = readEuskaraHashParams();
+      if (params.get('daily') === '1' || params.get('autostart') === '1') {
+        stopBasqueSpeech();
+        setPendingChapter('eguneko-erronka');
+        setActiveView('munduak');
+        return;
+      }
+      const worldParam = params.get('world') as EuskaraWorldId | null;
+      const chapterParam = params.get('chapter') as EuskaraChapterId | null;
+      const viewParam = params.get('view') as EuskaraViewId | null;
+      if (worldParam || chapterParam) {
+        stopBasqueSpeech();
+        setPendingWorld(worldParam);
+        setPendingChapter(chapterParam);
+        setActiveView('munduak');
+        return;
+      }
+      if (viewParam && VALID_EUSKARA_VIEWS.includes(viewParam)) {
+        stopBasqueSpeech();
+        setActiveView(viewParam);
+      }
+    };
     window.addEventListener('storage', onExternalChange);
+    window.addEventListener('ikasigune:backup-restored', onExternalChange);
+    window.addEventListener('hashchange', onHashDeepLink);
     return () => {
       window.removeEventListener('storage', onExternalChange);
+      window.removeEventListener('ikasigune:backup-restored', onExternalChange);
+      window.removeEventListener('hashchange', onHashDeepLink);
       stopBasqueSpeech();
     };
   }, []);
+
+  const applyProgressUpdate = useCallback(
+    (prev: EuskaraProgress, next: EuskaraProgress) => {
+      const notice = detectMilestone(prev, next);
+      if (notice) {
+        setMilestone(notice);
+      }
+      setProgress(next);
+    },
+    []
+  );
 
   const handleNavigate = (view: EuskaraViewId) => {
     stopBasqueSpeech();
@@ -71,20 +221,28 @@ export default function EuskaraApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLaunchGame = (
-    mode: EuskaraGameMode,
+  const handleOpenWorld = (worldId: EuskaraWorldId) => {
+    stopBasqueSpeech();
+    setPendingWorld(worldId);
+    setPendingChapter(null);
+    setActiveView('munduak');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLaunchChapter = (
+    chapter: EuskaraChapterId | 'eguneko-erronka',
     category: VocabCategoryId | 'all' = 'all'
   ) => {
     stopBasqueSpeech();
     setPendingCategory(category);
-    setPendingGameMode(mode);
-    setActiveView('jolasak');
+    setPendingChapter(chapter);
+    setActiveView('munduak');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCompleteSession = (payload: EuskaraSessionResultPayload) => {
     const outcome = recordGameSession(progress, payload);
-    setProgress(outcome.next);
+    applyProgressUpdate(progress, outcome.next);
     return {
       xpEarned: outcome.xpEarned,
       stars: outcome.stars,
@@ -99,7 +257,7 @@ export default function EuskaraApp() {
     total: number;
   }) => {
     const outcome = recordReadingComplete(progress, params);
-    setProgress(outcome.next);
+    applyProgressUpdate(progress, outcome.next);
     return {
       xpEarned: outcome.xpEarned,
       stars: outcome.stars,
@@ -108,11 +266,13 @@ export default function EuskaraApp() {
 
   const handleCompleteUnit = (unit: CurriculumUnit) => {
     euskaraSfx.correct(progress.soundEnabled);
-    setProgress((prev) => markUnitCompleted(prev, unit.id, `${unit.code} · ${unit.titleEu}`));
+    const next = markUnitCompleted(progress, unit.id, `${unit.code} · ${unit.titleEu}`);
+    applyProgressUpdate(progress, next);
   };
 
   const handleExploreWorkshop = (workshopId: string) => {
-    setProgress((prev) => markWorkshopExplored(prev, workshopId));
+    const next = markWorkshopExplored(progress, workshopId);
+    applyProgressUpdate(progress, next);
   };
 
   const handleSelectLevel = (level: EuskaraLevelId) => {
@@ -125,6 +285,45 @@ export default function EuskaraApp() {
     setProgress((prev) => ({ ...prev, supportLanguage }));
   };
 
+  const handleSelectCompanion = (selectedCompanion: EuskaraCompanionId) => {
+    setProgress((prev) => ({ ...prev, selectedCompanion }));
+  };
+
+  const handleEquipAccessory = (equippedAccessory: EuskaraAccessoryId) => {
+    setProgress((prev) => ({ ...prev, equippedAccessory }));
+  };
+
+  const handleCompanionHighFive = () => {
+    const { next } = recordCompanionInteraction(progress, { bonusXp: 10 });
+    applyProgressUpdate(progress, next);
+  };
+
+  const handleSolveExpressChallenge = () => {
+    const { next } = recordCompanionInteraction(progress, { bonusXp: 15 });
+    applyProgressUpdate(progress, next);
+  };
+
+  const handleCompleteOnboarding = (setup: {
+    studentName: string;
+    selectedCompanion: EuskaraCompanionId;
+    selectedLevel: EuskaraLevelId;
+    supportLanguage: SupportLanguage;
+  }) => {
+    const next: EuskaraProgress = {
+      ...progress,
+      studentName: setup.studentName,
+      selectedCompanion: setup.selectedCompanion,
+      selectedLevel: setup.selectedLevel,
+      supportLanguage: setup.supportLanguage,
+      onboardingCompleted: true,
+    };
+    setProgress(next);
+  };
+
+  const handleDismissOnboarding = () => {
+    setProgress((prev) => ({ ...prev, onboardingCompleted: true }));
+  };
+
   const handleToggleSound = () => {
     setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
   };
@@ -135,6 +334,7 @@ export default function EuskaraApp() {
 
   const handleResetProgress = () => {
     stopBasqueSpeech();
+    setMilestone(null);
     setProgress(createInitialEuskaraProgress());
     setActiveView('hasiera');
   };
@@ -145,7 +345,7 @@ export default function EuskaraApp() {
         activeView={activeView}
         progress={progress}
         onNavigate={handleNavigate}
-        onStartDaily={() => handleLaunchGame('eguneko-erronka')}
+        onStartDaily={() => handleLaunchChapter('eguneko-erronka')}
         onToggleSound={handleToggleSound}
       />
 
@@ -154,27 +354,40 @@ export default function EuskaraApp() {
           <EuskaraHomeView
             progress={progress}
             onNavigate={handleNavigate}
-            onLaunchGame={(mode) => handleLaunchGame(mode)}
+            onOpenWorld={handleOpenWorld}
+            onLaunchChapter={(ch) => handleLaunchChapter(ch)}
             onSelectLevel={handleSelectLevel}
             onSelectSupportLang={handleSelectSupportLang}
+            onSelectCompanion={handleSelectCompanion}
+            onEquipAccessory={handleEquipAccessory}
+            onCompanionHighFive={handleCompanionHighFive}
+            onSolveExpressChallenge={handleSolveExpressChallenge}
+            onCompleteOnboarding={handleCompleteOnboarding}
+            onDismissOnboarding={handleDismissOnboarding}
           />
+        )}
+
+        {activeView === 'munduak' && (
+          <div className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-6 md:pb-12">
+            <EuskaraWorldsHub
+              progress={progress}
+              initialWorld={pendingWorld}
+              initialChapter={pendingChapter}
+              initialCategory={pendingCategory}
+              onClearInitial={() => {
+                setPendingWorld(null);
+                setPendingChapter(null);
+              }}
+              onCompleteSession={handleCompleteSession}
+            />
+          </div>
         )}
 
         {activeView === 'ibilbidea' && (
           <CurriculumPathView
             progress={progress}
             onCompleteUnit={handleCompleteUnit}
-            onLaunchGame={(mode, cat) => handleLaunchGame(mode, cat ?? 'all')}
-          />
-        )}
-
-        {activeView === 'jolasak' && (
-          <EuskaraGamesHub
-            progress={progress}
-            initialMode={pendingGameMode}
-            initialCategory={pendingCategory}
-            onClearInitialMode={() => setPendingGameMode(null)}
-            onCompleteSession={handleCompleteSession}
+            onLaunchChapter={(chapter, cat) => handleLaunchChapter(chapter, cat ?? 'all')}
           />
         )}
 
@@ -196,10 +409,20 @@ export default function EuskaraApp() {
           <EuskaraProgressView
             progress={progress}
             onUpdateName={handleUpdateName}
+            onSelectCompanion={handleSelectCompanion}
+            onEquipAccessory={handleEquipAccessory}
+            onCompanionHighFive={handleCompanionHighFive}
             onResetProgress={handleResetProgress}
           />
         )}
       </main>
+
+      <EuskaraMilestoneToast
+        notice={milestone}
+        companionId={progress.selectedCompanion}
+        accessory={progress.equippedAccessory}
+        onDismiss={() => setMilestone(null)}
+      />
 
       <EuskaraMobileNav activeView={activeView} onNavigate={handleNavigate} />
     </div>

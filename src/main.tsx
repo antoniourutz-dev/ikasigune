@@ -28,6 +28,22 @@ class AppErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('Error en IkasiGune:', error, info);
+    const msg = error?.message ?? '';
+    const isDynamicImportError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('ChunkLoadError');
+    if (isDynamicImportError) {
+      const reloadKey = 'ikasigune_preload_retry';
+      try {
+        if (!window.sessionStorage.getItem(reloadKey)) {
+          window.sessionStorage.setItem(reloadKey, '1');
+          window.location.reload();
+        }
+      } catch {
+        // Fallback to manual reload button in boundary UI
+      }
+    }
   }
 
   render() {

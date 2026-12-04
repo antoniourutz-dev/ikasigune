@@ -38,6 +38,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
   onCompleteReading,
 }) => {
   const [selectedPassage, setSelectedPassage] = useState<ReadingPassage | null>(null);
+  const [levelFilter, setLevelFilter] = useState<'all' | 'a1-a2' | 'b1' | 'b2-c1'>('all');
   const [activeTerm, setActiveTerm] = useState<ReadingGlossaryTerm | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submittedResult, setSubmittedResult] = useState<{
@@ -162,8 +163,38 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
           </div>
         </section>
 
+        {/* CEFR Reading Filter */}
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              { id: 'all', label: t(`Guztiak (${READING_PASSAGES.length})`, `Todas (${READING_PASSAGES.length})`, `All (${READING_PASSAGES.length})`) },
+              { id: 'a1-a2', label: 'A1–A2 · Hasiberriak & Esploratzaileak' },
+              { id: 'b1', label: 'B1 · Bidelariak' },
+              { id: 'b2-c1', label: 'B2–C1 · Adituak & Maisuak (EGA)' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setLevelFilter(tab.id)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                levelFilter === tab.id
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
-          {READING_PASSAGES.map((passage) => {
+          {READING_PASSAGES.filter((p) => {
+            if (levelFilter === 'all') return true;
+            if (levelFilter === 'a1-a2') return p.level === 'hasiberriak' || p.level === 'esploratzaileak';
+            if (levelFilter === 'b1') return p.level === 'bidelariak';
+            return p.level === 'adituak' || p.level === 'maisuak';
+          }).map((passage) => {
             const done = progress.completedReadingIds.includes(passage.id);
             const lvl = LEVEL_METADATA[passage.level];
             return (

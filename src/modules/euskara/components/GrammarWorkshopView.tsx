@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { BookMarked, CheckCircle2, Search, Sliders, Table2, Volume2 } from 'lucide-react';
+import { Award, BookMarked, CheckCircle2, Search, Sliders, Table2, Volume2 } from 'lucide-react';
+import { C1_MOODS_REFERENCE_TABLE, NOR_NORI_NORK_TABLE } from '../data/c1AndWorldsContent';
 import { VERB_REFERENCE_TABLE } from '../data/grammarAndReadings';
 import {
   EUSKARA_ASSETS,
@@ -27,7 +28,7 @@ const CASES: { id: BasqueCaseId; label: string; question: string }[] = [
   { id: 'norekin', label: 'NOREKIN', question: 'Norekin?' },
 ];
 
-type WorkshopTab = 'deklinabidea' | 'aditzak' | 'hiztegia';
+type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia';
 
 export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   progress,
@@ -79,6 +80,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   const handleTabChange = (tab: WorkshopTab) => {
     setActiveTab(tab);
     if (tab === 'aditzak') onExploreWorkshop('aditz-taula');
+    if (tab === 'c1-taulak') onExploreWorkshop('c1-taulak');
     if (tab === 'hiztegia') onExploreWorkshop('hiztegi-bisuala');
   };
 
@@ -92,16 +94,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           <div className="flex flex-col justify-between p-6 md:col-span-8">
             <div className="space-y-1.5">
               <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-                {t('Hizkuntza-laborategia', 'Laboratorio lingüístico interactivo', 'Interactive Basque lab')}
+                {t('Hizkuntza-laborategia · A1 → C1', 'Laboratorio lingüístico interactivo · A1 → C1', 'Interactive Basque lab · A1 → C1')}
               </p>
               <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
-                {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos y Diccionario', 'Declension, Verbs & Visual Dictionary')}
+                {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos C1 y Diccionario', 'Declension, C1 Verbs & Visual Dictionary')}
               </h1>
               <p className="text-sm text-zinc-600">
                 {t(
-                  'Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taula eta bilatu 60 hitz adibideekin.',
-                  'Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta los verbos y busca entre 60 palabras.',
-                  'See Basque morphophonology live, inspect core verb tables, and explore 60 words with spoken examples.'
+                  `Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taulak (C1/EGA barne) eta bilatu ${VOCABULARY_BANK.length} hitz adibideekin.`,
+                  `Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta tablas hasta C1/EGA y busca entre ${VOCABULARY_BANK.length} palabras.`,
+                  `See Basque morphophonology live, inspect A1–C1 verb tables, and explore ${VOCABULARY_BANK.length} words with spoken examples.`
                 )}
               </p>
             </div>
@@ -116,12 +118,17 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   },
                   {
                     id: 'aditzak',
-                    label: t('Aditz-Taula', 'Tabla de Verbos', 'Verb Matrix'),
+                    label: t('Aditz-Taula (A1–B1)', 'Tabla Verbos (A1–B1)', 'Verbs (A1–B1)'),
                     icon: Table2,
                   },
                   {
+                    id: 'c1-taulak',
+                    label: t('B2–C1 Taulak (EGA)', 'Tablas B2–C1 (EGA)', 'B2–C1 Tables (EGA)'),
+                    icon: Award,
+                  },
+                  {
                     id: 'hiztegia',
-                    label: t('Hiztegi Bisuala (60)', 'Diccionario (60)', 'Dictionary (60)'),
+                    label: t(`Hiztegia (${VOCABULARY_BANK.length})`, `Diccionario (${VOCABULARY_BANK.length})`, `Dictionary (${VOCABULARY_BANK.length})`),
                     icon: BookMarked,
                   },
                 ] as const
@@ -390,7 +397,127 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
         </section>
       )}
 
-      {/* TAB 3: Searchable 60-word Visual Dictionary */}
+      {/* TAB 3: B2–C1 Reference Tables (NOR-NORI-NORK + Baldintza/Ahalera/Subjuntiboa) */}
+      {activeTab === 'c1-taulak' && (
+        <section className="space-y-6">
+          {/* Table A: NOR-NORI & NOR-NORI-NORK */}
+          <div className="space-y-3">
+            <div>
+              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+                {t('B1–B2 Aditz-sistema', 'Sistema verbal B1–B2', 'B1–B2 Dative Auxiliary System')}
+              </p>
+              <h2 className="font-display text-xl font-bold text-zinc-900">
+                NOR-NORI &amp; NOR-NORI-NORK
+              </h2>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+              <table className="w-full min-w-[600px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                    <th className="px-4 py-3">NORI</th>
+                    <th className="px-4 py-3">NOR-NORI (sg)</th>
+                    <th className="px-4 py-3">NOR-NORI (pl)</th>
+                    <th className="px-4 py-3">{t('NOR-NORI-NORK adibideak', 'Ejemplos NOR-NORI-NORK', 'NOR-NORI-NORK examples')}</th>
+                    <th className="px-4 py-3 text-right">{t('Audioa', 'Audio', 'Audio')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {NOR_NORI_NORK_TABLE.map((row) => {
+                    const extras = Object.entries(row)
+                      .filter(([k]) => !['nori', 'norNoriSg', 'norNoriPl'].includes(k))
+                      .map(([, v]) => v);
+                    return (
+                      <tr key={row.nori} className="hover:bg-emerald-50/40">
+                        <td className="px-4 py-3 font-bold text-zinc-900">{row.nori}</td>
+                        <td className="px-4 py-3 font-semibold text-emerald-800">{row.norNoriSg}</td>
+                        <td className="px-4 py-3 font-semibold text-emerald-700">{row.norNoriPl}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-zinc-700">
+                          {extras.join(' · ')}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakBasqueText(
+                                `${row.norNoriSg}, ${row.norNoriPl}, ${extras.join(', ')}`,
+                                soundOn
+                              )
+                            }
+                            aria-label={`Entzun ${row.nori}`}
+                            className="inline-flex rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Table B: C1 Baldintza, Ahalera & Subjuntiboa */}
+          <div className="space-y-3">
+            <div>
+              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+                {t('C1 / EGA Aditz-moduak', 'Modos verbales C1 / EGA', 'C1 / EGA Moods Matrix')}
+              </p>
+              <h2 className="font-display text-xl font-bold text-zinc-900">
+                Baldintza Hipotetikoa · Ahalera · Subjuntiboa
+              </h2>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+              <table className="w-full min-w-[660px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                    <th className="px-4 py-3">{t('Pertsona', 'Persona', 'Person')}</th>
+                    <th className="px-4 py-3">Bald. NOR</th>
+                    <th className="px-4 py-3">Ondorio NOR</th>
+                    <th className="px-4 py-3">Bald. NORK</th>
+                    <th className="px-4 py-3">Ondorio NORK</th>
+                    <th className="px-4 py-3">Ahalera</th>
+                    <th className="px-4 py-3">Subjuntiboa</th>
+                    <th className="px-4 py-3 text-right">{t('Audioa', 'Audio', 'Audio')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {C1_MOODS_REFERENCE_TABLE.map((row) => (
+                    <tr key={row.person} className="hover:bg-emerald-50/40">
+                      <td className="px-4 py-3 font-bold text-zinc-900">{row.person}</td>
+                      <td className="px-4 py-3 text-zinc-800">{row.baldintzaNor}</td>
+                      <td className="px-4 py-3 text-zinc-800">{row.ondorioNor}</td>
+                      <td className="px-4 py-3 font-semibold text-emerald-800">{row.baldintzaNork}</td>
+                      <td className="px-4 py-3 font-semibold text-emerald-800">{row.ondorioNork}</td>
+                      <td className="px-4 py-3 font-semibold text-teal-700">{row.ahaleraNork}</td>
+                      <td className="px-4 py-3 font-semibold text-amber-800">{row.subjuntiboNork}</td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            speakBasqueText(
+                              `${row.baldintzaNor}, ${row.ondorioNor}, ${row.baldintzaNork}, ${row.ondorioNork}, ${row.ahaleraNork}, ${row.subjuntiboNork}`,
+                              soundOn
+                            )
+                          }
+                          aria-label={`Entzun ${row.person}`}
+                          className="inline-flex rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 4: Searchable 100-word Visual Dictionary */}
       {activeTab === 'hiztegia' && (
         <section className="space-y-4">
           <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">

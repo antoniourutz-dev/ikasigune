@@ -29,12 +29,14 @@ interface DailyChallengeCardProps {
     alreadyCompletedToday: boolean;
   };
   onTopicMissed?: (topicId: TopicId) => void;
+  autoStartDaily?: boolean;
 }
 
 export function DailyChallengeCard({
   progress,
   onCompleteDaily,
   onTopicMissed,
+  autoStartDaily = false,
 }: DailyChallengeCardProps) {
   const todayKey = useMemo(() => getTodayDateKey(), []);
   const recentDays = useMemo(() => getRecent7DayKeys(todayKey), [todayKey]);
@@ -50,7 +52,15 @@ export function DailyChallengeCard({
 
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
-  const [phase, setPhase] = useState<'idle' | 'playing' | 'summary'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'playing' | 'summary'>(() =>
+    autoStartDaily && !completedToday ? 'playing' : 'idle'
+  );
+
+  useEffect(() => {
+    if (autoStartDaily && !completedToday) {
+      setPhase('playing');
+    }
+  }, [autoStartDaily, completedToday]);
   const [stepIndex, setStepIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);

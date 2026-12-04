@@ -31,9 +31,13 @@ import { en as musikaEn } from '../modules/musika/i18n/en';
 import {
   computeEuskaraAchievements,
   getEuskaraLevelInfo,
+  getTotalEuskaraChapterStars,
   normalizeEuskaraProgress,
+  TOTAL_EUSKARA_CHAPTER_STARS,
 } from '../modules/euskara/logic/progressStore';
 import { generateEuskaraDailyChallenge } from '../modules/euskara/logic/euskaraEngine';
+import { getCompanionById } from '../modules/abaco/math/stageTheme';
+import { getEuskaraCompanionById } from '../modules/euskara/data/companions';
 import type { CampusLanguage, CampusProfileStorage } from './i18n';
 import type { SubjectThemeKey } from './designTokens';
 
@@ -48,6 +52,7 @@ export interface CampusMissionItem {
   description: string;
   rewardXp: number;
   completedToday: boolean;
+  dailyHref: string;
   themeKey: SubjectThemeKey;
 }
 
@@ -78,6 +83,32 @@ export interface SubjectMetric {
   value: string;
 }
 
+export interface CampusCompanionPreview {
+  subjectId: ActiveSubjectId;
+  subjectLabel: string;
+  name: string;
+  imageSrc: string;
+  themeKey: SubjectThemeKey;
+}
+
+export interface CampusWeeklyDay {
+  dateKey: string;
+  shortLabel: string;
+  sessionsCount: number;
+  xpEarned: number;
+  hasDailyCompletion: boolean;
+  isToday: boolean;
+}
+
+export interface SubjectXpShare {
+  subjectId: ActiveSubjectId;
+  subjectLabel: string;
+  appName: string;
+  xp: number;
+  percent: number;
+  themeKey: SubjectThemeKey;
+}
+
 export interface SubjectProgressSnapshot {
   subjectId: ActiveSubjectId;
   appName: string;
@@ -90,6 +121,8 @@ export interface SubjectProgressSnapshot {
   streakDays: number;
   bestStreakDays: number;
   studentName: string | null;
+  completedDailyDates: string[];
+  companionPreview?: CampusCompanionPreview;
   dailyMission: CampusMissionItem;
   achievements: CampusAchievementItem[];
   recentActivities: CampusActivityItem[];
@@ -120,6 +153,9 @@ export interface AggregatedStudentSummary {
   dailyMissions: CampusMissionItem[];
   achievements: CampusAchievementItem[];
   recentActivities: CampusActivityItem[];
+  weeklyActivity: CampusWeeklyDay[];
+  subjectXpShares: SubjectXpShare[];
+  activeCompanions: CampusCompanionPreview[];
   recommendedSubjectId: ActiveSubjectId;
 }
 
@@ -338,6 +374,8 @@ export function buildMathSnapshot(
       ? progress.studentName.trim()
       : null;
 
+  const mathCompanion = getCompanionById(progress.selectedCompanion);
+
   return {
     subjectId: 'matematicas',
     appName: 'Ábaco Vivo',
@@ -350,6 +388,14 @@ export function buildMathSnapshot(
     streakDays: progress.dailyStreak,
     bestStreakDays: Math.max(progress.bestDailyStreak, progress.dailyStreak),
     studentName: customName,
+    completedDailyDates: progress.completedDailyDates,
+    companionPreview: {
+      subjectId: 'matematicas',
+      subjectLabel,
+      name: mathCompanion.stageName,
+      imageSrc: mathCompanion.images.happy,
+      themeKey: 'matematicas',
+    },
     dailyMission: {
       id: `math-daily-${todayKey}`,
       subjectId: 'matematicas',
@@ -359,6 +405,7 @@ export function buildMathSnapshot(
       description: dailyChallenge.subtitle,
       rewardXp: dailyChallenge.xpReward,
       completedToday,
+      dailyHref: '#/matematicas?daily=1',
       themeKey: 'matematicas',
     },
     achievements,
@@ -468,6 +515,7 @@ export function buildMusicSnapshot(
     streakDays: progress.streakDays,
     bestStreakDays: progress.streakDays,
     studentName: customName,
+    completedDailyDates: progress.completedDailyDates,
     dailyMission: {
       id: `music-daily-${todayKey}`,
       subjectId: 'musica',
@@ -477,6 +525,7 @@ export function buildMusicSnapshot(
       description: resolveDictPath(dict, daily.descKey),
       rewardXp: daily.bonusXp,
       completedToday,
+      dailyHref: '#/musica?daily=1',
       themeKey: 'musica',
     },
     achievements,
@@ -533,24 +582,25 @@ export function buildEuskaraSnapshot(
       };
     });
 
+  const worldStars = getTotalEuskaraChapterStars(progress);
   const metrics: SubjectMetric[] =
     language === 'eu'
       ? [
+          { label: 'Izarrak', value: `${worldStars}/${TOTAL_EUSKARA_CHAPTER_STARS}` },
           { label: 'Hitzak', value: String(progress.masteredVocabIds.length) },
-          { label: 'Esaldiak', value: String(progress.sentencesBuilt) },
           { label: 'Ikasgaiak', value: String(progress.completedUnitIds.length) },
           { label: 'Irakurmenak', value: String(progress.completedReadingIds.length) },
         ]
       : language === 'en'
       ? [
+          { label: 'World stars', value: `${worldStars}/${TOTAL_EUSKARA_CHAPTER_STARS}` },
           { label: 'Words', value: String(progress.masteredVocabIds.length) },
-          { label: 'Sentences', value: String(progress.sentencesBuilt) },
           { label: 'Units', value: String(progress.completedUnitIds.length) },
           { label: 'Readings', value: String(progress.completedReadingIds.length) },
         ]
       : [
+          { label: 'Estrellas', value: `${worldStars}/${TOTAL_EUSKARA_CHAPTER_STARS}` },
           { label: 'Palabras', value: String(progress.masteredVocabIds.length) },
-          { label: 'Frases', value: String(progress.sentencesBuilt) },
           { label: 'Unidades', value: String(progress.completedUnitIds.length) },
           { label: 'Lecturas', value: String(progress.completedReadingIds.length) },
         ];
@@ -561,6 +611,8 @@ export function buildEuskaraSnapshot(
     progress.studentName !== 'Ikaslea'
       ? progress.studentName.trim()
       : null;
+
+  const euskaraCompanion = getEuskaraCompanionById(progress.selectedCompanion);
 
   return {
     subjectId: 'euskara',
@@ -575,6 +627,14 @@ export function buildEuskaraSnapshot(
     streakDays: progress.dailyStreak,
     bestStreakDays: Math.max(progress.bestDailyStreak, progress.dailyStreak),
     studentName: customName,
+    completedDailyDates: progress.completedDailyDates,
+    companionPreview: {
+      subjectId: 'euskara',
+      subjectLabel,
+      name: euskaraCompanion.name,
+      imageSrc: euskaraCompanion.happyImg,
+      themeKey: 'euskara',
+    },
     dailyMission: {
       id: `euskara-daily-${todayKey}`,
       subjectId: 'euskara',
@@ -585,6 +645,7 @@ export function buildEuskaraSnapshot(
         language === 'eu' ? daily.descEu : language === 'en' ? daily.descEn : daily.descEs,
       rewardXp: daily.rewardXp,
       completedToday,
+      dailyHref: '#/euskara?daily=1',
       themeKey: 'euskara',
     },
     achievements,
@@ -599,13 +660,75 @@ export function buildEuskaraSnapshot(
   };
 }
 
+const WEEKDAY_SHORT: Record<CampusLanguage, string[]> = {
+  es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+  eu: ['Ig', 'Al', 'As', 'Az', 'Og', 'Or', 'Lr'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+};
+
+function dateToKeyUtc(d: Date): string {
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function buildWeeklyCampusActivity(
+  snapshots: SubjectProgressSnapshot[],
+  todayKey: string,
+  language: CampusLanguage
+): CampusWeeklyDay[] {
+  const [yStr, mStr, dStr] = todayKey.split('-');
+  const anchor = new Date(
+    Date.UTC(Number(yStr) || 2026, (Number(mStr) || 1) - 1, Number(dStr) || 1)
+  );
+  const labels = WEEKDAY_SHORT[language] ?? WEEKDAY_SHORT.es;
+
+  const dailySet = new Set<string>();
+  const countByDay = new Map<string, number>();
+  const xpByDay = new Map<string, number>();
+
+  for (const snap of snapshots) {
+    for (const dKey of snap.completedDailyDates ?? []) {
+      dailySet.add(dKey);
+    }
+    for (const act of snap.recentActivities) {
+      if (act.timestampMs > 0) {
+        const key = dateToKeyUtc(new Date(act.timestampMs));
+        countByDay.set(key, (countByDay.get(key) ?? 0) + 1);
+        xpByDay.set(key, (xpByDay.get(key) ?? 0) + Math.max(0, act.xpEarned));
+      }
+    }
+  }
+
+  const days: CampusWeeklyDay[] = [];
+  for (let offset = 6; offset >= 0; offset--) {
+    const dt = new Date(anchor.getTime() - offset * 86_400_000);
+    const dateKey = dateToKeyUtc(dt);
+    const hasDaily = dailySet.has(dateKey);
+    const sessionsCount = Math.max(countByDay.get(dateKey) ?? 0, hasDaily ? 1 : 0);
+    const xpEarned = xpByDay.get(dateKey) ?? (hasDaily ? 50 : 0);
+    days.push({
+      dateKey,
+      shortLabel: labels[dt.getUTCDay()] ?? '',
+      sessionsCount,
+      xpEarned,
+      hasDailyCompletion: hasDaily,
+      isToday: offset === 0,
+    });
+  }
+
+  return days;
+}
+
 export function aggregateCampusStudent(params: {
   snapshots: SubjectProgressSnapshot[];
   profile: CampusProfileStorage;
   language: CampusLanguage;
   defaultStudentName: string;
+  todayKey?: string;
 }): AggregatedStudentSummary {
-  const { snapshots, profile, language, defaultStudentName } = params;
+  const { snapshots, profile, language, defaultStudentName, todayKey = getTodayDateKey() } = params;
 
   const totalXp = snapshots.reduce((sum, s) => sum + s.xp, 0);
   const campusRank = computeCampusRank(totalXp, language);
@@ -621,6 +744,21 @@ export function aggregateCampusStudent(params: {
     .flatMap((s) => s.recentActivities)
     .sort((a, b) => b.timestampMs - a.timestampMs)
     .slice(0, 10);
+
+  const weeklyActivity = buildWeeklyCampusActivity(snapshots, todayKey, language);
+
+  const subjectXpShares: SubjectXpShare[] = snapshots.map((s) => ({
+    subjectId: s.subjectId,
+    subjectLabel: s.subjectLabel,
+    appName: s.appName,
+    xp: s.xp,
+    percent: totalXp > 0 ? Math.round((s.xp / totalXp) * 100) : 0,
+    themeKey: s.themeKey,
+  }));
+
+  const activeCompanions: CampusCompanionPreview[] = snapshots
+    .map((s) => s.companionPreview)
+    .filter((c): c is CampusCompanionPreview => Boolean(c));
 
   const customProfileName = profile.displayName?.trim() || null;
   const fallbackSubjectName = snapshots.find((s) => s.studentName)?.studentName ?? null;
@@ -643,6 +781,9 @@ export function aggregateCampusStudent(params: {
     dailyMissions,
     achievements,
     recentActivities,
+    weeklyActivity,
+    subjectXpShares,
+    activeCompanions,
     recommendedSubjectId,
   };
 }

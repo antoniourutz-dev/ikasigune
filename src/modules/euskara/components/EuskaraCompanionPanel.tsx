@@ -1,0 +1,421 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Hand,
+  Lock,
+  Sparkles,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import {
+  EUSKARA_ACCESSORIES,
+  EUSKARA_COMPANIONS,
+  getEuskaraCompanionById,
+  getExpressMicroChallenge,
+  getNextEuskaraAccessoryMilestone,
+  getUnlockedEuskaraAccessories,
+} from '../data/companions';
+import { euskaraSfx, speakBasqueText } from '../logic/soundFx';
+import type {
+  EuskaraAccessoryId,
+  EuskaraCompanionId,
+  EuskaraProgress,
+} from '../types';
+import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+
+interface EuskaraCompanionPanelProps {
+  progress: EuskaraProgress;
+  onSelectCompanion: (id: EuskaraCompanionId) => void;
+  onEquipAccessory: (id: EuskaraAccessoryId) => void;
+  onCompanionHighFive: () => void;
+  onSolveExpressChallenge: () => void;
+  compact?: boolean;
+}
+
+export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
+  progress,
+  onSelectCompanion,
+  onEquipAccessory,
+  onCompanionHighFive,
+  onSolveExpressChallenge,
+  compact = false,
+}) => {
+  const lang = progress.supportLanguage;
+  const soundOn = progress.soundEnabled;
+  const t = (eu: string, es: string, en: string) =>
+    lang === 'eu' ? eu : lang === 'en' ? en : es;
+
+  const [tab, setTab] = useState<'wardrobe' | 'express'>('express');
+  const [celebrating, setCelebrating] = useState(false);
+  const [cheerNotice, setCheerNotice] = useState<string | null>(null);
+  const [challengeSeed, setChallengeSeed] = useState(() =>
+    (progress.companionInteractions + progress.totalCorrect) % 12
+  );
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+  const activeCompanion = getEuskaraCompanionById(progress.selectedCompanion);
+  const unlockedAccessories = useMemo(
+    () => getUnlockedEuskaraAccessories(progress),
+    [progress]
+  );
+  const nextAccessory = useMemo(
+    () => getNextEuskaraAccessoryMilestone(progress),
+    [progress]
+  );
+  const expressChallenge = useMemo(
+    () => getExpressMicroChallenge(challengeSeed, progress.selectedLevel),
+    [challengeSeed, progress.selectedLevel]
+  );
+
+  const triggerCelebration = (message: string) => {
+    setCelebrating(true);
+    setCheerNotice(message);
+    window.setTimeout(() => setCelebrating(false), 1800);
+  };
+
+  const handleHighFive = () => {
+    euskaraSfx.correct(soundOn);
+    speakBasqueText(activeCompanion.cheerEu, soundOn);
+    onCompanionHighFive();
+    triggerCelebration(
+      `${t(activeCompanion.cheerEu, activeCompanion.cheerEs, activeCompanion.cheerEn)} (+10 XP)`
+    );
+  };
+
+  const handleAnswerExpress = (option: string) => {
+    if (selectedOption !== null) return;
+    setSelectedOption(option);
+    if (option === expressChallenge.correct) {
+      euskaraSfx.correct(soundOn);
+      speakBasqueText(expressChallenge.speakEu, soundOn);
+      onSolveExpressChallenge();
+      triggerCelebration(
+        t('Primeran! +15 XP irabazi dituzu!', '¡Genial! ¡+15 XP ganados!', 'Spot on! +15 XP earned!')
+      );
+    } else {
+      euskaraSfx.retry(soundOn);
+    }
+  };
+
+  const handleNextExpress = () => {
+    euskaraSfx.tap(soundOn);
+    setSelectedOption(null);
+    setChallengeSeed((s) => s + 1);
+  };
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-xs">
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
+        {/* Left: Active Watercolor Companion Showcase + Switcher */}
+        <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+          <div className="flex items-start gap-4">
+            <button
+              type="button"
+              onClick={handleHighFive}
+              title={t('Sakatu txaloa egiteko', 'Pulsa para chocar los cinco', 'Tap to high-five')}
+              className="group relative shrink-0 focus:outline-none"
+            >
+              <EuskaraCompanionAvatar
+                companionId={activeCompanion.id}
+                mood={celebrating ? 'celebrate' : 'happy'}
+                accessory={progress.equippedAccessory}
+                size="xl"
+                animated={celebrating}
+                className="transition-transform duration-200 group-hover:scale-[1.03]"
+              />
+            </button>
+
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase">
+                  {t('Zure bidailaguna', 'Tu compañero de euskera', 'Your Basque companion')}
+                </p>
+              </div>
+              <h2 className="font-display text-2xl font-bold text-zinc-900">
+                {activeCompanion.name}{' '}
+                <span className="text-sm font-semibold text-zinc-500">
+                  · {t(activeCompanion.speciesEu, activeCompanion.speciesEs, activeCompanion.speciesEn)}
+                </span>
+              </h2>
+              <p className="text-xs leading-relaxed text-zinc-600">
+                {cheerNotice
+                  ? cheerNotice
+                  : t(activeCompanion.bioEu, activeCompanion.bioEs, activeCompanion.bioEn)}
+              </p>
+
+              <div className="pt-1.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleHighFive}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 whitespace-nowrap"
+                >
+                  <Hand className="h-3.5 w-3.5" />
+                  <span>{t('Txaloa! (+10 XP)', '¡Choca los 5! (+10 XP)', 'High-five! (+10 XP)')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => speakBasqueText(activeCompanion.greetingEu, soundOn)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 whitespace-nowrap"
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>{t('Agurra', 'Saludo', 'Greet')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Companion Selector Strip */}
+          <div className="space-y-2 border-t border-zinc-100 pt-4">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-zinc-500">
+                {t('Aukeratu laguna', 'Elige tu compañero', 'Choose your companion')}
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums">
+                {unlockedAccessories.length}/{EUSKARA_ACCESSORIES.length}{' '}
+                {t('osagarri', 'accesorios', 'items')}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {EUSKARA_COMPANIONS.map((comp) => {
+                const isSelected = comp.id === activeCompanion.id;
+                return (
+                  <button
+                    key={comp.id}
+                    type="button"
+                    onClick={() => {
+                      euskaraSfx.tap(soundOn);
+                      onSelectCompanion(comp.id);
+                      setCheerNotice(null);
+                    }}
+                    className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all ${
+                      isSelected
+                        ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
+                        : 'border-zinc-200 bg-white hover:border-emerald-300'
+                    }`}
+                  >
+                    <EuskaraCompanionAvatar
+                      companionId={comp.id}
+                      mood={isSelected && celebrating ? 'celebrate' : 'happy'}
+                      accessory={isSelected ? progress.equippedAccessory : 'ninguno'}
+                      size="xs"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-zinc-900">
+                        {comp.name}
+                      </div>
+                      <div className="truncate text-[10px] font-semibold text-emerald-700">
+                        {comp.affinityLabel}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Interactive Express Challenge & Basque Accessory Wardrobe */}
+        <div className="flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-[#FAF9F6] p-4 sm:p-5 lg:col-span-7">
+          <div>
+            {/* Clean 2-tab switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 pb-3">
+              <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-0.5 text-xs font-bold">
+                {!compact && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      euskaraSfx.tap(soundOn);
+                      setTab('express');
+                    }}
+                    className={`rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap ${
+                      tab === 'express'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-zinc-600 hover:text-zinc-900'
+                    }`}
+                  >
+                    {t('Erronka Express (+15 XP)', 'Reto Exprés (+15 XP)', 'Express Drill (+15 XP)')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    euskaraSfx.tap(soundOn);
+                    setTab('wardrobe');
+                  }}
+                  className={`rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap ${
+                    compact || tab === 'wardrobe'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-zinc-600 hover:text-zinc-900'
+                  }`}
+                >
+                  {t('Jantzigela · Osagarriak', 'Armario Vasco', 'Basque Wardrobe')}
+                </button>
+              </div>
+
+              <span className="text-[11px] font-bold tracking-wide text-emerald-700 uppercase">
+                {compact || tab === 'wardrobe'
+                  ? `${unlockedAccessories.length}/${EUSKARA_ACCESSORIES.length}`
+                  : expressChallenge.levelBadge}
+              </span>
+            </div>
+
+            {/* TAB 1: EXPRESS MICRO-CHALLENGE */}
+            {!compact && tab === 'express' ? (
+              <div className="mt-4 space-y-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-display text-base font-bold text-zinc-900 sm:text-lg">
+                    {t(
+                      expressChallenge.promptEu,
+                      expressChallenge.promptEs,
+                      expressChallenge.promptEn
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => speakBasqueText(expressChallenge.speakEu, soundOn)}
+                    aria-label={t('Entzun', 'Escuchar', 'Listen')}
+                    className="shrink-0 rounded-lg border border-emerald-200 bg-white p-1.5 text-emerald-700 hover:bg-emerald-50"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {expressChallenge.options.map((opt) => {
+                    const answered = selectedOption !== null;
+                    const isRight = opt === expressChallenge.correct;
+                    const isPicked = opt === selectedOption;
+                    let cls =
+                      'border-zinc-200 bg-white text-zinc-900 hover:border-emerald-400 hover:bg-emerald-50/50';
+                    if (answered) {
+                      if (isRight) {
+                        cls = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                      } else if (isPicked) {
+                        cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                      } else {
+                        cls = 'border-zinc-100 bg-white/60 text-zinc-400';
+                      }
+                    }
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => handleAnswerExpress(opt)}
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-all ${cls}`}
+                      >
+                        <span className="leading-snug">{opt}</span>
+                        {answered && isRight && (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        )}
+                        {answered && isPicked && !isRight && (
+                          <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedOption !== null && (
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center">
+                    <p className="text-xs leading-relaxed text-zinc-700">
+                      <strong className="text-emerald-800">{activeCompanion.name}:</strong>{' '}
+                      {t(expressChallenge.tipEu, expressChallenge.tipEs, expressChallenge.tipEn)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleNextExpress}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 whitespace-nowrap"
+                    >
+                      <span>{t('Hurrengoa', 'Otra pregunta', 'Next one')}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* TAB 2: UNLOCKABLE BASQUE ACCESSORY WARDROBE */
+              <div className="mt-4 space-y-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {EUSKARA_ACCESSORIES.map((acc) => {
+                    const unlocked = unlockedAccessories.includes(acc.id);
+                    const equipped = progress.equippedAccessory === acc.id;
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        disabled={!unlocked}
+                        onClick={() => {
+                          euskaraSfx.tap(soundOn);
+                          onEquipAccessory(acc.id);
+                          triggerCelebration(
+                            t(
+                              `${acc.nameEu} jantzita!`,
+                              `¡${acc.nameEs} equipado!`,
+                              `${acc.nameEn} equipped!`
+                            )
+                          );
+                        }}
+                        className={`flex flex-col items-start gap-2 rounded-xl border p-2.5 text-left transition-all ${
+                          equipped
+                            ? 'border-emerald-600 bg-emerald-50/90 shadow-xs'
+                            : unlocked
+                              ? 'border-zinc-200 bg-white hover:border-emerald-300'
+                              : 'border-zinc-200/70 bg-zinc-100/70 opacity-70 cursor-not-allowed'
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <EuskaraCompanionAvatar
+                            companionId={activeCompanion.id}
+                            mood="happy"
+                            accessory={acc.id}
+                            size="xs"
+                          />
+                          {!unlocked ? (
+                            <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                          ) : equipped ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                          ) : (
+                            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                          )}
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="truncate text-xs font-bold text-zinc-900">
+                            {t(acc.nameEu, acc.nameEs, acc.nameEn)}
+                          </div>
+                          <div className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-zinc-500">
+                            {unlocked
+                              ? equipped
+                                ? t('Jantzita', 'Equipado', 'Equipped')
+                                : t('Sakatu janzteko', 'Pulsa para equipar', 'Tap to equip')
+                              : t(acc.unlockHintEu, acc.unlockHintEs, acc.unlockHintEn)}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {nextAccessory && (
+                  <p className="text-xs font-medium text-zinc-600">
+                    <strong className="text-emerald-800">
+                      {t('Hurrengo saria:', 'Próximo desbloqueo:', 'Next unlock:')}
+                    </strong>{' '}
+                    {t(nextAccessory.nameEu, nextAccessory.nameEs, nextAccessory.nameEn)} —{' '}
+                    {t(
+                      nextAccessory.unlockHintEu,
+                      nextAccessory.unlockHintEs,
+                      nextAccessory.unlockHintEn
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, GraduationCap, Menu, User, X } from 'lucide-react';
+import { ArrowRight, GraduationCap, Menu, Search, User, X } from 'lucide-react';
 import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
@@ -21,6 +21,7 @@ interface CampusHeaderProps {
   copy: CampusCopy;
   totalXp: number;
   lastVisitedSubject: ActiveSubjectId | null;
+  onOpenSearch: () => void;
 }
 
 export function CampusHeader({
@@ -30,6 +31,7 @@ export function CampusHeader({
   copy,
   totalXp,
   lastVisitedSubject,
+  onOpenSearch,
 }: CampusHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -139,8 +141,24 @@ export function CampusHeader({
           })}
         </nav>
 
-        {/* Zone 3: Single primary action (desktop/tablet) + mobile menu trigger */}
+        {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenSearch();
+            }}
+            aria-label={copy.search.openLabel}
+            title={`${copy.search.openLabel} (Ctrl+K)`}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+          >
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              ⌘K
+            </kbd>
+          </button>
+
           <a
             href={primaryAction.href}
             onClick={() => setMobileOpen(false)}

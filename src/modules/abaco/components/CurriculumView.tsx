@@ -96,6 +96,7 @@ interface CurriculumViewProps {
     xpEarned: number;
     alreadyCompletedToday: boolean;
   };
+  autoStartDaily?: boolean;
 }
 
 function BranchIcon({ category, className }: { category: BranchCategory; className?: string }) {
@@ -132,6 +133,7 @@ export function CurriculumView({
   onToggleSound,
   onTopicMissedInDaily,
   onCompleteDailyChallenge,
+  autoStartDaily,
 }: CurriculumViewProps) {
   const [heroImgFailed, setHeroImgFailed] = useState<Record<string, boolean>>({});
   const [failedTracks, setFailedTracks] = useState<Record<string, boolean>>({});
@@ -473,11 +475,14 @@ export function CurriculumView({
           />
 
           {/* 3. Reto del Día (3 minutos) + 7-Day Flame Streak */}
-          <DailyChallengeCard
-            progress={progress}
-            onCompleteDaily={onCompleteDailyChallenge}
-            onTopicMissed={onTopicMissedInDaily}
-          />
+          <div id="abaco-daily-challenge" className="scroll-mt-24">
+            <DailyChallengeCard
+              progress={progress}
+              onCompleteDaily={onCompleteDailyChallenge}
+              onTopicMissed={onTopicMissedInDaily}
+              autoStartDaily={autoStartDaily}
+            />
+          </div>
 
           {/* 3b. Friendly Rematch Strip (Repaso exprés con Kibo) when topics need another try */}
           {progress.reviewTopics.length > 0 && (

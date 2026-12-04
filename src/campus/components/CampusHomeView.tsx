@@ -8,10 +8,15 @@ import {
   Flame,
   GraduationCap,
   Layers,
+  Search,
   Target,
   Trophy,
 } from 'lucide-react';
-import { CAMPUS_MEDIA, CAMPUS_UI_CLASSES } from '../designTokens';
+import {
+  CAMPUS_MEDIA,
+  CAMPUS_UI_CLASSES,
+  SUBJECT_CHROMATIC_THEMES,
+} from '../designTokens';
 import type { CampusCopy, CampusLanguage } from '../i18n';
 import type {
   ActiveSubjectId,
@@ -20,6 +25,7 @@ import type {
 import {
   getActiveSubjects,
   getPlannedSubjects,
+  getSubjectBySlug,
   routeToHref,
 } from '../subjectRegistry';
 import {
@@ -35,6 +41,7 @@ interface CampusHomeViewProps {
   copy: CampusCopy;
   summary: AggregatedStudentSummary;
   lastVisitedSubject: ActiveSubjectId | null;
+  onOpenSearch: () => void;
 }
 
 export function CampusHomeView({
@@ -43,6 +50,7 @@ export function CampusHomeView({
   copy,
   summary,
   lastVisitedSubject,
+  onOpenSearch,
 }: CampusHomeViewProps) {
   const activeSubjects = getActiveSubjects();
   const plannedSubjects = getPlannedSubjects();
@@ -231,6 +239,110 @@ export function CampusHomeView({
         </a>
       </section>
 
+      {/* 2b. Daily Campus Circuit — 1-Click Direct Launch into Today's 3 Missions */}
+      <section aria-labelledby="campus-daily-circuit-heading" className="space-y-5">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold tracking-wide text-indigo-700 dark:text-indigo-400">
+              {copy.home.dailyCircuitKicker} · {summary.completedDailyMissionsCount}/
+              {summary.totalDailyMissionsCount}
+            </p>
+            <h2
+              id="campus-daily-circuit-heading"
+              className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white"
+            >
+              {summary.completedDailyMissionsCount === summary.totalDailyMissionsCount
+                ? copy.home.dailyCircuitAllDone
+                : copy.home.dailyCircuitTitle}
+            </h2>
+          </div>
+
+          {/* Active watercolor companions crew */}
+          {summary.activeCompanions.length > 0 && (
+            <div
+              aria-label={copy.home.companionsLabel}
+              className="flex items-center gap-2.5 self-start sm:self-auto"
+            >
+              <div className="flex -space-x-2">
+                {summary.activeCompanions.map((comp) => (
+                  <img
+                    key={`${comp.subjectId}-${comp.name}`}
+                    src={comp.imageSrc}
+                    alt={`${comp.name} (${comp.subjectLabel})`}
+                    title={`${comp.name} · ${comp.subjectLabel}`}
+                    className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-xs dark:border-slate-900"
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {summary.activeCompanions.map((c) => c.name).join(' & ')}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {summary.dailyMissions.map((mission) => {
+            const theme = SUBJECT_CHROMATIC_THEMES[mission.themeKey];
+            const subjectDef = getSubjectBySlug(mission.subjectId);
+            const SubjectIcon = subjectDef?.icon ?? Target;
+
+            return (
+              <a
+                key={mission.id}
+                href={mission.dailyHref}
+                className={`group flex flex-col justify-between gap-4 rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                  mission.completedToday
+                    ? 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/70 dark:bg-emerald-950/20'
+                    : 'border-slate-200/90 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                    <span className={`inline-flex items-center gap-1.5 ${theme.accentTextClass}`}>
+                      <SubjectIcon className="h-4 w-4" aria-hidden="true" />
+                      <span>{mission.subjectLabel}</span>
+                    </span>
+                    <span className="font-mono text-slate-500 tabular-nums dark:text-slate-400">
+                      +{mission.rewardXp} XP
+                    </span>
+                  </div>
+                  <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                    {mission.title}
+                  </h3>
+                  <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {mission.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs font-semibold dark:border-slate-800">
+                  <span
+                    className={`inline-flex items-center gap-1.5 ${
+                      mission.completedToday
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : theme.accentTextClass
+                    }`}
+                  >
+                    {mission.completedToday ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{copy.home.dailyCircuitDoneCta}</span>
+                      </>
+                    ) : (
+                      <span>{copy.home.dailyCircuitCta}</span>
+                    )}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 3. Active Subject Worlds — Differentiated Chromatic Identities */}
       <section id="asignaturas" className="scroll-mt-24 space-y-6" aria-labelledby="campus-subjects-heading">
         <CampusSectionHeader
@@ -238,9 +350,14 @@ export function CampusHomeView({
           kicker={copy.home.subjectsKicker}
           title={copy.home.subjectsTitle}
           rightSlot={
-            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-              {copy.home.subjectsCount}
-            </span>
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <span>{copy.home.quickSearchCta}</span>
+            </button>
           }
         />
 

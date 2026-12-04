@@ -47,11 +47,33 @@ import {
   getStageTheme,
 } from './math/stageTheme';
 
+function readAbacoHashParams(): URLSearchParams {
+  if (typeof window === 'undefined') return new URLSearchParams();
+  const hash = window.location.hash || '';
+  const qIdx = hash.indexOf('?');
+  if (qIdx !== -1) {
+    return new URLSearchParams(hash.slice(qIdx + 1));
+  }
+  return new URLSearchParams(window.location.search);
+}
+
+const VALID_ABACO_VIEWS: AppView[] = [
+  'ruta',
+  'mapa',
+  'practica',
+  'laboratorios',
+  'desafio',
+  'progreso',
+];
+
 function resolveInitialView(): AppView {
-  if (typeof window === 'undefined') return 'ruta';
-  const params = new URLSearchParams(window.location.search);
+  const params = readAbacoHashParams();
   if (params.get('autostart') === '1') {
     return 'practica';
+  }
+  const viewParam = params.get('view') as AppView | null;
+  if (viewParam && VALID_ABACO_VIEWS.includes(viewParam)) {
+    return viewParam;
   }
   return 'ruta';
 }
@@ -59,23 +81,84 @@ function resolveInitialView(): AppView {
 export default function App() {
   const [progress, setProgress] = useState<StudentProgress>(() => loadProgress());
   const [view, setView] = useState<AppView>(() => resolveInitialView());
+  const [autoStartDaily, setAutoStartDaily] = useState<boolean>(
+    () => readAbacoHashParams().get('daily') === '1'
+  );
   const [activeTopicId, setActiveTopicId] = useState<TopicId>(() => {
+    const paramTopic = readAbacoHashParams().get('topic') as TopicId | null;
+    if (paramTopic) return paramTopic;
     const initial = loadProgress();
     const trackTopics = getTopicsForTrack(initial.selectedTrack);
     return trackTopics[0]?.id ?? 'tablas-multiplicar';
   });
-  const [activeLabId, setActiveLabId] = useState<LabId>('tablas-multiplicar');
+  const [activeLabId, setActiveLabId] = useState<LabId>(
+    () => (readAbacoHashParams().get('lab') as LabId | null) ?? 'tablas-multiplicar'
+  );
   const [adventureLaunch, setAdventureLaunch] = useState<{
     world?: AdventureWorldId;
     chapterId?: AdventureChapterId;
     nonce: number;
-  } | null>(null);
+  } | null>(() => {
+    const params = readAbacoHashParams();
+    const world = params.get('world') as AdventureWorldId | null;
+    const chapterId = params.get('chapter') as AdventureChapterId | null;
+    if (world || chapterId) {
+      return { world: world ?? undefined, chapterId: chapterId ?? undefined, nonce: Date.now() };
+    }
+    return null;
+  });
   const [isPlayingAdventureGame, setIsPlayingAdventureGame] = useState(false);
   const [milestoneToast, setMilestoneToast] = useState<KiboMilestoneEvent | null>(null);
 
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  // Apply deep-link hash params on hashchange (e.g. from Campus Search or Daily Missions)
+  useEffect(() => {
+    const applyDeepLink = () => {
+      const params = readAbacoHashParams();
+      const viewParam = params.get('view') as AppView | null;
+      const labParam = params.get('lab') as LabId | null;
+      const topicParam = params.get('topic') as TopicId | null;
+      const worldParam = params.get('world') as AdventureWorldId | null;
+      const chapterParam = params.get('chapter') as AdventureChapterId | null;
+      const isDaily = params.get('daily') === '1';
+
+      if (labParam) setActiveLabId(labParam);
+      if (topicParam) setActiveTopicId(topicParam);
+      if (worldParam || chapterParam) {
+        setAdventureLaunch({
+          world: worldParam ?? undefined,
+          chapterId: chapterParam ?? undefined,
+          nonce: Date.now(),
+        });
+      }
+      if (viewParam && VALID_ABACO_VIEWS.includes(viewParam)) {
+        setView(viewParam);
+      } else if (isDaily) {
+        setView('ruta');
+        setAutoStartDaily(true);
+        window.setTimeout(() => {
+          document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      }
+    };
+
+    if (readAbacoHashParams().get('daily') === '1') {
+      window.setTimeout(() => {
+        document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: 'smooth' });
+      }, 180);
+    }
+
+    const onExternalReload = () => setProgress(loadProgress());
+    window.addEventListener('hashchange', applyDeepLink);
+    window.addEventListener('ikasigune:backup-restored', onExternalReload);
+    return () => {
+      window.removeEventListener('hashchange', applyDeepLink);
+      window.removeEventListener('ikasigune:backup-restored', onExternalReload);
+    };
+  }, []);
 
   const handleSelectKiboAccessory = useCallback((accessoryId: KiboAccessoryId) => {
     setProgress((prev) => setKiboAccessory(prev, accessoryId));
@@ -417,6 +500,7 @@ export default function App() {
             onToggleSound={handleToggleSound}
             onTopicMissedInDaily={handleTopicMissedInDaily}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
+            autoStartDaily={autoStartDaily}
           />
         )}
 

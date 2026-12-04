@@ -2,8 +2,8 @@ import React from 'react';
 import {
   BookOpen,
   Compass,
-  Gamepad2,
   Home,
+  Map as MapIcon,
   Sliders,
   Sparkles,
   Trophy,
@@ -11,8 +11,13 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
-import { getEuskaraLevelInfo } from '../logic/progressStore';
+import {
+  TOTAL_EUSKARA_CHAPTER_STARS,
+  getEuskaraLevelInfo,
+  getTotalEuskaraChapterStars,
+} from '../logic/progressStore';
 import type { EuskaraProgress, EuskaraViewId } from '../types';
+import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 
 interface EuskaraTopBarProps {
   activeView: EuskaraViewId;
@@ -30,8 +35,8 @@ const NAV_ITEMS: {
   icon: React.FC<{ className?: string }>;
 }[] = [
   { id: 'hasiera', labelEu: 'Hasiera', labelEs: 'Inicio', labelEn: 'Home', icon: Home },
+  { id: 'munduak', labelEu: 'Munduak', labelEs: 'Mundos', labelEn: 'Worlds', icon: MapIcon },
   { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
-  { id: 'jolasak', labelEu: 'Jolasak', labelEs: 'Juegos', labelEn: 'Games', icon: Gamepad2 },
   { id: 'tailerra', labelEu: 'Tailerra', labelEs: 'Taller', labelEn: 'Lab', icon: Sliders },
   { id: 'irakurmena', labelEu: 'Irakurmena', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
   { id: 'aurrerapena', labelEu: 'Aurrerapena', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
@@ -45,6 +50,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
   onToggleSound,
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
+  const worldStars = getTotalEuskaraChapterStars(progress);
   const dailyDoneToday = progress.completedDailyDates.includes(getTodayDateKey());
   const lang = progress.supportLanguage;
 
@@ -69,15 +75,17 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           onClick={() => onNavigate('hasiera')}
           className="flex shrink-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white shadow-xs">
-            Eu
-          </span>
+          <EuskaraCompanionAvatar
+            companionId={progress.selectedCompanion}
+            accessory={progress.equippedAccessory}
+            size="xs"
+          />
           <div className="leading-tight">
             <div className="font-display text-sm font-bold tracking-tight text-zinc-900 whitespace-nowrap">
               Euskara Gunea
             </div>
-            <div className="hidden text-[11px] font-medium text-emerald-700 sm:block whitespace-nowrap">
-              Lv. {levelInfo.level} · <span className="tabular-nums">{progress.xp} XP</span>
+            <div className="hidden text-[11px] font-medium text-emerald-700 sm:block whitespace-nowrap tabular-nums">
+              Lv. {levelInfo.level} · {progress.xp} XP · ★ {worldStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
             </div>
           </div>
         </button>

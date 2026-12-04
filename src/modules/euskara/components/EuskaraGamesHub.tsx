@@ -26,6 +26,7 @@ import {
 import { euskaraSfx, speakBasqueText } from '../logic/soundFx';
 import type {
   DeclensionChallenge,
+  EuskaraChapterId,
   EuskaraGameMode,
   EuskaraLevelId,
   EuskaraProgress,
@@ -36,19 +37,28 @@ import type {
 
 export interface EuskaraSessionResultPayload {
   mode: EuskaraGameMode;
+  chapterId?: EuskaraChapterId;
   title: string;
   correct: number;
   total: number;
+  overrideStars?: 0 | 1 | 2 | 3;
   masteredVocabIds?: string[];
   sentencesAdded?: number;
   grammarAdded?: number;
+  tximistaScore?: number;
+  c1SolvedAdded?: number;
+  bertsosAdded?: number;
+  wordSearchAdded?: number;
+  memoryAdded?: number;
 }
 
 interface EuskaraGamesHubProps {
   progress: EuskaraProgress;
   initialMode: EuskaraGameMode | null;
   initialCategory?: VocabCategoryId | 'all';
+  chapterId?: EuskaraChapterId;
   onClearInitialMode: () => void;
+  onExitToMap?: () => void;
   onCompleteSession: (
     payload: EuskaraSessionResultPayload
   ) => { xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean };
@@ -68,7 +78,9 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   progress,
   initialMode,
   initialCategory = 'all',
+  chapterId,
   onClearInitialMode,
+  onExitToMap,
   onCompleteSession,
 }) => {
   const [activeMode, setActiveMode] = useState<EuskaraGameMode | null>(initialMode);
@@ -182,16 +194,18 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     finalGrammar: number
   ) => {
     if (!activeMode) return;
-    const modeTitles: Record<EuskaraGameMode, string> = {
-      'hitz-ehiza': 'Hitz-Ehiza',
-      'esaldi-eraikitzailea': 'Esaldi-Eraikitzailea',
+    const modeTitles: Partial<Record<EuskaraGameMode, string>> = {
+      'hitz-ehiza': 'Portuko Hitz-Ehiza',
+      'esaldi-eraikitzailea': 'Baserriko Esaldi-Zubia',
       'deklinabide-erronka': 'Deklinabide-Erronka',
       'aditz-erronka': 'Aditz-Erronka',
       'eguneko-erronka': 'Eguneko Erronka',
     };
+    const resolvedTitle = modeTitles[activeMode] ?? activeMode;
     const res = onCompleteSession({
       mode: activeMode,
-      title: modeTitles[activeMode],
+      chapterId,
+      title: resolvedTitle,
       correct: finalCorrect,
       total: finalTotal,
       masteredVocabIds: finalMastered,
@@ -201,7 +215,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     euskaraSfx.victory(soundOn);
     setSummary({
       mode: activeMode,
-      title: modeTitles[activeMode],
+      title: resolvedTitle,
       correct: finalCorrect,
       total: finalTotal,
       ...res,
@@ -556,12 +570,20 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               type="button"
               onClick={() => {
                 setSummary(null);
-                setActiveMode(null);
+                if (onExitToMap) {
+                  onExitToMap();
+                } else {
+                  setActiveMode(null);
+                }
               }}
               className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:border-emerald-300"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>{t('Jolasen zerrendara', 'Volver a juegos', 'All games')}</span>
+              <span>
+                {onExitToMap
+                  ? t('Munduetara itzuli', 'Volver al mapa', 'Back to map')
+                  : t('Jolasen zerrendara', 'Volver a juegos', 'All games')}
+              </span>
             </button>
           </div>
         </div>
@@ -999,11 +1021,21 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => setActiveMode(null)}
+          onClick={() => {
+            if (onExitToMap) {
+              onExitToMap();
+            } else {
+              setActiveMode(null);
+            }
+          }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:border-emerald-300"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{t('Jolasak', 'Juegos', 'Games')}</span>
+          <span>
+            {onExitToMap
+              ? t('Mapara', 'Al mapa', 'To map')
+              : t('Jolasak', 'Juegos', 'Games')}
+          </span>
         </button>
 
         <div className="flex items-center gap-3 text-xs font-semibold text-zinc-600 tabular-nums">

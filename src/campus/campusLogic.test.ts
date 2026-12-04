@@ -4,6 +4,7 @@ import {
   SUBJECT_REGISTRY,
   getActiveSubjects,
   getPlannedSubjects,
+  parseCampusHashParams,
   parseCampusRoute,
   routeToHref,
 } from './subjectRegistry';
@@ -12,8 +13,14 @@ import {
   buildEuskaraSnapshot,
   buildMathSnapshot,
   buildMusicSnapshot,
+  buildWeeklyCampusActivity,
   computeCampusRank,
 } from './studentAggregator';
+import {
+  createCampusBackupPayload,
+  parseCampusBackupJson,
+} from './backupManager';
+import { CAMPUS_CATALOG, searchCampusCatalog } from './campusCatalog';
 
 test('parseCampusRoute resolves active subjects, panel aliases, and safe fallbacks', () => {
   assert.equal(parseCampusRoute(''), 'inicio');
@@ -68,7 +75,7 @@ test('buildMathSnapshot, buildMusicSnapshot, and buildEuskaraSnapshot tolerate e
   assert.equal(euskara.xp, 0);
   assert.equal(euskara.level, 1);
   assert.equal(euskara.subjectLabel, 'Basque (Euskara)');
-  assert.equal(euskara.achievements.length, 8);
+  assert.equal(euskara.achievements.length, 12);
 });
 
 test('aggregateCampusStudent combines XP, missions, achievements, and chronological activity across all 3 subjects', () => {
@@ -163,7 +170,7 @@ test('aggregateCampusStudent combines XP, missions, achievements, and chronologi
   assert.equal(summary.activeStreakDays, 4);
   assert.equal(summary.completedDailyMissionsCount, 2);
   assert.equal(summary.totalDailyMissionsCount, 3);
-  assert.equal(summary.totalAchievementsCount, 29);
+  assert.equal(summary.totalAchievementsCount, 33);
   assert.ok(summary.unlockedAchievementsCount >= 5);
   assert.equal(summary.recommendedSubjectId, 'musica'); // music daily mission is still pending
   assert.equal(summary.recentActivities.length, 3);
@@ -181,4 +188,132 @@ test('computeCampusRank calculates deterministic level and next-rank threshold a
   assert.equal(rank3.xpIntoRank, 150);
   assert.equal(rank3.progressPercent, 50);
   assert.equal(rank3.title, 'Ikasle Polibalentea');
+});
+
+test('routeToHref and parseCampusHashParams build and parse deep links cleanly', () => {
+  const labHref = routeToHref('matematicas', { view: 'laboratorios', lab: 'fracciones' });
+  assert.equal(labHref, '#/matematicas?view=laboratorios&lab=fracciones');
+  assert.equal(parseCampusRoute(labHref), 'matematicas');
+
+  const params = parseCampusHashParams(labHref);
+  assert.equal(params.get('view'), 'laboratorios');
+  assert.equal(params.get('lab'), 'fracciones');
+  assert.equal(parseCampusHashParams('#/panel').toString(), '');
+});
+
+test('backupManager creates, validates, and rejects malformed JSON backups safely', () => {
+  const payload = createCampusBackupPayload(
+    {
+      language: 'eu',
+      profile: { displayName: 'Miren' },
+      lastSubject: 'euskara',
+      matematicas: { xp: 140, studentName: 'Miren' },
+      musica: { xp: 90, displayName: 'Miren' },
+      euskara: { xp: 210, studentName: 'Miren' },
+    },
+    '2026-05-10T10:00:00.000Z'
+  );
+
+  const parsed = parseCampusBackupJson(JSON.stringify(payload));
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.backup.language, 'eu');
+    assert.equal(parsed.summary.displayName, 'Miren');
+    assert.deepEqual(parsed.summary.subjectsIncluded, ['matematicas', 'musica', 'euskara']);
+    assert.equal(parsed.summary.totalXpEstimate, 440);
+  }
+
+  const badJson = parseCampusBackupJson('{not-json');
+  assert.equal(badJson.ok, false);
+  if (!badJson.ok) assert.equal(badJson.errorCode, 'invalid_json');
+
+  const wrongFormat = parseCampusBackupJson(JSON.stringify({ format: 'other', version: 1, subjects: {} }));
+  assert.equal(wrongFormat.ok, false);
+  if (!wrongFormat.ok) assert.equal(wrongFormat.errorCode, 'invalid_format');
+
+  const emptyBackup = parseCampusBackupJson(
+    JSON.stringify({ format: 'ikasigune-backup', version: 1, subjects: {} })
+  );
+  assert.equal(emptyBackup.ok, false);
+  if (!emptyBackup.ok) assert.equal(emptyBackup.errorCode, 'empty_backup');
+});
+
+test('searchCampusCatalog performs accent-insensitive trilingual search and subject filtering', () => {
+  assert.ok(CAMPUS_CATALOG.length >= 20);
+
+  const mathFractions = searchCampusCatalog('fracciones', 'all', 'es');
+  assert.ok(mathFractions.some((item) => item.id === 'math-lab-fracciones'));
+
+  const basqueC1 = searchCampusCatalog('berridazketak', 'euskara', 'eu');
+  assert.ok(basqueC1.some((item) => item.id === 'eu-world-4-c1'));
+  assert.ok(basqueC1.every((item) => item.subjectId === 'euskara'));
+
+  const musicPiano = searchCampusCatalog('piano', 'musica', 'en');
+  assert.ok(musicPiano.some((item) => item.id === 'music-instruments'));
+
+  const noMatch = searchCampusCatalog('xyz-inexistente-999', 'all', 'es');
+  assert.equal(noMatch.length, 0);
+});
+
+test('weeklyActivity, subjectXpShares, activeCompanions, and dailyHref aggregate real data accurately', () => {
+  const today = '2026-05-10';
+  const mathSnap = buildMathSnapshot(
+    {
+      xp: 300,
+      completedDailyDates: ['2026-05-08', '2026-05-10'],
+      recentSessions: [
+        {
+          id: 's1',
+          dateIso: '2026-05-10T09:00:00.000Z',
+          mode: 'practica',
+          topicTitle: 'Fracciones',
+          correct: 5,
+          total: 5,
+          xpEarned: 60,
+        },
+      ],
+    },
+    today,
+    'es'
+  );
+  const musicSnap = buildMusicSnapshot({ xp: 100 }, today, 'es');
+  const euskaraSnap = buildEuskaraSnapshot(
+    {
+      xp: 100,
+      selectedCompanion: 'axeri',
+      completedDailyDates: ['2026-05-10'],
+    },
+    today,
+    'es'
+  );
+
+  const summary = aggregateCampusStudent({
+    snapshots: [mathSnap, musicSnap, euskaraSnap],
+    profile: {},
+    language: 'es',
+    defaultStudentName: 'Estudiante',
+    todayKey: today,
+  });
+
+  assert.equal(summary.weeklyActivity.length, 7);
+  const todayBucket = summary.weeklyActivity[6];
+  assert.equal(todayBucket.dateKey, today);
+  assert.equal(todayBucket.isToday, true);
+  assert.equal(todayBucket.hasDailyCompletion, true);
+  assert.ok(todayBucket.sessionsCount >= 1);
+
+  const may8Bucket = summary.weeklyActivity.find((d) => d.dateKey === '2026-05-08');
+  assert.ok(may8Bucket && may8Bucket.hasDailyCompletion);
+
+  const mathShare = summary.subjectXpShares.find((s) => s.subjectId === 'matematicas');
+  assert.equal(mathShare?.percent, 60);
+
+  assert.equal(summary.activeCompanions.length, 2);
+  assert.ok(summary.activeCompanions.some((c) => c.name === 'Axeri'));
+  assert.equal(summary.dailyMissions[0].dailyHref, '#/matematicas?daily=1');
+  assert.equal(summary.dailyMissions[1].dailyHref, '#/musica?daily=1');
+  assert.equal(summary.dailyMissions[2].dailyHref, '#/euskara?daily=1');
+
+  const directWeekly = buildWeeklyCampusActivity([mathSnap], today, 'eu');
+  assert.equal(directWeekly.length, 7);
 });

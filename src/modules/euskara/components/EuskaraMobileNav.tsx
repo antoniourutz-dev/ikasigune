@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Compass, Gamepad2, Home, Sliders } from 'lucide-react';
+import { BookOpen, Compass, Home, Map as MapIcon, Sliders } from 'lucide-react';
 import type { EuskaraViewId } from '../types';
 
 interface EuskaraMobileNavProps {
@@ -13,8 +13,8 @@ const MOBILE_ITEMS: {
   icon: React.FC<{ className?: string }>;
 }[] = [
   { id: 'hasiera', label: 'Hasiera', icon: Home },
+  { id: 'munduak', label: 'Munduak', icon: MapIcon },
   { id: 'ibilbidea', label: 'Ibilbidea', icon: Compass },
-  { id: 'jolasak', label: 'Jolasak', icon: Gamepad2 },
   { id: 'tailerra', label: 'Tailerra', icon: Sliders },
   { id: 'irakurmena', label: 'Irakurri', icon: BookOpen },
 ];

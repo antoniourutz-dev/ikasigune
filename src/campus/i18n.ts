@@ -169,6 +169,27 @@ export interface CampusCopy {
     studentBannerTitle: string;
     studentBannerBody: string;
     studentBannerAction: string;
+    dailyCircuitKicker: string;
+    dailyCircuitTitle: string;
+    dailyCircuitAllDone: string;
+    dailyCircuitCta: string;
+    dailyCircuitDoneCta: string;
+    quickSearchCta: string;
+    companionsLabel: string;
+  };
+  search: {
+    openLabel: string;
+    title: string;
+    placeholder: string;
+    allSubjects: string;
+    empty: string;
+    closeLabel: string;
+    resultsCount: string;
+    kindDaily: string;
+    kindLab: string;
+    kindGame: string;
+    kindWorld: string;
+    kindCourse: string;
   };
   panel: {
     kicker: string;
@@ -205,6 +226,23 @@ export interface CampusCopy {
     storageNoticeTitle: string;
     storageNoticeBody: string;
     defaultStudentName: string;
+    weeklyTitle: string;
+    weeklySub: string;
+    weeklyEmpty: string;
+    weeklyToday: string;
+    weeklySessionsUnit: string;
+    balanceTitle: string;
+    balanceSub: string;
+    balanceEmpty: string;
+    companionsTitle: string;
+    backupExportCta: string;
+    backupImportCta: string;
+    backupPrintCta: string;
+    backupExportedMsg: string;
+    backupImportedMsg: string;
+    backupErrorInvalidJson: string;
+    backupErrorInvalidFormat: string;
+    backupErrorEmpty: string;
   };
   footer: {
     tagline: string;
@@ -267,8 +305,29 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedNote: 'La arquitectura modular permite incorporar nuevas áreas sin alterar tu progreso actual.',
       studentBannerTitle: 'Sigue tu evolución en un solo lugar',
       studentBannerBody:
-        'Consulta tu experiencia acumulada, las misiones diarias de cada aula y los 29 logros reales desbloqueables en este dispositivo.',
+        'Consulta tu experiencia acumulada, las misiones diarias de cada aula y los 33 logros reales desbloqueables en este dispositivo.',
       studentBannerAction: 'Ir al panel del alumno',
+      dailyCircuitKicker: 'Plan de hoy',
+      dailyCircuitTitle: 'Circuito diario del campus',
+      dailyCircuitAllDone: '¡Has completado las 3 misiones diarias de hoy!',
+      dailyCircuitCta: 'Ir al reto',
+      dailyCircuitDoneCta: 'Repasar',
+      quickSearchCta: 'Buscar actividad',
+      companionsLabel: 'Tus compañeros activos',
+    },
+    search: {
+      openLabel: 'Buscar en el campus',
+      title: 'Explorador rápido de IkasiGune',
+      placeholder: 'Busca laboratorios, piano, fracciones, C1, bertsolaritza, juegos…',
+      allSubjects: 'Todo el campus',
+      empty: 'No encontramos actividades con esa búsqueda. Prueba con «fracciones», «piano», «ritmo» o «C1».',
+      closeLabel: 'Cerrar buscador',
+      resultsCount: 'actividades',
+      kindDaily: 'Reto diario',
+      kindLab: 'Laboratorio',
+      kindGame: 'Juego',
+      kindWorld: 'Mundo',
+      kindCourse: 'Ruta / Curso',
     },
     panel: {
       kicker: 'Panel del alumno',
@@ -290,7 +349,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       missionsSectionSub: 'Retos diarios reales de cada asignatura. Completa uno para encender tu racha.',
       missionDoneLabel: 'Completada hoy',
       missionPendingLabel: 'Disponible hoy',
-      missionGoCta: 'Abrir aula',
+      missionGoCta: 'Ir al reto',
       subjectsSectionTitle: 'Progreso por asignatura',
       subjectsSectionSub: 'Cada mundo conserva sus propias reglas de nivel, puntuación y contenido.',
       openSubjectCta: 'Continuar',
@@ -304,10 +363,27 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       recentSectionSub: 'Últimas sesiones, retos diarios y partidas registradas en este navegador.',
       recentEmpty:
         'Todavía no hay sesiones registradas. Entra en Matemáticas, Música o Euskara y completa tu primer reto.',
-      storageNoticeTitle: 'Progreso guardado en este navegador',
+      storageNoticeTitle: 'Copia de seguridad e informe',
       storageNoticeBody:
-        'Los datos de Ábaco Vivo, MusikaLab y Euskara Gunea se almacenan localmente en tu dispositivo. Sin cuentas ni sincronización externa en esta fase.',
+        'Tu progreso de Ábaco Vivo, MusikaLab y Euskara Gunea se guarda localmente. Exporta una copia JSON para llevarlo a otro ordenador o tableta, o imprime tu boletín.',
       defaultStudentName: 'Estudiante',
+      weeklyTitle: 'Actividad de los últimos 7 días',
+      weeklySub: 'Sesiones y retos diarios registrados en las tres aulas.',
+      weeklyEmpty: 'Completa hoy tu primer reto para empezar a iluminar tu semana.',
+      weeklyToday: 'Hoy',
+      weeklySessionsUnit: 'sesiones',
+      balanceTitle: 'Equilibrio del campus',
+      balanceSub: 'Distribución real de tu experiencia acumulada por asignatura.',
+      balanceEmpty: 'Tu distribución por materias aparecerá aquí en cuanto sumes tus primeros XP.',
+      companionsTitle: 'Compañeros activos',
+      backupExportCta: 'Exportar copia (.json)',
+      backupImportCta: 'Importar copia',
+      backupPrintCta: 'Imprimir boletín',
+      backupExportedMsg: 'Copia de seguridad descargada correctamente.',
+      backupImportedMsg: 'Progreso restaurado correctamente desde tu copia de seguridad.',
+      backupErrorInvalidJson: 'El archivo seleccionado no es un JSON válido.',
+      backupErrorInvalidFormat: 'Este archivo no corresponde a una copia de seguridad de IkasiGune.',
+      backupErrorEmpty: 'La copia de seguridad no contiene datos de progreso para restaurar.',
     },
     footer: {
       tagline: 'IkasiGune · Campus modular de aprendizaje activo',
@@ -368,8 +444,29 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedNote: 'Arkitektura modularrak arlo berriak gehitzeko aukera ematen du zure aurrerapena aldatu gabe.',
       studentBannerTitle: 'Jarraitu zure bilakaera leku bakarrean',
       studentBannerBody:
-        'Ikusi pilatutako esperientzia, gela bakoitzeko eguneroko misioak eta gailu honetan desblokea daitezkeen 29 lorpen errealak.',
+        'Ikusi pilatutako esperientzia, gela bakoitzeko eguneroko misioak eta gailu honetan desblokea daitezkeen 33 lorpen errealak.',
       studentBannerAction: 'Ikaslearen panelera joan',
+      dailyCircuitKicker: 'Gaurko plana',
+      dailyCircuitTitle: 'Kanpuseko eguneroko zirkuitua',
+      dailyCircuitAllDone: 'Gaurko 3 eguneroko misioak osatu dituzu!',
+      dailyCircuitCta: 'Erronkara joan',
+      dailyCircuitDoneCta: 'Berrikusi',
+      quickSearchCta: 'Jarduera bilatu',
+      companionsLabel: 'Zure bidailagun aktiboak',
+    },
+    search: {
+      openLabel: 'Kanpusean bilatu',
+      title: 'IkasiGune bilatzaile azkarra',
+      placeholder: 'Bilatu laborategiak, pianoa, zatikiak, C1, bertsolaritza, jolasak…',
+      allSubjects: 'Kanpus osoa',
+      empty: 'Ez da jarduerarik aurkitu. Probatu «zatikiak», «pianoa», «erritmoa» edo «C1» hitzekin.',
+      closeLabel: 'Bilatzailea itxi',
+      resultsCount: 'jarduera',
+      kindDaily: 'Eguneko erronka',
+      kindLab: 'Laborategia',
+      kindGame: 'Jolasa',
+      kindWorld: 'Mundua',
+      kindCourse: 'Ibilbidea',
     },
     panel: {
       kicker: 'Ikaslearen panela',
@@ -391,7 +488,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       missionsSectionSub: 'Ikasgai bakoitzeko benetako eguneroko erronkak. Osatu bat zure bolada pizteko.',
       missionDoneLabel: 'Gaur osatuta',
       missionPendingLabel: 'Gaur erabilgarri',
-      missionGoCta: 'Gela ireki',
+      missionGoCta: 'Erronkara joan',
       subjectsSectionTitle: 'Aurrerapena ikasgaika',
       subjectsSectionSub: 'Mundu bakoitzak bere maila-arauak, puntuazioa eta edukia mantentzen ditu.',
       openSubjectCta: 'Jarraitu',
@@ -405,10 +502,27 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       recentSectionSub: 'Nabigatzaile honetan erregistratutako azken saioak, erronkak eta partidak.',
       recentEmpty:
         'Oraindik ez dago saiorik erregistratuta. Sartu Matematikan, Musikan edo Euskaran eta osatu lehen erronka.',
-      storageNoticeTitle: 'Aurrerapena nabigatzaile honetan gordeta',
+      storageNoticeTitle: 'Segurtasun-kopia eta txostena',
       storageNoticeBody:
-        'Ábaco Vivo, MusikaLab eta Euskara Guneko datuak lokalean gordetzen dira gailu honetan. Fase honetan ez dago kanpoko konturik.',
+        'Ábaco Vivo, MusikaLab eta Euskara Guneko aurrerapena lokalean gordetzen da. Esportatu JSON kopia beste gailu batera eramateko edo inprimatu zure txostena.',
       defaultStudentName: 'Ikaslea',
+      weeklyTitle: 'Azken 7 egunetako jarduera',
+      weeklySub: 'Hiru geletan erregistratutako saioak eta eguneroko erronkak.',
+      weeklyEmpty: 'Osatu gaur zure lehen erronka astea argitzen hasteko.',
+      weeklyToday: 'Gaur',
+      weeklySessionsUnit: 'saio',
+      balanceTitle: 'Kanpusaren oreka',
+      balanceSub: 'Ikasgai bakoitzean pilatutako esperientziaren banaketa erreala.',
+      balanceEmpty: 'Zure lehen XPak lortzean ikusiko duzu ikasgaien arteko oreka hemen.',
+      companionsTitle: 'Bidailagun aktiboak',
+      backupExportCta: 'Kopia esportatu (.json)',
+      backupImportCta: 'Kopia inportatu',
+      backupPrintCta: 'Txostena inprimatu',
+      backupExportedMsg: 'Segurtasun-kopia behar bezala deskargatu da.',
+      backupImportedMsg: 'Aurrerapena behar bezala berreskuratu da segurtasun-kopiatik.',
+      backupErrorInvalidJson: 'Aukeratutako fitxategia ez da baliozko JSON bat.',
+      backupErrorInvalidFormat: 'Fitxategi hau ez da IkasiGuneko segurtasun-kopia bat.',
+      backupErrorEmpty: 'Segurtasun-kopiak ez du berreskuratzeko aurrerapen-daturik.',
     },
     footer: {
       tagline: 'IkasiGune · Ikaskuntza aktiborako kanpus modularra',
@@ -469,8 +583,29 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedNote: 'The modular architecture welcomes new subjects without altering existing progress.',
       studentBannerTitle: 'Track your journey in one place',
       studentBannerBody:
-        'Review your combined experience, daily missions from each studio, and all 29 real unlockable achievements saved on this device.',
+        'Review your combined experience, daily missions from each studio, and all 33 real unlockable achievements saved on this device.',
       studentBannerAction: 'Open student panel',
+      dailyCircuitKicker: 'Today’s plan',
+      dailyCircuitTitle: 'Daily campus circuit',
+      dailyCircuitAllDone: 'You completed all 3 daily missions today!',
+      dailyCircuitCta: 'Start challenge',
+      dailyCircuitDoneCta: 'Review',
+      quickSearchCta: 'Find activity',
+      companionsLabel: 'Your active companions',
+    },
+    search: {
+      openLabel: 'Search campus',
+      title: 'IkasiGune Quick Explorer',
+      placeholder: 'Search labs, piano, fractions, C1, bertsolaritza, games…',
+      allSubjects: 'All subjects',
+      empty: 'No matching activities found. Try “fractions”, “piano”, “rhythm”, or “C1”.',
+      closeLabel: 'Close search',
+      resultsCount: 'activities',
+      kindDaily: 'Daily challenge',
+      kindLab: 'Interactive lab',
+      kindGame: 'Game',
+      kindWorld: 'World',
+      kindCourse: 'Path / Course',
     },
     panel: {
       kicker: 'Student panel',
@@ -492,7 +627,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       missionsSectionSub: 'Real daily challenges from each subject. Complete one to keep your streak alive.',
       missionDoneLabel: 'Completed today',
       missionPendingLabel: 'Available today',
-      missionGoCta: 'Open studio',
+      missionGoCta: 'Start challenge',
       subjectsSectionTitle: 'Progress by subject',
       subjectsSectionSub: 'Each studio keeps its own leveling curve, scoring rules, and local data.',
       openSubjectCta: 'Continue',
@@ -506,10 +641,27 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       recentSectionSub: 'Latest practice sessions, daily challenges, and games saved in this browser.',
       recentEmpty:
         'No activity recorded yet. Enter Mathematics, Music, or Basque to complete your first challenge.',
-      storageNoticeTitle: 'Saved locally in this browser',
+      storageNoticeTitle: 'Backup & printable report',
       storageNoticeBody:
-        'Ábaco Vivo, MusikaLab, and Euskara Gunea progress stays safely in local device storage. No external accounts or cloud sync in this phase.',
+        'Your Ábaco Vivo, MusikaLab, and Euskara Gunea progress is stored locally. Export a JSON backup to move between devices, or print your progress report.',
       defaultStudentName: 'Student',
+      weeklyTitle: 'Last 7 days activity',
+      weeklySub: 'Sessions and daily challenges completed across all three studios.',
+      weeklyEmpty: 'Complete your first challenge today to light up your weekly chart.',
+      weeklyToday: 'Today',
+      weeklySessionsUnit: 'sessions',
+      balanceTitle: 'Campus balance',
+      balanceSub: 'Real share of your accumulated XP across subjects.',
+      balanceEmpty: 'Your subject balance will appear here as soon as you earn your first XP.',
+      companionsTitle: 'Active companions',
+      backupExportCta: 'Export backup (.json)',
+      backupImportCta: 'Import backup',
+      backupPrintCta: 'Print report',
+      backupExportedMsg: 'Backup file downloaded successfully.',
+      backupImportedMsg: 'Progress restored cleanly from your backup file.',
+      backupErrorInvalidJson: 'The selected file is not valid JSON.',
+      backupErrorInvalidFormat: 'This file is not a valid IkasiGune backup.',
+      backupErrorEmpty: 'This backup contains no progress data to restore.',
     },
     footer: {
       tagline: 'IkasiGune · Modular active learning campus',

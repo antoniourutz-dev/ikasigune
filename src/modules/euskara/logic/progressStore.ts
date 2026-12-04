@@ -1,6 +1,9 @@
 import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import type {
+  EuskaraAccessoryId,
   EuskaraAchievement,
+  EuskaraChapterId,
+  EuskaraCompanionId,
   EuskaraGameMode,
   EuskaraLevelId,
   EuskaraLevelInfo,
@@ -11,6 +14,7 @@ import type {
 import { EUSKARA_DAILY_XP } from './euskaraEngine';
 
 export const EUSKARA_STORAGE_KEY = 'euskara_gunea_progress_v1';
+export const TOTAL_EUSKARA_CHAPTER_STARS = 36;
 
 const LEVEL_TITLES = [
   { eu: 'Hiztun Hasiberria', es: 'Hablante Inicial', en: 'Starting Speaker' },
@@ -20,7 +24,9 @@ const LEVEL_TITLES = [
   { eu: 'Irakurle Kuriosoa', es: 'Lector Curioso', en: 'Curious Reader' },
   { eu: 'Euskara Bidelaria', es: 'Viajero del Euskera', en: 'Basque Pathfinder' },
   { eu: 'Bertsozale Gaztea', es: 'Versificador Joven', en: 'Young Verse Crafter' },
-  { eu: 'Euskara Maisua', es: 'Maestro de Euskera', en: 'Basque Master' },
+  { eu: 'B2 Hizlari Arina', es: 'Orador Fluido (B2)', en: 'Fluent Speaker (B2)' },
+  { eu: 'EGA Berridazle Fina', es: 'Estilista EGA (C1)', en: 'EGA Stylist (C1)' },
+  { eu: 'Euskara Maisu Gorena (C1)', es: 'Maestro Supremo de Euskera (C1)', en: 'Grand Basque Master (C1)' },
 ];
 
 export function createInitialEuskaraProgress(): EuskaraProgress {
@@ -29,6 +35,10 @@ export function createInitialEuskaraProgress(): EuskaraProgress {
     selectedLevel: 'hasiberriak',
     supportLanguage: 'es',
     soundEnabled: true,
+    selectedCompanion: 'lur',
+    equippedAccessory: 'ninguno',
+    companionInteractions: 0,
+    onboardingCompleted: false,
     xp: 0,
     dailyStreak: 0,
     bestDailyStreak: 0,
@@ -42,9 +52,22 @@ export function createInitialEuskaraProgress(): EuskaraProgress {
     totalCorrect: 0,
     totalAttempted: 0,
     workshopsExplored: [],
+    chapterStars: {},
+    tximistaBestScore: 0,
+    c1ChallengesSolved: 0,
+    bertsosCompleted: 0,
+    wordSearchesCompleted: 0,
+    memoryGamesCompleted: 0,
     bestScores: {},
     recentSessions: [],
   };
+}
+
+export function getTotalEuskaraChapterStars(progress: EuskaraProgress): number {
+  return Object.values(progress.chapterStars ?? {}).reduce<number>(
+    (acc, stars) => acc + (typeof stars === 'number' ? stars : 0),
+    0
+  );
 }
 
 export function getEuskaraLevelInfo(xp: number): EuskaraLevelInfo {
@@ -110,23 +133,33 @@ export function recordGameSession(
   prev: EuskaraProgress,
   params: {
     mode: EuskaraGameMode;
+    chapterId?: EuskaraChapterId;
     title: string;
     correct: number;
     total: number;
+    overrideStars?: 0 | 1 | 2 | 3;
     masteredVocabIds?: string[];
     sentencesAdded?: number;
     grammarAdded?: number;
+    tximistaScore?: number;
+    c1SolvedAdded?: number;
+    bertsosAdded?: number;
+    wordSearchAdded?: number;
+    memoryAdded?: number;
     todayKey?: string;
   }
 ): { next: EuskaraProgress; xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean } {
   const todayKey = params.todayKey ?? getTodayDateKey();
-  const stars = calculateEuskaraStars(params.correct, params.total);
+  const stars = params.overrideStars ?? calculateEuskaraStars(params.correct, params.total);
   const pct = params.total > 0 ? Math.round((params.correct / params.total) * 100) : 0;
 
   const isDaily = params.mode === 'eguneko-erronka';
   const alreadyCompletedDaily = isDaily && prev.completedDailyDates.includes(todayKey);
 
-  const baseXp = Math.max(12, params.correct * 12 + stars * 8);
+  const baseXp =
+    params.mode === 'tximista-arcade' && typeof params.tximistaScore === 'number'
+      ? Math.max(15, Math.min(120, Math.round(params.tximistaScore / 4) + stars * 10))
+      : Math.max(12, params.correct * 12 + stars * 8);
   const dailyBonus = isDaily && !alreadyCompletedDaily ? EUSKARA_DAILY_XP : 0;
   const xpEarned = isDaily ? (alreadyCompletedDaily ? 15 : dailyBonus) : baseXp;
 
@@ -141,6 +174,18 @@ export function recordGameSession(
       : prev.completedDailyDates;
 
   const prevBest = prev.bestScores[params.mode] ?? 0;
+  const nextChapterStars = { ...prev.chapterStars };
+  if (params.chapterId && stars > 0) {
+    const existing = nextChapterStars[params.chapterId] ?? 0;
+    if (stars > existing) {
+      nextChapterStars[params.chapterId] = stars as 1 | 2 | 3;
+    }
+  }
+
+  const nextTximistaBest =
+    typeof params.tximistaScore === 'number'
+      ? Math.max(prev.tximistaBestScore, params.tximistaScore)
+      : prev.tximistaBestScore;
 
   const updated = prependSession(
     touchActivity(
@@ -153,6 +198,12 @@ export function recordGameSession(
         grammarCorrect: prev.grammarCorrect + (params.grammarAdded ?? 0),
         totalCorrect: prev.totalCorrect + params.correct,
         totalAttempted: prev.totalAttempted + params.total,
+        chapterStars: nextChapterStars,
+        tximistaBestScore: nextTximistaBest,
+        c1ChallengesSolved: prev.c1ChallengesSolved + (params.c1SolvedAdded ?? 0),
+        bertsosCompleted: prev.bertsosCompleted + (params.bertsosAdded ?? 0),
+        wordSearchesCompleted: prev.wordSearchesCompleted + (params.wordSearchAdded ?? 0),
+        memoryGamesCompleted: prev.memoryGamesCompleted + (params.memoryAdded ?? 0),
         bestScores: {
           ...prev.bestScores,
           [params.mode]: Math.max(prevBest, pct),
@@ -253,7 +304,29 @@ export function markWorkshopExplored(prev: EuskaraProgress, workshopId: string):
   };
 }
 
+export function recordCompanionInteraction(
+  prev: EuskaraProgress,
+  params: {
+    bonusXp?: number;
+    todayKey?: string;
+  } = {}
+): { next: EuskaraProgress; xpEarned: number } {
+  const todayKey = params.todayKey ?? getTodayDateKey();
+  const xpEarned = Math.max(0, Math.floor(params.bonusXp ?? 10));
+  const next = touchActivity(
+    {
+      ...prev,
+      xp: prev.xp + xpEarned,
+      companionInteractions: prev.companionInteractions + 1,
+    },
+    todayKey
+  );
+  return { next, xpEarned };
+}
+
 export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAchievement[] {
+  const worldStars = getTotalEuskaraChapterStars(progress);
+
   return [
     {
       id: 'lehen-hitza',
@@ -271,9 +344,9 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
       titleEu: 'Hiztegi Esploratzailea',
       titleEs: 'Explorador de Vocabulario',
       titleEn: 'Vocabulary Explorer',
-      descEu: 'Asmatu gutxienez 10 hitz desberdin Hitz-Ehizan.',
-      descEs: 'Domina al menos 10 palabras distintas en Hitz-Ehiza.',
-      descEn: 'Master at least 10 distinct words in Hitz-Ehiza.',
+      descEu: 'Asmatu gutxienez 10 hitz desberdin.',
+      descEs: 'Domina al menos 10 palabras distintas en los juegos.',
+      descEn: 'Master at least 10 distinct Basque words.',
       unlocked: progress.masteredVocabIds.length >= 10,
       progressLabel: `${Math.min(10, progress.masteredVocabIds.length)} / 10`,
     },
@@ -315,9 +388,9 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
       titleEu: 'Ibilbideko Urratsak',
       titleEs: 'Pasos del Recorrido',
       titleEn: 'Curriculum Steps',
-      descEu: 'Osatu 3 ikasgai Ibilbidean (E01–E09).',
-      descEs: 'Completa 3 unidades en la Ruta de Euskera (E01–E09).',
-      descEn: 'Complete 3 lessons in the Euskara pathway (E01–E09).',
+      descEu: 'Osatu 3 ikasgai Ibilbidean (E01–E15).',
+      descEs: 'Completa 3 unidades en la Ruta A1–C1 (E01–E15).',
+      descEn: 'Complete 3 lessons in the A1–C1 pathway (E01–E15).',
       unlocked: progress.completedUnitIds.length >= 3,
       progressLabel: `${Math.min(3, progress.completedUnitIds.length)} / 3`,
     },
@@ -331,6 +404,54 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
       descEn: 'Complete the Daily Basque Challenge at least once.',
       unlocked: progress.completedDailyDates.length >= 1,
       progressLabel: `${Math.min(1, progress.completedDailyDates.length)} / 1`,
+    },
+    {
+      id: 'mundu-esploratzailea',
+      titleEu: 'Mundu-Esploratzailea',
+      titleEs: 'Explorador de Mundos',
+      titleEn: 'World Explorer',
+      descEu: 'Bildu 9 izar 4 euskal munduetako abenturetan.',
+      descEs: 'Consigue 9 estrellas en las aventuras de los 4 mundos.',
+      descEn: 'Collect 9 stars across the 4 Basque adventure worlds.',
+      unlocked: worldStars >= 9,
+      progressLabel: `${Math.min(9, worldStars)} / 9 ★`,
+    },
+    {
+      id: 'bertsozale-trebea',
+      titleEu: 'Bertsozale eta Hitzen Zalea',
+      titleEs: 'Alma de Bertsolari',
+      titleEn: 'Verse & Puzzle Crafter',
+      descEu: 'Osatu gutxienez bertso-erronka, hitz-zopa edo bikote-jolas bat.',
+      descEs: 'Completa al menos 2 partidas entre Bertso, Sopa de Letras o Parejas.',
+      descEn: 'Finish at least 2 sessions across Bertso, Word Search, or Memory.',
+      unlocked:
+        progress.bertsosCompleted + progress.wordSearchesCompleted + progress.memoryGamesCompleted >= 2,
+      progressLabel: `${Math.min(
+        2,
+        progress.bertsosCompleted + progress.wordSearchesCompleted + progress.memoryGamesCompleted
+      )} / 2`,
+    },
+    {
+      id: 'tximista-abiadura',
+      titleEu: 'Tximista Abiadura',
+      titleEs: 'Velocidad Relámpago',
+      titleEn: 'Lightning Reflexes',
+      descEu: 'Lortu gutxienez 160 puntu Atzizki-Erlojuan (60s).',
+      descEs: 'Alcanza al menos 160 puntos en el Reloj Relámpago de 60s.',
+      descEn: 'Score at least 160 points in the 60s Lightning Arcade.',
+      unlocked: progress.tximistaBestScore >= 160,
+      progressLabel: `${Math.min(160, progress.tximistaBestScore)} / 160`,
+    },
+    {
+      id: 'c1-gailurra',
+      titleEu: 'C1 Gailurreko Maisua',
+      titleEs: 'Conquistador C1 · EGA',
+      titleEn: 'C1 · EGA Summit Master',
+      descEu: 'Ebatzi 8 erronka Gailur Akademikoan (Berridazketak, Esapideak edo C1 Aditzak).',
+      descEs: 'Resuelve 8 retos de nivel C1 / EGA (Berridazketak, Modismos o Verbos C1).',
+      descEn: 'Solve 8 C1 / EGA challenges (Rewrites, Idioms, or Advanced Verbs).',
+      unlocked: progress.c1ChallengesSolved >= 8,
+      progressLabel: `${Math.min(8, progress.c1ChallengesSolved)} / 8`,
     },
     {
       id: 'euskaldun-bizia',
@@ -350,8 +471,37 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
   const fallback = createInitialEuskaraProgress();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
   const parsed = raw as Partial<EuskaraProgress>;
-  const validLevels: EuskaraLevelId[] = ['hasiberriak', 'esploratzaileak', 'bidelariak'];
+  const validLevels: EuskaraLevelId[] = [
+    'hasiberriak',
+    'esploratzaileak',
+    'bidelariak',
+    'adituak',
+    'maisuak',
+  ];
   const validLangs: SupportLanguage[] = ['eu', 'es', 'en'];
+  const validCompanions: EuskaraCompanionId[] = ['lur', 'axeri', 'mendi'];
+  const validAccessories: EuskaraAccessoryId[] = [
+    'ninguno',
+    'txapela-gorria',
+    'zapi-berdea',
+    'betaurrekoak',
+    'lauburu-domina',
+    'koroa-c1',
+  ];
+
+  const safeChapterStars: Partial<Record<EuskaraChapterId, 1 | 2 | 3>> = {};
+  if (parsed.chapterStars && typeof parsed.chapterStars === 'object') {
+    for (const [k, v] of Object.entries(parsed.chapterStars)) {
+      if (v === 1 || v === 2 || v === 3) {
+        safeChapterStars[k as EuskaraChapterId] = v;
+      }
+    }
+  }
+
+  const normalizedXp =
+    typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0;
+  const hasExistingActivity =
+    normalizedXp > 0 || (Array.isArray(parsed.recentSessions) && parsed.recentSessions.length > 0);
 
   return {
     ...fallback,
@@ -369,7 +519,24 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
         ? parsed.supportLanguage
         : fallback.supportLanguage,
     soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
-    xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0,
+    selectedCompanion:
+      parsed.selectedCompanion && validCompanions.includes(parsed.selectedCompanion)
+        ? parsed.selectedCompanion
+        : fallback.selectedCompanion,
+    equippedAccessory:
+      parsed.equippedAccessory && validAccessories.includes(parsed.equippedAccessory)
+        ? parsed.equippedAccessory
+        : fallback.equippedAccessory,
+    companionInteractions:
+      typeof parsed.companionInteractions === 'number' &&
+      Number.isFinite(parsed.companionInteractions)
+        ? Math.max(0, Math.floor(parsed.companionInteractions))
+        : 0,
+    onboardingCompleted:
+      typeof parsed.onboardingCompleted === 'boolean'
+        ? parsed.onboardingCompleted
+        : hasExistingActivity,
+    xp: normalizedXp,
     dailyStreak:
       typeof parsed.dailyStreak === 'number' && Number.isFinite(parsed.dailyStreak)
         ? Math.max(0, parsed.dailyStreak)
@@ -410,6 +577,27 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
     workshopsExplored: Array.isArray(parsed.workshopsExplored)
       ? parsed.workshopsExplored.filter((id): id is string => typeof id === 'string')
       : [],
+    chapterStars: safeChapterStars,
+    tximistaBestScore:
+      typeof parsed.tximistaBestScore === 'number' && Number.isFinite(parsed.tximistaBestScore)
+        ? Math.max(0, parsed.tximistaBestScore)
+        : 0,
+    c1ChallengesSolved:
+      typeof parsed.c1ChallengesSolved === 'number' && Number.isFinite(parsed.c1ChallengesSolved)
+        ? Math.max(0, parsed.c1ChallengesSolved)
+        : 0,
+    bertsosCompleted:
+      typeof parsed.bertsosCompleted === 'number' && Number.isFinite(parsed.bertsosCompleted)
+        ? Math.max(0, parsed.bertsosCompleted)
+        : 0,
+    wordSearchesCompleted:
+      typeof parsed.wordSearchesCompleted === 'number' && Number.isFinite(parsed.wordSearchesCompleted)
+        ? Math.max(0, parsed.wordSearchesCompleted)
+        : 0,
+    memoryGamesCompleted:
+      typeof parsed.memoryGamesCompleted === 'number' && Number.isFinite(parsed.memoryGamesCompleted)
+        ? Math.max(0, parsed.memoryGamesCompleted)
+        : 0,
     bestScores:
       parsed.bestScores && typeof parsed.bestScores === 'object' ? parsed.bestScores : {},
     recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
@@ -421,7 +609,6 @@ export function loadEuskaraProgress(): EuskaraProgress {
   try {
     const raw = window.localStorage.getItem(EUSKARA_STORAGE_KEY);
     if (!raw) {
-      // Gently seed support language from IkasiGune campus language on first visit
       const campusLang = window.localStorage.getItem('ikasigune_lang_v1');
       const base = createInitialEuskaraProgress();
       if (campusLang === 'eu' || campusLang === 'es' || campusLang === 'en') {
@@ -444,3 +631,4 @@ export function saveEuskaraProgress(progress: EuskaraProgress): void {
     // Ignore storage quota issues safely
   }
 }
+
