@@ -13,6 +13,7 @@ import {
 import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { formatNoteName } from '../../music/theory';
 import { GameShell } from './GameShell';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
@@ -604,6 +605,25 @@ export const PitchRunnerGame: React.FC<{
     </div>
   );
 
+  const focus = usePlayFocusCountdown({
+    onBeginLive: () => {
+      startGame();
+    },
+    onExitFocus: () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      audioEngine.stopAll();
+      if (phaseRef.current === 'playing') {
+        phaseRef.current = 'paused';
+        setPhase('paused');
+      }
+    },
+  });
+
+  const { setFocusedOnly } = focus;
+  useEffect(() => {
+    if (summary) setFocusedOnly(false);
+  }, [summary, setFocusedOnly]);
+
   return (
     <GameShell
       title={t('games.catalog.pitch-runner.title')}
@@ -628,33 +648,37 @@ export const PitchRunnerGame: React.FC<{
           : null
       }
     >
-      <div className="space-y-4">
-        {/* Runner HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
-          <div className="flex items-center gap-5">
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
+      <PlayFocusFrame
+        isFocused={focus.isFocused}
+        isCountingDown={focus.isCountingDown}
+        countdownRemaining={focus.countdownRemaining}
+        title={t('games.catalog.pitch-runner.title')}
+        language={language}
+        onExitFocus={focus.exitFocus}
+        onSkipCountdown={focus.skipCountdown}
+      >
+      <div className="space-y-2.5 w-full">
+        {/* Compact Single-Row Runner HUD */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+          <div className="flex items-center gap-4 text-xs sm:text-sm">
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">
                 {t('arcade.pointsLabel')}
               </span>
-              <span className="text-lg font-bold">{hud.score}</span>
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
+              <strong className="text-base font-bold">{hud.score}</strong>
+            </span>
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">
                 {t('arcade.notesCollected')}
               </span>
-              <span className="text-lg font-bold text-amber-400">
-                {hud.collected} / {hud.totalGems}
-              </span>
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-                Combo
-              </span>
-              <span className="inline-flex items-center gap-1 text-lg font-bold text-sky-400">
-                <Flame className="w-4 h-4" />
-                {hud.combo}
-              </span>
-            </div>
+              <strong className="text-base font-bold text-amber-400">
+                {hud.collected}/{hud.totalGems}
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1 font-bold text-sky-400">
+              <Flame className="w-3.5 h-3.5" />
+              <span>{hud.combo}</span>
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -683,12 +707,16 @@ export const PitchRunnerGame: React.FC<{
               const approxLane = Math.round((1 - (relY - 0.12) / 0.76) * 7);
               setExactLane(approxLane);
             }}
-            className="w-full h-[290px] sm:h-[340px] block cursor-pointer"
+            className={`w-full block cursor-pointer transition-all duration-300 ${
+              focus.isFocused
+                ? 'h-[clamp(280px,58dvh,520px)]'
+                : 'h-[clamp(220px,42dvh,336px)]'
+            }`}
           />
 
-          {phase === 'title' && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold">
+          {phase === 'title' && !focus.isCountingDown && (
+            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.pitch-runner.title')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md">
@@ -697,8 +725,11 @@ export const PitchRunnerGame: React.FC<{
               <button
                 type="button"
                 data-start="true"
-                onClick={() => startGame()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer"
+                onClick={() => {
+                  void audioEngine.ensureStarted();
+                  focus.startFocusWithCountdown();
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
@@ -710,13 +741,13 @@ export const PitchRunnerGame: React.FC<{
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl font-bold">{t('arcade.pausedTitle')}</h2>
+            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -724,7 +755,7 @@ export const PitchRunnerGame: React.FC<{
                 <button
                   type="button"
                   onClick={() => startGame()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -735,12 +766,12 @@ export const PitchRunnerGame: React.FC<{
         </div>
 
         {/* Direct Note Ladder & Up/Down Touch Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div data-testid="pitch-runner-controls" className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onPointerDown={() => moveLane(1)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" />
               <span>{t('arcade.moveUp')}</span>
@@ -748,7 +779,7 @@ export const PitchRunnerGame: React.FC<{
             <button
               type="button"
               onPointerDown={() => moveLane(-1)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
             >
               <ArrowDown className="w-4 h-4" />
               <span>{t('arcade.moveDown')}</span>
@@ -761,7 +792,7 @@ export const PitchRunnerGame: React.FC<{
                 key={laneIdx}
                 type="button"
                 onPointerDown={() => setExactLane(laneIdx)}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   hud.currentLane === laneIdx
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -773,6 +804,7 @@ export const PitchRunnerGame: React.FC<{
           </div>
         </div>
       </div>
+      </PlayFocusFrame>
     </GameShell>
   );
 };

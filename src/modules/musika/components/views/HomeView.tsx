@@ -4,9 +4,12 @@ import {
   Award,
   CalendarCheck2,
   CheckCircle2,
+  Drum,
   Flame,
   Headphones,
+  Layers,
   Music2,
+  Piano,
   Play,
   Star,
   Timer,
@@ -37,12 +40,119 @@ const AREA_IMAGES = {
   instruments: IMAGES.cardInstrumentsLab.src,
 };
 
+type StudioTarget =
+  | { kind: 'orkestra' }
+  | { kind: 'piano' }
+  | { kind: 'rhythmLab' }
+  | { kind: 'ear' };
+
+const STUDIO_COPY = {
+  es: {
+    heading: 'Estudios interactivos',
+    subtitle: 'Explora la orquesta, practica canciones al piano, entrena el oído y crea ritmos.',
+    open: 'Abrir estudio',
+    items: [
+      {
+        kind: 'orkestra' as const,
+        title: 'Orkestra',
+        desc: 'Orquesta virtual para escuchar cada instrumento, combinar secciones y reconocer familias.',
+        icon: Layers,
+      },
+      {
+        kind: 'piano' as const,
+        title: 'Piano interactivo',
+        desc: 'Canciones reales con partitura sincronizada, manos separadas y velocidad configurable.',
+        icon: Piano,
+      },
+      {
+        kind: 'ear' as const,
+        title: 'Entrenamiento auditivo',
+        desc: 'Reconocimiento de instrumentos, notas, intervalos, acordes y secuencias melódicas.',
+        icon: Headphones,
+      },
+      {
+        kind: 'rhythmLab' as const,
+        title: 'Laboratorio de ritmos',
+        desc: 'Patrones de percusión de 16 pasos, bancos creativos y retos de completar compases.',
+        icon: Drum,
+      },
+    ],
+  },
+  eu: {
+    heading: 'Estudio interaktiboak',
+    subtitle: 'Esploratu orkestra, praktikatu abestiak pianoan, landu entzumena eta sortu erritmoak.',
+    open: 'Estudioa ireki',
+    items: [
+      {
+        kind: 'orkestra' as const,
+        title: 'Orkestra',
+        desc: 'Orkestra birtuala instrumentuak bereizita entzuteko, nahasteko eta familiak ezagutzeko.',
+        icon: Layers,
+      },
+      {
+        kind: 'piano' as const,
+        title: 'Piano interaktiboa',
+        desc: 'Benetako abestiak partitura sinkronizatuarekin, esku bereiziekin eta abiadura doigarriarekin.',
+        icon: Piano,
+      },
+      {
+        kind: 'ear' as const,
+        title: 'Entzumen-entrenamendua',
+        desc: 'Instrumentuak, notak, tarteak, akordeak eta sekuentzia melodikoak ezagutzeko.',
+        icon: Headphones,
+      },
+      {
+        kind: 'rhythmLab' as const,
+        title: 'Erritmo laborategia',
+        desc: '16 urratseko perkusio-patroiak, banku sortzaileak eta konpasak osatzeko erronkak.',
+        icon: Drum,
+      },
+    ],
+  },
+  en: {
+    heading: 'Interactive Studios',
+    subtitle: 'Explore the virtual orchestra, practice real piano songs, train your ear, and build rhythms.',
+    open: 'Open studio',
+    items: [
+      {
+        kind: 'orkestra' as const,
+        title: 'Orkestra',
+        desc: 'Virtual orchestra to solo instruments, blend sections, and identify musical families.',
+        icon: Layers,
+      },
+      {
+        kind: 'piano' as const,
+        title: 'Interactive Piano',
+        desc: 'Real songs with synchronized sheet music, separate hands, and adjustable speed.',
+        icon: Piano,
+      },
+      {
+        kind: 'ear' as const,
+        title: 'Ear Training',
+        desc: 'Recognition of instruments, notes, intervals, chords, and melodic sequences.',
+        icon: Headphones,
+      },
+      {
+        kind: 'rhythmLab' as const,
+        title: 'Rhythm Lab',
+        desc: '16-step percussion drum machine, pattern banks, and complete-the-measure challenges.',
+        icon: Drum,
+      },
+    ],
+  },
+};
+
 interface HomeViewProps {
   onNavigate: (section: AppSection, gamesFilter?: LearningCategory) => void;
   onLaunchGame: (config: GameLaunchConfig) => void;
+  onOpenStudio: (target: StudioTarget) => void;
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  onNavigate,
+  onLaunchGame,
+  onOpenStudio,
+}) => {
   const { t, language } = useI18n();
   const doinuGesture = useGuardianGesture();
   const { progress, toggleFavorite } = useProgress();
@@ -242,6 +352,51 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             {t('home.dailyReward', { xp: daily.bonusXp })}
           </span>
         </button>
+      </section>
+
+      {/* Interactive Studios Showcase */}
+      <section className="space-y-4" aria-label={STUDIO_COPY[language].heading}>
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+            {STUDIO_COPY[language].heading}
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            {STUDIO_COPY[language].subtitle}
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {STUDIO_COPY[language].items.map((studio) => {
+            const Icon = studio.icon;
+            return (
+              <button
+                key={studio.kind}
+                type="button"
+                data-testid={`home-studio-${studio.kind}`}
+                onClick={() => onOpenStudio({ kind: studio.kind })}
+                className="group p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] hover:border-[#B4691E] dark:hover:border-[#E09B4B] text-left flex flex-col justify-between gap-4 transition-all cursor-pointer"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] dark:bg-[#261D14] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] flex items-center justify-center text-[#965414] dark:text-[#F0B469]">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                      {studio.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {studio.desc}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#965414] dark:text-[#F0B469] group-hover:translate-x-0.5 transition-transform">
+                  <span>{STUDIO_COPY[language].open}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Learning Areas with Original Editorial Illustrations */}

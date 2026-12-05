@@ -389,25 +389,26 @@ export const RhythmPerformanceGame: React.FC<{
         </div>
 
         {/* Live VexFlow Score with synced Playhead Cursor */}
-        <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-          <div className="max-w-xl mx-auto">
+        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+          <div className="max-w-lg mx-auto">
             <StaffScore
               rhythmEvents={pattern.events}
               timeSignature={pattern.timeSignature}
               cursorProgress={cursorProgress}
               width={540}
-              height={140}
+              height={104}
+              compact
             />
           </div>
         </div>
 
         {/* Transport + Big Touch/Keyboard Drum Pad */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           {phase === 'playing' || phase === 'countin' ? (
             <button
               type="button"
               onClick={stopSession}
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer"
             >
               <Square className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.perf.stop')}</span>
@@ -416,7 +417,7 @@ export const RhythmPerformanceGame: React.FC<{
             <button
               type="button"
               onClick={startPerformance}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.perf.start')}</span>
@@ -429,7 +430,7 @@ export const RhythmPerformanceGame: React.FC<{
               e.preventDefault();
               registerTap();
             }}
-            className={`w-full sm:w-auto min-w-[240px] inline-flex items-center justify-center gap-2.5 px-8 py-4 text-base font-bold rounded-2xl border-2 transition-transform select-none cursor-pointer ${
+            className={`w-full sm:w-auto min-w-[240px] inline-flex items-center justify-center gap-2.5 px-7 py-3 text-base font-bold rounded-2xl border-2 transition-transform select-none cursor-pointer ${
               tapFlash
                 ? 'scale-95 bg-amber-500 border-amber-600 text-white'
                 : 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-950/70'
