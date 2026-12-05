@@ -143,6 +143,13 @@ export function CampusHeader({
 
         {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
         <div className="flex min-w-0 items-center gap-2 shrink-0">
+          <div className="hidden lg:block">
+            <LanguageSwitcher
+              language={language}
+              onChange={onChangeLanguage}
+              ariaLabel={copy.footer.languageLabel}
+            />
+          </div>
           <button
             type="button"
             onClick={() => {

@@ -20,6 +20,7 @@ import {
   loadCampusLanguage,
   loadCampusProfile,
   saveCampusLanguage,
+  CAMPUS_LANGUAGE_EVENT,
   saveCampusProfile,
   type CampusAgeBand,
   saveStudentDisplayName,
@@ -259,12 +260,14 @@ export default function App() {
     window.addEventListener('storage', onStorage);
     window.addEventListener('ikasigune:prefs-changed', onStorage);
     window.addEventListener('ikasigune:backup-restored', onStorage);
+    window.addEventListener(CAMPUS_LANGUAGE_EVENT, onStorage);
     window.addEventListener('keydown', onGlobalKeyDown);
     return () => {
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('ikasigune:prefs-changed', onStorage);
       window.removeEventListener('ikasigune:backup-restored', onStorage);
+      window.removeEventListener(CAMPUS_LANGUAGE_EVENT, onStorage);
       window.removeEventListener('keydown', onGlobalKeyDown);
     };
   }, []);

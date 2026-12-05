@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getCampusName } from '../../../campus/sharedProfile';
+import { loadCampusLanguage } from '../../../campus/i18n';
 import { ArrowRight, Check, Sparkles, X } from 'lucide-react';
 import { EUSKARA_COMPANIONS } from '../data/companions';
 import { LEVEL_METADATA } from '../data/vocabulary';
@@ -49,7 +50,8 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
     progress.selectedCompanion
   );
   const [level, setLevel] = useState<EuskaraLevelId>(progress.selectedLevel);
-  const [lang, setLang] = useState<SupportLanguage>(progress.supportLanguage);
+  // Start the help language from the one chosen in the campus header.
+  const [lang, setLang] = useState<SupportLanguage>(() => loadCampusLanguage());
 
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
