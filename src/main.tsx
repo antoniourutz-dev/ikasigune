@@ -8,6 +8,9 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import './index.css';
+import { installErrorReporting, reportError } from './campus/metrics';
+
+installErrorReporting();
 
 // Recover automatically once if a browser tab holds a stale chunk URL after a rebuild.
 window.addEventListener('vite:preloadError', (event) => {
@@ -34,6 +37,7 @@ class AppErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('Error en IkasiGune:', error, info);
+    reportError(error, (info.componentStack ?? '').trim().split('\n')[0] ?? '');
     const msg = error?.message ?? '';
     const isDynamicImportError =
       msg.includes('Failed to fetch dynamically imported module') ||
