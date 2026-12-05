@@ -52,19 +52,19 @@ interface MascotGuideProps {
 
 const MOOD_SURFACE: Record<MascotMood, { card: string; avatarBg: string; headline: string }> = {
   happy: {
-    card: 'bg-white border-[#EEDFC8]',
-    avatarBg: 'bg-[#FFFBF2]',
+    card: 'bg-white border-[#DCD9EA]',
+    avatarBg: 'bg-[#F0EFF6]',
     headline: 'text-slate-900',
   },
   celebrate: {
-    card: 'bg-[#F2FCF7] border-emerald-200',
-    avatarBg: 'bg-[#F2FCF7]',
-    headline: 'text-emerald-950',
+    card: 'bg-[#F2F5EA] border-[#DCE4CE]',
+    avatarBg: 'bg-[#F2F5EA]',
+    headline: 'text-[#2D4417]',
   },
   thinking: {
-    card: 'bg-[#FFFBEB] border-amber-200',
-    avatarBg: 'bg-[#FFFBEB]',
-    headline: 'text-amber-950',
+    card: 'bg-[#FAF3E6] border-[#EBDCB8]',
+    avatarBg: 'bg-[#FAF3E6]',
+    headline: 'text-[#6B3B0E]',
   },
 };
 
@@ -113,7 +113,7 @@ export function MascotGuide({
 
   const companion = getCompanionById(companionId);
   const effectiveMood: MascotMood =
-    highFiveBurst || riddleFeedback?.status === 'correct' ? 'celebrate' : mood;
+    highFiveBurst || riddleFeedback?.status === 'correct' ? 'celebrate' : activePanel === 'riddle' ? 'thinking' : mood;
 
   const friendship = getKiboFriendshipInfo(friendshipPoints);
   const riddles = KIBO_QUICK_RIDDLES[companionId] ?? KIBO_QUICK_RIDDLES['kibo-mini'];
@@ -229,10 +229,10 @@ export function MascotGuide({
                   <button
                     type="button"
                     onClick={handleHighFiveClick}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all max-w-full whitespace-normal shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all max-w-full whitespace-normal shrink-0 cursor-pointer ${
                       highFiveBurst
-                        ? 'bg-emerald-600 text-white scale-105'
-                        : 'bg-[#FFF7ED] text-[#C2410C] border border-[#FDBA74] hover:bg-[#FFEDD5]'
+                        ? 'bg-[#4B6E2A] text-white scale-105'
+                        : 'bg-[#FAF3E6] text-[#965414] border border-[#EBDCB8] hover:bg-[#F5E6CC]'
                     }`}
                   >
                     <Hand className="w-3.5 h-3.5" aria-hidden="true" />
@@ -248,10 +248,10 @@ export function MascotGuide({
                       setRiddleFeedback(null);
                     }}
                     aria-expanded={activePanel === 'riddle'}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors max-w-full whitespace-normal shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors max-w-full whitespace-normal shrink-0 cursor-pointer ${
                       activePanel === 'riddle'
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-blue-50 text-[#1D4ED8] hover:bg-blue-100'
+                        ? 'bg-[#58527A] text-white'
+                        : 'bg-[#F0EFF6] text-[#4B456B] hover:bg-[#E4E1F0]'
                     }`}
                   >
                     <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -376,13 +376,13 @@ export function MascotGuide({
       {enableBonding && activePanel === 'riddle' && (
         <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#2563EB]">
+            <span className="text-xs font-bold text-[#58527A]">
               Reto express de {companion.stageName} · Gana +10 XP y sube vuestra amistad
             </span>
             <button
               type="button"
               onClick={handleNextRiddle}
-              className="text-xs font-semibold text-slate-600 hover:text-slate-900"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
             >
               Cambiar acertijo →
             </button>
@@ -395,7 +395,7 @@ export function MascotGuide({
                 type="button"
                 disabled={riddleFeedback?.status === 'correct'}
                 onClick={() => handleAnswerRiddle(idx)}
-                className="px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-slate-50 hover:bg-blue-50 hover:border-[#2563EB] border border-slate-200 rounded-xl transition-colors disabled:opacity-60"
+                className="px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-slate-50 hover:bg-[#F0EFF6] hover:border-[#58527A] border border-slate-200 rounded-xl transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {opt}
               </button>

@@ -1,9 +1,10 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Award,
   BarChart3,
+  BookOpenCheck,
   Check,
   CheckCircle2,
   Clock,
@@ -43,6 +44,7 @@ import { getTodayDateKey } from '../../modules/abaco/math/dailyBasics';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
+import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 
 interface StudentPanelViewProps {
   language: CampusLanguage;
@@ -87,6 +89,11 @@ export function StudentPanelView({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const hoyPlan = useMemo(
+    () => buildHoyConKimuFromStorage(summary, language),
+    [summary, language]
+  );
+
   const handleSubmitName = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = nameDraft.trim();
@@ -113,7 +120,7 @@ export function StudentPanelView({
     try {
       const text = await file.text();
       const parsed = parseCampusBackupJson(text);
-      if (!parsed.ok) {
+      if (parsed.ok === false) {
         const message =
           parsed.errorCode === 'invalid_json'
             ? copy.panel.backupErrorInvalidJson
@@ -164,13 +171,13 @@ export function StudentPanelView({
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div
               aria-hidden="true"
-              className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-indigo-700 font-display text-2xl font-bold text-white"
+              className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#4B6E2A] font-display text-2xl font-bold text-white"
             >
               {initials}
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold tracking-wide text-indigo-700 dark:text-indigo-400">
+              <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">
                 {copy.panel.kicker}
               </p>
 
@@ -190,7 +197,7 @@ export function StudentPanelView({
                     onChange={(e) => setNameDraft(e.target.value)}
                     placeholder={copy.panel.editNamePlaceholder}
                     autoFocus
-                    className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    className="min-h-[40px] rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-semibold text-slate-900 focus:border-[#4B6E2A] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                   <button
                     type="submit"
@@ -283,17 +290,116 @@ export function StudentPanelView({
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-4 rounded-xl bg-lime-50/80 px-4 py-3 dark:bg-lime-950/20">
-          <GuardianAvatar guardian="kimu" size={64} />
+        <div className="mt-6 flex items-center gap-4 rounded-xl border border-[#DCE4CE] bg-[#F2F5EA] px-4 py-3 dark:border-[#2A3B2B] dark:bg-[#172118]">
+          <GuardianAvatar guardian="kimu" mood="thinking" size={64} />
           <div className="min-w-0 space-y-1">
-            <p className="text-xs font-semibold text-lime-900 dark:text-lime-200">Kimu · {guardianCopy.roles.kimu}</p>
+            <p className="text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
+              Kimu · {guardianCopy.roles.kimu}
+            </p>
             <h2 className="text-sm font-bold text-slate-950 dark:text-white">{guardianCopy.panelTitle}</h2>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{guardianCopy.panelBody}</p>
           </div>
         </div>
 
+        {/* Explicit Separation: Real Learning Mastery Evidence vs. Points/XP */}
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-[#DCE4CE] bg-[#F7F9F2] p-4 dark:border-[#2A3B2B] dark:bg-[#141D15]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
+              <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {language === 'eu'
+                  ? 'Benetako menderatzearen ebidentziak'
+                  : language === 'en'
+                  ? 'Real learning mastery evidence'
+                  : 'Evidencias de dominio real'}
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {language === 'eu' ? 'Zehaztasuna' : language === 'en' ? 'Accuracy' : 'Precisión'}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {hoyPlan.masteryEvidence.overallAccuracyPercent !== null
+                    ? `${hoyPlan.masteryEvidence.overallAccuracyPercent}%`
+                    : '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {language === 'eu' ? 'Mat. gaiak' : language === 'en' ? 'Math topics' : 'Temas mat.'}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {hoyPlan.masteryEvidence.mathTopicsMastered}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {language === 'eu' ? 'Mus. ikasgaiak' : language === 'en' ? 'Music lessons' : 'Lecc. música'}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {hoyPlan.masteryEvidence.musicLessonsCompleted}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {language === 'eu' ? 'Eusk. unitateak' : language === 'en' ? 'Basque units' : 'Unid. euskara'}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {hoyPlan.masteryEvidence.euskaraUnitsCompleted + hoyPlan.masteryEvidence.euskaraReadingsCompleted}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-stone-200/90 bg-stone-50/75 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <Trophy className="h-4 w-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <span>
+                {language === 'eu'
+                  ? 'Puntuak, izarrak eta motibazioa'
+                  : language === 'en'
+                  ? 'Points, stars & playful rewards'
+                  : 'Puntos, estrellas y constancia'}
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">XP</p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {summary.totalXp}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {language === 'eu' ? 'Izarrak' : language === 'en' ? 'Stars' : 'Estrellas'}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {hoyPlan.gameRewards.totalStars} ★
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {copy.panel.bestStreakLabel}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {summary.activeStreakDays} {copy.home.daysUnit}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {copy.panel.achievementsLabel}
+                </p>
+                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
+                  {summary.unlockedAchievementsCount}/{summary.totalAchievementsCount}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Campus Rank Progress */}
-        <div className="mt-7 space-y-2.5 border-t border-slate-200/80 pt-6 dark:border-slate-800">
+        <div className="mt-7 space-y-2.5 border-t border-stone-200/80 pt-6 dark:border-slate-800">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
             <span className="font-display font-bold text-slate-950 dark:text-white">
               {copy.panel.campusRankLabel} {summary.campusRank.rankNumber} ·{' '}
@@ -305,14 +411,14 @@ export function StudentPanelView({
           </div>
           <CampusProgressBar
             percent={summary.campusRank.progressPercent}
-            barClass="bg-indigo-700 dark:bg-indigo-400"
+            barClass="bg-[#4B6E2A] dark:bg-[#84B354]"
             label={`${copy.panel.campusRankLabel} ${summary.campusRank.rankNumber}`}
           />
         </div>
 
         {/* 4 Summary Metrics */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/60">
+          <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.panel.totalXpLabel}
             </p>
@@ -320,34 +426,34 @@ export function StudentPanelView({
               {summary.totalXp} XP
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/60">
+          <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.panel.bestStreakLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Flame className="h-5 w-5 text-amber-600" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-[#B4691E]" aria-hidden="true" />
               <span>
                 {summary.activeStreakDays} {copy.home.daysUnit}
               </span>
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/60">
+          <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.panel.missionsTodayLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Target className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              <Target className="h-5 w-5 text-[#0F7E86]" aria-hidden="true" />
               <span>
                 {summary.completedDailyMissionsCount} / {summary.totalDailyMissionsCount}
               </span>
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950/60">
+          <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.panel.achievementsLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Trophy className="h-5 w-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+              <Trophy className="h-5 w-5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
               <span>
                 {summary.unlockedAchievementsCount} / {summary.totalAchievementsCount}
               </span>
@@ -363,7 +469,7 @@ export function StudentPanelView({
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-950 dark:text-white">
-                <BarChart3 className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <BarChart3 className="h-4.5 w-4.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{copy.panel.weeklyTitle}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -392,22 +498,22 @@ export function StudentPanelView({
                   <span className="font-mono text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
                     {day.sessionsCount > 0 ? day.sessionsCount : '·'}
                   </span>
-                  <div className="flex h-24 w-full items-end justify-center rounded-xl bg-slate-100/80 p-1.5 dark:bg-slate-800/60">
+                  <div className="flex h-24 w-full items-end justify-center rounded-xl bg-stone-100/90 p-1.5 dark:bg-slate-800/60">
                     <div
                       style={{ height: `${barPct}%` }}
                       className={`w-full rounded-lg transition-all duration-300 ${
                         day.sessionsCount > 0
                           ? day.isToday
-                            ? 'bg-indigo-600 dark:bg-indigo-400'
-                            : 'bg-indigo-400/90 dark:bg-indigo-500/80'
-                          : 'bg-slate-200 dark:bg-slate-700/70'
+                            ? 'bg-[#4B6E2A] dark:bg-[#84B354]'
+                            : 'bg-[#7A9C57] dark:bg-[#5E8636]'
+                          : 'bg-stone-200 dark:bg-slate-700/70'
                       }`}
                     />
                   </div>
                   <span
                     className={`text-[11px] font-semibold ${
                       day.isToday
-                        ? 'text-indigo-700 dark:text-indigo-300'
+                        ? 'text-[#3F5F22] dark:text-[#A9CE7A]'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
@@ -419,7 +525,7 @@ export function StudentPanelView({
           </div>
 
           {!hasAnyWeeklyActivity && (
-            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-950/60 dark:text-slate-400">
+            <p className="rounded-xl bg-stone-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-950/60 dark:text-slate-400">
               {copy.panel.weeklyEmpty}
             </p>
           )}
@@ -430,7 +536,7 @@ export function StudentPanelView({
           <div className="space-y-5">
             <div className="space-y-1">
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-950 dark:text-white">
-                <PieChart className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <PieChart className="h-4.5 w-4.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{copy.panel.balanceTitle}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -856,7 +962,7 @@ export function StudentPanelView({
 
         <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-5 p-6`}>
           <div className="space-y-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#F2F5EA] text-[#3F5F22] dark:bg-[#172118] dark:text-[#A9CE7A]">
               <HardDrive className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">

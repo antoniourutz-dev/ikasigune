@@ -152,8 +152,8 @@ class SubjectErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="grid min-h-[65vh] place-items-center bg-[#F8FAFC] p-6">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+        <div className="grid min-h-[65vh] place-items-center bg-[#F7F8F4] p-6">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-stone-200 bg-white p-6 text-center">
             <h2 className="font-display text-lg font-bold text-slate-900">
               No se pudo cargar este módulo
             </h2>
@@ -168,14 +168,14 @@ class SubjectErrorBoundary extends Component<
                   this.setState({ hasError: false });
                   this.props.onRetry();
                 }}
-                className="rounded-xl bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-800"
+                className="rounded-xl bg-[#4B6E2A] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3B5720]"
               >
                 Reintentar
               </button>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-stone-50"
               >
                 Recargar página
               </button>
@@ -192,12 +192,12 @@ function LoadingSubject({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="grid min-h-[65vh] place-items-center bg-[#F8FAFC] dark:bg-[#0B1120]"
+      className="grid min-h-[65vh] place-items-center bg-[#F7F8F4] dark:bg-[#0D130E]"
     >
       <div className="flex flex-col items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-300">
         <div
           aria-hidden="true"
-          className="h-9 w-9 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-700 dark:border-indigo-900 dark:border-t-indigo-400"
+          className="h-9 w-9 animate-spin rounded-full border-4 border-[#DCE4CE] border-t-[#4B6E2A] dark:border-[#2A3B2B] dark:border-t-[#84B354]"
         />
         <span>{label}</span>
       </div>
@@ -333,7 +333,7 @@ export default function App() {
     route !== 'inicio' && route !== 'panel' ? LAZY_SUBJECT_MODULES[route] : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F1F5F9]">
+    <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
       <CampusHeader
         route={route}
         language={language}

@@ -8,38 +8,39 @@
 }
 
 :root {
-  /* IkasiGune Global Design System Tokens */
-  --ig-canvas: #F8FAFC;
+  /* IkasiGune Global Design System Tokens — El bosque de Kimu */
+  --ig-canvas: #F7F8F4;
   --ig-surface: #FFFFFF;
-  --ig-surface-subtle: #F1F5F9;
-  --ig-border: #E2E8F0;
-  --ig-ink: #0F172A;
-  --ig-ink-muted: #475569;
-  --ig-brand: #3730A3;
-  --ig-brand-hover: #312E81;
-  --ig-brand-soft: #EEF2FF;
+  --ig-surface-subtle: #F2F5EA;
+  --ig-border: #DDE3D5;
+  --ig-ink: #141C16;
+  --ig-ink-muted: #4C5850;
+  --ig-brand: #4B6E2A;
+  --ig-brand-hover: #3B5720;
+  --ig-brand-soft: #F2F5EA;
 
-  /* Differentiated Subject Chromatic Identities */
-  --ig-subject-math: #2563EB;
-  --ig-subject-math-hover: #1D4ED8;
-  --ig-subject-math-soft: #EFF6FF;
-  --ig-subject-music: #7C3AED;
-  --ig-subject-music-hover: #6D28D9;
-  --ig-subject-music-soft: #F5F3FF;
-  --ig-subject-euskara: #059669;
-  --ig-subject-euskara-soft: #ECFDF5;
+  /* Differentiated Guardian World Chromatic Identities */
+  --ig-subject-math: #58527A;
+  --ig-subject-math-hover: #454063;
+  --ig-subject-math-soft: #F0EFF6;
+  --ig-subject-music: #B4691E;
+  --ig-subject-music-hover: #945414;
+  --ig-subject-music-soft: #FAF3E6;
+  --ig-subject-euskara: #0F7E86;
+  --ig-subject-euskara-hover: #0B636A;
+  --ig-subject-euskara-soft: #EBF6F6;
 }
 
 .dark {
-  --ig-canvas: #0B1120;
-  --ig-surface: #0F172A;
-  --ig-surface-subtle: #1E293B;
-  --ig-border: #1E293B;
-  --ig-ink: #F1F5F9;
-  --ig-ink-muted: #94A3B8;
-  --ig-brand: #818CF8;
-  --ig-brand-hover: #6366F1;
-  --ig-brand-soft: #1E1B4B;
+  --ig-canvas: #0D130E;
+  --ig-surface: #141B15;
+  --ig-surface-subtle: #1D271E;
+  --ig-border: #253327;
+  --ig-ink: #F1F5F0;
+  --ig-ink-muted: #9BA89E;
+  --ig-brand: #84B354;
+  --ig-brand-hover: #6D9A41;
+  --ig-brand-soft: #1B281B;
 }
 
 @layer base {
@@ -80,21 +81,33 @@
 
 .math-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(to right, rgba(88, 82, 122, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(88, 82, 122, 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 .paper-dots-bg {
-  background-image: radial-gradient(rgba(180, 120, 60, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(88, 82, 122, 0.12) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
 .blueprint-subtle-bg {
   background-image:
-    linear-gradient(to right, rgba(15, 118, 110, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(88, 82, 122, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(88, 82, 122, 0.055) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+.world-forest-bg {
+  background-image: radial-gradient(rgba(75, 110, 42, 0.075) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.world-river-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 126, 134, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 126, 134, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 @keyframes bibi-pop {
@@ -145,7 +158,16 @@
 @layer base {
   h1, h2, h3, .font-display { text-wrap: balance; }
   button, a, select, input {
-    &:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
+    &:focus-visible { outline: 2px solid #4B6E2A; outline-offset: 2px; }
   }
 }
 .vexflow-score svg { max-width: 100%; height: auto; display: block; }
+
+/* Deliberate, one-shot gestures; never animate an idle guardian. */
+.guardian-gesture[data-mood="wave"], .guardian-gesture[data-mood="encourage"] { animation: guardian-wave 650ms ease-out both; }
+.guardian-gesture[data-mood="thinking"] { animation: guardian-think 600ms ease-out both; }
+.guardian-gesture[data-mood="celebrate"] { animation: guardian-celebrate 700ms ease-out both; }
+@keyframes guardian-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 65% { transform: rotate(5deg); } }
+@keyframes guardian-think { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg) translateY(-2px); } }
+@keyframes guardian-celebrate { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-6px) rotate(-3deg); } 70% { transform: translateY(-2px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .guardian-gesture { animation: none !important; } }
