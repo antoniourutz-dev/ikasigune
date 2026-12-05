@@ -349,7 +349,7 @@ export function IntegerElevatorGame({
       ctx.fillStyle = '#B45309';
       ctx.fillRect(shaftX - 42, cabinY + 20, 84, 8);
 
-      // Kibo Taller riding inside the cabin!
+      // Ku riding inside the cabin!
       drawKiboTaller(ctx, shaftX, cabinY + 20, 0.56, t, anim.victory ? 'cheer' : anim.mood);
       ctx.restore();
 
@@ -399,7 +399,7 @@ export function IntegerElevatorGame({
                 width={460}
                 height={368}
                 onPointerDown={handleShaftPointerDown}
-                aria-label="Ascensor de los Enteros de planta +8 a -8 con Kibo Taller"
+                aria-label="Ascensor de los Enteros de planta +8 a -8 con Ku"
                 className="w-full max-w-[360px] sm:max-w-none max-h-[40svh] sm:max-h-none h-auto block select-none touch-none cursor-pointer"
               />
             </div>
@@ -422,7 +422,7 @@ export function IntegerElevatorGame({
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors shrink-0 whitespace-nowrap"
               >
                 <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                {showHint ? 'Ocultar pista' : 'Pista de Kibo'}
+                {showHint ? 'Ocultar pista' : 'Pista de Ku'}
               </button>
             </div>
 
@@ -499,7 +499,7 @@ export function IntegerElevatorGame({
                 : 'bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <strong className="font-bold">Kibo Taller:</strong>{' '}
+            <strong className="font-bold">Ku:</strong>{' '}
             {showHint && feedback.kind === 'idle' ? mission.hint : feedback.text}
           </div>
         </div>

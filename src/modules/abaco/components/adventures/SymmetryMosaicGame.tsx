@@ -225,14 +225,14 @@ export function SymmetryMosaicGame({
             ctx.fillText('ARRIBA: MODELO · ABAJO: TU ESPEJO', BOARD_X + BOARD_SIZE / 2, BOARD_Y + BOARD_SIZE + 26);
           }
 
-          // Kibo Mini cheering on the right pedestal
+          // Ku cheering on the right pedestal
           ctx.fillStyle = 'rgba(255,255,255,0.06)';
           ctx.beginPath();
           ctx.roundRect(382, 236, 98, 140, 14);
           ctx.fill();
           drawKiboMini(ctx, 431, 344, 0.98, t, moodRef.current);
 
-          // Progress mini-box above Kibo
+          // Progress mini-box above Ku
           ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
           ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
           ctx.lineWidth = 1.5;
@@ -481,7 +481,7 @@ export function SymmetryMosaicGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Kibo:</strong> {currentPuzzle.hint}
+                  <strong>Pista de Ku:</strong> {currentPuzzle.hint}
                 </div>
               )}
 
@@ -494,7 +494,7 @@ export function SymmetryMosaicGame({
                     : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
-                <strong>Kibo Mini:</strong> {feedback.text}
+                <strong>Ku:</strong> {feedback.text}
               </div>
             </div>
           </div>

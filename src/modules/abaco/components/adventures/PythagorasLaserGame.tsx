@@ -464,7 +464,7 @@ export function PythagorasLaserGame({
         ctx.restore();
       }
 
-      // Kibo Pro piloting beside the emitter
+      // Ku piloting beside the emitter
       drawKiboPro(ctx, 130, 276, 0.92, t, kiboMoodRef.current);
 
       // FX layers
@@ -559,7 +559,7 @@ export function PythagorasLaserGame({
 
             {showHint && (
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
-                <strong>Pista de Kibo Pro:</strong> {mission.hint}
+                <strong>Pista de Ku:</strong> {mission.hint}
               </div>
             )}
 

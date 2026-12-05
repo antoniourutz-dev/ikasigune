@@ -353,7 +353,7 @@ export function ProbabilityOrbitGame({
       ctx.stroke();
       ctx.restore();
 
-      // Kibo Pro hovering on the right deck
+      // Ku hovering on the right deck
       drawKiboPro(ctx, 444, 315, 0.84, t, kiboMoodRef.current);
 
       // FX layers
@@ -483,7 +483,7 @@ export function ProbabilityOrbitGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
-                  <strong>Pista de Kibo Pro:</strong> {mission.hint}
+                  <strong>Pista de Ku:</strong> {mission.hint}
                 </div>
               )}
 

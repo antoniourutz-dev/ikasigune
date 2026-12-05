@@ -340,7 +340,7 @@ export function AlgebraBalanceGame({
       ctx.textBaseline = 'middle';
       ctx.fillText('=', pivotX, 224);
 
-      // Kibo Taller observing beside the pedestal
+      // Ku observing beside the pedestal
       drawKiboTaller(ctx, 72, h - 52, 0.72, t, anim.victory ? 'cheer' : anim.mood);
 
       // Live equation pill at top center
@@ -473,7 +473,7 @@ export function AlgebraBalanceGame({
                 : 'bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <strong className="font-bold">Kibo Taller:</strong>{' '}
+            <strong className="font-bold">Ku:</strong>{' '}
             {showHint && feedback.kind === 'idle' ? challenge.hint : feedback.text}
           </div>
         </div>

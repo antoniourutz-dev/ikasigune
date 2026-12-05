@@ -185,12 +185,12 @@ export function ProgressView({
         </div>
       </div>
 
-      {/* Kibo Suggested Rematch / Review Queue */}
+      {/* Ku Suggested Rematch / Review Queue */}
       {progress.reviewTopics.length > 0 && (
         <div className="rounded-2xl bg-[#FFFBEB] border border-amber-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-bold text-amber-800">
-              Repaso sugerido por Kibo ({progress.reviewTopics.length}{' '}
+              Repaso sugerido por Ku ({progress.reviewTopics.length}{' '}
               {progress.reviewTopics.length === 1 ? 'tema' : 'temas'})
             </div>
             <p className="text-xs sm:text-sm text-amber-950/90">
@@ -351,7 +351,7 @@ export function ProgressView({
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                Repetir bienvenida con Kibo
+                Repetir bienvenida con Ku
               </button>
             )}
             {!confirmReset ? (

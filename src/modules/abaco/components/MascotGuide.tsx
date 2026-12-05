@@ -183,13 +183,13 @@ export function MascotGuide({
 
   return (
     <aside
-      aria-label={`Tu amigo ${companion.stageName}`}
+      aria-label="Ku, tu guardián de las matemáticas"
       className={`relative rounded-2xl border transition-colors ${surface.card} ${
         compact ? 'p-3.5' : 'p-4 sm:p-5'
       }`}
     >
-      <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
-        {/* Interactive Evolving Kibo Avatar with Visibly Worn Accessories */}
+      <div className="flex flex-col items-start gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+        {/* Ku keeps one identity; earned accessories appear as collection badges. */}
         <KiboAvatar
           companionId={companion.id}
           mood={effectiveMood}
@@ -198,12 +198,12 @@ export function MascotGuide({
           surfaceBgClass={surface.avatarBg}
           celebrateRing={effectiveMood === 'celebrate'}
           interactive={Boolean(enableBonding && onHighFive)}
-          title={enableBonding ? 'Pulsa para chocar los cinco con Kibo' : undefined}
+          title={enableBonding ? 'Pulsa para chocar los cinco con Ku' : undefined}
           onClick={enableBonding && onHighFive ? handleHighFiveClick : undefined}
         />
 
         {/* Speech content + Friendship bar + Controls */}
-        <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="min-w-0 w-full flex-1 space-y-2.5">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -224,12 +224,12 @@ export function MascotGuide({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div className="flex max-w-full flex-wrap items-center gap-1.5">
                 {enableBonding && onHighFive && (
                   <button
                     type="button"
                     onClick={handleHighFiveClick}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all max-w-full whitespace-normal shrink-0 ${
                       highFiveBurst
                         ? 'bg-emerald-600 text-white scale-105'
                         : 'bg-[#FFF7ED] text-[#C2410C] border border-[#FDBA74] hover:bg-[#FFEDD5]'
@@ -248,7 +248,7 @@ export function MascotGuide({
                       setRiddleFeedback(null);
                     }}
                     aria-expanded={activePanel === 'riddle'}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors max-w-full whitespace-normal shrink-0 ${
                       activePanel === 'riddle'
                         ? 'bg-[#2563EB] text-white'
                         : 'bg-blue-50 text-[#1D4ED8] hover:bg-blue-100'
@@ -266,14 +266,14 @@ export function MascotGuide({
                       setActivePanel((p) => (p === 'wardrobe' ? 'none' : 'wardrobe'))
                     }
                     aria-expanded={activePanel === 'wardrobe'}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors max-w-full whitespace-normal shrink-0 ${
                       activePanel === 'wardrobe'
                         ? 'bg-slate-900 text-white'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
                     <Crown className="w-3.5 h-3.5" aria-hidden="true" />
-                    Accesorios ({unlockedAccessoryIds.length - 1}/{KIBO_ACCESSORIES.length - 1})
+                    Colección ({unlockedAccessoryIds.length - 1}/{KIBO_ACCESSORIES.length - 1})
                   </button>
                 )}
 
@@ -284,7 +284,7 @@ export function MascotGuide({
                       setOverrideMessage(null);
                       onAction();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors max-w-full whitespace-normal shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                   >
                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                     {actionLabel}
@@ -307,7 +307,7 @@ export function MascotGuide({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-1 border-t border-slate-100">
               {enableBonding && (
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-semibold text-slate-800 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-800 max-w-full whitespace-normal">
                     <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-400" aria-hidden="true" />
                     Amistad Nv. {friendship.level} · {friendship.title}
                   </span>
@@ -328,10 +328,10 @@ export function MascotGuide({
                       onClick={() =>
                         setActivePanel((p) => (p === 'name' ? 'none' : 'name'))
                       }
-                      className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline whitespace-nowrap"
+                      className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline max-w-full whitespace-normal"
                     >
                       <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                      Dile tu nombre a Kibo
+                      Dile tu nombre a Ku
                     </button>
                   )}
                 </div>
@@ -339,10 +339,10 @@ export function MascotGuide({
 
               {showFriendSwitcher && onSelectCompanion && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-slate-500">Kibo crece contigo:</span>
+                  <span className="text-xs text-slate-500">Acompañamiento de Ku:</span>
                   <div
                     role="group"
-                    aria-label="Elegir etapa de Kibo"
+                    aria-label="Elegir estilo de acompañamiento de Ku"
                     className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80"
                   >
                     {COMPANION_LIST.map((stage) => {
@@ -353,13 +353,13 @@ export function MascotGuide({
                           type="button"
                           onClick={() => onSelectCompanion(stage.id)}
                           aria-pressed={selected}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors max-w-full whitespace-normal shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
                             selected
                               ? 'bg-white text-slate-900 shadow-xs font-semibold'
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
-                          <span>{stage.stageName}</span>
+                          <span>{stage.shortLabel}</span>
                           <span className="text-[11px] text-slate-400">({stage.ageRange})</span>
                         </button>
                       );
@@ -372,7 +372,7 @@ export function MascotGuide({
         </div>
       </div>
 
-      {/* Expandable Panel 1: Kibo Quick Mental Riddle (+10 XP) */}
+      {/* Expandable Panel 1: Ku Quick Mental Riddle (+10 XP) */}
       {enableBonding && activePanel === 'riddle' && (
         <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -414,7 +414,7 @@ export function MascotGuide({
                 <button
                   type="button"
                   onClick={handleNextRiddle}
-                  className="px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg whitespace-nowrap"
+                  className="px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg max-w-full whitespace-normal"
                 >
                   Otro reto
                 </button>
@@ -424,11 +424,11 @@ export function MascotGuide({
         </div>
       )}
 
-      {/* Expandable Panel 2: Unlockable Kibo Accessories Wardrobe */}
+      {/* Expandable Panel 2: Unlockable Ku Accessories Wardrobe */}
       {enableBonding && activePanel === 'wardrobe' && onSelectAccessory && (
         <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-2.5">
           <div className="text-xs font-bold text-slate-800">
-            Insignias y accesorios para {companion.stageName} (se desbloquean jugando y practicando)
+            Colección de Ku · Elige el distintivo que acompaña a tu guardián
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {KIBO_ACCESSORIES.map((acc) => {
@@ -444,8 +444,8 @@ export function MascotGuide({
                     onSelectAccessory(acc.id);
                     setOverrideMessage(
                       acc.id === 'ninguno'
-                        ? '¡De vuelta a mi estilo clásico! Siempre listo para jugar.'
-                        : `¡Qué bien me queda «${acc.name}»! Gracias por desbloquearlo conmigo.`
+                        ? 'Seguimos con el estilo original. Tu colección está guardada.'
+                        : `Distintivo «${acc.name}» seleccionado. ¡Seguimos aprendiendo!`
                     );
                   }}
                   title={unlocked ? `Equipar ${acc.name}` : `Desbloqueo: ${acc.unlockHint}`}
@@ -477,11 +477,11 @@ export function MascotGuide({
         </div>
       )}
 
-      {/* Expandable Panel 3: Quick inline name input so Kibo greets student personally */}
+      {/* Expandable Panel 3: Quick inline name input so Ku greets student personally */}
       {enableBonding && activePanel === 'name' && onUpdateStudentName && (
         <div className="mt-4 pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
           <label htmlFor="kibo-student-name" className="text-xs font-semibold text-slate-700">
-            ¿Cómo quieres que te llame Kibo?
+            ¿Cómo quieres que te llame Ku?
           </label>
           <input
             id="kibo-student-name"

@@ -6,14 +6,12 @@ import {
   Clock,
   Compass,
   Flame,
-  GraduationCap,
   Layers,
   Search,
   Target,
   Trophy,
 } from 'lucide-react';
 import {
-  CAMPUS_MEDIA,
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
 } from '../designTokens';
@@ -32,8 +30,10 @@ import {
   CampusProgressBar,
   CampusSectionHeader,
   LanguageSwitcher,
-  ResilientMedia,
 } from '../ui/Primitives';
+import { GuardianAvatar } from '../../guardians/GuardianAvatar';
+import { GUARDIANS, SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
+import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
 
 interface CampusHomeViewProps {
   language: CampusLanguage;
@@ -55,6 +55,7 @@ export function CampusHomeView({
   const activeSubjects = getActiveSubjects();
   const plannedSubjects = getPlannedSubjects();
   const lastSubject = activeSubjects.find((s) => s.slug === lastVisitedSubject);
+  const guardianCopy = GUARDIAN_COPY[language];
 
   const snapshotById = new Map(summary.subjects.map((s) => [s.subjectId, s]));
 
@@ -134,23 +135,28 @@ export function CampusHomeView({
           </div>
         </div>
 
-        {/* Hero Campus Illustration */}
-        <ResilientMedia
-          src={CAMPUS_MEDIA.heroCampus}
-          alt={copy.home.campusCaption}
-          fallbackIcon={GraduationCap}
-          fallbackTitle="IkasiGune Campus"
-          fallbackBgClass="bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200"
-          className="min-h-[260px] rounded-2xl border border-slate-200/90 sm:min-h-[320px] lg:h-full dark:border-slate-800"
+        <aside
+          aria-labelledby="kimu-welcome"
+          className="relative isolate flex flex-col justify-between overflow-hidden rounded-2xl border border-lime-900/10 bg-[#f0f3e5] p-6 sm:p-8 dark:border-lime-800/30 dark:bg-[#17231d]"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent"
-          />
-          <p className="absolute bottom-4 left-5 right-5 text-xs font-medium text-white/95 sm:text-sm">
-            {copy.home.campusCaption}
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-8 -z-10 h-80 w-80 rounded-full border border-lime-800/10 dark:border-lime-100/10" />
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs font-semibold tracking-wide text-lime-900 dark:text-lime-200">{guardianCopy.roles.kimu}</p>
+            <span className="font-display text-xs font-semibold tracking-[0.18em] text-lime-900/60 dark:text-lime-200/60">IKASIGUNE</span>
+          </div>
+          <div className="flex items-center gap-2 py-4 sm:gap-4">
+            <div className="min-w-0 flex-1 space-y-3">
+              <h2 id="kimu-welcome" className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl dark:text-white">{guardianCopy.introduction}</h2>
+              <p className="text-sm leading-relaxed text-lime-950/80 dark:text-lime-100/80">{guardianCopy.welcome}</p>
+            </div>
+            <div className="w-32 shrink-0 sm:w-48 lg:w-44 xl:w-52">
+              <GuardianAvatar guardian="kimu" size={224} eager />
+            </div>
+          </div>
+          <p className="border-t border-lime-900/10 pt-4 text-sm leading-relaxed text-lime-950/80 dark:border-lime-100/10 dark:text-lime-100/80">
+            {lastSubject ? guardianCopy.returnBody : guardianCopy.welcomeBody}
           </p>
-        </ResilientMedia>
+        </aside>
       </section>
 
       {/* 2. Live Student Progress Strip (4-column full-width row below hero) */}
@@ -257,20 +263,18 @@ export function CampusHomeView({
             </h2>
           </div>
 
-          {/* Active watercolor companions crew */}
+          {/* One stable guardian per subject, including music. */}
           {summary.activeCompanions.length > 0 && (
             <div
               aria-label={copy.home.companionsLabel}
               className="flex items-center gap-2.5 self-start sm:self-auto"
             >
-              <div className="flex -space-x-2">
+              <div className="flex gap-1">
                 {summary.activeCompanions.map((comp) => (
-                  <img
+                  <GuardianAvatar
                     key={`${comp.subjectId}-${comp.name}`}
-                    src={comp.imageSrc}
-                    alt={`${comp.name} (${comp.subjectLabel})`}
-                    title={`${comp.name} · ${comp.subjectLabel}`}
-                    className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-xs dark:border-slate-900"
+                    guardian={SUBJECT_GUARDIANS[comp.subjectId]}
+                    size={40}
                   />
                 ))}
               </div>
@@ -366,6 +370,8 @@ export function CampusHomeView({
             const Icon = subject.icon;
             const snap = snapshotById.get(subject.slug as ActiveSubjectId);
             const href = routeToHref(subject.slug as ActiveSubjectId);
+            const guardianId = SUBJECT_GUARDIANS[subject.slug as ActiveSubjectId];
+            const guardian = GUARDIANS[guardianId];
 
             return (
               <article
@@ -376,30 +382,20 @@ export function CampusHomeView({
                 <div aria-hidden="true" className={`h-1.5 w-full ${subject.theme.topStripClass}`} />
 
                 {/* Subject Visual */}
-                <a href={href} aria-label={`${copy.home.enterPrefix} ${subject.appName}`} className="block">
-                  <ResilientMedia
-                    src={subject.image}
-                    alt={`${subject.appName} — ${subject.subjectLabel[language]}`}
-                    fallbackIcon={Icon}
-                    fallbackTitle={subject.appName}
-                    fallbackBgClass={subject.theme.softSurfaceClass}
-                    className="h-52 sm:h-56"
-                    imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent"
-                    />
-                    <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between gap-2 text-white">
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                        <span>{subject.subjectLabel[language]}</span>
-                      </span>
-                      <span className="text-xs font-medium text-white/90">
-                        {subject.ageRange[language]}
-                      </span>
-                    </div>
-                  </ResilientMedia>
+                <a href={href} aria-label={`${guardian.name} · ${subject.subjectLabel[language]} — ${copy.home.enterPrefix} ${subject.appName}`} className={`relative grid h-52 grid-cols-[0.9fr_1.1fr] items-center gap-2 px-5 pb-9 pt-4 ${guardian.surface}`}>
+                  <div className={`min-w-0 space-y-2 ${guardian.ink}`}>
+                    <p className="font-display text-2xl font-bold tracking-tight">{guardian.name}</p>
+                    <p className="text-xs font-semibold leading-relaxed">{guardianCopy.roles[guardianId]}</p>
+                    <p className="text-[11px] leading-relaxed opacity-80">{guardianCopy.gestures[guardianId]}</p>
+                  </div>
+                  <GuardianAvatar guardian={guardianId} size={164} />
+                  <div className={`absolute inset-x-5 bottom-4 flex items-center justify-between gap-2 ${guardian.ink}`}>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{subject.subjectLabel[language]}</span>
+                    </span>
+                    <span className="text-[11px] font-medium">{subject.ageRange[language]}</span>
+                  </div>
                 </a>
 
                 {/* Subject Content */}

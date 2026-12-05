@@ -34,6 +34,12 @@ export const eu: TranslationTree = {
     heroTitle: 'Zure musika-hizkuntzako estudio interaktiboa',
     heroSubtitle:
       'Praktikatu irakurketa benetako partiturekin, zorroztu entzumena, menderatu pultsu erritmikoa eta esperimentatu instrumentuekin lehen egunetik.',
+    guardianRole: 'Musikaren zaindaria',
+    guardianDescription: 'Entzun, aurkitu pultsua eta esperimentatu. Aukeratu nondik hasi.',
+    guardianRoutesLabel: 'Landu musika Doinurekin',
+    guardianListen: 'Entzumena landu',
+    guardianRhythm: 'Erritmoa landu',
+    guardianCreate: 'Laborategian sortu',
     continueLearning: 'Jarraitu ikasten',
     openDailyChallenge: 'Onartu eguneko erronka',
     dailyChallenge: 'Eguneko musika-erronka',

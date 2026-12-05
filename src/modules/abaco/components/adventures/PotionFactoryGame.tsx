@@ -74,7 +74,7 @@ export function PotionFactoryGame({
     setStatus('PLAYING');
     setFeedback({
       kind: 'idle',
-      text: '¡Taller listo de nuevo! Prepara las 5 pociones exactas junto a Kibo.',
+      text: '¡Taller listo de nuevo! Prepara las 5 pociones exactas junto a Ku.',
     });
   }, []);
 
@@ -326,7 +326,7 @@ export function PotionFactoryGame({
                       className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors shrink-0 whitespace-nowrap"
                     >
                       <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                      {showHint ? 'Ocultar truco' : 'Truco de Kibo'}
+                      {showHint ? 'Ocultar truco' : 'Truco de Ku'}
                     </button>
                   </div>
 
@@ -422,7 +422,7 @@ export function PotionFactoryGame({
                       : 'bg-violet-50 text-violet-950 border border-violet-200'
                   }`}
                 >
-                  <strong className="font-bold">Kibo Mini:</strong>{' '}
+                  <strong className="font-bold">Ku:</strong>{' '}
                   {showHint && feedback.kind === 'idle' ? order.hint : feedback.text}
                 </div>
               </div>

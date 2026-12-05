@@ -63,7 +63,7 @@ export function BridgeJumpGame({
     text: string;
   }>({
     kind: 'idle',
-    text: '¡Elige la piedra con el resultado correcto para que Kibo salte al siguiente pilar!',
+    text: '¡Elige la piedra con el resultado correcto para que Ku salte al siguiente pilar!',
   });
   const [showTrick, setShowTrick] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -124,7 +124,7 @@ export function BridgeJumpGame({
       text:
         mode === 'desafio'
           ? '¡Modo Desafío activado! Factores ocultos y multiplicaciones mentales para expertos.'
-          : '¡Nueva travesía! Elige la piedra correcta para cruzar el cañón con Kibo.',
+          : '¡Nueva travesía! Elige la piedra correcta para cruzar el cañón con Ku.',
     });
     particlesRef.current = [];
     popupsRef.current = [];
@@ -194,7 +194,7 @@ export function BridgeJumpGame({
           kind: 'ok',
           text:
             nextStep >= TOTAL_STEPS
-              ? '¡Súper salto final! Kibo cruzó el Puente de las Tablas completo.'
+              ? '¡Súper salto final! Ku cruzó el Puente de las Tablas completo.'
               : `¡Boing exacto! ${challenge.expression.replace('?', String(choice))}. ¡Siguiente tramo!`,
         });
 
@@ -535,7 +535,7 @@ export function BridgeJumpGame({
                 width={880}
                 height={360}
                 onPointerDown={handleCanvasPointerDown}
-                aria-label="Escenario 2D de El Puente de las Tablas con Kibo Mini y tres piedras con resultados"
+                aria-label="Escenario 2D de El Puente de las Tablas con Ku y tres piedras con resultados"
                 className="w-full h-auto block cursor-pointer select-none touch-none"
               />
             </div>
@@ -555,7 +555,7 @@ export function BridgeJumpGame({
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start sm:self-center whitespace-nowrap"
                 >
                   <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                  {showTrick ? 'Ocultar truco' : 'Truco de Kibo'}
+                  {showTrick ? 'Ocultar truco' : 'Truco de Ku'}
                 </button>
               </div>
 
@@ -592,7 +592,7 @@ export function BridgeJumpGame({
                     : 'bg-slate-50 text-slate-700 border border-slate-200'
                 }`}
               >
-                <strong className="font-bold">Kibo Mini:</strong>{' '}
+                <strong className="font-bold">Ku:</strong>{' '}
                 {showTrick && feedback.kind === 'idle' ? challenge.trick : feedback.text}
               </div>
             </div>
@@ -601,7 +601,7 @@ export function BridgeJumpGame({
           <GameVictoryModal
             open={status === 'VICTORY'}
             eyebrow="¡Cañón superado!"
-            title="¡Kibo cruzó el Puente de las Tablas!"
+            title="¡Ku cruzó el Puente de las Tablas!"
             stars={earnedStars}
             xpEarned={xpEarned}
             rewardTitle={chapter.rewardTitle}

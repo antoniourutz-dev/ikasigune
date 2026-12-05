@@ -276,7 +276,7 @@ export function DailyChallengeCard({
                   className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg"
                 >
                   <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
-                  Pista de Kibo
+                  Pista de Ku
                 </button>
               )}
               <button
@@ -308,7 +308,7 @@ export function DailyChallengeCard({
 
               {showHint && !isAnswered && (
                 <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950">
-                  <strong className="font-bold">Pista de Kibo:</strong>{' '}
+                  <strong className="font-bold">Pista de Ku:</strong>{' '}
                   {currentItem.problem.hints[0]}
                 </div>
               )}
@@ -403,7 +403,7 @@ export function DailyChallengeCard({
                     }`}
               </div>
               <p className="text-xs text-slate-600">
-                Mañana Kibo tendrá 3 retos nuevos esperándote para alargar la racha.
+                Mañana Ku tendrá 3 retos nuevos esperándote para alargar la racha.
               </p>
             </div>
           </div>

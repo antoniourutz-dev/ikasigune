@@ -656,7 +656,7 @@ export function ParabolicCannonGame({
         ctx.restore();
       }
 
-      // 10. Kibo Pro observing from the orbital launch deck
+      // 10. Ku observing from the orbital launch deck
       drawKiboPro(ctx, Math.max(36, lx - 24), CANVAS_H - 18, 0.56, t, kiboMoodRef.current);
 
       // 11. FX layers
@@ -769,7 +769,7 @@ export function ParabolicCannonGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Kibo Pro:</strong> {mission.hint}
+                  <strong>Pista de Ku:</strong> {mission.hint}
                 </div>
               )}
 

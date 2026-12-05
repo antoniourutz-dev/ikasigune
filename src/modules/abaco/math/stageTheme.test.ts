@@ -31,7 +31,7 @@ test('stageTheme defines distinct age-adaptive themes for Exploradores, Construc
   assert.notEqual(con.pageBgClass, est.pageBgClass);
 });
 
-test('Kibo evolves across 3 age stages (Mini, Taller, Pro) with distinct portraits and friend tone', () => {
+test('Ku keeps one identity across three age-adapted profiles with compatible saved IDs', () => {
   assert.equal(COMPANION_LIST.length, 3);
   assert.equal(getDefaultCompanionForTrack('exploradores'), 'kibo-mini');
   assert.equal(getDefaultCompanionForTrack('constructores'), 'kibo-taller');
@@ -41,17 +41,17 @@ test('Kibo evolves across 3 age stages (Mini, Taller, Pro) with distinct portrai
   const taller = getCompanionById('kibo-taller');
   const pro = getCompanionById('kibo-pro');
 
-  assert.equal(mini.name, 'Kibo');
-  assert.equal(taller.name, 'Kibo');
-  assert.equal(pro.name, 'Kibo');
+  assert.equal(mini.name, 'Ku');
+  assert.equal(taller.name, 'Ku');
+  assert.equal(pro.name, 'Ku');
 
-  assert.notEqual(mini.images.happy, taller.images.happy);
-  assert.notEqual(taller.images.happy, pro.images.happy);
-  assert.notEqual(mini.images.happy, pro.images.happy);
+  assert.equal(mini.images.happy, taller.images.happy);
+  assert.equal(taller.images.happy, pro.images.happy);
+  assert.equal(new Set(COMPANION_LIST.map((stage) => stage.shortLabel)).size, 3);
 
   for (const stage of COMPANION_LIST) {
-    assert.ok(stage.images.happy.startsWith('/src/assets/images/'));
-    assert.ok(stage.images.celebrate.startsWith('/src/assets/images/'));
+    assert.ok(stage.images.happy.endsWith('/guardians/ku.webp'));
+    assert.equal(stage.images.celebrate, stage.images.happy);
     const lines = getCompanionHomeLines(stage.id, 'Lucía');
     assert.ok(lines.length >= 3);
     assert.ok(lines[0].includes('Lucía'));
@@ -86,7 +86,7 @@ test('getBranchVisual covers all 4 curriculum branch categories', () => {
   assert.equal(Object.keys(COMPANIONS).length, 3);
 });
 
-test('getCompanionPracticeReaction adapts mood and maturing friend voice across Kibo Mini, Taller, and Pro', () => {
+test('getCompanionPracticeReaction adapts Ku coaching across the existing age profiles', () => {
   const miniNeutral = getCompanionPracticeReaction({
     companionId: 'kibo-mini',
     feedbackStatus: null,
@@ -97,7 +97,7 @@ test('getCompanionPracticeReaction adapts mood and maturing friend voice across 
     sessionTotal: 5,
   });
   assert.equal(miniNeutral.mood, 'happy');
-  assert.ok(miniNeutral.headline.includes('Kibo'));
+  assert.ok(miniNeutral.headline.includes('Ku'));
 
   const tallerHint = getCompanionPracticeReaction({
     companionId: 'kibo-taller',

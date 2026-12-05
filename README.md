@@ -1,13 +1,19 @@
 # IkasiGune — campus educativo modular (0.1.0)
 
-Primera integración de los proyectos originales Ábaco Vivo y MusikaLab exportados de Google AI Studio. La portada conecta los dos módulos sin reescribir sus actividades.
+Campus educativo modular con Ábaco Vivo (matemáticas), MusikaLab (música) y Euskara Gunea (euskera). La portada conecta las actividades y el progreso local de los tres módulos.
+
+## Guardianes de IkasiGune
+
+Kimu orienta en el campus, Ku acompaña matemáticas, Doinu música y Bira euskera. La identidad compartida utiliza las ilustraciones aprobadas con transparencia, mantiene los perfiles guardados y vincula cada personaje con acciones reales de su módulo.
+
+Consulta [la guía de integración](docs/GUARDIANES.md) para los puntos de contacto, criterios de interfaz, compatibilidad y validación de esta incorporación.
 
 ## Probar en local
 
 Requisitos: Node.js compatible con las versiones de Vite declaradas en los proyectos originales; se recomienda utilizar una versión LTS reciente que satisfaga los requisitos de Vite. Con conexión a internet:
 
 ```bash
-npm install
+bun install --frozen-lockfile
 npm run dev
 ```
 
@@ -19,7 +25,7 @@ npm run build
 npm run test
 ```
 
-También se conserva el `bun.lock` de MusikaLab (que ya incluía todas las dependencias de Ábaco Vivo), con el nombre del proyecto actualizado.
+Se utiliza el `bun.lock` existente para reproducir las dependencias. La instalación con npm sin este lockfile puede resolver versiones con conflictos de dependencias opcionales; no es necesario regenerar el lockfile para trabajar en la interfaz.
 
 ## Continuar en Google AI Studio
 
@@ -36,19 +42,22 @@ Documentación oficial: https://ai.google.dev/gemini-api/docs/aistudio-build-mod
 - `src/App.tsx`: portada, navegación de campus, acceso a cada asignatura y resumen del progreso local.
 - `src/modules/abaco/`: lógica, juegos, componentes, mapas, laboratorios, progreso y pruebas de Ábaco Vivo.
 - `src/modules/musika/`: motor de audio y MIDI, biblioteca, cursos, juegos, partituras, traducciones y progreso de MusikaLab.
-- `src/assets/`: los recursos de ambos proyectos; sus URL originales se mantienen.
+- `src/modules/euskara/`: actividades, contenidos, mundos y progreso de Euskara Gunea.
+- `src/guardians/`: catálogo, textos localizados y componente compartido de los cuatro guardianes.
+- `src/assets/guardians/`: ilustraciones transparentes optimizadas para web.
+- `src/assets/`: recursos de las actividades y módulos.
 - `src/index.css`: estilos compartidos, conservando las utilidades originales y las reglas de notación de MusikaLab.
 
-Rutas de campus: `#/`, `#/matematicas`, `#/musica`. No hay dependencias nuevas respecto a MusikaLab. Los módulos se cargan bajo demanda.
+Rutas de campus: `#/`, `#/panel`, `#/matematicas`, `#/musica`, `#/euskara`. Los módulos se cargan bajo demanda. La incorporación de los guardianes no añade dependencias.
 
 ## Decisiones de integración
 
 - IkasiGune es un nombre de trabajo. Se conserva la marca propia de cada asignatura.
-- La portada está en español. MusikaLab conserva español, euskera e inglés y su modo oscuro; Ábaco Vivo conserva su interfaz original.
+- El campus y MusikaLab disponen de español, euskera e inglés. Ábaco Vivo mantiene su interfaz en español y Euskara Gunea su interfaz y apoyos lingüísticos existentes.
 - Cada módulo conserva sus claves de almacenamiento, XP, niveles y reglas. Se consultan sus datos desde el campus, sin sumar puntuaciones incompatibles.
 - Al cambiar de asignatura se desmonta su interfaz; se conserva el progreso persistido, no una partida incompleta. Se añadió una limpieza de audio y del tema de MusikaLab al salir del módulo.
 - El progreso y los archivos musicales cargados por el usuario dependen del origen web y del navegador (localStorage e IndexedDB). Los ZIP originales no incluyen los datos del navegador. La nueva aplicación no migra automáticamente datos desde otras URL.
-- No se añaden cuentas, sincronización entre dispositivos, un perfil único de alumno ni un módulo funcional de euskera. El campus deja espacio para ampliaciones posteriores.
+- El panel de estudiante reúne el progreso local de los tres módulos. No se añaden cuentas ni sincronización entre dispositivos.
 - Se omiten los archivos temporales de AI Studio (`.aistudio/artifacts`), no necesarios para ejecutar la aplicación.
 
 ## Estado de validación

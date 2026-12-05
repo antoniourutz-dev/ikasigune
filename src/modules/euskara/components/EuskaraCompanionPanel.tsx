@@ -22,7 +22,7 @@ import type {
   EuskaraCompanionId,
   EuskaraProgress,
 } from '../types';
-import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import { EuskaraAccessoryBadge, EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 
 interface EuskaraCompanionPanelProps {
   progress: EuskaraProgress;
@@ -107,14 +107,15 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
   return (
     <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-xs">
       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
-        {/* Left: Active Watercolor Companion Showcase + Switcher */}
+        {/* One Bira identity, with the learner's preferred coaching style. */}
         <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col items-start gap-4 sm:flex-row">
             <button
               type="button"
               onClick={handleHighFive}
               title={t('Sakatu txaloa egiteko', 'Pulsa para chocar los cinco', 'Tap to high-five')}
-              className="group relative shrink-0 focus:outline-none"
+              aria-label={t('Eman bostekoa Birari', 'Chocar los cinco con Bira', 'High-five Bira')}
+              className="group relative shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
             >
               <EuskaraCompanionAvatar
                 companionId={activeCompanion.id}
@@ -126,17 +127,14 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
               />
             </button>
 
-            <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="min-w-0 w-full flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-bold tracking-wider text-emerald-700 uppercase">
-                  {t('Zure bidailaguna', 'Tu compañero de euskera', 'Your Basque companion')}
+                  {t('Euskararen zaindaria', 'Tu guardiana del euskera', 'Your guardian of Basque')}
                 </p>
               </div>
               <h2 className="font-display text-2xl font-bold text-zinc-900">
                 {activeCompanion.name}{' '}
-                <span className="text-sm font-semibold text-zinc-500">
-                  · {t(activeCompanion.speciesEu, activeCompanion.speciesEs, activeCompanion.speciesEn)}
-                </span>
               </h2>
               <p className="text-xs leading-relaxed text-zinc-600">
                 {cheerNotice
@@ -148,7 +146,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleHighFive}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 max-w-full whitespace-normal"
                 >
                   <Hand className="h-3.5 w-3.5" />
                   <span>{t('Txaloa! (+10 XP)', '¡Choca los 5! (+10 XP)', 'High-five! (+10 XP)')}</span>
@@ -156,7 +154,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => speakBasqueText(activeCompanion.greetingEu, soundOn)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 max-w-full whitespace-normal"
                 >
                   <Volume2 className="h-3.5 w-3.5 text-emerald-600" />
                   <span>{t('Agurra', 'Saludo', 'Greet')}</span>
@@ -165,11 +163,11 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
             </div>
           </div>
 
-          {/* 3-Companion Selector Strip */}
+          {/* Saved companion IDs now select three coaching styles. */}
           <div className="space-y-2 border-t border-zinc-100 pt-4">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-zinc-500">
-                {t('Aukeratu laguna', 'Elige tu compañero', 'Choose your companion')}
+                {t('Nola ikasi nahi duzu?', '¿Cómo quieres aprender?', 'How would you like to learn?')}
               </span>
               <span className="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums">
                 {unlockedAccessories.length}/{EUSKARA_ACCESSORIES.length}{' '}
@@ -189,21 +187,16 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                       onSelectCompanion(comp.id);
                       setCheerNotice(null);
                     }}
-                    className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all ${
+                    aria-pressed={isSelected}
+                    className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
                       isSelected
                         ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
                         : 'border-zinc-200 bg-white hover:border-emerald-300'
                     }`}
                   >
-                    <EuskaraCompanionAvatar
-                      companionId={comp.id}
-                      mood={isSelected && celebrating ? 'celebrate' : 'happy'}
-                      accessory={isSelected ? progress.equippedAccessory : 'ninguno'}
-                      size="xs"
-                    />
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-zinc-900">
-                        {comp.name}
+                      <div className="text-xs font-bold leading-snug text-zinc-900">
+                        {t(comp.styleEu, comp.styleEs, comp.styleEn)}
                       </div>
                       <div className="truncate text-[10px] font-semibold text-emerald-700">
                         {comp.affinityLabel}
@@ -221,7 +214,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
           <div>
             {/* Clean 2-tab switcher */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 pb-3">
-              <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-0.5 text-xs font-bold">
+              <div className="inline-flex max-w-full flex-wrap rounded-xl border border-zinc-200 bg-white p-0.5 text-xs font-bold">
                 {!compact && (
                   <button
                     type="button"
@@ -229,7 +222,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                       euskaraSfx.tap(soundOn);
                       setTab('express');
                     }}
-                    className={`rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap ${
+                    className={`rounded-lg px-3 py-1.5 transition-colors max-w-full whitespace-normal ${
                       tab === 'express'
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-zinc-600 hover:text-zinc-900'
@@ -244,13 +237,13 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                     euskaraSfx.tap(soundOn);
                     setTab('wardrobe');
                   }}
-                  className={`rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap ${
+                  className={`rounded-lg px-3 py-1.5 transition-colors max-w-full whitespace-normal ${
                     compact || tab === 'wardrobe'
                       ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
-                  {t('Jantzigela · Osagarriak', 'Armario Vasco', 'Basque Wardrobe')}
+                  {t('Bilduma · Bereizgarriak', 'Colección · Distintivos', 'Collection · Badges')}
                 </button>
               </div>
 
@@ -327,7 +320,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                     <button
                       type="button"
                       onClick={handleNextExpress}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 whitespace-nowrap"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 max-w-full whitespace-normal"
                     >
                       <span>{t('Hurrengoa', 'Otra pregunta', 'Next one')}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -352,9 +345,9 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                           onEquipAccessory(acc.id);
                           triggerCelebration(
                             t(
-                              `${acc.nameEu} jantzita!`,
-                              `¡${acc.nameEs} equipado!`,
-                              `${acc.nameEn} equipped!`
+                              `${acc.nameEu} hautatuta!`,
+                              `¡Distintivo ${acc.nameEs} seleccionado!`,
+                              `${acc.nameEn} badge selected!`
                             )
                           );
                         }}
@@ -367,12 +360,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
-                          <EuskaraCompanionAvatar
-                            companionId={activeCompanion.id}
-                            mood="happy"
-                            accessory={acc.id}
-                            size="xs"
-                          />
+                          <EuskaraAccessoryBadge accessory={acc.id} className="h-9 w-9" />
                           {!unlocked ? (
                             <Lock className="h-3.5 w-3.5 text-zinc-400" />
                           ) : equipped ? (
@@ -388,8 +376,8 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                           <div className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-zinc-500">
                             {unlocked
                               ? equipped
-                                ? t('Jantzita', 'Equipado', 'Equipped')
-                                : t('Sakatu janzteko', 'Pulsa para equipar', 'Tap to equip')
+                                ? t('Hautatuta', 'Seleccionado', 'Selected')
+                                : t('Sakatu hautatzeko', 'Pulsa para seleccionar', 'Tap to select')
                               : t(acc.unlockHintEu, acc.unlockHintEs, acc.unlockHintEn)}
                           </div>
                         </div>

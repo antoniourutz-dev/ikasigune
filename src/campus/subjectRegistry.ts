@@ -77,9 +77,9 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
       en: 'Ages 8–16',
     },
     summary: {
-      es: 'Laboratorios visuales, rutas por etapas, práctica guiada y 18 aventuras matemáticas junto a Kibo.',
-      eu: 'Laborategi bisualak, adin-ibilbideak, praktika gidatua eta 18 abentura matematiko Kiborekin.',
-      en: 'Visual math labs, age-based pathways, guided practice, and 18 mathematical adventures with Kibo.',
+      es: 'Laboratorios visuales, rutas por etapas, práctica guiada y 18 aventuras matemáticas junto a Ku.',
+      eu: 'Laborategi bisualak, adin-ibilbideak, praktika gidatua eta 18 abentura matematiko Kurekin.',
+      en: 'Visual math labs, age-based pathways, guided practice, and 18 mathematical adventures with Ku.',
     },
     highlights: {
       es: ['15 laboratorios visuales', '18 aventuras 2D', 'Mapa M01–M18'],

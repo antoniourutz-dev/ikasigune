@@ -36,8 +36,7 @@ import {
   TOTAL_EUSKARA_CHAPTER_STARS,
 } from '../modules/euskara/logic/progressStore';
 import { generateEuskaraDailyChallenge } from '../modules/euskara/logic/euskaraEngine';
-import { getCompanionById } from '../modules/abaco/math/stageTheme';
-import { getEuskaraCompanionById } from '../modules/euskara/data/companions';
+import { GUARDIANS } from '../guardians/guardianCatalog';
 import type { CampusLanguage, CampusProfileStorage } from './i18n';
 import type { SubjectThemeKey } from './designTokens';
 
@@ -374,8 +373,6 @@ export function buildMathSnapshot(
       ? progress.studentName.trim()
       : null;
 
-  const mathCompanion = getCompanionById(progress.selectedCompanion);
-
   return {
     subjectId: 'matematicas',
     appName: 'Ábaco Vivo',
@@ -392,8 +389,8 @@ export function buildMathSnapshot(
     companionPreview: {
       subjectId: 'matematicas',
       subjectLabel,
-      name: mathCompanion.stageName,
-      imageSrc: mathCompanion.images.happy,
+      name: GUARDIANS.ku.name,
+      imageSrc: GUARDIANS.ku.image,
       themeKey: 'matematicas',
     },
     dailyMission: {
@@ -516,6 +513,13 @@ export function buildMusicSnapshot(
     bestStreakDays: progress.streakDays,
     studentName: customName,
     completedDailyDates: progress.completedDailyDates,
+    companionPreview: {
+      subjectId: 'musica',
+      subjectLabel,
+      name: GUARDIANS.doinu.name,
+      imageSrc: GUARDIANS.doinu.image,
+      themeKey: 'musica',
+    },
     dailyMission: {
       id: `music-daily-${todayKey}`,
       subjectId: 'musica',
@@ -612,8 +616,6 @@ export function buildEuskaraSnapshot(
       ? progress.studentName.trim()
       : null;
 
-  const euskaraCompanion = getEuskaraCompanionById(progress.selectedCompanion);
-
   return {
     subjectId: 'euskara',
     appName: 'Euskara Gunea',
@@ -631,8 +633,8 @@ export function buildEuskaraSnapshot(
     companionPreview: {
       subjectId: 'euskara',
       subjectLabel,
-      name: euskaraCompanion.name,
-      imageSrc: euskaraCompanion.happyImg,
+      name: GUARDIANS.bira.name,
+      imageSrc: GUARDIANS.bira.image,
       themeKey: 'euskara',
     },
     dailyMission: {

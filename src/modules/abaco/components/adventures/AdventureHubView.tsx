@@ -194,11 +194,11 @@ export function AdventureHubView({
               </div>
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
                 {activeTab === 'exploradores'
-                  ? 'La Isla de los Números con Kibo'
+                  ? 'La Isla de los Números con Ku'
                   : activeTab === 'constructores'
-                  ? 'La Ciudadela del Taller con Kibo'
+                  ? 'La Ciudadela del Taller con Ku'
                   : activeTab === 'estrategas'
-                  ? 'La Estación Orbital con Kibo Pro'
+                  ? 'La Estación Orbital con Ku'
                   : 'Desafío Relámpago'}
               </h1>
               <p className="text-sm text-slate-600 max-w-2xl">

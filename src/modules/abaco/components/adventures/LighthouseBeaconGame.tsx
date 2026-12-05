@@ -117,7 +117,7 @@ export function LighthouseBeaconGame({
     setStatus('PLAYING');
     setFeedback({
       kind: 'idle',
-      text: '¡Nueva guardia del faro! Ilumina las 6 nubes dormilonas junto a Kibo.',
+      text: '¡Nueva guardia del faro! Ilumina las 6 nubes dormilonas junto a Ku.',
     });
     particlesRef.current = [];
     popupsRef.current = [];
@@ -439,7 +439,7 @@ export function LighthouseBeaconGame({
                 ref={canvasRef}
                 width={880}
                 height={340}
-                aria-label="Escenario 2D de El Guardián del Faro al atardecer con Kibo Mini y nubes matemáticas"
+                aria-label="Escenario 2D de El Guardián del Faro al atardecer con Ku y nubes matemáticas"
                 className="w-full h-auto block select-none touch-none"
               />
             </div>
@@ -461,7 +461,7 @@ export function LighthouseBeaconGame({
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start sm:self-center whitespace-nowrap"
                 >
                   <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                  {showHint ? 'Ocultar truco' : 'Truco de Kibo'}
+                  {showHint ? 'Ocultar truco' : 'Truco de Ku'}
                 </button>
               </div>
 
@@ -498,7 +498,7 @@ export function LighthouseBeaconGame({
                     : 'bg-indigo-50 text-indigo-950 border border-indigo-200'
                 }`}
               >
-                <strong className="font-bold">Kibo Mini:</strong>{' '}
+                <strong className="font-bold">Ku:</strong>{' '}
                 {showHint && feedback.kind === 'idle' ? wave.hint : feedback.text}
               </div>
             </div>

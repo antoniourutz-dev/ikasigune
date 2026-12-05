@@ -109,7 +109,7 @@ export function createSeededRng(seedStr: string): () => number {
 const DAILY_TITLES: Record<AgeTrackId, string[]> = {
   exploradores: [
     'Expedición Exprés de Hoy',
-    'Entrenamiento de Chispa con Kibo',
+    'Entrenamiento de Chispa con Ku',
     'Triple Reto de la Isla',
     'Misión Relámpago de Explorador',
   ],
@@ -117,7 +117,7 @@ const DAILY_TITLES: Record<AgeTrackId, string[]> = {
     'Circuito Diario del Taller',
     'Calibración de Ingenio (3 pasos)',
     'Triple Reto de la Ciudadela',
-    'Desafío de Taller con Kibo',
+    'Desafío de Taller con Ku',
   ],
   estrategas: [
     'Serie Diaria de Precisión',

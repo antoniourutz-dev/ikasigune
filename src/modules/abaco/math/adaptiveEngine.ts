@@ -29,14 +29,14 @@ export function computeNextAdaptiveDifficulty(
       return {
         next: 'intermedio',
         shifted: 'up',
-        notice: '¡Buen ritmo! Kibo sube el siguiente reto a nivel Intermedio.',
+        notice: '¡Buen ritmo! Ku sube el siguiente reto a nivel Intermedio.',
       };
     }
     if (current === 'intermedio') {
       return {
         next: 'desafio',
         shifted: 'up',
-        notice: '¡Imparable! Kibo activa el nivel Desafío para el siguiente reto.',
+        notice: '¡Imparable! Ku activa el nivel Desafío para el siguiente reto.',
       };
     }
   }

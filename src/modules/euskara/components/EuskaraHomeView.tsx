@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -39,7 +39,6 @@ import type {
   EuskaraWorldId,
   SupportLanguage,
 } from '../types';
-import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 import { EuskaraCompanionPanel } from './EuskaraCompanionPanel';
 import { EuskaraOnboardingCard } from './EuskaraOnboardingCard';
 
@@ -85,7 +84,6 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
   onCompleteOnboarding,
   onDismissOnboarding,
 }) => {
-  const [heroBurst, setHeroBurst] = useState(false);
   const todayKey = getTodayDateKey();
   const dailyChallenge = useMemo(() => generateEuskaraDailyChallenge(todayKey), [todayKey]);
   const dailyCompleted = progress.completedDailyDates.includes(todayKey);
@@ -219,7 +217,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 </h1>
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
                   {t(
-                    `Esploratu kostaldea, harana, bertso-plaza eta Gailur Akademikoa ${activeCompanion.name}(r)ekin: 2D jolasak, hitz-zopak, bertsoak eta EGA berridazketak.`,
+                    `Esploratu kostaldea, harana, bertso-plaza eta Gailur Akademikoa ${activeCompanion.name}rekin: 2D jolasak, hitz-zopak, bertsoak eta EGA berridazketak.`,
                     `Explora junto a ${activeCompanion.name} la costa, el bosque, la plaza de bertsolaris y la Cumbre C1: aventuras 2D, sopa de letras, memoria, arcade 60s y Berridazketak EGA.`,
                     `Explore coast, forest, bertso plaza, and the C1 Academic Summit with ${activeCompanion.name}: 2D games, word searches, memory match, 60s sprint, and EGA rewrites.`
                   )}
@@ -308,7 +306,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
             </div>
           </div>
 
-          {/* Right Hero Illustration + Active Watercolor Companion Badge */}
+          {/* Progress summary; Bira's main illustration stays in the guidance card. */}
           <div className="relative min-h-[250px] bg-emerald-950 lg:col-span-5">
             <img
               src={EUSKARA_ASSETS.hero}
@@ -322,20 +320,11 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/20 to-transparent" />
             <button
               type="button"
-              onClick={() => {
-                setHeroBurst(true);
-                speakBasqueText(activeCompanion.cheerEu, progress.soundEnabled);
-                window.setTimeout(() => setHeroBurst(false), 1200);
-              }}
+              onClick={() => speakBasqueText(activeCompanion.cheerEu, progress.soundEnabled)}
+              title={t('Biraren agurra entzun', 'Escuchar a Bira', 'Listen to Bira')}
               className="absolute right-4 bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white/95 p-3.5 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
             >
-              <EuskaraCompanionAvatar
-                companionId={activeCompanion.id}
-                mood={heroBurst ? 'celebrate' : 'happy'}
-                accessory={progress.equippedAccessory}
-                size="sm"
-                animated={heroBurst}
-              />
+              <Star className="h-8 w-8 shrink-0 text-amber-600" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-zinc-800">
                   <span className="truncate">
@@ -363,14 +352,16 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
         </div>
       </section>
 
-      {/* INTERACTIVE COMPANION STUDIO (Lur, Axeri, Mendi + Wardrobe + Express Challenge) */}
-      <EuskaraCompanionPanel
-        progress={progress}
-        onSelectCompanion={onSelectCompanion}
-        onEquipAccessory={onEquipAccessory}
-        onCompanionHighFive={onCompanionHighFive}
-        onSolveExpressChallenge={onSolveExpressChallenge}
-      />
+      {/* Onboarding and the main guardian card never compete for attention. */}
+      {progress.onboardingCompleted && (
+        <EuskaraCompanionPanel
+          progress={progress}
+          onSelectCompanion={onSelectCompanion}
+          onEquipAccessory={onEquipAccessory}
+          onCompanionHighFive={onCompanionHighFive}
+          onSolveExpressChallenge={onSolveExpressChallenge}
+        />
+      )}
 
       {/* 4 ILLUSTRATED ADVENTURE WORLDS STRIP */}
       <section className="space-y-4">

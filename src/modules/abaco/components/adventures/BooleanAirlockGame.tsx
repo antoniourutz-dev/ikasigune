@@ -661,7 +661,7 @@ export function BooleanAirlockGame({
         doorY + doorH + 18
       );
 
-      // 5. Kibo Pro hovering in bottom-left cockpit
+      // 5. Ku hovering in bottom-left cockpit
       drawKiboPro(ctx, 42, 355, 0.56, timeSec, kiboMoodRef.current);
 
       // 6. FX overlays
@@ -865,7 +865,7 @@ export function BooleanAirlockGame({
                 <div className="rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-2 text-xs text-slate-800">
                   <div className="font-bold text-sky-900 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
-                    Pista de Kibo Pro
+                    Pista de Ku
                   </div>
                   <p className="leading-relaxed">{mission.hint}</p>
                   <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-sky-200/80 font-mono text-[11px] text-slate-700">

@@ -426,7 +426,7 @@ export function SystemsReactorGame({
       ctx.fillText(pill, labelX, labelY + 0.5);
       ctx.restore();
 
-      // Kibo Pro monitoring reactor in bottom-left deck
+      // Ku monitoring reactor in bottom-left deck
       drawKiboPro(ctx, 48, CANVAS_H - 12, 0.52, t, kiboMoodRef.current);
 
       // FX layers
@@ -541,7 +541,7 @@ export function SystemsReactorGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
-                  <strong>Pista de Kibo Pro:</strong> {mission.hint}
+                  <strong>Pista de Ku:</strong> {mission.hint}
                 </div>
               )}
 

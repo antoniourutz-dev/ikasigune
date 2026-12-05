@@ -308,8 +308,14 @@ test('weeklyActivity, subjectXpShares, activeCompanions, and dailyHref aggregate
   const mathShare = summary.subjectXpShares.find((s) => s.subjectId === 'matematicas');
   assert.equal(mathShare?.percent, 60);
 
-  assert.equal(summary.activeCompanions.length, 2);
-  assert.ok(summary.activeCompanions.some((c) => c.name === 'Axeri'));
+  assert.deepEqual(
+    summary.activeCompanions.map(({ subjectId, name }) => ({ subjectId, name })),
+    [
+      { subjectId: 'matematicas', name: 'Ku' },
+      { subjectId: 'musica', name: 'Doinu' },
+      { subjectId: 'euskara', name: 'Bira' },
+    ],
+  );
   assert.equal(summary.dailyMissions[0].dailyHref, '#/matematicas?daily=1');
   assert.equal(summary.dailyMissions[1].dailyHref, '#/musica?daily=1');
   assert.equal(summary.dailyMissions[2].dailyHref, '#/euskara?daily=1');
