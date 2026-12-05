@@ -8,7 +8,6 @@ import {
   Menu,
   Minimize2,
   Moon,
-  Music,
   Piano,
   Sliders,
   Sun,
@@ -17,6 +16,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { GuardianAvatar } from '../../guardians/GuardianAvatar';
+import { getWorldName } from '../../guardians/worldThemes';
 import type {
   AppSection,
   GameLaunchConfig,
@@ -267,9 +268,9 @@ function AppContent() {
   );
 
   return (
-    <div className="min-h-[calc(100dvh-67px)] flex flex-col lg:flex-row bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+    <div className="min-h-[calc(100dvh-67px)] flex flex-col lg:flex-row bg-[#FBF8F3] dark:bg-[#120F0C] text-[#1A1612] dark:text-[#F5F1EB]">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-[calc(100dvh-67px)] lg:overflow-y-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 justify-between gap-4">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-[calc(100dvh-67px)] lg:overflow-y-auto bg-white dark:bg-[#181410] border-r border-[#EBDCB8]/80 dark:border-[#2E251B] p-4 justify-between gap-4">
         <div className="space-y-4">
           {/* Brand Wordmark */}
           <button
@@ -277,12 +278,17 @@ function AppContent() {
             onClick={() => navigate('home')}
             className="flex items-center gap-2.5 text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center shrink-0">
-              <Music className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] flex items-center justify-center shrink-0">
+              <GuardianAvatar guardian="doinu" size={32} eager />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-              {t('app.name')}
-            </span>
+            <div className="min-w-0">
+              <span className="block font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap leading-tight">
+                {t('app.name')}
+              </span>
+              <span className="block text-[11px] font-medium text-[#965414] dark:text-[#F0B469] truncate">
+                {getWorldName('musica', language)}
+              </span>
+            </div>
           </button>
 
           {/* Navigation */}
@@ -297,8 +303,8 @@ function AppContent() {
                   onClick={() => navigate(item.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'bg-[#FAF3E6] dark:bg-[#261D14] text-[#965414] dark:text-[#F0B469]'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-stone-100/80 dark:hover:bg-stone-800/70 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -314,17 +320,17 @@ function AppContent() {
           <button
             type="button"
             onClick={() => navigate('progress')}
-            className="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 text-left hover:border-sky-400 transition-colors cursor-pointer"
+            className="w-full p-3 rounded-xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] text-left hover:border-[#A25E18] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
               <span className="text-slate-800 dark:text-slate-200">
                 {t('courses.levelPrefix', { n: levelInfo.level })}
               </span>
-              <span className="text-sky-700 dark:text-sky-400">{progress.xp} XP</span>
+              <span className="text-[#965414] dark:text-[#F0B469]">{progress.xp} XP</span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="mt-1.5 h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
               <div
-                className="h-full bg-sky-700 dark:bg-sky-500"
+                className="h-full bg-[#A25E18] dark:bg-[#E09B4B]"
                 style={{ width: `${levelInfo.percent}%` }}
               />
             </div>
@@ -335,14 +341,14 @@ function AppContent() {
       </aside>
 
       {/* Mobile Header */}
-      <section aria-label="MusikaLab" className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <section aria-label="MusikaLab" className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-[#181410] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
         <button
           type="button"
           onClick={() => navigate('home')}
           className="flex items-center gap-2 cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-lg bg-sky-700 text-white flex items-center justify-center">
-            <Music className="w-4 h-4" aria-hidden="true" />
+          <div className="w-8 h-8 rounded-lg bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] flex items-center justify-center">
+            <GuardianAvatar guardian="doinu" size={26} eager />
           </div>
           <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
             {t('app.name')}
@@ -402,7 +408,7 @@ function AppContent() {
                       onClick={() => navigate(item.id)}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
                         isActive
-                          ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] text-[#965414] dark:text-[#F0B469]'
                           : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >

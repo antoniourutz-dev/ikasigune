@@ -66,8 +66,11 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
         ? 'Daily challenge'
         : 'Reto diario';
 
+  const worldName =
+    lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
+
   return (
-    <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-emerald-200/80 bg-[#FAF9F6]/95 backdrop-blur-md">
+    <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Zone 1: Brand Identity */}
         <button
@@ -82,9 +85,12 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           />
           <div className="leading-tight">
             <div className="font-display text-sm font-bold tracking-tight text-zinc-900 whitespace-nowrap">
-              Euskara Gunea
+              Euskara Gunea{' '}
+              <span className="hidden font-sans text-xs font-medium text-[#0B636A] lg:inline">
+                · {worldName}
+              </span>
             </div>
-            <div className="hidden text-[11px] font-medium text-emerald-700 sm:block whitespace-nowrap tabular-nums">
+            <div className="hidden text-[11px] font-medium text-[#0B636A] sm:block whitespace-nowrap tabular-nums">
               Lv. {levelInfo.level} · {progress.xp} XP · ★ {worldStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
             </div>
           </div>
@@ -115,8 +121,8 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                 onClick={() => onNavigate(item.id)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-zinc-600 hover:bg-emerald-50 hover:text-emerald-800'
+                    ? 'bg-[#0F7E86] text-white shadow-xs'
+                    : 'text-zinc-600 hover:bg-[#EBF6F6] hover:text-[#0B636A]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -134,7 +140,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             aria-label="Aurrerapena"
             className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
               activeView === 'aurrerapena'
-                ? 'border-emerald-600 bg-emerald-700 text-white'
+                ? 'border-[#0F7E86] bg-[#0F7E86] text-white'
                 : 'border-zinc-200 bg-white text-zinc-700'
             }`}
           >
@@ -147,7 +153,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             onClick={onToggleSound}
             aria-label={progress.soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
             title={progress.soundEnabled ? 'Soinua aktibatuta' : 'Soinua isilduta'}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-[#94CDD1] hover:text-[#0F7E86]"
           >
             {progress.soundEnabled ? (
               <Volume2 className="h-4 w-4" />
@@ -161,8 +167,8 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             onClick={onStartDaily}
             className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
               dailyDoneToday
-                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                : 'bg-emerald-700 text-white shadow-xs hover:bg-emerald-800'
+                ? 'border border-[#CCE6E7] bg-[#EBF6F6] text-[#0B636A] hover:bg-[#DCF0F1]'
+                : 'bg-[#0F7E86] text-white shadow-xs hover:bg-[#0B636A]'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
