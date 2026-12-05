@@ -1,12 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   CheckCircle2,
   Lightbulb,
   RotateCcw,
-  Star,
   Volume2,
 } from 'lucide-react';
+import {
+  GameFeedback,
+  GameHUD,
+  GameProgress,
+  GameResults,
+  GameShell,
+  WorldTransition,
+} from '../../../../guardians/game-ui/IkasiGameKit';
+import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { WORD_SEARCH_THEMES } from '../../data/c1AndWorldsContent';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
 import {
@@ -16,7 +23,6 @@ import {
   type GridCoord,
 } from '../../logic/wordSearchEngine';
 import type { EuskaraProgress } from '../../types';
-import { EuskaraCompanionAvatar } from '../EuskaraCompanionAvatar';
 import type { EuskaraSessionResultPayload } from '../EuskaraGamesHub';
 
 interface WordSearchGameProps {
@@ -55,7 +61,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [hintCell, setHintCell] = useState<GridCoord | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: 'info' | 'success' | 'retry'; text: string } | null>(null);
   const [summary, setSummary] = useState<{ xpEarned: number; stars: 0 | 1 | 2 | 3 } | null>(null);
 
   const activeTheme = WORD_SEARCH_THEMES[themeIdx];
@@ -112,16 +118,16 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
 
     const line = getStraightLineCells(startCell, { r, c });
     if (!line) {
-      // Shift start to newly clicked cell if not aligned horizontally/vertically
       euskaraSfx.tap(soundOn);
       setStartCell({ r, c });
-      setFeedback(
-        t(
+      setFeedback({
+        kind: 'info',
+        text: t(
           'Aukeratu lerro zuzen bat (horizontala edo bertikala).',
           'Selecciona el inicio y el final en línea horizontal o vertical.',
           'Tap start and end letters along a horizontal or vertical line.'
-        )
-      );
+        ),
+      });
       return;
     }
 
@@ -134,7 +140,10 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
       setStartCell(null);
       setHoverCell(null);
       setHintCell(null);
-      setFeedback(`${match.word} = ${lang === 'en' ? match.en : match.es}`);
+      setFeedback({
+        kind: 'success',
+        text: `${match.word} = ${lang === 'en' ? match.en : match.es}`,
+      });
 
       if (nextFound.length === board.placements.length) {
         const stars: 1 | 2 | 3 = hintsUsed === 0 ? 3 : hintsUsed <= 2 ? 2 : 1;
@@ -154,13 +163,14 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
     } else {
       euskaraSfx.retry(soundOn);
       setStartCell(null);
-      setFeedback(
-        t(
+      setFeedback({
+        kind: 'retry',
+        text: t(
           'Hitz hori ez dago zerrendan. Saiatu berriro!',
           'Esa selección no coincide con una palabra oculta. ¡Inténtalo de nuevo!',
           'That line does not match a hidden word. Try again!'
-        )
-      );
+        ),
+      });
     }
   };
 
@@ -170,222 +180,207 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
     euskaraSfx.tap(soundOn);
     setHintCell(remaining.cells[0]);
     setHintsUsed((h) => h + 1);
-    setFeedback(
-      t(
+    setFeedback({
+      kind: 'info',
+      text: t(
         `Pista: «${remaining.word}» (${remaining.es}) nabarmendutako gelaxkan hasten da.`,
         `Pista: «${remaining.word}» (${remaining.es}) empieza en la casilla iluminada.`,
         `Hint: "${remaining.word}" (${remaining.en}) starts at the highlighted tile.`
-      )
-    );
+      ),
+    });
   };
 
+  const title = t('Haritzeko Hitz-Zopa', 'Sopa de Letras del Robledal', 'Oak Grove Word Search');
+
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onExit}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            {t('Mapara', 'Al mapa', 'To map')}
-          </button>
-          <div>
-            <h2 className="text-base font-extrabold text-slate-900">
-              {t('Haritzeko Hitz-Zopa', 'Sopa de Letras del Robledal', 'Oak Grove Word Search')}
-            </h2>
-            <p className="text-xs text-slate-500">
-              {t('Sakatu lehen letra eta azken letra', 'Pulsa la primera letra y luego la última', 'Tap first letter, then last letter')} ·{' '}
-              <strong className="tabular-nums text-emerald-700">
-                {foundWords.length}/{board.placements.length}
-              </strong>
-            </p>
-          </div>
-        </div>
+    <GameShell guardian="bira">
+      {({ isFocusMode, toggleFocusMode }) => (
+        <>
+          <WorldTransition
+            guardian="bira"
+            regionName="Harana eta Basoa · Hariztia"
+            activityTitle={title}
+            sceneSrc={UNIFIED_WORLD_SCENES.biraForestMap}
+          />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleHint}
-            disabled={Boolean(summary)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
-          >
-            <Lightbulb className="h-3.5 w-3.5" />
-            {t('Pista', 'Pista', 'Hint')}
-          </button>
-          <button
-            type="button"
-            onClick={() => loadTheme(themeIdx)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {t('Taula berria', 'Nuevo tablero', 'New board')}
-          </button>
-        </div>
-      </div>
+          <GameHUD
+            guardian="bira"
+            backLabel={t('Mapara', 'Al mapa', 'To map')}
+            eyebrow="Harana eta Basoa · Hitz-Zopa"
+            title={title}
+            onBack={onExit}
+            isFocusMode={isFocusMode}
+            onToggleFocusMode={toggleFocusMode}
+            statsSlot={
+              <span className="text-slate-700">
+                <strong className="text-[#0B666D]">{foundWords.length}/{board.placements.length}</strong>{' '}
+                {t('hitz', 'palabras', 'words')}
+              </span>
+            }
+          />
 
-      {/* Theme switcher */}
-      <div className="flex flex-wrap gap-2">
-        {WORD_SEARCH_THEMES.map((theme, idx) => (
-          <button
-            key={theme.id}
-            type="button"
-            onClick={() => loadTheme(idx)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition whitespace-nowrap ${
-              idx === themeIdx
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-            }`}
-          >
-            {lang === 'eu' ? theme.titleEu : lang === 'en' ? theme.titleEn : theme.titleEs}
-          </button>
-        ))}
-      </div>
+          <GameProgress
+            guardian="bira"
+            current={foundWords.length}
+            total={board.placements.length}
+            label={t('Aurkitutako hitzak', 'Palabras descubiertas', 'Words discovered')}
+          />
 
-      {summary ? (
-        <div className="rounded-3xl border border-emerald-200 bg-white p-7 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex justify-center">
-            <EuskaraCompanionAvatar
-              companionId={progress.selectedCompanion}
-              mood="celebrate"
-              accessory={progress.equippedAccessory}
-              size="lg"
-              animated
-            />
-          </div>
-          <div className="mx-auto mb-3 flex items-center justify-center gap-1.5">
-            {[1, 2, 3].map((n) => (
-              <Star
-                key={n}
-                className={`h-9 w-9 ${
-                  n <= summary.stars ? 'fill-amber-400 text-amber-400' : 'text-slate-200'
-                }`}
-              />
-            ))}
-          </div>
-          <h3 className="text-2xl font-extrabold text-slate-900">
-            {t('Hitz guztiak aurkitu dituzu!', '¡Has encontrado todas las palabras!', 'You found every hidden word!')}
-          </h3>
-          <p className="mt-2 text-sm text-slate-600">
-            <strong className="tabular-nums text-emerald-700">+{summary.xpEarned} XP</strong>
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => loadTheme((themeIdx + 1) % WORD_SEARCH_THEMES.length)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
-            >
-              {t('Hurrengo gaia', 'Siguiente tema', 'Next theme')}
-            </button>
-            <button
-              type="button"
-              onClick={onExit}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
-            >
-              {t('Munduetara itzuli', 'Volver a los mundos', 'Back to worlds')}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Interactive 9x9 Letter Grid */}
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm">
-            <div
-              className="grid grid-cols-9 gap-1 sm:gap-1.5 select-none"
-              onMouseLeave={() => setHoverCell(null)}
-            >
-              {board.grid.map((row, r) =>
-                row.map((letter, c) => {
-                  const key = `${r},${c}`;
-                  const isFound = foundCellSet.has(key);
-                  const isPreview = previewCellSet.has(key);
-                  const isStart = startCell?.r === r && startCell?.c === c;
-                  const isHint = hintCell?.r === r && hintCell?.c === c;
-
-                  let cellClass =
-                    'border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-400 hover:bg-emerald-50';
-                  if (isStart) {
-                    cellClass =
-                      'border-emerald-700 bg-emerald-600 text-white shadow-sm scale-[1.03]';
-                  } else if (isPreview) {
-                    cellClass = 'border-emerald-500 bg-emerald-200 text-emerald-950';
-                  } else if (isFound) {
-                    cellClass = 'border-emerald-300 bg-emerald-100 text-emerald-900 font-black';
-                  } else if (isHint) {
-                    cellClass = 'border-amber-500 bg-amber-100 text-amber-950 ring-2 ring-amber-400/50';
-                  }
-
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => handleCellClick(r, c)}
-                      onMouseEnter={() => startCell && setHoverCell({ r, c })}
-                      className={`aspect-square flex items-center justify-center rounded-xl border text-sm sm:text-base font-extrabold transition ${cellClass}`}
-                    >
-                      {letter}
-                    </button>
-                  );
-                })
-              )}
+          {/* Theme Switcher & Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap gap-2">
+              {WORD_SEARCH_THEMES.map((theme, idx) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  onClick={() => loadTheme(idx)}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                    idx === themeIdx
+                      ? 'bg-[#0F7E86] text-white shadow-xs'
+                      : 'border border-[#CFE7E6] bg-[#FFFDF9] text-slate-700 hover:border-[#0F7E86]'
+                  }`}
+                >
+                  {lang === 'eu' ? theme.titleEu : lang === 'en' ? theme.titleEn : theme.titleEs}
+                </button>
+              ))}
             </div>
 
-            {feedback && (
-              <p className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900">
-                {feedback}
-              </p>
-            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleHint}
+                disabled={Boolean(summary)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+              >
+                <Lightbulb className="h-3.5 w-3.5" />
+                {t('Pista', 'Pista', 'Hint')}
+              </button>
+              <button
+                type="button"
+                onClick={() => loadTheme(themeIdx)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#E9F5F4] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#D8EEEC] cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t('Taula berria', 'Nuevo tablero', 'New board')}
+              </button>
+            </div>
           </div>
 
-          {/* Target Word List */}
-          <div className="lg:col-span-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-500">
-              {t('Bilatzeko 6 hitzak', '6 palabras ocultas', '6 hidden words')}
-            </h3>
-            <div className="space-y-2">
-              {board.placements.map((item) => {
-                const found = foundWords.includes(item.word);
-                return (
-                  <div
-                    key={item.word}
-                    className={`flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 transition ${
-                      found
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 bg-slate-50/60 text-slate-800'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        {found && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
-                        <span
-                          className={`text-sm font-extrabold tracking-wide ${
-                            found ? 'line-through text-emerald-700' : 'text-slate-900'
-                          }`}
+          {!summary && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              {/* Interactive 9x9 Letter Grid */}
+              <div className="lg:col-span-7 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-3.5 sm:p-5 shadow-2xs space-y-3">
+                <div
+                  className="grid grid-cols-9 gap-1 sm:gap-1.5 select-none"
+                  onMouseLeave={() => setHoverCell(null)}
+                >
+                  {board.grid.map((row, r) =>
+                    row.map((letter, c) => {
+                      const key = `${r},${c}`;
+                      const isFound = foundCellSet.has(key);
+                      const isPreview = previewCellSet.has(key);
+                      const isStart = startCell?.r === r && startCell?.c === c;
+                      const isHint = hintCell?.r === r && hintCell?.c === c;
+
+                      let cellClass =
+                        'border-[#DCEAE9] bg-[#F7FBFA] text-slate-800 hover:border-[#0F7E86] hover:bg-[#E9F5F4]';
+                      if (isStart) {
+                        cellClass =
+                          'border-[#0B666D] bg-[#0F7E86] text-white shadow-sm scale-[1.03]';
+                      } else if (isPreview) {
+                        cellClass = 'border-[#0F7E86] bg-[#C8ECEA] text-[#094A4F]';
+                      } else if (isFound) {
+                        cellClass = 'border-[#7CCFD1] bg-[#DFF3F2] text-[#0A4F54] font-black';
+                      } else if (isHint) {
+                        cellClass = 'border-amber-500 bg-amber-100 text-amber-950 ring-2 ring-amber-400/50';
+                      }
+
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => handleCellClick(r, c)}
+                          onMouseEnter={() => startCell && setHoverCell({ r, c })}
+                          className={`aspect-square flex items-center justify-center rounded-xl border text-sm sm:text-base font-extrabold transition cursor-pointer ${cellClass}`}
                         >
-                          {item.word}
-                        </span>
+                          {letter}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+
+                {feedback && (
+                  <GameFeedback
+                    guardian="bira"
+                    kind={feedback.kind}
+                    text={feedback.text}
+                  />
+                )}
+              </div>
+
+              {/* Target Word List */}
+              <div className="lg:col-span-5 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs space-y-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0B666D]">
+                  {t('Bilatzeko 6 hitzak', '6 palabras ocultas', '6 hidden words')}
+                </h3>
+                <div className="space-y-2">
+                  {board.placements.map((item) => {
+                    const found = foundWords.includes(item.word);
+                    return (
+                      <div
+                        key={item.word}
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition ${
+                          found
+                            ? 'border-[#7CCFD1] bg-[#E9F5F4] text-[#0A4F54]'
+                            : 'border-stone-200 bg-stone-50/60 text-slate-800'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            {found && <CheckCircle2 className="h-4 w-4 text-[#0F7E86]" />}
+                            <span
+                              className={`text-sm font-extrabold tracking-wide ${
+                                found ? 'line-through text-[#0B666D]' : 'text-slate-900'
+                              }`}
+                            >
+                              {item.word}
+                            </span>
+                          </div>
+                          <span className="text-xs text-slate-500">
+                            {lang === 'en' ? item.en : item.es}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakBasqueText(item.word.toLowerCase(), soundOn)}
+                          aria-label={`${t('Entzun', 'Escuchar', 'Listen')} ${item.word}`}
+                          className="rounded-lg border border-[#CFE7E6] bg-white p-1.5 text-[#0B666D] hover:bg-[#E9F5F4] cursor-pointer"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <span className="text-xs text-slate-500">
-                        {lang === 'en' ? item.en : item.es}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => speakBasqueText(item.word.toLowerCase(), soundOn)}
-                      aria-label={`${t('Entzun', 'Escuchar', 'Listen')} ${item.word}`}
-                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          )}
+
+          <GameResults
+            guardian="bira"
+            open={Boolean(summary)}
+            eyebrow="Harana eta Basoa · Hariztia"
+            title={t('Hitz guztiak aurkitu dituzu!', '¡Has encontrado todas las palabras!', 'You found every hidden word!')}
+            stars={summary?.stars ?? 0}
+            xpEarned={summary?.xpEarned ?? 0}
+            onRestart={() => loadTheme((themeIdx + 1) % WORD_SEARCH_THEMES.length)}
+            onBack={onExit}
+            restartLabel={t('Hurrengo gaia', 'Siguiente tema', 'Next theme')}
+            backLabel={t('Munduetara itzuli', 'Volver a los mundos', 'Back to worlds')}
+          />
+        </>
       )}
-    </div>
+    </GameShell>
   );
 };
