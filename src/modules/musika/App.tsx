@@ -36,12 +36,15 @@ import {
 import { HomeView } from './components/views/HomeView';
 import { GamesCatalogView } from './components/views/GamesCatalogView';
 import { CoursesView } from './components/views/CoursesView';
-import { InstrumentsView } from './components/instruments/InstrumentsView';
-import { LabView } from './components/lab/LabView';
+import { InstrumentsView, type InstrumentsTabId } from './components/instruments/InstrumentsView';
+import { LabView, type LabTabId } from './components/lab/LabView';
 import { SoundLibraryView } from './components/library/SoundLibraryView';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
 import { scrollBehavior } from '../../campus/motion';
+
+const VALID_INSTRUMENTS_TABS: InstrumentsTabId[] = ['orkestra', 'piano', 'catalog'];
+const VALID_LAB_TABS: LabTabId[] = ['rhythmLab', 'sequencer', 'metronome', 'audioLab'];
 
 const VALID_MUSIKA_SECTIONS: AppSection[] = [
   'home',
@@ -88,6 +91,14 @@ function AppContent() {
     }
     return null;
   });
+  const [instrumentsTab, setInstrumentsTab] = useState<InstrumentsTabId>(() => {
+    const tab = readMusikaHashParams().get('tab') as InstrumentsTabId | null;
+    return tab && VALID_INSTRUMENTS_TABS.includes(tab) ? tab : 'orkestra';
+  });
+  const [labTab, setLabTab] = useState<LabTabId>(() => {
+    const tab = readMusikaHashParams().get('tab') as LabTabId | null;
+    return tab && VALID_LAB_TABS.includes(tab) ? tab : 'rhythmLab';
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -106,12 +117,25 @@ function AppContent() {
       }
       const sec = params.get('section') as AppSection | null;
       const f = params.get('filter') as LearningCategory | null;
+      const tab = params.get('tab');
       if (sec && VALID_MUSIKA_SECTIONS.includes(sec)) {
         musikaMidiEngine.stop();
         audioEngine.stopAll();
         setActiveGame(null);
         setGamesFilter(f && VALID_MUSIKA_FILTERS.includes(f) ? f : undefined);
+        if (sec === 'instruments' && tab && VALID_INSTRUMENTS_TABS.includes(tab as InstrumentsTabId)) {
+          setInstrumentsTab(tab as InstrumentsTabId);
+        }
+        if (sec === 'lab' && tab && VALID_LAB_TABS.includes(tab as LabTabId)) {
+          setLabTab(tab as LabTabId);
+        }
         setSection(sec);
+      } else if (!sec) {
+        musikaMidiEngine.stop();
+        audioEngine.stopAll();
+        setActiveGame(null);
+        setGamesFilter(undefined);
+        setSection('home');
       }
     };
     window.addEventListener('hashchange', applyHashParams);
@@ -137,6 +161,35 @@ function AppContent() {
     setSection(nextSection);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  };
+
+  const openStudio = (
+    target:
+      | { kind: 'orkestra' }
+      | { kind: 'piano' }
+      | { kind: 'rhythmLab' }
+      | { kind: 'ear' }
+  ) => {
+    musikaMidiEngine.stop();
+    audioEngine.stopAll();
+    setMobileMenuOpen(false);
+    if (target.kind === 'ear') {
+      setActiveGame({ gameId: 'ear-training', earMode: 'instrument' });
+      setSection('games');
+    } else if (target.kind === 'orkestra') {
+      setActiveGame(null);
+      setInstrumentsTab('orkestra');
+      setSection('instruments');
+    } else if (target.kind === 'piano') {
+      setActiveGame(null);
+      setInstrumentsTab('piano');
+      setSection('instruments');
+    } else {
+      setActiveGame(null);
+      setLabTab('rhythmLab');
+      setSection('lab');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const launchGame = (config: GameLaunchConfig) => {
@@ -403,7 +456,13 @@ function AppContent() {
       )}
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 sm:py-8">
+      <main
+        className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 ${
+          activeGame || section === 'instruments' || section === 'lab'
+            ? 'py-2.5 sm:py-3.5'
+            : 'py-5 sm:py-7'
+        }`}
+      >
         <div className="max-w-6xl mx-auto">
           {activeGame ? (
             <GameRunner
@@ -414,7 +473,11 @@ function AppContent() {
               }}
             />
           ) : section === 'home' ? (
-            <HomeView onNavigate={navigate} onLaunchGame={launchGame} />
+            <HomeView
+              onNavigate={navigate}
+              onLaunchGame={launchGame}
+              onOpenStudio={openStudio}
+            />
           ) : section === 'games' ? (
             <GamesCatalogView
               initialFilter={gamesFilter}
@@ -423,9 +486,9 @@ function AppContent() {
           ) : section === 'courses' ? (
             <CoursesView onLaunchGame={launchGame} />
           ) : section === 'instruments' ? (
-            <InstrumentsView />
+            <InstrumentsView initialTab={instrumentsTab} />
           ) : section === 'lab' ? (
-            <LabView />
+            <LabView initialTab={labTab} />
           ) : section === 'library' ? (
             <SoundLibraryView />
           ) : (
