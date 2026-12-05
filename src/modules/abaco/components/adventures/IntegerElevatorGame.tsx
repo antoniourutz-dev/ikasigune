@@ -429,7 +429,7 @@ export function IntegerElevatorGame({
             {/* Digital Cabin Readout */}
             <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between">
               <div>
-                <div className="text-[11px] text-slate-400">Planta actual de la cabina</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Planta actual de la cabina</div>
                 <div className="text-xs font-medium text-teal-300">{getFloorZoneName(floor)}</div>
               </div>
               <div className="font-mono text-3xl font-extrabold text-amber-300 tabular-nums">

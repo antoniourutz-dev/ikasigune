@@ -42,6 +42,7 @@ import { PythagorasLaserGame } from './PythagorasLaserGame';
 import { SymmetryMosaicGame } from './SymmetryMosaicGame';
 import { SystemsReactorGame } from './SystemsReactorGame';
 import { srcSetFor } from '../../../../assets/images';
+import { scrollBehavior } from '../../../../campus/motion';
 
 interface AdventureHubViewProps {
   progress: StudentProgress;
@@ -148,7 +149,7 @@ export function AdventureHubView({
 
   const handleLaunchChapter = (id: AdventureChapterId) => {
     setActiveChapterId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const isCitadel = activeWorld === 'constructores';
@@ -187,7 +188,7 @@ export function AdventureHubView({
                     ? 'text-[#0F766E]'
                     : activeTab === 'estrategas' || activeTab === 'relampago'
                     ? 'text-[#2563EB]'
-                    : 'text-[#EA580C]'
+                    : 'text-[#C2410C]'
                 }`}
               >
                 <Gamepad2 className="w-4 h-4" aria-hidden="true" />
@@ -242,7 +243,7 @@ export function AdventureHubView({
               onClick={() => handleSelectWorld('exploradores')}
               className={`text-left rounded-2xl p-3.5 flex items-center gap-3.5 transition-all bg-white ${
                 activeTab === 'exploradores'
-                  ? 'border-2 border-[#EA580C] shadow-sm ring-2 ring-orange-100'
+                  ? 'border-2 border-[#C2410C] shadow-sm ring-2 ring-orange-100'
                   : 'border border-slate-200 hover:border-orange-300'
               }`}
             >
@@ -256,7 +257,7 @@ export function AdventureHubView({
               />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#EA580C]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C2410C]">
                     <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     8–10 años
                   </span>
@@ -580,7 +581,7 @@ export function AdventureHubView({
                       ? 'text-[#2563EB]'
                       : isCitadel
                       ? 'text-[#0F766E]'
-                      : 'text-[#EA580C]'
+                      : 'text-[#C2410C]'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -622,8 +623,8 @@ export function AdventureHubView({
               <div className="h-8 w-px bg-slate-200" aria-hidden="true" />
               <div className="space-y-0.5">
                 <div className="text-[11px] font-semibold text-slate-500">Capítulos</div>
-                <div className="font-mono text-xl font-extrabold text-[#059669] tabular-nums flex items-center gap-1.5">
-                  <Trophy className="w-4 h-4 text-[#059669]" aria-hidden="true" />
+                <div className="font-mono text-xl font-extrabold text-[#047857] tabular-nums flex items-center gap-1.5">
+                  <Trophy className="w-4 h-4 text-[#047857]" aria-hidden="true" />
                   {completedWorldCount}/{worldChapters.length}
                 </div>
               </div>
@@ -737,7 +738,7 @@ export function AdventureHubView({
                         {ch.order}
                       </span>
                       <span>{ch.shortTitle}</span>
-                      <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-amber-600 ml-0.5">
+                      <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-amber-700 ml-0.5">
                         <Star className="w-3 h-3 text-amber-500 fill-amber-400" aria-hidden="true" />
                         {stars}
                       </span>
@@ -807,6 +808,7 @@ export function AdventureHubView({
 
                         <div
                           className="flex items-center gap-0.5 shrink-0 pt-1"
+                          role="img"
                           aria-label={`${stars} de 3 estrellas`}
                         >
                           {[1, 2, 3].map((n) => (
@@ -878,7 +880,7 @@ export function AdventureHubView({
                   handleSelectWorld(
                     isOrbital ? 'constructores' : isCitadel ? 'estrategas' : 'constructores'
                   );
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: scrollBehavior() });
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white rounded-xl transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto ${
                   isOrbital

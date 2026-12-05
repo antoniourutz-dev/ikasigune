@@ -108,7 +108,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
             >
               {savedNotice ? <Check className="h-4 w-4" /> : null}
               <span>{savedNotice ? t('Gordeta', 'Guardado', 'Saved') : t('Gorde', 'Guardar', 'Save')}</span>
@@ -118,7 +118,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
 
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-zinc-100">
           <div
-            className="h-full rounded-full bg-emerald-600 transition-all"
+            className="h-full rounded-full bg-emerald-700 transition-all"
             style={{ width: `${levelInfo.progressPercent}%` }}
           />
         </div>
@@ -156,7 +156,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
           </div>
           <div className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
             {progress.masteredVocabIds.length}
-            <span className="text-sm font-medium text-zinc-400">/{VOCABULARY_BANK.length}</span>
+            <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">/{VOCABULARY_BANK.length}</span>
           </div>
           <div className="text-xs text-zinc-500 tabular-nums">
             {progress.sentencesBuilt} {t('esaldi eraikita', 'frases creadas', 'sentences built')}
@@ -216,7 +216,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
               {progress.tximistaBestScore} <span className="text-xs font-medium text-zinc-500">pts</span>
             </div>
           </div>
-          <Zap className="h-5 w-5 text-amber-600" />
+          <Zap className="h-5 w-5 text-amber-700" />
         </div>
 
         <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3.5">
@@ -250,13 +250,13 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
               className={`flex items-start gap-3 rounded-2xl border p-4 ${
                 ach.unlocked
                   ? 'border-emerald-200 bg-emerald-50/50'
-                  : 'border-zinc-200 bg-white opacity-80'
+                  : 'border-zinc-200 bg-white'
               }`}
             >
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                   ach.unlocked
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-zinc-100 text-zinc-400'
                 }`}
               >

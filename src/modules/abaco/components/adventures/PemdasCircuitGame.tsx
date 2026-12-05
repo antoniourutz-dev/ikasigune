@@ -389,7 +389,7 @@ export function PemdasCircuitGame({
                       : 'bg-white hover:bg-blue-50 text-slate-900 border-blue-400 ring-1 ring-blue-200'
                   }`}
                 >
-                  <span className="hidden sm:inline text-xs font-semibold text-slate-400">
+                  <span className="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400">
                     [{idx + 1}]
                   </span>
                   <span>{choice}</span>

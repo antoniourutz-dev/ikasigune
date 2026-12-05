@@ -174,7 +174,7 @@ export const AGE_TRACKS: AgeTrack[] = [
       'Currículo completo de Primaria: tablas de multiplicar con trucos, cálculo visual, números romanos, fracciones, decimales, unidades, reloj, ángulos, mapas de coordenadas, gráficos y problemas.',
     imageUrl: IMAGES.trackExploradores.src,
     imageAlt: 'Barras de fracciones de madera, piezas de tangram y cubos base diez sobre escritorio claro',
-    accentHex: '#059669',
+    accentHex: '#047857',
     topicIds: [
       'tablas-multiplicar',
       'calculo-mental-estrategias',
@@ -249,7 +249,7 @@ export const AGE_TRACKS: AgeTrack[] = [
       'Secundaria avanzada completa: notación científica, cálculo mental con porcentajes, proporcionalidad inversa y escalas, polinomios, sistemas, funciones, Pitágoras, volúmenes 3D, gráficos críticos, probabilidad, demostraciones, interés compuesto, lógica booleana, grafos y modelización.',
     imageUrl: IMAGES.trackEstrategas.src,
     imageAlt: 'Prismas de vidrio esmerilado, triángulos rectángulos de latón y modelo parabólico sobre plano azul',
-    accentHex: '#D97706',
+    accentHex: '#B45309',
     topicIds: [
       'notacion-cientifica-magnitudes',
       'calculo-mental-porcentajes-decimales',

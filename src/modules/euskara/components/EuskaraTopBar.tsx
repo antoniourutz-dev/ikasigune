@@ -67,7 +67,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
         : 'Reto diario';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-emerald-200/80 bg-[#FAF9F6]/95 backdrop-blur-md">
+    <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-emerald-200/80 bg-[#FAF9F6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Zone 1: Brand Identity */}
         <button
@@ -115,7 +115,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                 onClick={() => onNavigate(item.id)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-emerald-700 text-white shadow-xs'
                     : 'text-zinc-600 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
@@ -134,7 +134,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             aria-label="Aurrerapena"
             className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
               activeView === 'aurrerapena'
-                ? 'border-emerald-600 bg-emerald-600 text-white'
+                ? 'border-emerald-600 bg-emerald-700 text-white'
                 : 'border-zinc-200 bg-white text-zinc-700'
             }`}
           >
@@ -152,7 +152,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             {progress.soundEnabled ? (
               <Volume2 className="h-4 w-4" />
             ) : (
-              <VolumeX className="h-4 w-4 text-zinc-400" />
+              <VolumeX className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
             )}
           </button>
 
@@ -162,7 +162,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
               dailyDoneToday
                 ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+                : 'bg-emerald-700 text-white shadow-xs hover:bg-emerald-800'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -171,6 +171,6 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           </button>
         </div>
       </div>
-    </header>
+    </section>
   );
 };

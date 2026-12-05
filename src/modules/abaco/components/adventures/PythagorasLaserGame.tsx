@@ -517,7 +517,7 @@ export function PythagorasLaserGame({
                 <span className="text-slate-700">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    <Flame className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     ×{Math.min(streak, 4)}
                   </span>
                 )}
@@ -570,7 +570,7 @@ export function PythagorasLaserGame({
                 let styleClass =
                   'bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-400 text-slate-900';
                 if (isPicked && isRight) {
-                  styleClass = 'bg-emerald-600 border-emerald-700 text-white';
+                  styleClass = 'bg-emerald-700 border-emerald-700 text-white';
                 } else if (isPicked && !isRight) {
                   styleClass = 'bg-rose-600 border-rose-700 text-white';
                 }

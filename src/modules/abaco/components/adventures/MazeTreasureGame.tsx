@@ -437,7 +437,7 @@ export function MazeTreasureGame({
           <GameHudHeader
             backLabel="Mapa de la isla"
             eyebrow="Capítulo 2 · Exploración en mapa 2D"
-            eyebrowColorClass="text-[#059669]"
+            eyebrowColorClass="text-[#047857]"
             title={chapter.title}
             borderClass="border-2 border-[#EEDFC8]"
             muted={muted}
@@ -477,7 +477,7 @@ export function MazeTreasureGame({
             <div className="lg:col-span-5 bg-white border-2 border-[#EEDFC8] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3.5">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#059669]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#047857]">
                     <span>Cristal {Math.min(questIndex + 1, TOTAL_CRYSTALS)} de {TOTAL_CRYSTALS}</span>
                     <span>{quest.kind === 'coordenada' ? 'Coordenadas (x, y)' : 'Brújula N/S/E/O'}</span>
                   </div>
@@ -488,7 +488,7 @@ export function MazeTreasureGame({
 
                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-900">
-                    <Compass className="w-4 h-4 text-[#059669]" aria-hidden="true" />
+                    <Compass className="w-4 h-4 text-[#047857]" aria-hidden="true" />
                     <span>Radar de energía: {radar.label}</span>
                   </div>
                   <p className="text-xs text-emerald-800">{kiboMsg}</p>
@@ -504,7 +504,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(0, 1)}
                       aria-label="Mover al Norte"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
                     >
                       <ArrowUp className="w-4 h-4" aria-hidden="true" />
                       Norte
@@ -515,7 +515,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(-1, 0)}
                       aria-label="Mover al Oeste"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
                     >
                       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                       Oeste
@@ -527,7 +527,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(1, 0)}
                       aria-label="Mover al Este"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
                     >
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       Este
@@ -538,7 +538,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(0, -1)}
                       aria-label="Mover al Sur"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
                     >
                       <ArrowDown className="w-4 h-4" aria-hidden="true" />
                       Sur

@@ -143,7 +143,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     onClick={() => handleTabChange(tab.id)}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                       active
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-emerald-700 text-white shadow-xs'
                         : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-emerald-300'
                     }`}
                   >
@@ -195,12 +195,12 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
               <span className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-zinc-800">
                 {inflected.stem}
               </span>
-              <span className="text-zinc-400">+</span>
+              <span className="text-zinc-500 dark:text-zinc-400">+</span>
               <span className="rounded-xl border border-emerald-300 bg-emerald-100 px-3.5 py-2 text-emerald-900">
                 {inflected.suffix}
               </span>
-              <span className="text-zinc-400">=</span>
-              <span className="rounded-xl bg-emerald-600 px-4 py-2 text-white shadow-xs">
+              <span className="text-zinc-500 dark:text-zinc-400">=</span>
+              <span className="rounded-xl bg-emerald-700 px-4 py-2 text-white shadow-xs">
                 {inflected.form}
               </span>
             </div>
@@ -266,7 +266,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                       onClick={() => handleSelectCase(c.id)}
                       className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                         selected
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          ? 'border-emerald-600 bg-emerald-700 text-white'
                           : 'border-zinc-200 bg-white text-zinc-800 hover:border-emerald-300'
                       }`}
                     >
@@ -525,7 +525,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
         <section className="space-y-4">
           <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
               <input
                 type="search"
                 value={searchQuery}
@@ -545,7 +545,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                 onClick={() => setVocabCat('all')}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                   vocabCat === 'all'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
                 }`}
               >
@@ -558,7 +558,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   onClick={() => setVocabCat(cat.id)}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                     vocabCat === cat.id
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-emerald-700 text-white'
                       : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
                   }`}
                 >

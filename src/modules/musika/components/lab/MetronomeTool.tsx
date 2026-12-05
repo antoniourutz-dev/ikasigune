@@ -179,7 +179,7 @@ export const MetronomeTool: React.FC = () => {
                   isNow
                     ? i === 0 && accentFirst
                       ? 'bg-amber-500 text-white scale-110'
-                      : 'bg-sky-600 text-white scale-105'
+                      : 'bg-sky-700 text-white scale-105'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                 }`}
               >
@@ -196,7 +196,7 @@ export const MetronomeTool: React.FC = () => {
           type="button"
           onClick={toggleMetronome}
           className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl text-white transition-colors cursor-pointer ${
-            isRunning ? 'bg-rose-600 hover:bg-rose-700' : 'bg-sky-600 hover:bg-sky-700'
+            isRunning ? 'bg-rose-600 hover:bg-rose-700' : 'bg-sky-700 hover:bg-sky-800'
           }`}
         >
           {isRunning ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}

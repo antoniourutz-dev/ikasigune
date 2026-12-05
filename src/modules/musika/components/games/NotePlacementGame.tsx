@@ -301,7 +301,7 @@ export const NotePlacementGame: React.FC<{
                     isTarget
                       ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-semibold'
                       : isSelected
-                        ? 'bg-sky-600 text-white font-semibold'
+                        ? 'bg-sky-700 text-white font-semibold'
                         : 'hover:bg-sky-100/70 dark:hover:bg-sky-900/40 text-slate-500 dark:text-slate-400'
                   }`}
                 >
@@ -333,7 +333,7 @@ export const NotePlacementGame: React.FC<{
             <button
               type="button"
               onClick={handleCheck}
-              className="px-6 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+              className="px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
             >
               {t('games.checkAnswer')}
             </button>

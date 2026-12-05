@@ -321,7 +321,7 @@ export const RhythmDictationGame: React.FC<{
                 type="button"
                 disabled={!isFull}
                 onClick={handleCheck}
-                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-40 transition-colors cursor-pointer"
+                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-40 transition-colors cursor-pointer"
               >
                 {t('games.checkAnswer')}
               </button>

@@ -178,7 +178,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
             <Zap className="h-4 w-4 text-amber-500 fill-amber-500" />
             {score} pts
           </span>
-          <span className="inline-flex items-center gap-1 text-amber-600">
+          <span className="inline-flex items-center gap-1 text-amber-700">
             <Flame className="h-4 w-4" />
             ×{multiplier}
           </span>
@@ -197,7 +197,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
         <div
           className={`h-full transition-all duration-300 ${
-            secondsLeft <= 10 ? 'bg-rose-500' : 'bg-emerald-600'
+            secondsLeft <= 10 ? 'bg-rose-500' : 'bg-emerald-700'
           }`}
           style={{ width: `${timePct}%` }}
         />
@@ -226,7 +226,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
           <button
             type="button"
             onClick={startRun}
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-7 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-7 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-emerald-800"
           >
             <Play className="h-5 w-5 fill-current" />
             {t('Hasi 60s erronka!', '¡Empezar 60 segundos!', 'Start 60s sprint!')}
@@ -304,14 +304,14 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
               {correct}/{attempted}
             </strong>{' '}
             · {t('Bolada onena', 'Mejor racha', 'Best streak')}:{' '}
-            <strong className="tabular-nums text-amber-600">{bestStreak}</strong> ·{' '}
+            <strong className="tabular-nums text-amber-700">{bestStreak}</strong> ·{' '}
             <strong className="tabular-nums text-emerald-700">+{summary.xpEarned} XP</strong>
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={startRun}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               <RotateCcw className="h-4 w-4" />
               {t('Beste 60 segundo', 'Otros 60 segundos', 'Another 60 seconds')}

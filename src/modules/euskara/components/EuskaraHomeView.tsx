@@ -198,7 +198,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                       onClick={() => onSelectSupportLang(opt.id)}
                       className={`rounded-md px-2.5 py-1 whitespace-nowrap transition-colors ${
                         lang === opt.id
-                          ? 'bg-emerald-600 text-white shadow-xs'
+                          ? 'bg-emerald-700 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-900'
                       }`}
                     >
@@ -242,7 +242,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                         onClick={() => onSelectLevel(lvl)}
                         className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
                           selected
-                            ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs'
                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
                         }`}
                       >
@@ -270,7 +270,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('munduak')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 whitespace-nowrap"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 whitespace-nowrap"
                 >
                   <MapIcon className="h-4 w-4" />
                   <span>
@@ -327,7 +327,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
               title={t('Biraren agurra entzun', 'Escuchar a Bira', 'Listen to Bira')}
               className="absolute right-4 bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white/95 p-3.5 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
             >
-              <Star className="h-8 w-8 shrink-0 text-amber-600" aria-hidden="true" />
+              <Star className="h-8 w-8 shrink-0 text-amber-700" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-zinc-800">
                   <span className="truncate">
@@ -340,7 +340,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200">
                   <div
-                    className="h-full rounded-full bg-emerald-600 transition-all"
+                    className="h-full rounded-full bg-emerald-700 transition-all"
                     style={{ width: `${levelInfo.progressPercent}%` }}
                   />
                 </div>
@@ -473,7 +473,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           <button
             type="button"
             onClick={() => onLaunchChapter('eguneko-erronka')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
           >
             <span>
               {dailyCompleted

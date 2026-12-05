@@ -380,10 +380,10 @@ export function PowersPolynomialsLab() {
                     </div>
                   ))}
                   <div className="grid grid-cols-2 py-1.5">
-                    <span className="text-right pr-3 border-r-2 border-slate-300 font-bold text-[#059669]">
+                    <span className="text-right pr-3 border-r-2 border-slate-300 font-bold text-[#047857]">
                       1
                     </span>
-                    <span className="pl-3 text-xs text-slate-400">fin</span>
+                    <span className="pl-3 text-xs text-slate-500 dark:text-slate-400">fin</span>
                   </div>
                 </div>
               </div>

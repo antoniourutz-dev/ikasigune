@@ -424,7 +424,7 @@ export function PracticeView({
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              <PenTool className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+              <PenTool className="w-3.5 h-3.5 text-[#C2410C]" aria-hidden="true" />
               Borrador
             </button>
           )}
@@ -440,7 +440,7 @@ export function PracticeView({
             {progress.soundEnabled ? (
               <Volume2 className="w-4 h-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              <VolumeX className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             )}
           </button>
 
@@ -671,7 +671,7 @@ export function PracticeView({
             </div>
             <div>
               <div className="text-xs text-slate-500">Dominio del tema</div>
-              <div className="font-mono text-xl font-bold text-[#059669] tabular-nums mt-0.5">
+              <div className="font-mono text-xl font-bold text-[#047857] tabular-nums mt-0.5">
                 {topicProgress?.mastery ?? 0}%
               </div>
             </div>
@@ -876,7 +876,7 @@ export function PracticeView({
                         >
                           <span
                             aria-hidden="true"
-                            className="hidden sm:inline absolute top-1.5 left-2 text-[10px] font-sans font-semibold text-slate-400"
+                            className="hidden sm:inline absolute top-1.5 left-2 text-[10px] font-sans font-semibold text-slate-500 dark:text-slate-400"
                           >
                             {idx + 1}
                           </span>
@@ -886,7 +886,7 @@ export function PracticeView({
                       );
                     })}
                   </div>
-                  <div className="hidden sm:block text-[11px] text-slate-400 text-right">
+                  <div className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 text-right">
                     Atajo: teclas 1–4 para elegir · Enter para seguir
                   </div>
                 </div>
@@ -930,7 +930,7 @@ export function PracticeView({
                   aria-live="polite"
                   className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2"
                 >
-                  <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
                     <strong className="font-bold">¡Tienes otra oportunidad!</strong> Mira la Pista 1 en el panel izquierdo y prueba de nuevo.
                   </span>

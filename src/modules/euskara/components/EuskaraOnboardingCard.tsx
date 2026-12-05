@@ -118,7 +118,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
               euskaraSfx.tap(progress.soundEnabled);
               setStep(2);
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
           >
             <span>{t('Jarraitu', 'Siguiente', 'Next')}</span>
             <ArrowRight className="h-4 w-4" />
@@ -179,7 +179,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                 euskaraSfx.tap(progress.soundEnabled);
                 setStep(3);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
             >
               <span>{t('Jarraitu', 'Siguiente', 'Next')}</span>
               <ArrowRight className="h-4 w-4" />
@@ -205,7 +205,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
                     active
-                      ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                      ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs'
                       : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
                   }`}
                 >
@@ -230,7 +230,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                   type="button"
                   onClick={() => setLang(opt.id)}
                   className={`rounded-lg px-2.5 py-1.5 transition-colors ${
-                    lang === opt.id ? 'bg-emerald-600 text-white' : 'text-zinc-600 hover:text-zinc-900'
+                    lang === opt.id ? 'bg-emerald-700 text-white' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   {opt.label}
@@ -249,7 +249,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
               <button
                 type="button"
                 onClick={finish}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
               >
                 <Check className="h-4 w-4" />
                 <span>{t('Hasi abentura!', '¡Empezar aventura!', 'Start adventure!')}</span>

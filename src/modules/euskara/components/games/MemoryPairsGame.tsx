@@ -215,7 +215,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             <button
               type="button"
               onClick={() => startFresh(levelScope)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               <RotateCcw className="h-4 w-4" />
               {t('Beste karta batzuk', 'Nueva partida', 'New deck')}

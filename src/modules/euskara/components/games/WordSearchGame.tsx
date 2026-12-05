@@ -235,7 +235,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
             onClick={() => loadTheme(idx)}
             className={`rounded-xl px-3.5 py-2 text-xs font-bold transition whitespace-nowrap ${
               idx === themeIdx
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-emerald-700 text-white shadow-sm'
                 : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
             }`}
           >
@@ -275,7 +275,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
             <button
               type="button"
               onClick={() => loadTheme((themeIdx + 1) % WORD_SEARCH_THEMES.length)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               {t('Hurrengo gaia', 'Siguiente tema', 'Next theme')}
             </button>
@@ -308,7 +308,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
                     'border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-400 hover:bg-emerald-50';
                   if (isStart) {
                     cellClass =
-                      'border-emerald-700 bg-emerald-600 text-white shadow-sm scale-[1.03]';
+                      'border-emerald-700 bg-emerald-700 text-white shadow-sm scale-[1.03]';
                   } else if (isPreview) {
                     cellClass = 'border-emerald-500 bg-emerald-200 text-emerald-950';
                   } else if (isFound) {

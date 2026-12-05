@@ -47,7 +47,7 @@ const STAGE_CHOICES: {
     title: 'Exploradores',
     subtitle: 'Tablas, fracciones, Isla de los Números y 6 videojuegos 2D',
     accentHex: '#EA580C',
-    selectedClasses: 'border-[#EA580C] bg-[#FFF7ED] ring-2 ring-orange-100',
+    selectedClasses: 'border-[#C2410C] bg-[#FFF7ED] ring-2 ring-orange-100',
   },
   {
     trackId: 'constructores',
@@ -149,7 +149,7 @@ export function KiboOnboardingCard({
             surfaceBgClass="bg-[#FFFBF2]"
           />
           <div className="space-y-0.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#EA580C]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#C2410C]">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Bienvenida con Ku · Paso {step} de 3</span>
             </div>
@@ -170,7 +170,7 @@ export function KiboOnboardingCard({
                 key={dot}
                 className={`h-2 rounded-full transition-all ${
                   dot === step
-                    ? 'w-6 bg-[#EA580C]'
+                    ? 'w-6 bg-[#C2410C]'
                     : dot < step
                     ? 'w-2 bg-emerald-500'
                     : 'w-2 bg-slate-200'
@@ -332,7 +332,7 @@ export function KiboOnboardingCard({
             <button
               type="button"
               onClick={handleFinish}
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#047857] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               ¡Listo, a jugar con Ku!

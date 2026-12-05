@@ -108,13 +108,13 @@ export const STAGE_THEMES: Record<AgeTrackId, StageTheme> = {
     primaryBtnClass:
       'bg-[#2563EB] hover:bg-[#1D4ED8] text-white border-b-[3px] border-[#1E40AF] active:border-b-0 active:translate-y-[2px]',
     secondaryBtnClass:
-      'bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#9A3412] border border-[#FDBA74] border-b-[3px] border-b-[#EA580C] active:border-b active:translate-y-[2px]',
+      'bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#9A3412] border border-[#FDBA74] border-b-[3px] border-b-[#C2410C] active:border-b active:translate-y-[2px]',
     cardSurfaceClass: 'bg-white border-2 border-[#EEDFC8]',
     cardHoverClass: 'hover:border-[#F59E0B] hover:-translate-y-0.5',
     useMissionGrid: true,
     tactileButtons: true,
     companionCompact: false,
-    accentHex: '#EA580C',
+    accentHex: '#C2410C',
   },
   constructores: {
     trackId: 'constructores',
@@ -181,8 +181,8 @@ export const BRANCH_VISUALS: Record<BranchCategory, BranchVisual> = {
     category: 'medidas-geometria',
     iconBgClass: 'bg-orange-100/90',
     iconColorClass: 'text-[#C2410C]',
-    barClass: 'bg-[#EA580C]',
-    ctaClass: 'bg-[#EA580C] hover:bg-[#C2410C] border-b-[3px] border-[#9A3412]',
+    barClass: 'bg-[#C2410C]',
+    ctaClass: 'bg-[#C2410C] hover:bg-[#9A3412] border-b-[3px] border-[#9A3412]',
     softTintClass: 'bg-orange-50/55',
     label: 'Medidas y geometría',
   },

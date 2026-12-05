@@ -475,7 +475,7 @@ export function SystemsReactorGame({
                 <span className="text-slate-700">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    <Flame className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     ×{Math.min(streak, 4)}
                   </span>
                 )}
@@ -490,7 +490,7 @@ export function SystemsReactorGame({
                 <span className="font-semibold text-indigo-300">
                   {mission.title}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Toca o haz clic en el plano para mover la mira
                 </span>
               </div>
@@ -510,7 +510,7 @@ export function SystemsReactorGame({
               {/* System equations card */}
               <div className="bg-slate-900 rounded-xl p-3.5 space-y-2.5 text-white">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Sistema lineal 2×2
                   </span>
                   <button

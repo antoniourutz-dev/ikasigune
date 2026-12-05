@@ -41,6 +41,7 @@ import type {
   SupportLanguage,
   VocabCategoryId,
 } from './types';
+import { scrollBehavior } from '../../campus/motion';
 
 const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'hasiera',
@@ -218,7 +219,7 @@ export default function EuskaraApp() {
   const handleNavigate = (view: EuskaraViewId) => {
     stopBasqueSpeech();
     setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const handleOpenWorld = (worldId: EuskaraWorldId) => {
@@ -226,7 +227,7 @@ export default function EuskaraApp() {
     setPendingWorld(worldId);
     setPendingChapter(null);
     setActiveView('munduak');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const handleLaunchChapter = (
@@ -237,7 +238,7 @@ export default function EuskaraApp() {
     setPendingCategory(category);
     setPendingChapter(chapter);
     setActiveView('munduak');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const handleCompleteSession = (payload: EuskaraSessionResultPayload) => {

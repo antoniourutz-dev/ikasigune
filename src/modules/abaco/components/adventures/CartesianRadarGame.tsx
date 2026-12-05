@@ -420,7 +420,7 @@ export function CartesianRadarGame({
           <GameHudHeader
             backLabel="Mapa de la Ciudadela"
             eyebrow="Capítulo 6 (11–13 años) · Sonar cartesiano 2D"
-            eyebrowColorClass="text-[#059669]"
+            eyebrowColorClass="text-[#047857]"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
@@ -434,7 +434,7 @@ export function CartesianRadarGame({
                 </span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span className="text-slate-700">
-                  Mira: <strong className="text-[#059669]">({cursor.x}, {cursor.y})</strong>
+                  Mira: <strong className="text-[#047857]">({cursor.x}, {cursor.y})</strong>
                 </span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span className="text-slate-700">Ajustes: <strong>{mistakes}</strong></span>
@@ -473,7 +473,7 @@ export function CartesianRadarGame({
             <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1.5">
+                  <div className="text-xs font-semibold text-[#047857] inline-flex items-center gap-1.5">
                     <Radar className="w-3.5 h-3.5" aria-hidden="true" />
                     {currentMission.category} · Misión {currentMission.missionNumber} de {RADAR_MISSIONS.length}
                   </div>
@@ -493,7 +493,7 @@ export function CartesianRadarGame({
 
               <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] text-slate-400">Posición de tu mira</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">Posición de tu mira</div>
                   <div className="text-xs text-emerald-300 font-medium">
                     {getQuadrantLabel(cursor.x, cursor.y)}
                   </div>
@@ -554,7 +554,7 @@ export function CartesianRadarGame({
                 type="button"
                 disabled={finished}
                 onClick={() => fireSonarAt(cursor.x, cursor.y)}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all disabled:opacity-50"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-[#047857] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all disabled:opacity-50"
               >
                 <Crosshair className="w-4 h-4" aria-hidden="true" />
                 <span>

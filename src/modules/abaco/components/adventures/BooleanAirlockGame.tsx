@@ -805,7 +805,7 @@ export function BooleanAirlockGame({
                           isLocked
                             ? 'bg-amber-50 border-amber-300 text-amber-900 cursor-not-allowed'
                             : isOn
-                            ? 'bg-sky-600 border-sky-700 text-white shadow-xs'
+                            ? 'bg-sky-700 border-sky-700 text-white shadow-xs'
                             : 'bg-white border-slate-200 text-slate-800 hover:border-sky-400'
                         }`}
                       >

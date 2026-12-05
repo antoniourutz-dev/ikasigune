@@ -248,7 +248,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="button"
               onClick={start}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.play')}</span>
@@ -332,7 +332,7 @@ export const GridSequencer: React.FC = () => {
                     ? 'text-sky-600 dark:text-sky-400 font-bold'
                     : s % 4 === 0
                       ? 'text-slate-700 dark:text-slate-300 font-semibold'
-                      : 'text-slate-400 dark:text-slate-600'
+                      : 'text-slate-500 dark:text-slate-600'
                 }`}
               >
                 {s % 4 === 0 ? s / 4 + 1 : '·'}
@@ -439,7 +439,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="submit"
               disabled={!compName.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-40 cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.saveBtn')}</span>

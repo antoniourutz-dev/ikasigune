@@ -99,7 +99,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                     {item.isArcade && (
                       <>
-                        <span className="font-semibold text-amber-600 dark:text-amber-400">
+                        <span className="font-semibold text-amber-700 dark:text-amber-400">
                           {t('games.arcadeTag')}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -118,7 +118,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                     type="button"
                     onClick={() => toggleFavorite(item.id)}
                     aria-label={isFav ? t('games.favoriteRemove') : t('games.favoriteAdd')}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-amber-500 transition-colors cursor-pointer shrink-0"
                   >
                     <Star
                       className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-500' : ''}`}
@@ -138,7 +138,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                 type="button"
                 data-testid={`play-game-${item.id}`}
                 onClick={() => onLaunchGame(item.defaultConfig)}
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('games.play')}</span>

@@ -471,7 +471,7 @@ export function BridgeJumpGame({
           <GameHudHeader
             backLabel="Mapa de la isla"
             eyebrow="Capítulo 1 · Videojuego de saltos 2D"
-            eyebrowColorClass="text-[#EA580C]"
+            eyebrowColorClass="text-[#C2410C]"
             title={chapter.title}
             borderClass="border-2 border-[#EEDFC8]"
             muted={muted}
@@ -516,7 +516,7 @@ export function BridgeJumpGame({
                 <span className="text-slate-700">
                   {Math.min(stepIndex + 1, TOTAL_STEPS)}/{TOTAL_STEPS}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#EA580C]">
+                <span className="inline-flex items-center gap-1 text-[#C2410C]">
                   <Flame className="w-3.5 h-3.5" aria-hidden="true" />
                   {streak}
                 </span>
@@ -574,7 +574,7 @@ export function BridgeJumpGame({
                           : 'bg-white hover:bg-amber-50 text-slate-900 border-amber-400 ring-1 ring-amber-200'
                       }`}
                     >
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-400">
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400">
                         [{idx + 1}]
                       </span>
                       <span>{choice}</span>

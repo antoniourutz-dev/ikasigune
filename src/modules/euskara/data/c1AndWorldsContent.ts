@@ -39,7 +39,7 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     lurGreetingEu: 'Kaixo! Bira naiz. Zurekin gurutzatuko dut kaiako zubia hitz berriak harrapatuz!',
     lurGreetingEs: '¡Kaixo! Soy Bira. Cruzaremos el puente del puerto mientras atrapamos tus primeras palabras.',
     lurGreetingEn: 'Kaixo! I am Bira. Let’s cross the harbor bridge and collect everyday Basque words!',
-    accentHex: '#059669',
+    accentHex: '#047857',
     mapImage: EUSKARA_WORLD_ASSETS.coastMap,
     chapters: [
       {

@@ -179,7 +179,7 @@ export function UnitStaircaseLab() {
               </div>
               <div className="font-mono text-base sm:text-lg font-bold text-slate-900 tabular-nums">
                 {formatResult(numericValue)} {steps[fromIdx]} ={' '}
-                <span className="text-[#059669]">
+                <span className="text-[#047857]">
                   {formatResult(convertedValue)} {steps[toIdx]}
                 </span>
               </div>
@@ -340,7 +340,7 @@ export function UnitStaircaseLab() {
                 </div>
                 <div className="p-4 rounded-xl bg-white border border-slate-200">
                   <div className="text-xs text-slate-500">Sistema Internacional (SI)</div>
-                  <div className="font-mono text-2xl font-bold text-[#059669] tabular-nums mt-1">
+                  <div className="font-mono text-2xl font-bold text-[#047857] tabular-nums mt-1">
                     {formatResult(msValue)} m/s
                   </div>
                 </div>
@@ -378,7 +378,7 @@ export function UnitStaircaseLab() {
                 </div>
                 <div className="p-3.5 rounded-xl bg-white border border-slate-200">
                   <div className="text-xs text-slate-500">En segundos</div>
-                  <div className="font-mono text-lg font-bold text-[#059669] tabular-nums mt-1">
+                  <div className="font-mono text-lg font-bold text-[#047857] tabular-nums mt-1">
                     {totalSeconds.toLocaleString('es-ES')} s
                   </div>
                 </div>
@@ -461,7 +461,7 @@ export function UnitStaircaseLab() {
                     aria-pressed={toIdx === idx}
                     className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors ${
                       toIdx === idx
-                        ? 'bg-[#059669] text-white border-[#047857]'
+                        ? 'bg-[#047857] text-white border-[#047857]'
                         : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
                     }`}
                   >

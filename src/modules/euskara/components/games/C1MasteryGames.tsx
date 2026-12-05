@@ -256,7 +256,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
       <button
         type="button"
         onClick={handleNext}
-        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800"
       >
         {idx + 1 >= total
           ? t('Emaitza ikusi', 'Ver resultado', 'View results')
@@ -333,7 +333,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
             <button
               type="button"
               onClick={restart}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
             >
               <RotateCcw className="h-4 w-4" />
               {t('Berriro jokatu', 'Repetir reto', 'Play again')}
@@ -358,11 +358,11 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
               <div className="rounded-3xl border border-amber-200 bg-gradient-to-b from-amber-50/60 to-white p-5 sm:p-7 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800">
-                    <Feather className="h-4 w-4 text-amber-600" />
+                    <Feather className="h-4 w-4 text-amber-700" />
                     <span>{b.titleEu}</span>
-                    <span className="text-slate-400">·</span>
+                    <span className="text-slate-500 dark:text-slate-400">·</span>
                     <span>{b.meterLabel}</span>
-                    <span className="text-slate-400">·</span>
+                    <span className="text-slate-500 dark:text-slate-400">·</span>
                     <span className="text-emerald-700">Errima: {b.rhymeFamily}</span>
                   </div>
                   <button
@@ -558,7 +558,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                               ? 'border-emerald-400 bg-emerald-500/30 text-emerald-100'
                               : currentFloor
                                 ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                                : 'border-white/10 bg-white/5 text-slate-400'
+                                : 'border-white/10 bg-white/5 text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           <span>

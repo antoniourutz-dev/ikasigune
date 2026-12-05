@@ -249,7 +249,7 @@ export const MusicalMemoryGame: React.FC<{
                   </span>
                 )
               ) : (
-                <div className="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+                <div className="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
                   <Music2 className="w-7 h-7" aria-hidden="true" />
                   <span className="text-xs font-mono">#{index + 1}</span>
                 </div>

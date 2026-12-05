@@ -156,8 +156,8 @@ export function ProgressView({
           </div>
           <div>
             <div className="text-xs text-slate-500">Racha diaria</div>
-            <div className="font-mono text-2xl font-bold text-[#EA580C] tabular-nums mt-0.5 inline-flex items-center gap-1">
-              <Flame className="w-5 h-5 fill-orange-400 text-[#EA580C]" aria-hidden="true" />
+            <div className="font-mono text-2xl font-bold text-[#C2410C] tabular-nums mt-0.5 inline-flex items-center gap-1">
+              <Flame className="w-5 h-5 fill-orange-400 text-[#C2410C]" aria-hidden="true" />
               {progress.dailyStreak} {progress.dailyStreak === 1 ? 'día' : 'días'}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
@@ -172,7 +172,7 @@ export function ProgressView({
           </div>
           <div>
             <div className="text-xs text-slate-500">Precisión acumulada</div>
-            <div className="font-mono text-2xl font-bold text-[#059669] tabular-nums mt-0.5">
+            <div className="font-mono text-2xl font-bold text-[#047857] tabular-nums mt-0.5">
               {accuracy}%
             </div>
           </div>
@@ -315,7 +315,7 @@ export function ProgressView({
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   badge.unlocked
                     ? 'bg-emerald-50 text-emerald-600'
-                    : 'bg-slate-200/70 text-slate-400'
+                    : 'bg-slate-200/70 text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {badge.unlocked ? (

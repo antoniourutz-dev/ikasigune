@@ -627,7 +627,7 @@ export const FallingNotesGame: React.FC<{
             <span className="text-rose-600 dark:text-rose-400 font-semibold">
               {t('falling.missed')}: {missed}
             </span>
-            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
+            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-bold">
               <Flame className="w-3.5 h-3.5" aria-hidden="true" />
               {t('falling.combo')} ×{combo}
             </span>
@@ -660,7 +660,7 @@ export const FallingNotesGame: React.FC<{
               <button
                 type="button"
                 onClick={handleStartOrResume}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>

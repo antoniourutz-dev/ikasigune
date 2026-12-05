@@ -522,7 +522,7 @@ export const ScaleChordArchitectGame: React.FC<{
                       (bk.whiteIndex + 1) * whiteWidthPct - whiteWidthPct * 0.34;
                     let cls = 'bg-slate-900 hover:bg-slate-800 text-slate-200';
                     if (checked) {
-                      if (isExpected && isSel) cls = 'bg-emerald-600 text-white';
+                      if (isExpected && isSel) cls = 'bg-emerald-700 text-white';
                       else if (isExpected) cls = 'bg-emerald-400 text-slate-950';
                       else if (isSel) cls = 'bg-rose-600 text-white';
                     } else if (isSel) {

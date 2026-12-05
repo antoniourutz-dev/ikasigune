@@ -83,7 +83,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
           </div>
           <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-emerald-200">
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all"
+              className="h-full rounded-full bg-emerald-700 transition-all"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -108,7 +108,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
             onClick={() => setLevelFilter(tab.id)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
               levelFilter === tab.id
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-700 text-white shadow-xs'
                 : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
             }`}
           >
@@ -140,7 +140,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold ${
                       isCompleted
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-emerald-700 text-white'
                         : 'bg-emerald-50 text-emerald-800'
                     }`}
                   >
@@ -169,7 +169,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                   </div>
                 </div>
 
-                <span className="shrink-0 text-zinc-400">
+                <span className="shrink-0 text-zinc-500 dark:text-zinc-400">
                   {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </span>
               </button>
@@ -232,7 +232,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onLaunchChapter(unit.recommendedChapter, unit.category)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
                     >
                       <Gamepad2 className="h-4 w-4" />
                       <span>

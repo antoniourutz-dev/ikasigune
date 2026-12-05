@@ -103,7 +103,7 @@ export const KNOWLEDGE_AREAS: KnowledgeArea[] = [
     description:
       'Automatización comprensiva sin cronómetros obligatorios: dobles y mitades, complementos, descomposición, compensación, estimación y elección de estrategia eficiente.',
     subareas: ['Dobles, mitades y complementos', 'Descomposición y compensación', 'Estimación y flexibilidad estratégica'],
-    accentHex: '#059669',
+    accentHex: '#047857',
   },
   {
     id: 'M04',
@@ -113,7 +113,7 @@ export const KNOWLEDGE_AREAS: KnowledgeArea[] = [
     description:
       'Fracción como parte, cociente y operador, equivalencias, simplificación, operaciones, decimales, conversiones entre representaciones y variaciones porcentuales.',
     subareas: ['Fracciones visuales y equivalentes', 'Operaciones con fracciones', 'Decimales y conversiones', 'Porcentajes'],
-    accentHex: '#0284C7',
+    accentHex: '#0369A1',
   },
   {
     id: 'M05',
@@ -123,7 +123,7 @@ export const KNOWLEDGE_AREAS: KnowledgeArea[] = [
     description:
       'Razones, repartos, proporcionalidad directa e inversa, escalas, mapas, tasas unitarias, regla de tres razonada, situaciones no proporcionales y velocidad/consumo.',
     subareas: ['Razones y tasas unitarias', 'Proporcionalidad directa e inversa', 'Escalas y mapas', 'Situaciones no proporcionales'],
-    accentHex: '#0D9488',
+    accentHex: '#0F766E',
   },
   {
     id: 'M06',
@@ -133,7 +133,7 @@ export const KNOWLEDGE_AREAS: KnowledgeArea[] = [
     description:
       'Puntos, rectas, ángulos, polígonos, circunferencia y círculo, perímetros, áreas justificadas visualmente, simetrías, transformaciones, congruencia, semejanza y Pitágoras.',
     subareas: ['Polígonos, perímetros y áreas', 'Ángulos, simetrías y transformaciones', 'Círculo y polígonos', 'Pitágoras y trigonometría'],
-    accentHex: '#D97706',
+    accentHex: '#B45309',
   },
   {
     id: 'M07',
@@ -183,7 +183,7 @@ export const KNOWLEDGE_AREAS: KnowledgeArea[] = [
     description:
       'Recogida, tablas, frecuencias, pictogramas, barras, sectores, líneas, media, mediana, moda, rango, variabilidad, representaciones engañosas y conclusiones.',
     subareas: ['Gráficos y lectura de datos', 'Media, mediana, moda y rango', 'Comparación e interpretación crítica'],
-    accentHex: '#0891B2',
+    accentHex: '#0E7490',
   },
   {
     id: 'M12',

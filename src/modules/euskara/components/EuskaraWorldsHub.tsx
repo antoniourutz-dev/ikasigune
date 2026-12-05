@@ -257,7 +257,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition whitespace-nowrap ${
               dailyDoneToday
                 ? 'border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
-                : 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                : 'bg-emerald-700 text-white shadow-sm hover:bg-emerald-800'
             }`}
           >
             <CalendarCheck className="h-4 w-4" />
@@ -301,7 +301,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                 <div
-                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  className="h-full rounded-full bg-emerald-700 transition-all duration-300"
                   style={{ width: `${Math.round((earned / 9) * 100)}%` }}
                 />
               </div>
@@ -353,7 +353,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
                 className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none"
                 aria-label={`${chapter.titleEu} (${chapter.cefrRange})`}
               >
-                <div className="flex items-center gap-1 rounded-2xl border-2 border-white bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-emerald-500">
+                <div className="flex items-center gap-1 rounded-2xl border-2 border-white bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-emerald-500">
                   <MapPin className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline whitespace-nowrap">{chapter.titleEu}</span>
                   <span className="sm:hidden">{idx + 1}</span>
@@ -451,7 +451,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
                   setActiveCategory('all');
                   setActiveChapter(chapter.id);
                 }}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800"
               >
                 <Play className="h-4 w-4 fill-current" />
                 {stars > 0

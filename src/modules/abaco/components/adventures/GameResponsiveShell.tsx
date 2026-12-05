@@ -228,6 +228,7 @@ export function GameVictoryModal({
         </h3>
         <div
           className="flex items-center justify-center gap-2"
+          role="img"
           aria-label={`${stars} de 3 estrellas`}
         >
           {[1, 2, 3].map((n) => (

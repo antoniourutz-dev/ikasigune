@@ -282,7 +282,7 @@ export function AlgebraScaleLab() {
             type="button"
             disabled={isSolved || leftX <= 1 || leftUnits !== 0}
             onClick={divideBothSides}
-            className="w-full px-4 py-2.5 text-sm font-mono font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-100 disabled:text-slate-400 text-white transition-colors"
+            className="w-full px-4 py-2.5 text-sm font-mono font-semibold rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-100 disabled:text-slate-400 text-white transition-colors"
           >
             ÷ {leftX} en ambos lados {leftUnits !== 0 ? '(quita primero las pesas)' : ''}
           </button>
@@ -294,7 +294,7 @@ export function AlgebraScaleLab() {
           <ol className="space-y-1.5 text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 max-h-40 overflow-y-auto">
             {history.map((step, i) => (
               <li key={i} className="leading-relaxed">
-                <span className="text-slate-400 mr-2">{i + 1}.</span>
+                <span className="text-slate-500 dark:text-slate-400 mr-2">{i + 1}.</span>
                 {step}
               </li>
             ))}

@@ -409,7 +409,7 @@ export function ProportionObservatoryGame({
                       : 'bg-white hover:bg-violet-50 text-slate-900 border-violet-400 ring-1 ring-violet-200'
                   }`}
                 >
-                  <span className="hidden sm:inline text-xs font-semibold text-slate-400">
+                  <span className="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400">
                     [{idx + 1}]
                   </span>
                   <span>{choice}</span>

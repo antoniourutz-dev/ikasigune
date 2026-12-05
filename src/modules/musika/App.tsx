@@ -40,6 +40,7 @@ import { LabView } from './components/lab/LabView';
 import { SoundLibraryView } from './components/library/SoundLibraryView';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
+import { scrollBehavior } from '../../campus/motion';
 
 const VALID_MUSIKA_SECTIONS: AppSection[] = [
   'home',
@@ -134,7 +135,7 @@ function AppContent() {
     setGamesFilter(filter);
     setSection(nextSection);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const launchGame = (config: GameLaunchConfig) => {
@@ -143,7 +144,7 @@ function AppContent() {
     setActiveGame(config);
     setSection('games');
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const toggleMute = () => {
@@ -276,7 +277,7 @@ function AppContent() {
             onClick={() => navigate('home')}
             className="flex items-center gap-2.5 text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center shrink-0">
               <Music className="w-5 h-5" aria-hidden="true" />
             </div>
             <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
@@ -323,7 +324,7 @@ function AppContent() {
             </div>
             <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-sky-600 dark:bg-sky-500"
+                className="h-full bg-sky-700 dark:bg-sky-500"
                 style={{ width: `${levelInfo.percent}%` }}
               />
             </div>
@@ -334,13 +335,13 @@ function AppContent() {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <section aria-label="MusikaLab" className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <button
           type="button"
           onClick={() => navigate('home')}
           className="flex items-center gap-2 cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-sky-700 text-white flex items-center justify-center">
             <Music className="w-4 h-4" aria-hidden="true" />
           </div>
           <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -367,7 +368,7 @@ function AppContent() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-      </header>
+      </section>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (

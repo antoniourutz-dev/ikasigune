@@ -34,6 +34,7 @@ import {
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { GUARDIANS, SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
+import { scrollBehavior } from '../motion';
 
 interface CampusHomeViewProps {
   language: CampusLanguage;
@@ -106,7 +107,7 @@ export function CampusHomeView({
                   onClick={() =>
                     document
                       .getElementById('asignaturas')
-                      ?.scrollIntoView({ behavior: 'smooth' })
+                      ?.scrollIntoView({ behavior: scrollBehavior() })
                   }
                   className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} px-5`}
                 >
@@ -237,7 +238,7 @@ export function CampusHomeView({
                 </div>
               </div>
               <ArrowRight
-                className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-700"
+                className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-700"
                 aria-hidden="true"
               />
             </div>
@@ -337,7 +338,7 @@ export function CampusHomeView({
                     )}
                   </span>
                   <ArrowRight
-                    className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
+                    className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
                     aria-hidden="true"
                   />
                 </div>

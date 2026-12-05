@@ -422,7 +422,7 @@ export const AudioTestLab: React.FC = () => {
                 data-testid="audio-lab-preload-btn"
                 onClick={handlePreload}
                 disabled={runtime?.status === 'loading' || runtime?.status === 'ready'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 {runtime?.status === 'loading' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -476,7 +476,7 @@ export const AudioTestLab: React.FC = () => {
                               ? 'text-amber-700 dark:text-amber-400'
                               : st?.status === 'error'
                                 ? 'text-rose-700 dark:text-rose-400'
-                                : 'text-slate-400 dark:text-slate-500'
+                                : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {statusText(item.id)}
@@ -495,7 +495,7 @@ export const AudioTestLab: React.FC = () => {
             data-testid="audio-unavailable-banner"
             className="flex items-start gap-3 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200"
           >
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <div className="space-y-1 text-sm">
               <p className="font-bold">{t('lab.audioLab.unavailableBannerTitle')}</p>
               <p>{entry.unavailableReason?.[language]}</p>
@@ -754,7 +754,7 @@ export const AudioTestLab: React.FC = () => {
                     key={bar.label}
                     className={`px-2 py-0.5 text-xs font-mono font-bold rounded ${
                       i === activeChordIdx
-                        ? 'bg-sky-600 text-white'
+                        ? 'bg-sky-700 text-white'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
@@ -886,7 +886,7 @@ export const AudioTestLab: React.FC = () => {
                       }}
                       className={`absolute top-0 h-[58%] z-10 rounded-b-md transition-colors shadow-md cursor-pointer ${
                         isDown
-                          ? 'bg-sky-600 text-white'
+                          ? 'bg-sky-700 text-white'
                           : 'bg-slate-900 hover:bg-slate-800 text-slate-200'
                       }`}
                     />

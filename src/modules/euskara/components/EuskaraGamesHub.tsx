@@ -409,7 +409,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 onClick={() => setLevelScope(opt.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   levelScope === opt.id
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
                 }`}
               >
@@ -430,7 +430,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               onClick={() => setVocabCategory('all')}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 vocabCategory === 'all'
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-700 text-white'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-800'
               }`}
             >
@@ -443,7 +443,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 onClick={() => setVocabCategory(cat.id)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   vocabCategory === cat.id
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
@@ -488,7 +488,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 <button
                   type="button"
                   onClick={() => startGame(game.mode)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
                 >
                   <span>{t('Jokatu', 'Jugar', 'Play')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -561,7 +561,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             <button
               type="button"
               onClick={() => startGame(summary.mode)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
             >
               <RotateCcw className="h-4 w-4" />
               <span>{t('Berriz jokatu', 'Jugar otra vez', 'Play again')}</span>
@@ -900,7 +900,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
           }`}
         >
           {placedTokens.length === 0 ? (
-            <p className="py-2 text-center text-sm text-zinc-400">
+            <p className="py-2 text-center text-sm text-zinc-500 dark:text-zinc-400">
               {t(
                 'Sakatu beheko hitzak hemen ordenatzeko...',
                 'Pulsa las palabras de abajo para ir formando la frase...',
@@ -915,7 +915,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                   type="button"
                   disabled={answered}
                   onClick={() => handleRemoveToken(tok)}
-                  className="rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-transform hover:bg-emerald-700 active:scale-95"
+                  className="rounded-xl border border-emerald-500 bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95"
                 >
                   {tok.text}
                 </button>
@@ -955,7 +955,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               type="button"
               disabled={!canCheck}
               onClick={() => handleCheckSentence(puzzle)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:bg-zinc-300"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:bg-zinc-300"
             >
               <span>{t('Egiaztatu esaldia', 'Comprobar frase', 'Check sentence')}</span>
             </button>
@@ -1052,7 +1052,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       {/* Progress Bar */}
       <div className="h-2 overflow-hidden rounded-full bg-zinc-200">
         <div
-          className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+          className="h-full rounded-full bg-emerald-700 transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -1066,7 +1066,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             <button
               type="button"
               onClick={handleAdvance}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
             >
               <span>
                 {roundIdx + 1 >= totalRounds

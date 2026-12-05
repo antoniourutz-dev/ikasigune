@@ -343,7 +343,7 @@ export const EarTrainingGame: React.FC<{
             <button
               type="button"
               onClick={playQuestionAudio}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition-colors cursor-pointer"
             >
               <Volume2 className="w-5 h-5" aria-hidden="true" />
               <span>{t('ear.playPrompt')}</span>

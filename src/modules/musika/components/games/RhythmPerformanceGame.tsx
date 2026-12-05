@@ -326,7 +326,7 @@ export const RhythmPerformanceGame: React.FC<{
                 <button
                   type="button"
                   onClick={startCalibration}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
                 >
                   {t('rhythm.perf.startCalibration')}
                 </button>
@@ -377,7 +377,7 @@ export const RhythmPerformanceGame: React.FC<{
           </div>
 
           {phase === 'countin' && (
-            <span className="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+            <span className="text-sm font-bold text-amber-700 dark:text-amber-400 tabular-nums">
               {t('rhythm.perf.countIn', { beat: countInBeat })}
             </span>
           )}
@@ -416,7 +416,7 @@ export const RhythmPerformanceGame: React.FC<{
             <button
               type="button"
               onClick={startPerformance}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.perf.start')}</span>

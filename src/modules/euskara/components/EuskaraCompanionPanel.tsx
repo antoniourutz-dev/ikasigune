@@ -146,7 +146,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleHighFive}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 max-w-full whitespace-normal"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800 max-w-full whitespace-normal"
                 >
                   <Hand className="h-3.5 w-3.5" />
                   <span>{t('Txaloa! (+10 XP)', '¡Choca los 5! (+10 XP)', 'High-five! (+10 XP)')}</span>
@@ -224,7 +224,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                     }}
                     className={`rounded-lg px-3 py-1.5 transition-colors max-w-full whitespace-normal ${
                       tab === 'express'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-emerald-700 text-white shadow-xs'
                         : 'text-zinc-600 hover:text-zinc-900'
                     }`}
                   >
@@ -239,7 +239,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                   }}
                   className={`rounded-lg px-3 py-1.5 transition-colors max-w-full whitespace-normal ${
                     compact || tab === 'wardrobe'
-                      ? 'bg-emerald-600 text-white shadow-xs'
+                      ? 'bg-emerald-700 text-white shadow-xs'
                       : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
@@ -320,7 +320,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                     <button
                       type="button"
                       onClick={handleNextExpress}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 max-w-full whitespace-normal"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 max-w-full whitespace-normal"
                     >
                       <span>{t('Hurrengoa', 'Otra pregunta', 'Next one')}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                         <div className="flex w-full items-center justify-between gap-2">
                           <EuskaraAccessoryBadge accessory={acc.id} className="h-9 w-9" />
                           {!unlocked ? (
-                            <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                            <Lock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                           ) : equipped ? (
                             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                           ) : (

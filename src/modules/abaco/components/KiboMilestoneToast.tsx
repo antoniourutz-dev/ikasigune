@@ -58,7 +58,7 @@ export function KiboMilestoneToast({
             type="button"
             onClick={onDismiss}
             aria-label="Cerrar aviso"
-            className="text-slate-400 hover:text-slate-700 p-0.5 rounded-md"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-700 p-0.5 rounded-md"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -77,7 +77,7 @@ export function KiboMilestoneToast({
                 event.onAction?.();
                 onDismiss();
               }}
-              className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg whitespace-nowrap"
             >
               {event.actionLabel}
             </button>

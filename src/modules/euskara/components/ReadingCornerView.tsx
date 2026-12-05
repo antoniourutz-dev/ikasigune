@@ -92,7 +92,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
           }}
           className={`inline rounded px-0.5 font-semibold underline decoration-emerald-500 decoration-dotted underline-offset-4 transition-colors ${
             isSelected
-              ? 'bg-emerald-600 text-white no-underline'
+              ? 'bg-emerald-700 text-white no-underline'
               : 'text-emerald-800 hover:bg-emerald-100'
           }`}
         >
@@ -182,7 +182,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
               onClick={() => setLevelFilter(tab.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                 levelFilter === tab.id
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
               }`}
             >
@@ -438,7 +438,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
               type="button"
               disabled={!allAnswered}
               onClick={handleSubmitComprehension}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:bg-zinc-300"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:bg-zinc-300"
             >
               <Sparkles className="h-4 w-4" />
               <span>{t('Zuzendu galderak', 'Comprobar respuestas', 'Check answers')}</span>
@@ -454,7 +454,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPassage(null)}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
               {t('Beste ipuin bat irakurri', 'Leer otra historia', 'Read another story')}
             </button>

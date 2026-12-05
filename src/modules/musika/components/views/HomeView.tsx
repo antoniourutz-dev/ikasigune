@@ -112,7 +112,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             <button
               type="button"
               onClick={() => onNavigate('courses')}
-              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t('home.continueLearning')}</span>
@@ -122,7 +122,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
               onClick={() => onLaunchGame(daily.config)}
               className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
-              <CalendarCheck2 className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <CalendarCheck2 className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
               <span>{t('home.openDailyChallenge')}</span>
             </button>
           </div>
@@ -183,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
           </p>
           <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-sky-600 dark:bg-sky-500"
+              className="h-full bg-sky-700 dark:bg-sky-500"
               style={{ width: `${levelInfo.percent}%` }}
             />
           </div>
@@ -310,7 +310,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
                       type="button"
                       onClick={() => toggleFavorite(item.id)}
                       aria-label={isFav ? t('games.favoriteRemove') : t('games.favoriteAdd')}
-                      className="p-1 rounded-md text-slate-400 hover:text-amber-500 cursor-pointer"
+                      className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-amber-500 cursor-pointer"
                     >
                       <Star
                         className={`w-4 h-4 ${isFav ? 'fill-amber-400 text-amber-500' : ''}`}
@@ -387,7 +387,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
           </div>
           {recentUnlocked.length === 0 ? (
             <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-              <Trophy className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
+              <Trophy className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
               <p>{t('home.noAchievements')}</p>
             </div>
           ) : (

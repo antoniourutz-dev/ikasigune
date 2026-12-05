@@ -46,6 +46,7 @@ import {
   getDefaultCompanionForTrack,
   getStageTheme,
 } from './math/stageTheme';
+import { scrollBehavior } from '../../campus/motion';
 
 function readAbacoHashParams(): URLSearchParams {
   if (typeof window === 'undefined') return new URLSearchParams();
@@ -140,14 +141,14 @@ export default function App() {
         setView('ruta');
         setAutoStartDaily(true);
         window.setTimeout(() => {
-          document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: scrollBehavior() });
         }, 120);
       }
     };
 
     if (readAbacoHashParams().get('daily') === '1') {
       window.setTimeout(() => {
-        document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('abaco-daily-challenge')?.scrollIntoView({ behavior: scrollBehavior() });
       }, 180);
     }
 
@@ -256,7 +257,7 @@ export default function App() {
   const handleReopenOnboarding = useCallback(() => {
     setProgress((prev) => reopenOnboarding(prev));
     setView('ruta');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, []);
 
   const handleSetViewMode = useCallback((mode: ViewMode) => {
@@ -274,13 +275,13 @@ export default function App() {
   const handleStartTopic = useCallback((topicId: TopicId) => {
     setActiveTopicId(topicId);
     setView('practica');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, []);
 
   const handleOpenLab = useCallback((labId: LabId) => {
     setActiveLabId(labId);
     setView('laboratorios');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, []);
 
   const handleOpenAdventure = useCallback(
@@ -294,7 +295,7 @@ export default function App() {
       }
       setAdventureLaunch({ world, chapterId, nonce: Date.now() });
       setView('desafio');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     },
     []
   );
@@ -461,7 +462,7 @@ export default function App() {
         setIsPlayingAdventureGame(false);
       }
       setView(nextView);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     },
     [progress.selectedTrack]
   );
@@ -485,7 +486,7 @@ export default function App() {
             onOpenLab={handleOpenLab}
             onOpenMap={() => {
               setView('mapa');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: scrollBehavior() });
             }}
             onStartArcade={() => handleOpenAdventure(progress.selectedTrack)}
             onLaunchAdventure={handleOpenAdventure}

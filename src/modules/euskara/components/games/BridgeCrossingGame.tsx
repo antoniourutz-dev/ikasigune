@@ -239,7 +239,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
 
         <div className="flex items-center gap-3">
           {streak >= 2 && (
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600 tabular-nums">
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-700 tabular-nums">
               <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
               {streak}×
             </span>
@@ -450,7 +450,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
             <button
               type="button"
               onClick={restartGame}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
             >
               <RotateCcw className="h-4 w-4" />
               {t('Berriro jolastu', 'Jugar otra vez', 'Play again')}
@@ -556,7 +556,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
               >
                 {hearts <= 0 || stepIdx + 1 >= questions.length
                   ? t('Emaitza ikusi', 'Ver resultado', 'See result')

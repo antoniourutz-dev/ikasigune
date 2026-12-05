@@ -59,7 +59,7 @@ export const EuskaraMilestoneToast: React.FC<EuskaraMilestoneToastProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label="Itxi jakinarazpena"
-          className="shrink-0 self-start rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+          className="shrink-0 self-start rounded-lg p-1 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
         >
           <X className="h-4 w-4" />
         </button>

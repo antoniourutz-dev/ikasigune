@@ -325,7 +325,7 @@ export function StudentPanelView({
               {copy.panel.bestStreakLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Flame className="h-5 w-5 text-amber-600" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-amber-700" aria-hidden="true" />
               <span>
                 {summary.activeStreakDays} {copy.home.daysUnit}
               </span>
@@ -480,7 +480,7 @@ export function StudentPanelView({
                         <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
                           {share.subjectLabel}
                         </span>
-                        <span className="hidden text-xs text-slate-400 sm:inline">
+                        <span className="hidden text-xs text-slate-500 sm:inline dark:text-slate-400">
                           {share.appName}
                         </span>
                       </div>
@@ -520,7 +520,7 @@ export function StudentPanelView({
                     </span>
                   </div>
                   <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
+                    className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
                     aria-hidden="true"
                   />
                 </a>

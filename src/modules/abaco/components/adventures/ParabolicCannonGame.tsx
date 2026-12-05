@@ -697,7 +697,7 @@ export function ParabolicCannonGame({
                 <span className="text-slate-700">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    <Flame className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     ×{Math.min(streak, 4)}
                   </span>
                 )}
@@ -731,7 +731,7 @@ export function ParabolicCannonGame({
                 aria-label="Plano de trayectoria parabólica interactivo. Arrastra el vértice dorado para ajustar h y k."
               />
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
                 <span>
                   Arrastra el círculo dorado <strong className="text-amber-300">V(h, k)</strong> directamente en la gráfica
                 </span>
@@ -776,7 +776,7 @@ export function ParabolicCannonGame({
               {/* Formula & Parameters */}
               <div className="bg-slate-900 text-white rounded-xl p-3.5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                  <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
                     Ecuación activa
                   </span>
                   <span className="font-mono text-base font-bold text-sky-300">
@@ -859,7 +859,7 @@ export function ParabolicCannonGame({
                     <span className="text-slate-300 font-medium">
                       Abertura <span className="font-mono text-sky-300">a</span>
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                       {mission.allowAdjustA
                         ? 'Menor a = arco más ancho'
                         : `Fijada en a = ${mission.solutionA} en este sector`}
