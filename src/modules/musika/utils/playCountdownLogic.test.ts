@@ -54,7 +54,7 @@ test('playCountdownLogic supports skipping directly to live and exiting focus cl
   assert.ok(getCountdownSubtitle(1, 'en').length > 0);
 });
 
-test('artDirection defines all 4 guardian worlds and consolidates all 7 sculpted world dioramas', () => {
+test('artDirection defines all 4 guardian worlds and consolidates all 13 sculpted world dioramas', () => {
   assert.ok(GLOBAL_ART_CONSTITUTION.targetAgeRange.includes('8'));
   assert.deepEqual(Object.keys(WORLD_ART_SPECS).sort(), [
     'campus',
@@ -68,7 +68,7 @@ test('artDirection defines all 4 guardian worlds and consolidates all 7 sculpted
   assert.ok(pilot.assetPath.includes('itsasaldeko_herria_bira'));
 
   const stats = getInventoryStats();
-  assert.equal(stats.migratedPilot, 7);
+  assert.equal(stats.migratedPilot, 13);
   assert.equal(stats.legacyPending, 0);
   assert.equal(stats.guardianNative, 1);
 });
