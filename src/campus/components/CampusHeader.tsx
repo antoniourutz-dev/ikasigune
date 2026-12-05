@@ -92,7 +92,7 @@ export function CampusHeader({
       />
 
       <div
-        className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-4 md:h-16 md:gap-8`}
+        className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-2 sm:gap-4 md:h-16 lg:gap-8`}
       >
         {/* Zone 1: Single-line brand wordmark */}
         <a
@@ -113,7 +113,7 @@ export function CampusHeader({
         {/* Zone 2: Clean typographic single-line navigation links (tablet & desktop) */}
         <nav
           aria-label={copy.nav.campusNavLabel}
-          className="hidden h-full md:flex items-center gap-6 lg:gap-8"
+          className="hidden h-full lg:flex items-center gap-6 lg:gap-8"
         >
           {navLinks.map((item) => {
             const isCurrent = route === item.id;
@@ -142,7 +142,7 @@ export function CampusHeader({
         </nav>
 
         {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex min-w-0 items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -161,18 +161,20 @@ export function CampusHeader({
 
           <a
             href={primaryAction.href}
+            aria-label={primaryAction.label}
+            title={primaryAction.label}
             onClick={() => setMobileOpen(false)}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 tabular-nums sm:text-sm ${activeTheme.accentBgClass} ${activeTheme.accentHoverBgClass}`}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-white sm:px-3.5 transition-colors whitespace-nowrap shrink-0 tabular-nums sm:text-sm ${activeTheme.accentBgClass} ${activeTheme.accentHoverBgClass}`}
           >
             {route === 'panel' ? (
               <>
-                <span>{primaryAction.label}</span>
+                <span className="hidden sm:inline">{primaryAction.label}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </>
             ) : (
               <>
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{primaryAction.label}</span>
+                <span className="hidden sm:inline">{primaryAction.label}</span>
               </>
             )}
           </a>
@@ -182,7 +184,7 @@ export function CampusHeader({
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileOpen}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -193,9 +195,9 @@ export function CampusHeader({
         </div>
       </div>
 
-      {/* Responsive mobile drawer menu (< md) */}
+      {/* Responsive drawer menu below the desktop breakpoint */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden dark:border-slate-800 dark:bg-slate-900">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
           <nav aria-label={copy.nav.campusNavLabel} className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isCurrent = route === item.id;

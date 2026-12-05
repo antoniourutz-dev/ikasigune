@@ -131,7 +131,7 @@ export function DailyChallengeCard({
     >
       {/* Top Row: Daily Challenge Title + 7-Day Streak Strip */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-slate-600">
             <span className="inline-flex items-center gap-1 font-bold text-[#EA580C]">
               <Flame className="w-4 h-4 fill-orange-400 text-[#EA580C]" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function DailyChallengeCard({
         </div>
 
         {/* 7-Day Visual Streak Strip */}
-        <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
+        <div className="flex min-w-0 flex-wrap items-center justify-between lg:justify-end gap-4">
           <div className="flex items-center gap-1.5" aria-label="Actividad de los últimos 7 días">
             {recentDays.map((day) => {
               const done =
@@ -208,7 +208,7 @@ export function DailyChallengeCard({
             <button
               type="button"
               onClick={handleStart}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap shrink-0 ${
+              className={`inline-flex min-h-[44px] max-w-full items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all ${
                 completedToday
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                   : 'bg-[#EA580C] hover:bg-[#C2410C] text-white border-b-[3px] border-[#9A3412] active:border-b-0 active:translate-y-[2px]'
