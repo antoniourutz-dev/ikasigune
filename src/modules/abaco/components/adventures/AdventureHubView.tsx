@@ -15,8 +15,8 @@ import {
   type AmbientSparkPoint,
 } from '../../../../guardians/WorldScenarioStage';
 import type { ScenarioStationKind } from '../../../../guardians/worldScenarioLogic';
+import { KU_REGIONS } from '../../../../guardians/game-ui/gameThemeRegistry';
 import {
-  ADVENTURE_ASSETS,
   AdventureChapterId,
   AdventureWorldId,
   getAdventureChaptersByWorld,
@@ -90,11 +90,23 @@ const CHAPTER_STATION_KIND: Record<AdventureChapterId, ScenarioStationKind> = {
   'orbita-probabilidad': 'observatory',
 };
 
-const KU_MOUNTAIN_AMBIENT: AmbientSparkPoint[] = [
-  { x: 30, y: 21, kind: 'crystal' },
-  { x: 85, y: 54, kind: 'crystal' },
-  { x: 82, y: 15, kind: 'beacon' },
-];
+const KU_REGION_AMBIENT: Record<AdventureWorldId, AmbientSparkPoint[]> = {
+  exploradores: [
+    { x: 31, y: 24, kind: 'crystal' },
+    { x: 74, y: 58, kind: 'crystal' },
+    { x: 86, y: 21, kind: 'beacon' },
+  ],
+  constructores: [
+    { x: 30, y: 21, kind: 'crystal' },
+    { x: 85, y: 54, kind: 'crystal' },
+    { x: 82, y: 15, kind: 'beacon' },
+  ],
+  estrategas: [
+    { x: 35, y: 25, kind: 'crystal' },
+    { x: 78, y: 52, kind: 'crystal' },
+    { x: 70, y: 15, kind: 'beacon' },
+  ],
+};
 
 export function AdventureHubView({
   progress,
@@ -176,27 +188,17 @@ export function AdventureHubView({
     onToggleSound?.(!progress.soundEnabled);
   };
 
-  const stageTitle = isOrbital
-    ? 'Las montañas de la lógica · Cumbres Estrategas'
-    : isCitadel
-      ? 'Las montañas de la lógica · Ciudadela Constructora'
-      : 'Las montañas de la lógica · Senderos Exploradores';
+  const activeRegion =
+    KU_REGIONS.find((r) => r.id === activeWorld) ?? KU_REGIONS[0];
 
-  const stageTag = isOrbital ? '14–16 años' : isCitadel ? '11–13 años' : '8–10 años';
-  const stageTagline = isOrbital
-    ? 'Parábolas, Pitágoras, lógica booleana, identidades, sistemas y probabilidad.'
-    : isCitadel
-      ? 'Enteros, balanza de ecuaciones, primos, PEMDAS, coordenadas y proporciones.'
-      : 'Puente de tablas, simetrías de cuarzo, laberinto, mercado, fracciones y observatorio.';
+  const stageTitle = activeRegion.regionName;
+  const stageTag = `${activeRegion.stageLabel} · ${activeRegion.ageOrientation}`;
+  const stageTagline = activeRegion.tagline;
 
   const kuGreeting =
     worldStars === 0
-      ? isOrbital
-        ? 'Soy Ku. Cada emplazamiento de la cordillera abre un simulador de precisión: elige un enclave para empezar.'
-        : isCitadel
-          ? 'Soy Ku. Toca cualquier terraza mineral del mapa para entrar a su reto lógico paso a paso, sin cronómetros.'
-          : 'Soy Ku. Selecciona un enclave de la montaña para abrir su videojuego 2D y ganar estrellas a tu ritmo.'
-      : `Llevas ${worldStars} de ${maxWorldStars} estrellas y ${completedWorldCount} de ${worldChapters.length} enclaves superados en esta etapa. ¿Cuál exploramos ahora?`;
+      ? activeRegion.guardianGreeting
+      : `Llevas ${worldStars} de ${maxWorldStars} estrellas y ${completedWorldCount} de ${worldChapters.length} enclaves superados en ${activeRegion.regionName}. ¿Cuál exploramos ahora?`;
 
   return (
     <div
@@ -242,67 +244,72 @@ export function AdventureHubView({
             </button>
           </div>
 
-          {/* 3-Stage Age Selector Strip */}
+          {/* 3 Distinct Sculpted Regions of Ku's World (Free access, friendly age orientation) */}
           <div
             role="tablist"
-            aria-label="Elegir etapa matemática por edad"
-            className="grid grid-cols-1 md:grid-cols-3 gap-2.5"
+            aria-label="Elegir región del mundo matemático de Ku"
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
           >
-            {(
-              [
-                {
-                  id: 'exploradores' as const,
-                  label: 'Exploradores · 8–10 años',
-                  sub: 'Puente · Simetrías · Ciudadela · Patio · Fracciones · Observatorio',
-                  stars: exploradoresStars,
-                  max: exploradoresChapters.length * 3,
-                  icon: Compass,
-                },
-                {
-                  id: 'constructores' as const,
-                  label: 'Constructores · 11–13 años',
-                  sub: 'Enteros · Balanza · Primos · PEMDAS · Radar · Proporciones',
-                  stars: constructoresStars,
-                  max: constructoresChapters.length * 3,
-                  icon: Wrench,
-                },
-                {
-                  id: 'estrategas' as const,
-                  label: 'Estrategas · 14–16 años',
-                  sub: 'Parábolas · Pitágoras · Lógica · Forja · Sistemas · Azar',
-                  stars: estrategasStars,
-                  max: estrategasChapters.length * 3,
-                  icon: Orbit,
-                },
-              ] as const
-            ).map((stage) => {
-              const Icon = stage.icon;
-              const isSelected = activeTab === stage.id;
+            {KU_REGIONS.map((region) => {
+              const Icon =
+                region.id === 'exploradores'
+                  ? Compass
+                  : region.id === 'constructores'
+                    ? Wrench
+                    : Orbit;
+              const regionStars =
+                region.id === 'exploradores'
+                  ? exploradoresStars
+                  : region.id === 'constructores'
+                    ? constructoresStars
+                    : estrategasStars;
+              const regionMax =
+                (region.id === 'exploradores'
+                  ? exploradoresChapters.length
+                  : region.id === 'constructores'
+                    ? constructoresChapters.length
+                    : estrategasChapters.length) * 3;
+              const isSelected = activeTab === region.id;
+
               return (
                 <button
-                  key={stage.id}
+                  key={region.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  data-testid={`math-world-tab-${stage.id}`}
-                  onClick={() => handleSelectWorld(stage.id)}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition cursor-pointer ${
+                  data-testid={`math-world-tab-${region.id}`}
+                  onClick={() => handleSelectWorld(region.id)}
+                  className={`group flex items-center gap-3 rounded-2xl border p-2.5 text-left transition cursor-pointer ${
                     isSelected
                       ? 'border-[#58527A] bg-[#F0EFF6] shadow-xs ring-1 ring-[#58527A]/25'
-                      : 'border-stone-200 bg-white hover:border-[#B9B3D4]'
+                      : 'border-stone-200 bg-white hover:border-[#B9B3D4] hover:bg-[#FAF9FD]'
                   }`}
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#4B456B]">
-                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{stage.label}</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-[11px] text-slate-600">{stage.sub}</p>
+                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-stone-200/80 bg-[#EDEAF5]">
+                    <img
+                      src={region.mapImage}
+                      alt={`Vista de ${region.regionName}`}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-slate-700 tabular-nums">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
-                    {stage.stars}/{stage.max}
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4B456B] truncate">
+                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {region.stageLabel}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
+                        {regionStars}/{regionMax}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-slate-900">
+                      {region.regionName}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500">
+                      {region.ageOrientation}
+                    </p>
+                  </div>
                 </button>
               );
             })}
@@ -510,8 +517,8 @@ export function AdventureHubView({
         <div className="space-y-5">
           <WorldScenarioStage
             worldTheme="matematicas"
-            imageSrc={ADVENTURE_ASSETS.islandMap}
-            imageAlt="Diorama 3D de Las montañas de la lógica de Ku con puente mineral, jardín de cristales, ciudadela de engranajes, patio, conducto de cuarzo y observatorio"
+            imageSrc={activeRegion.mapImage}
+            imageAlt={`Diorama 3D de ${activeRegion.regionName} en el mundo matemático de Ku`}
             regionTitle={stageTitle}
             regionTag={stageTag}
             regionTagline={stageTagline}
@@ -519,8 +526,8 @@ export function AdventureHubView({
             guardianName="Ku"
             guardianRole="Guardián de las matemáticas"
             guardianGreeting={kuGreeting}
-            guardianCelebration="¡Dominaste todas las estrellas de esta etapa en Las montañas de la lógica! Puedes avanzar a la siguiente etapa cuando quieras."
-            ambientPoints={KU_MOUNTAIN_AMBIENT}
+            guardianCelebration={`¡Dominaste todas las estrellas de ${activeRegion.regionName}! Puedes explorar cualquiera de las otras regiones de Ku cuando quieras.`}
+            ambientPoints={KU_REGION_AMBIENT[activeWorld]}
             showOrderBadge
             actionLabel="Jugar videojuego"
             hintLabel="Pulsa un enclave del mapa"
@@ -590,10 +597,10 @@ export function AdventureHubView({
               <Gamepad2 className="h-4 w-4 shrink-0 text-[#58527A]" aria-hidden="true" />
               <span>
                 {isOrbital
-                  ? '¿Quieres repasar los 6 retos de Constructores (11–13 años)?'
+                  ? '¿Quieres volver a explorar La ciudadela geométrica (Constructores · 11–13 años)?'
                   : isCitadel
-                    ? '¿Listo para explorar los 6 simuladores avanzados de Estrategas (14–16 años)?'
-                    : '¿Listo para dar el salto a los 6 videojuegos de Constructores (11–13 años)?'}
+                    ? '¿Listo para adentrarte en Los dominios de la lógica (Estrategas · 14–16 años)?'
+                    : '¿Listo para avanzar a La ciudadela geométrica (Constructores · 11–13 años)?'}
               </span>
             </div>
             <button
@@ -608,10 +615,10 @@ export function AdventureHubView({
             >
               <span>
                 {isOrbital
-                  ? 'Ir a Constructores (11–13)'
+                  ? 'Ir a La ciudadela geométrica'
                   : isCitadel
-                    ? 'Ir a Estrategas (14–16)'
-                    : 'Ir a Constructores (11–13)'}
+                    ? 'Ir a Los dominios de la lógica'
+                    : 'Ir a La ciudadela geométrica'}
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

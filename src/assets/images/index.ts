@@ -17,6 +17,36 @@ function responsive(full: URL, small: URL, fullWidth: number): ResponsiveImage {
 }
 
 export const IMAGES = {
+  biraPuenteCostaScene: responsive(
+    new URL('./bira_puente_costa_scene.webp', import.meta.url),
+    new URL('./bira_puente_costa_scene-640.webp', import.meta.url),
+    1376
+  ),
+  doinuAnfiteatroEscena: responsive(
+    new URL('./doinu_anfiteatro_escena.webp', import.meta.url),
+    new URL('./doinu_anfiteatro_escena-640.webp', import.meta.url),
+    1376
+  ),
+  kuDominiosLogicaMap: responsive(
+    new URL('./ku_dominios_logica_map.webp', import.meta.url),
+    new URL('./ku_dominios_logica_map-640.webp', import.meta.url),
+    1376
+  ),
+  kuMercadoMineralScene: responsive(
+    new URL('./ku_mercado_mineral_scene.webp', import.meta.url),
+    new URL('./ku_mercado_mineral_scene-640.webp', import.meta.url),
+    1376
+  ),
+  kuPuenteMineralScene: responsive(
+    new URL('./ku_puente_mineral_scene.webp', import.meta.url),
+    new URL('./ku_puente_mineral_scene-640.webp', import.meta.url),
+    1376
+  ),
+  kuValleNumerosMap: responsive(
+    new URL('./ku_valle_numeros_map.webp', import.meta.url),
+    new URL('./ku_valle_numeros_map-640.webp', import.meta.url),
+    1376
+  ),
   campusBosqueKimu: responsive(
     new URL('./campus_bosque_kimu.webp', import.meta.url),
     new URL('./campus_bosque_kimu-640.webp', import.meta.url),

@@ -14,19 +14,19 @@ export type {
 } from './adventureChapters';
 
 export const ADVENTURE_ASSETS = {
-  islandMap: IMAGES.matematicasMontanasKu.src,
-  bridgeScene: IMAGES.adventureBridgeScene.src,
-  lighthouseScene: IMAGES.adventureLighthouseScene.src,
-  marketScene: IMAGES.explorerMarketScene.src,
+  islandMap: IMAGES.kuValleNumerosMap.src,
+  bridgeScene: IMAGES.kuPuenteMineralScene.src,
+  lighthouseScene: IMAGES.kuValleNumerosMap.src,
+  marketScene: IMAGES.kuMercadoMineralScene.src,
   citadelMap: IMAGES.matematicasMontanasKu.src,
-  elevatorScene: IMAGES.constructorElevatorScene.src,
-  circuitScene: IMAGES.constructorCircuitScene.src,
-  vaultScene: IMAGES.constructorVaultScene.src,
-  orbitalMap: IMAGES.matematicasMontanasKu.src,
-  orbitalCannonScene: IMAGES.orbitalCannonScene.src,
-  orbitalLaserScene: IMAGES.orbitalLaserScene.src,
-  orbitalLogicScene: IMAGES.orbitalLogicScene.src,
-  orbitalForgeScene: IMAGES.orbitalForgeScene.src,
+  elevatorScene: IMAGES.matematicasMontanasKu.src,
+  circuitScene: IMAGES.matematicasMontanasKu.src,
+  vaultScene: IMAGES.matematicasMontanasKu.src,
+  orbitalMap: IMAGES.kuDominiosLogicaMap.src,
+  orbitalCannonScene: IMAGES.kuDominiosLogicaMap.src,
+  orbitalLaserScene: IMAGES.kuDominiosLogicaMap.src,
+  orbitalLogicScene: IMAGES.kuDominiosLogicaMap.src,
+  orbitalForgeScene: IMAGES.kuDominiosLogicaMap.src,
 } as const;
 
 export function calculateAdventureStars(mistakes: number): 1 | 2 | 3 {
