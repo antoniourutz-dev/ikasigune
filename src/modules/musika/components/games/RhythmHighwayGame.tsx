@@ -731,7 +731,7 @@ export const RhythmHighwayGame: React.FC<{
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5" aria-label={`HP ${hud.hearts}/${MAX_HEARTS}`}>
+          <div className="flex items-center gap-1.5" role="img" aria-label={`HP ${hud.hearts}/${MAX_HEARTS}`}>
             {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
               <Heart
                 key={idx}

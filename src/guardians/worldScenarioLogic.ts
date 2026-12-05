@@ -98,7 +98,7 @@ export const WORLD_STAGE_PALETTES: Record<ScenarioWorldTheme, WorldStagePalette>
     headerBorder: 'border-[#EBDCB8]',
     titleText: 'text-[#2E2115]',
     tagText: 'text-[#965414]',
-    accentHex: '#B4691E',
+    accentHex: '#A25E18',
     accentHoverHex: '#945414',
     completedHex: '#864A11',
     dockBg: 'bg-[#FBF4E7]',
