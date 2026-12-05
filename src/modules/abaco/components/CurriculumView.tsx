@@ -249,9 +249,9 @@ export function CurriculumView({
             role="tab"
             aria-selected={!isTeacherMode}
             onClick={() => onSetViewMode('alumno')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               !isTeacherMode
-                ? 'bg-[#2563EB] text-white shadow-xs'
+                ? 'bg-[#58527A] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -343,12 +343,12 @@ export function CurriculumView({
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">Nivel {levelInfo.level}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono text-[#2563EB] tabular-nums">{progress.xp} XP</span>
+                <span className="font-mono text-[#58527A] tabular-nums">{progress.xp} XP</span>
                 {progress.dailyStreak > 0 && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 text-[#EA580C] tabular-nums">
-                      <Flame className="w-3.5 h-3.5 fill-orange-400" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 text-[#B4691E] tabular-nums">
+                      <Flame className="w-3.5 h-3.5 fill-amber-400" aria-hidden="true" />
                       {progress.dailyStreak} {progress.dailyStreak === 1 ? 'día' : 'días'}
                     </span>
                   </>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Kimu pensando">
+  <defs>
+    <radialGradient id="kimuBodyThink" cx="38%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#F5F3EE" />
+      <stop offset="100%" stop-color="#DFDDD5" />
+    </radialGradient>
+    <linearGradient id="kimuLeafLeftT" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58CFA9" />
+      <stop offset="100%" stop-color="#339F80" />
+    </linearGradient>
+    <linearGradient id="kimuLeafRightT" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#65DAB4" />
+      <stop offset="100%" stop-color="#3BA989" />
+    </linearGradient>
+  </defs>
+  <!-- Ground mint shadow -->
+  <ellipse cx="128" cy="228" rx="64" ry="11" fill="#C7E8DE" opacity="0.85" />
+  <!-- Thinking question mark -->
+  <path d="M204 44 C204 34 214 30 222 33 C229 36 231 44 226 50 C223 54 217 56 216 62" stroke="#45B897" stroke-width="7.5" stroke-linecap="round" />
+  <circle cx="216" cy="76" r="4.8" fill="#45B897" />
+  <!-- Sprout stem -->
+  <path d="M126 78 C126 66 125 58 124 52" stroke="#2D8B6F" stroke-width="10" stroke-linecap="round" />
+  <!-- Left leaf -->
+  <path d="M122 58 C98 58 80 44 80 32 C80 22 96 20 110 28 C120 34 124 46 122 58 Z" fill="url(#kimuLeafLeftT)" />
+  <!-- Right leaf -->
+  <path d="M124 56 C128 34 144 16 162 16 C172 16 176 26 170 38 C162 52 144 58 124 56 Z" fill="url(#kimuLeafRightT)" />
+  <!-- Body sphere -->
+  <circle cx="128" cy="148" r="78" fill="url(#kimuBodyThink)" />
+  <ellipse cx="102" cy="102" rx="26" ry="14" transform="rotate(-24 102 102)" fill="#FFFFFF" opacity="0.55" />
+  <!-- Slightly tilted visor & curious gaze -->
+  <g transform="rotate(-8 128 148)">
+    <rect x="74" y="114" width="108" height="66" rx="33" fill="#253244" />
+    <rect x="108" y="133" width="13" height="23" rx="6.5" fill="#F8FAFC" />
+    <rect x="145" y="133" width="13" height="23" rx="6.5" fill="#F8FAFC" />
+  </g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Kimu feliz">
+  <defs>
+    <radialGradient id="kimuBodyHappy" cx="38%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#F5F3EE" />
+      <stop offset="100%" stop-color="#DFDDD5" />
+    </radialGradient>
+    <linearGradient id="kimuLeafLeftH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58CFA9" />
+      <stop offset="100%" stop-color="#339F80" />
+    </linearGradient>
+    <linearGradient id="kimuLeafRightH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#65DAB4" />
+      <stop offset="100%" stop-color="#3BA989" />
+    </linearGradient>
+  </defs>
+  <!-- Ground mint shadow -->
+  <ellipse cx="128" cy="228" rx="64" ry="11" fill="#C7E8DE" opacity="0.85" />
+  <!-- Happy spark rays -->
+  <path d="M198 62 L212 46" stroke="#45B897" stroke-width="8" stroke-linecap="round" />
+  <path d="M210 80 L228 72" stroke="#45B897" stroke-width="8" stroke-linecap="round" />
+  <!-- Sprout stem -->
+  <path d="M128 78 C128 66 127 58 126 52" stroke="#2D8B6F" stroke-width="10" stroke-linecap="round" />
+  <!-- Left leaf -->
+  <path d="M124 58 C100 58 82 44 82 32 C82 22 98 20 112 28 C122 34 126 46 124 58 Z" fill="url(#kimuLeafLeftH)" />
+  <!-- Right leaf -->
+  <path d="M126 56 C130 34 146 16 164 16 C174 16 178 26 172 38 C164 52 146 58 126 56 Z" fill="url(#kimuLeafRightH)" />
+  <!-- Body sphere -->
+  <circle cx="128" cy="148" r="78" fill="url(#kimuBodyHappy)" />
+  <ellipse cx="102" cy="102" rx="26" ry="14" transform="rotate(-24 102 102)" fill="#FFFFFF" opacity="0.55" />
+  <!-- Navy face visor -->
+  <rect x="74" y="114" width="108" height="66" rx="33" fill="#253244" />
+  <!-- Happy curved eyes -->
+  <path d="M98 150 C100 137 118 137 120 150" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" />
+  <path d="M136 150 C138 137 156 137 158 150" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" />
+</svg>

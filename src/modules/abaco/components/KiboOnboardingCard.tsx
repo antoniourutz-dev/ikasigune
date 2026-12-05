@@ -46,8 +46,8 @@ const STAGE_CHOICES: {
     ageLabel: '8–10 años',
     title: 'Exploradores',
     subtitle: 'Tablas, fracciones, Isla de los Números y 6 videojuegos 2D',
-    accentHex: '#EA580C',
-    selectedClasses: 'border-[#EA580C] bg-[#FFF7ED] ring-2 ring-orange-100',
+    accentHex: '#58527A',
+    selectedClasses: 'border-[#58527A] bg-[#F0EFF6] ring-2 ring-[#DCD9EA]',
   },
   {
     trackId: 'constructores',
@@ -55,8 +55,8 @@ const STAGE_CHOICES: {
     ageLabel: '11–13 años',
     title: 'Constructores',
     subtitle: 'Enteros, ecuaciones, Ciudadela del Taller y 6 videojuegos 2D',
-    accentHex: '#0F766E',
-    selectedClasses: 'border-[#0F766E] bg-teal-50/70 ring-2 ring-teal-100',
+    accentHex: '#4E5B78',
+    selectedClasses: 'border-[#4E5B78] bg-[#EEF1F7] ring-2 ring-[#D5DCE9]',
   },
   {
     trackId: 'estrategas',
@@ -64,8 +64,8 @@ const STAGE_CHOICES: {
     ageLabel: '14–16 años',
     title: 'Estrategas',
     subtitle: 'Funciones, trigonometría, modelización y laboratorios avanzados',
-    accentHex: '#2563EB',
-    selectedClasses: 'border-[#2563EB] bg-blue-50/70 ring-2 ring-blue-100',
+    accentHex: '#454063',
+    selectedClasses: 'border-[#454063] bg-[#EFEFF5] ring-2 ring-[#D6D4E5]',
   },
 ];
 
@@ -137,7 +137,7 @@ export function KiboOnboardingCard({
   return (
     <section
       aria-label="Bienvenida guiada de 30 segundos con Ku"
-      className="bg-white border-2 border-[#FDBA74] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5"
+      className="bg-gradient-to-br from-[#F0EFF6]/85 via-white to-[#F6F5F9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5"
     >
       {/* Top Bar: Step Indicator + Skip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -146,12 +146,12 @@ export function KiboOnboardingCard({
             companionId={previewCompanion}
             mood={step === 3 ? 'celebrate' : 'happy'}
             size="md"
-            surfaceBgClass="bg-[#FFFBF2]"
+            surfaceBgClass="bg-[#F0EFF6]"
           />
           <div className="space-y-0.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#EA580C]">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Bienvenida con Ku · Paso {step} de 3</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-[#4B456B]">
+              <Sparkles className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
+              <span>Las montañas de Ku · Paso {step} de 3</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
               {step === 1 && 'Soy Ku, tu guardián de las matemáticas. ¿Cómo te llamas?'}
@@ -170,9 +170,9 @@ export function KiboOnboardingCard({
                 key={dot}
                 className={`h-2 rounded-full transition-all ${
                   dot === step
-                    ? 'w-6 bg-[#EA580C]'
+                    ? 'w-6 bg-[#58527A]'
                     : dot < step
-                    ? 'w-2 bg-emerald-500'
+                    ? 'w-2 bg-[#4B6E2A]'
                     : 'w-2 bg-slate-200'
                 }`}
               />
@@ -208,7 +208,7 @@ export function KiboOnboardingCard({
             }}
             placeholder="Escribe tu nombre o apodo (ej. Leo, Sofía)..."
             maxLength={24}
-            className="flex-1 px-4 py-3 text-sm sm:text-base font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#2563EB]"
+            className="flex-1 px-4 py-3 text-sm sm:text-base font-medium text-slate-900 bg-white border border-[#DCD9EA] rounded-xl focus:outline-none focus:border-[#58527A]"
           />
           <button
             type="button"
@@ -216,7 +216,7 @@ export function KiboOnboardingCard({
               gameSfx.step(true);
               setStep(2);
             }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] border-b-[3px] border-[#1E40AF] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#454063] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0"
           >
             {displayName ? `Seguir como ${displayName}` : 'Continuar'}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function KiboOnboardingCard({
                 gameSfx.step(true);
                 setStep(3);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] border-b-[3px] border-[#1E40AF] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#58527A] hover:bg-[#454063] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0"
             >
               Elegir mi tema favorito
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -308,8 +308,8 @@ export function KiboOnboardingCard({
                   aria-pressed={active}
                   className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all text-left ${
                     active
-                      ? 'border-[#2563EB] bg-blue-50 text-[#1D4ED8] shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                      ? 'border-[#58527A] bg-[#F0EFF6] text-[#454063] shadow-xs'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-[#DCD9EA]'
                   }`}
                 >
                   <InterestChoiceIcon icon={item.icon} className="w-4 h-4 shrink-0" />
@@ -332,7 +332,7 @@ export function KiboOnboardingCard({
             <button
               type="button"
               onClick={handleFinish}
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#454063] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               ¡Listo, a jugar con Ku!
