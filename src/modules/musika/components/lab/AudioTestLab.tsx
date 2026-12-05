@@ -463,7 +463,7 @@ export const AudioTestLab: React.FC = () => {
                     {item.name[language]}
                   </p>
                   <div className="flex items-center justify-between gap-1 mt-1.5 text-[11px] tabular-nums">
-                    <span className="text-slate-500 dark:text-slate-400 truncate">
+                    <span className="text-slate-600 dark:text-slate-400 truncate">
                       {item.driver === 'unavailable' ? '—' : item.driver}
                     </span>
                     <span
@@ -476,7 +476,7 @@ export const AudioTestLab: React.FC = () => {
                               ? 'text-amber-700 dark:text-amber-400'
                               : st?.status === 'error'
                                 ? 'text-rose-700 dark:text-rose-400'
-                                : 'text-slate-500 dark:text-slate-400'
+                                : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {statusText(item.id)}

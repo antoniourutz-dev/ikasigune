@@ -10,6 +10,7 @@ import {
 } from '../../music/theory';
 import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { GameShell } from './GameShell';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
@@ -55,7 +56,7 @@ export const FallingNotesGame: React.FC<{
   config: GameLaunchConfig;
   onExit: () => void;
 }> = ({ config, onExit }) => {
-  const { t, notation, theme } = useI18n();
+  const { t, language, notation, theme } = useI18n();
   const { recordActivity } = useProgress();
 
   const [clef, setClef] = useState<ClefType>(config.clef ?? 'treble');
@@ -76,6 +77,7 @@ export const FallingNotesGame: React.FC<{
   } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasHeightRef = useRef(300);
   const itemsRef = useRef<FallingItem[]>([]);
   const particlesRef = useRef<BurstParticle[]>([]);
   const spawnedRef = useRef(0);
@@ -204,7 +206,8 @@ export const FallingNotesGame: React.FC<{
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(320, Math.round(rect.width));
-    const h = 340;
+    const h = Math.max(220, Math.round(rect.height || 300));
+    canvasHeightRef.current = h;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -391,7 +394,7 @@ export const FallingNotesGame: React.FC<{
 
       // Advance falling items
       const vy = SPEED_PX_PER_SEC[speedRef.current];
-      const floorLimit = 340 - 34 - 36;
+      const floorLimit = canvasHeightRef.current - 34 - 36;
       const survivors: FallingItem[] = [];
       for (const item of itemsRef.current) {
         item.y += vy * dt;
@@ -436,20 +439,39 @@ export const FallingNotesGame: React.FC<{
     rafRef.current = requestAnimationFrame(step);
   }, [stopLoop, spawnNote, drawScene, finishRound, notation]);
 
-  const handleStartOrResume = async () => {
+  const beginFallingLive = useCallback(async () => {
     await audioEngine.ensureStarted();
-    if (phase === 'idle') {
-      spawnAccumRef.current = SPAWN_INTERVAL_MS[speed];
+    if (phaseRef.current === 'idle') {
+      spawnAccumRef.current = SPAWN_INTERVAL_MS[speedRef.current];
     }
     phaseRef.current = 'playing';
     setPhase('playing');
     startLoop();
-  };
+  }, [startLoop]);
 
-  const handlePause = () => {
+  const handlePause = useCallback(() => {
     stopLoop();
     phaseRef.current = 'paused';
     setPhase('paused');
+  }, [stopLoop]);
+
+  const focus = usePlayFocusCountdown({
+    onBeginLive: beginFallingLive,
+    onExitFocus: () => {
+      if (phaseRef.current === 'playing') {
+        handlePause();
+      }
+    },
+  });
+
+  const { setFocusedOnly } = focus;
+  useEffect(() => {
+    if (summary) setFocusedOnly(false);
+  }, [summary, setFocusedOnly]);
+
+  const handleStartOrResume = () => {
+    void audioEngine.ensureStarted();
+    focus.startFocusWithCountdown();
   };
 
   const handleGuess = useCallback(
@@ -635,7 +657,16 @@ export const FallingNotesGame: React.FC<{
         </>
       }
     >
-      <div className="space-y-5">
+      <PlayFocusFrame
+        isFocused={focus.isFocused}
+        isCountingDown={focus.isCountingDown}
+        countdownRemaining={focus.countdownRemaining}
+        title={t('games.catalog.falling-notes.title')}
+        language={language}
+        onExitFocus={focus.exitFocus}
+        onSkipCountdown={focus.skipCountdown}
+      >
+      <div className="space-y-3 w-full">
         {/* Canvas Arcade Stage */}
         <div
           className={`relative rounded-xl overflow-hidden border-2 transition-colors ${
@@ -648,19 +679,25 @@ export const FallingNotesGame: React.FC<{
         >
           <canvas
             ref={canvasRef}
-            className="w-full h-[340px] block"
+            data-testid="falling-notes-canvas"
+            className={`w-full block transition-all duration-300 ${
+              focus.isFocused
+                ? 'h-[clamp(280px,58dvh,500px)]'
+                : 'h-[clamp(220px,43dvh,330px)]'
+            }`}
             aria-label={t('games.catalog.falling-notes.title')}
           />
 
-          {(phase === 'idle' || phase === 'paused') && (
+          {(phase === 'idle' || phase === 'paused') && !focus.isCountingDown && (
             <div className="absolute inset-0 bg-slate-950/60 flex flex-col items-center justify-center gap-3 p-4 text-center">
               <p className="text-sm font-semibold text-white">
                 {t('falling.readyHint')}
               </p>
               <button
                 type="button"
+                data-start="true"
                 onClick={handleStartOrResume}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -683,20 +720,21 @@ export const FallingNotesGame: React.FC<{
         </div>
 
         {/* Note Catch Buttons */}
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2.5">
+        <div data-testid="falling-notes-buttons" className="grid grid-cols-4 sm:grid-cols-7 gap-2">
           {PITCH_CLASSES.map((pc) => (
             <button
               key={pc}
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => handleGuess(pc)}
-              className="py-3.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-base font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
+              className="py-2.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
             >
               {formatPitchClass(pc, notation)}
             </button>
           ))}
         </div>
       </div>
+      </PlayFocusFrame>
     </GameShell>
   );
 };
