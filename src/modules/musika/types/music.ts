@@ -77,7 +77,7 @@ export interface GameLaunchConfig {
   gameId: GameId;
   level?: 1 | 2 | 3;
   clef?: ClefType;
-  earMode?: 'pitch-compare' | 'note-id' | 'interval' | 'chord';
+  earMode?: 'pitch-compare' | 'note-id' | 'interval' | 'chord' | 'instrument' | 'melody';
   architectMode?: 'chord' | 'scale' | 'key-signature';
   surgeonMode?: 'complete-bar' | 'identify-meter';
   triviaCategory?: 'all' | 'instruments' | 'history' | 'basque' | 'sound';

@@ -14,6 +14,7 @@ import {
 import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { formatNoteName } from '../../music/theory';
 import { GameShell } from './GameShell';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
@@ -597,6 +598,33 @@ export const RhythmHighwayGame: React.FC<{
     };
   }, [startGame, togglePause, triggerLane]);
 
+  const pendingTrackRef = useRef<HighwayTrackId | undefined>(undefined);
+  const focus = usePlayFocusCountdown({
+    onBeginLive: () => {
+      startGame(pendingTrackRef.current);
+      pendingTrackRef.current = undefined;
+    },
+    onExitFocus: () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      audioEngine.stopAll();
+      if (phaseRef.current === 'playing') {
+        phaseRef.current = 'paused';
+        setPhase('paused');
+      }
+    },
+  });
+
+  const { setFocusedOnly } = focus;
+  useEffect(() => {
+    if (summary) setFocusedOnly(false);
+  }, [summary, setFocusedOnly]);
+
+  const launchWithCountdown = (overrideTrack?: HighwayTrackId) => {
+    pendingTrackRef.current = overrideTrack;
+    void audioEngine.ensureStarted();
+    focus.startFocusWithCountdown();
+  };
+
   const controls = (
     <div className="flex flex-wrap items-center gap-3 w-full justify-between">
       <div className="flex flex-wrap items-center gap-2">
@@ -677,25 +705,30 @@ export const RhythmHighwayGame: React.FC<{
           : null
       }
     >
-      <div className="space-y-4">
-        {/* Compact Arcade HUD Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
-          <div className="flex items-center gap-4">
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+      <PlayFocusFrame
+        isFocused={focus.isFocused}
+        isCountingDown={focus.isCountingDown}
+        countdownRemaining={focus.countdownRemaining}
+        title={t('games.catalog.rhythm-highway.title')}
+        language={language}
+        onExitFocus={focus.exitFocus}
+        onSkipCountdown={focus.skipCountdown}
+      >
+      <div className="space-y-2.5 w-full">
+        {/* Compact Single-Row Arcade HUD Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+          <div className="flex items-center gap-4 text-xs sm:text-sm">
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">
                 {t('arcade.pointsLabel')}
               </span>
-              <span className="text-lg font-bold">{hud.score}</span>
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Combo
-              </span>
-              <span className="inline-flex items-center gap-1 text-lg font-bold text-amber-400">
-                <Flame className="w-4 h-4" aria-hidden="true" />
-                {hud.combo} <span className="text-xs text-sky-300">×{hud.multiplier}</span>
-              </span>
-            </div>
+              <strong className="text-base font-bold">{hud.score}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{hud.combo}</span>
+              <span className="text-xs text-sky-300">×{hud.multiplier}</span>
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5" aria-label={`HP ${hud.hearts}/${MAX_HEARTS}`}>
@@ -720,12 +753,16 @@ export const RhythmHighwayGame: React.FC<{
             width={760}
             height={360}
             data-testid="rhythm-highway-canvas"
-            className="w-full h-[300px] sm:h-[360px] block"
+            className={`w-full block transition-all duration-300 ${
+              focus.isFocused
+                ? 'h-[clamp(280px,58dvh,520px)]'
+                : 'h-[clamp(220px,42dvh,350px)]'
+            }`}
           />
 
-          {phase === 'title' && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold">
+          {phase === 'title' && !focus.isCountingDown && (
+            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.rhythm-highway.title')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md">
@@ -734,8 +771,8 @@ export const RhythmHighwayGame: React.FC<{
               <button
                 type="button"
                 data-start="true"
-                onClick={() => startGame()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+                onClick={() => launchWithCountdown()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('arcade.startPlay')}</span>
@@ -747,13 +784,13 @@ export const RhythmHighwayGame: React.FC<{
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl font-bold">{t('arcade.pausedTitle')}</h2>
+            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -761,7 +798,7 @@ export const RhythmHighwayGame: React.FC<{
                 <button
                   type="button"
                   onClick={() => startGame()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -771,14 +808,14 @@ export const RhythmHighwayGame: React.FC<{
           )}
         </div>
 
-        {/* 4 Large Touch/Click Lane Triggers */}
-        <div className="grid grid-cols-4 gap-2.5">
+        {/* 4 Touch/Click Lane Triggers */}
+        <div data-testid="rhythm-highway-lanes" className="grid grid-cols-4 gap-2">
           {LANE_KEYS.map((keyLabel, idx) => (
             <button
               key={keyLabel}
               type="button"
               onPointerDown={() => triggerLane(idx as 0 | 1 | 2 | 3)}
-              className="py-4 rounded-xl font-bold text-sm sm:text-base border-2 transition-transform active:scale-95 cursor-pointer select-none"
+              className="py-2.5 rounded-xl font-bold text-sm sm:text-base border-2 transition-transform active:scale-95 cursor-pointer select-none"
               style={{
                 borderColor: LANE_COLORS[idx],
                 backgroundColor: `${LANE_COLORS[idx]}18`,
@@ -790,6 +827,7 @@ export const RhythmHighwayGame: React.FC<{
           ))}
         </div>
       </div>
+      </PlayFocusFrame>
     </GameShell>
   );
 };

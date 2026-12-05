@@ -96,8 +96,8 @@ export const StaffScore: React.FC<StaffScoreProps> = ({
     context.setFillStyle(ink);
     context.setStrokeStyle(ink);
 
-    const padX = compact ? 12 : 20;
-    const staveY = compact ? 18 : 26;
+    const padX = compact ? 10 : 20;
+    const staveY = compact ? 4 : 26;
     const staveWidth = width - padX * 2;
 
     const stave = new Stave(padX, staveY, staveWidth);
@@ -202,7 +202,7 @@ export const StaffScore: React.FC<StaffScoreProps> = ({
       startX: stave.getNoteStartX() + 6,
       endX: padX + staveWidth - 14,
       topY: staveY + 4,
-      bottomY: staveY + 86,
+      bottomY: Math.min(height - 4, staveY + 86),
     });
 
     const svg = el.querySelector('svg');
