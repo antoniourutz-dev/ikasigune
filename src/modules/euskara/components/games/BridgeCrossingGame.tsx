@@ -1,16 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Flame,
   Heart,
-  RotateCcw,
-  Star,
   Volume2,
-  XCircle,
 } from 'lucide-react';
-import { getEuskaraCompanionById } from '../../data/companions';
+import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
+import {
+  AnswerOption,
+  GameFeedback,
+  GameHUD,
+  GameProgress,
+  GameResults,
+  GameShell,
+  WorldTransition,
+} from '../../../../guardians/game-ui/IkasiGameKit';
+import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { buildDeclensionRounds, buildVerbRounds } from '../../logic/euskaraEngine';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
 import type {
@@ -19,7 +24,6 @@ import type {
   EuskaraProgress,
   VerbDrill,
 } from '../../types';
-import { EuskaraCompanionAvatar } from '../EuskaraCompanionAvatar';
 import type { EuskaraSessionResultPayload } from '../EuskaraGamesHub';
 
 interface BridgeCrossingGameProps {
@@ -71,7 +75,6 @@ function buildCrossingQuestions(
     }));
   }
 
-  // erreka-aditzak (A1-B2 verbs including NOR-NORI & NOR-NORI-NORK)
   const scope =
     progress.selectedLevel === 'maisuak' ? 'adituak' : progress.selectedLevel;
   const rounds: VerbDrill[] = buildVerbRounds(scope, TOTAL_STEPS);
@@ -116,21 +119,22 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
     total: number;
   } | null>(null);
 
-  const activeCompanion = getEuskaraCompanionById(progress.selectedCompanion);
   const isCoast = variant === 'kaia-zubia';
   const totalSteps = Math.max(1, questions.length);
   const current = questions[stepIdx];
   const answered = selected !== null;
   const isCorrect = answered && selected === current?.correct;
 
-  // Companion sits on node 0..totalSteps (0 = start shore, totalSteps = lighthouse / far bank)
-  const lurStep = useMemo(() => {
+  const biraStep = useMemo(() => {
     if (summary?.won) return totalSteps;
     if (answered && isCorrect) return Math.min(totalSteps, stepIdx + 1);
     return stepIdx;
   }, [answered, isCorrect, stepIdx, summary, totalSteps]);
 
-  const lurLeftPct = 7 + (lurStep / totalSteps) * 86;
+  const biraLeftPct = 8 + (biraStep / totalSteps) * 84;
+  const stageBackdropSrc = isCoast
+    ? UNIFIED_WORLD_SCENES.biraCoastStage
+    : UNIFIED_WORLD_SCENES.biraForestMap;
 
   const restartGame = () => {
     euskaraSfx.tap(soundOn);
@@ -213,360 +217,293 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
     ? t('Kaiako Zubia · Deklinabidea', 'El Puente del Muelle · Declinaciones', 'Harbor Bridge · Declensions')
     : t('Errekako Aditz-Jauzia', 'Salto de Verbos en el Río', 'River Verb Stepping-Stones');
 
+  const regionName = isCoast
+    ? 'Itsasaldeko Herria · Kaiako Zubia'
+    : 'Harana eta Basoa · Erreka';
+
   return (
-    <div className="space-y-4">
-      {/* Compact Game HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onExit}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            {t('Mapara', 'Al mapa', 'To map')}
-          </button>
-          <div>
-            <h2 className="text-base font-extrabold text-slate-900">{title}</h2>
-            <p className="text-xs text-slate-500">
-              {t('Urratsa', 'Paso', 'Step')}{' '}
-              <span className="font-bold tabular-nums text-emerald-700">
-                {Math.min(stepIdx + 1, questions.length)}/{questions.length}
-              </span>
-            </p>
-          </div>
-        </div>
+    <GameShell guardian="bira">
+      {({ isFocusMode, toggleFocusMode }) => (
+        <>
+          <WorldTransition
+            guardian="bira"
+            regionName={regionName}
+            activityTitle={title}
+            sceneSrc={stageBackdropSrc}
+          />
 
-        <div className="flex items-center gap-3">
-          {streak >= 2 && (
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-700 tabular-nums">
-              <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
-              {streak}×
-            </span>
-          )}
-          <div className="flex items-center gap-1" aria-label={t('Bihotzak', 'Vidas', 'Hearts')}>
-            {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
-              <Heart
-                key={idx}
-                className={`h-5 w-5 transition-transform duration-200 ${
-                  idx < hearts
-                    ? 'fill-rose-500 text-rose-500 scale-100'
-                    : 'text-slate-200 scale-90'
-                }`}
+          <GameHUD
+            guardian="bira"
+            backLabel={t('Mapara', 'Al mapa', 'To map')}
+            eyebrow={regionName}
+            title={title}
+            onBack={onExit}
+            isFocusMode={isFocusMode}
+            onToggleFocusMode={toggleFocusMode}
+            statsSlot={
+              <div className="flex items-center gap-3">
+                <span className="text-slate-700">
+                  {t('Urratsa', 'Paso', 'Step')}{' '}
+                  <strong className="text-[#0B666D]">
+                    {Math.min(stepIdx + 1, questions.length)}/{questions.length}
+                  </strong>
+                </span>
+                {streak >= 2 && (
+                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-700 tabular-nums">
+                    <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
+                    {streak}×
+                  </span>
+                )}
+                <div className="flex items-center gap-1" aria-label={t('Bihotzak', 'Vidas', 'Hearts')}>
+                  {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
+                    <Heart
+                      key={idx}
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        idx < hearts
+                          ? 'fill-rose-500 text-rose-500 scale-100'
+                          : 'text-slate-200 scale-90'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            }
+          />
+
+          <GameProgress
+            guardian="bira"
+            current={biraStep}
+            total={totalSteps}
+            label={t('Zubiaren aurrerapena', 'Travesía del puente', 'Bridge crossing')}
+          />
+
+          {/* 2.5D Sculpted Basque Coastal / River Diorama Stage */}
+          <div className="relative overflow-hidden rounded-2xl border border-[#CFE7E6] bg-[#E8F4F3] shadow-sm">
+            <div className="relative h-48 sm:h-56 w-full overflow-hidden">
+              <img
+                src={stageBackdropSrc}
+                alt={
+                  isCoast
+                    ? 'Diorama 2.5D del puente de piedra caliza y faro de Itsasaldeko Herria con Bira'
+                    : 'Diorama 2.5D del río y robledal vasco de Harana eta Basoa con Bira'
+                }
+                className="h-full w-full object-cover object-center scale-[1.04] select-none"
               />
-            ))}
-          </div>
-        </div>
-      </div>
+              {/* Soft sunlit atmospheric vignette so carved stone piers read cleanly */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E2A30]/10 via-transparent to-[#0B3B40]/55"
+              />
+            </div>
 
-      {/* 2D Animated Crossing Stage */}
-      <div
-        className={`relative overflow-hidden rounded-3xl border shadow-sm ${
-          isCoast
-            ? 'border-sky-200 bg-gradient-to-b from-sky-100 via-cyan-100 to-teal-200'
-            : 'border-emerald-200 bg-gradient-to-b from-emerald-100 via-teal-100 to-emerald-200'
-        }`}
-      >
-        {/* Background scenery */}
-        <svg
-          viewBox="0 0 900 220"
-          preserveAspectRatio="none"
-          className="h-44 sm:h-52 w-full block select-none"
-          aria-hidden="true"
-        >
-          {/* Warm sun & soft clouds */}
-          <circle cx="775" cy="46" r="34" fill="#FEF08A" opacity="0.35" />
-          <circle cx="775" cy="46" r="24" fill="#FEF08A" opacity="0.92" />
-          <g fill="#FFFFFF" opacity="0.78">
-            <ellipse cx="180" cy="44" rx="34" ry="12" />
-            <ellipse cx="204" cy="40" rx="22" ry="11" />
-            <ellipse cx="485" cy="36" rx="40" ry="13" />
-            <ellipse cx="515" cy="33" rx="24" ry="10" />
-          </g>
-          {/* Far Basque coastal hills / oak ridge */}
-          <path
-            d="M0 128 Q 140 72 290 116 Q 460 66 640 112 Q 780 78 900 120 L 900 154 L 0 154 Z"
-            fill={isCoast ? '#6EE7B7' : '#34D399'}
-            opacity="0.48"
-          />
-          {/* Water waves */}
-          <path
-            d="M0 152 Q 150 134 300 152 T 600 152 T 900 152 L 900 220 L 0 220 Z"
-            fill={isCoast ? '#0284C7' : '#0D9488'}
-            opacity="0.28"
-          />
-          <path
-            d="M0 168 Q 110 152 220 168 T 440 168 T 660 168 T 900 168 L 900 220 L 0 220 Z"
-            fill={isCoast ? '#0369A1' : '#0F766E'}
-            opacity="0.4"
-          />
-          {/* Shimmer ripples */}
-          <g stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.45">
-            <line x1="170" y1="184" x2="225" y2="184" />
-            <line x1="410" y1="194" x2="475" y2="194" />
-            <line x1="635" y1="182" x2="695" y2="182" />
-          </g>
-          {/* Left start shore */}
-          <path d="M0 134 L 96 134 L 118 220 L 0 220 Z" fill="#065F46" opacity="0.9" />
-          {/* Right finish shore + Lighthouse (coast) or Ancient Oak (forest) */}
-          <path d="M800 134 L 900 134 L 900 220 L 782 220 Z" fill="#065F46" opacity="0.9" />
-          {isCoast ? (
-            <g transform="translate(822, 42)">
-              {/* Soft lighthouse glow */}
-              <polygon points="26,20 -58,0 -58,42" fill="#FEF08A" opacity="0.22" />
-              <rect x="14" y="24" width="24" height="68" rx="4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-              <rect x="14" y="42" width="24" height="14" fill="#DC2626" />
-              <rect x="14" y="68" width="24" height="12" fill="#DC2626" />
-              <path d="M10 24 L 26 8 L 42 24 Z" fill="#DC2626" />
-              <circle cx="26" cy="20" r="5" fill="#FDE047" />
-            </g>
-          ) : (
-            <g transform="translate(812, 44)">
-              <rect x="26" y="46" width="14" height="44" rx="4" fill="#78350F" />
-              <circle cx="33" cy="36" r="28" fill="#059669" />
-              <circle cx="17" cy="44" r="18" fill="#10B981" />
-              <circle cx="49" cy="44" r="18" fill="#047857" />
-              <circle cx="12" cy="22" r="3" fill="#FEF08A" opacity="0.9" />
-              <circle cx="58" cy="18" r="2.5" fill="#FEF08A" opacity="0.85" />
-            </g>
-          )}
-        </svg>
-
-        {/* Bridge Piers / Stepping Stones Overlay */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 px-4">
-          <div className="relative h-24">
-            {/* Connector beam for bridge */}
-            {isCoast && (
-              <div className="absolute left-[7%] right-[7%] top-12 h-2 rounded-full bg-amber-800/40" />
-            )}
-
-            {Array.from({ length: totalSteps + 1 }).map((_, idx) => {
-              const leftPct = 7 + (idx / totalSteps) * 86;
-              const passed = idx < lurStep;
-              const isCurrent = idx === lurStep;
-              const isGoal = idx === totalSteps;
-
-              return (
+            {/* Sculpted Limestone Bridge Piers / Stepping Stones Overlay */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-3.5 px-4 sm:px-6">
+              <div className="relative h-24">
+                {/* Warm stone & timber span beam */}
                 <div
-                  key={idx}
-                  style={{ left: `${leftPct}%` }}
-                  className="absolute top-8 -translate-x-1/2 flex flex-col items-center"
+                  className={`absolute left-[8%] right-[8%] top-[52px] h-2 rounded-full ${
+                    isCoast
+                      ? 'bg-[#EAE0CE]/85 shadow-xs'
+                      : 'bg-[#0F7E86]/45'
+                  }`}
+                />
+
+                {Array.from({ length: totalSteps + 1 }).map((_, idx) => {
+                  const leftPct = 8 + (idx / totalSteps) * 84;
+                  const passed = idx < biraStep;
+                  const isCurrent = idx === biraStep;
+                  const isGoal = idx === totalSteps;
+
+                  return (
+                    <div
+                      key={idx}
+                      style={{ left: `${leftPct}%` }}
+                      className="absolute top-9 -translate-x-1/2 flex flex-col items-center"
+                    >
+                      <div
+                        className={`flex h-9 w-10 sm:w-12 items-center justify-center border-2 text-xs font-extrabold shadow-sm transition-all duration-200 ${
+                          isCoast ? 'rounded-xl' : 'rounded-full'
+                        } ${
+                          isGoal
+                            ? 'border-[#C66E4E] bg-[#FDF2E6] text-[#9A4E2F]'
+                            : passed
+                              ? 'border-[#0B666D] bg-[#0F7E86] text-white'
+                              : isCurrent
+                                ? 'border-[#0F7E86] bg-[#FFFDF9] text-[#0B666D] ring-4 ring-[#7CCFD1]/55'
+                                : 'border-[#D7CEBE] bg-[#FAF6EE]/95 text-slate-600'
+                        }`}
+                      >
+                        {isGoal ? '★' : idx === 0 ? 'GO' : idx}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Official Bira Guardian gliding & hopping across the piers */}
+                <div
+                  style={{ left: `${biraLeftPct}%` }}
+                  className={`absolute -top-6 -translate-x-1/2 transition-all duration-300 ease-out ${
+                    hopAnim === 'hop'
+                      ? '-translate-y-5 scale-110'
+                      : hopAnim === 'splash'
+                        ? 'translate-y-2 rotate-6'
+                        : 'translate-y-0'
+                  }`}
                 >
-                  <div
-                    className={`flex h-9 w-10 sm:w-12 items-center justify-center border-2 text-xs font-extrabold shadow-sm transition-all duration-200 ${
-                      isCoast ? 'rounded-xl' : 'rounded-full'
-                    } ${
-                      isGoal
-                        ? 'border-amber-400 bg-amber-100 text-amber-900'
-                        : passed
-                          ? 'border-emerald-600 bg-emerald-500 text-white'
-                          : isCurrent
-                            ? 'border-emerald-700 bg-white text-emerald-800 ring-4 ring-emerald-400/35'
-                            : 'border-slate-300 bg-white/85 text-slate-500'
-                    }`}
-                  >
-                    {isGoal ? '★' : idx === 0 ? 'GO' : idx}
+                  <div className="relative">
+                    {hopAnim === 'hop' && (
+                      <span className="pointer-events-none absolute -inset-2 rounded-full border-2 border-[#7CCFD1] animate-ping" />
+                    )}
+                    <GuardianAvatar
+                      guardian="bira"
+                      mood={hopAnim === 'hop' || (answered && isCorrect) || summary?.won ? 'celebrate' : 'encourage'}
+                      size={56}
+                      className="drop-shadow-[0_6px_10px_rgba(9,54,58,0.45)]"
+                    />
+                    {hopAnim === 'hop' && (
+                      <span className="absolute -top-2.5 -right-2 rounded-md bg-[#E6A84E] px-1.5 py-0.5 text-[10px] font-black text-[#3B260A] shadow">
+                        +1 ★
+                      </span>
+                    )}
+                    {hopAnim === 'splash' && (
+                      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
+                        Plast!
+                      </span>
+                    )}
                   </div>
                 </div>
-              );
-            })}
-
-            {/* Active Watercolor Companion hopping cleanly */}
-            <div
-              style={{ left: `${lurLeftPct}%` }}
-              className={`absolute -top-7 -translate-x-1/2 transition-all duration-300 ease-out ${
-                hopAnim === 'hop'
-                  ? '-translate-y-5 scale-110'
-                  : hopAnim === 'splash'
-                    ? 'translate-y-2 rotate-6'
-                    : 'translate-y-0'
-              }`}
-            >
-              <div className="relative">
-                {hopAnim === 'hop' && (
-                  <span className="pointer-events-none absolute -inset-2 rounded-3xl border-2 border-amber-300/90 animate-ping" />
-                )}
-                <EuskaraCompanionAvatar
-                  companionId={activeCompanion.id}
-                  mood={hopAnim === 'hop' || (answered && isCorrect) || summary?.won ? 'celebrate' : 'happy'}
-                  accessory={progress.equippedAccessory}
-                  size="sm"
-                  className="h-14 w-14 border-2 border-white shadow-md"
-                />
-                {hopAnim === 'hop' && (
-                  <span className="absolute -top-3 -right-2 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-amber-950 shadow">
-                    +1 ★
-                  </span>
-                )}
-                {hopAnim === 'splash' && (
-                  <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
-                    Plast!
-                  </span>
-                )}
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Main Question / Summary Card */}
-      {summary ? (
-        <div className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex justify-center">
-            <EuskaraCompanionAvatar
-              companionId={activeCompanion.id}
-              mood={summary.won ? 'celebrate' : 'happy'}
-              accessory={progress.equippedAccessory}
-              size="lg"
-              animated={summary.won}
-            />
-          </div>
-          <div className="mx-auto mb-3 flex items-center justify-center gap-1.5">
-            {[1, 2, 3].map((n) => (
-              <Star
-                key={n}
-                className={`h-9 w-9 ${
-                  n <= summary.stars
-                    ? 'fill-amber-400 text-amber-400'
-                    : 'text-slate-200'
-                }`}
-              />
-            ))}
-          </div>
-          <h3 className="text-2xl font-extrabold text-slate-900">
-            {summary.won
-              ? t('Bikain! Beste aldera iritsi zara!', '¡Genial! ¡Has cruzado hasta la otra orilla!', 'Awesome! You crossed safely!')
-              : t('Itsasgora igo da! Saiatu berriro!', '¡Subió la marea! ¡Inténtalo de nuevo!', 'The tide rose! Try again!')}
-          </h3>
-          <p className="mt-2 text-sm text-slate-600">
-            {t('Asmatutakoak', 'Aciertos', 'Correct')}:{' '}
-            <strong className="tabular-nums text-emerald-700">
-              {summary.correct}/{summary.total}
-            </strong>{' '}
-            ·{' '}
-            <strong className="tabular-nums text-emerald-700">+{summary.xpEarned} XP</strong>
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={restartGame}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
-            >
-              <RotateCcw className="h-4 w-4" />
-              {t('Berriro jolastu', 'Jugar otra vez', 'Play again')}
-            </button>
-            <button
-              type="button"
-              onClick={onExit}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-            >
-              {t('Munduetara itzuli', 'Volver a los mundos', 'Back to worlds')}
-            </button>
-          </div>
-        </div>
-      ) : current ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              {current.tag}
-            </span>
-            <button
-              type="button"
-              onClick={() => speakBasqueText(current.fullSentenceEu, soundOn)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              {t('Entzun', 'Escuchar', 'Listen')}
-            </button>
-          </div>
-
-          <p className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
-            {current.sentenceBefore}
-            <span
-              className={`mx-1 inline-block min-w-[92px] border-b-2 px-2 py-0.5 text-center transition-colors ${
-                answered
-                  ? isCorrect
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800 rounded-md'
-                    : 'border-rose-500 bg-rose-50 text-rose-700 rounded-md'
-                  : 'border-emerald-500 text-emerald-600'
-              }`}
-            >
-              {answered ? current.correct : '______'}
-            </span>
-            {current.sentenceAfter}
-          </p>
-          <p className="mt-1.5 text-sm text-slate-500">{current.translation}</p>
-
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {current.options.map((opt) => {
-              const isChosen = selected === opt;
-              const isRightOpt = opt === current.correct;
-              let btnClass =
-                'border-slate-200 bg-slate-50/70 text-slate-900 hover:border-emerald-400 hover:bg-emerald-50/60';
-              if (answered) {
-                if (isRightOpt) {
-                  btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20';
-                } else if (isChosen) {
-                  btnClass = 'border-rose-400 bg-rose-50 text-rose-800';
-                } else {
-                  btnClass = 'border-slate-100 bg-slate-50 text-slate-400';
-                }
-              }
-
-              return (
+          {/* Main Question Card */}
+          {!summary && current && (
+            <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 sm:p-6 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0B666D]">
+                  {current.tag}
+                </span>
                 <button
-                  key={opt}
                   type="button"
-                  disabled={answered}
-                  onClick={() => handleSelect(opt)}
-                  className={`flex items-center justify-between rounded-2xl border-2 px-4 py-3.5 text-left text-base font-bold transition ${btnClass}`}
+                  onClick={() => speakBasqueText(current.fullSentenceEu, soundOn)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#E9F5F4] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#D8EEEC] transition-colors cursor-pointer"
                 >
-                  <span>{opt}</span>
-                  {answered && isRightOpt && (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-                  )}
-                  {answered && isChosen && !isRightOpt && (
-                    <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
-                  )}
+                  <Volume2 className="h-3.5 w-3.5" />
+                  {t('Entzun', 'Escuchar', 'Listen')}
                 </button>
-              );
-            })}
-          </div>
-
-          {answered && (
-            <div
-              className={`mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-4 ${
-                isCorrect
-                  ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950'
-                  : 'border-amber-200 bg-amber-50/80 text-amber-950'
-              }`}
-            >
-              <div className="text-sm leading-relaxed">
-                <strong className="block font-bold">
-                  {isCorrect
-                    ? t(
-                        `Oso ondo! ${activeCompanion.name} aurrera doa!`,
-                        `¡Muy bien! ¡${activeCompanion.name} avanza un tramo!`,
-                        `Great jump! ${activeCompanion.name} moves forward!`
-                      )
-                    : t(`Forma zuzena: «${current.correct}»`, `Forma correcta: «${current.correct}»`, `Correct form: "${current.correct}"`)}
-                </strong>
-                <span className="text-slate-700">{current.explanation}</span>
               </div>
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
-              >
-                {hearts <= 0 || stepIdx + 1 >= questions.length
-                  ? t('Emaitza ikusi', 'Ver resultado', 'See result')
-                  : t('Hurrengo jauzia', 'Siguiente salto', 'Next jump')}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+
+              <p className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                {current.sentenceBefore}
+                <span
+                  className={`mx-1 inline-block min-w-[92px] border-b-2 px-2 py-0.5 text-center transition-colors ${
+                    answered
+                      ? isCorrect
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800 rounded-md'
+                        : 'border-rose-500 bg-rose-50 text-rose-700 rounded-md'
+                      : 'border-[#0F7E86] text-[#0B666D]'
+                  }`}
+                >
+                  {answered ? current.correct : '______'}
+                </span>
+                {current.sentenceAfter}
+              </p>
+              <p className="mt-1.5 text-sm text-slate-500">{current.translation}</p>
+
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {current.options.map((opt, idx) => {
+                  const isChosen = selected === opt;
+                  const isRightOpt = opt === current.correct;
+                  const optState = !answered
+                    ? 'idle'
+                    : isRightOpt
+                      ? 'correct'
+                      : isChosen
+                        ? 'incorrect'
+                        : 'idle';
+
+                  return (
+                    <AnswerOption
+                      key={opt}
+                      guardian="bira"
+                      indexLabel={String(idx + 1)}
+                      label={opt}
+                      state={optState}
+                      disabled={answered}
+                      onClick={() => handleSelect(opt)}
+                    />
+                  );
+                })}
+              </div>
+
+              {answered && (
+                <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex-1">
+                    <GameFeedback
+                      guardian="bira"
+                      kind={isCorrect ? 'success' : 'retry'}
+                      title={
+                        isCorrect
+                          ? t(
+                              'Oso ondo! Bira aurrera doa!',
+                              '¡Muy bien! ¡Bira avanza un tramo!',
+                              'Great jump! Bira moves forward!'
+                            )
+                          : t(
+                              `Forma zuzena: «${current.correct}»`,
+                              `Forma correcta: «${current.correct}»`,
+                              `Correct form: "${current.correct}"`
+                            )
+                      }
+                      text={current.explanation}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F7E86] hover:bg-[#0B666D] px-5 py-3 text-sm font-bold text-white shadow-xs transition cursor-pointer"
+                  >
+                    {hearts <= 0 || stepIdx + 1 >= questions.length
+                      ? t('Emaitza ikusi', 'Ver resultado', 'See result')
+                      : t('Hurrengo jauzia', 'Siguiente salto', 'Next jump')}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
-        </div>
-      ) : null}
-    </div>
+
+          <GameResults
+            guardian="bira"
+            open={Boolean(summary)}
+            eyebrow={regionName}
+            title={
+              summary?.won
+                ? t(
+                    'Bikain! Beste aldera iritsi zara!',
+                    '¡Genial! ¡Has cruzado hasta la otra orilla!',
+                    'Awesome! You crossed safely!'
+                  )
+                : t(
+                    'Itsasgora igo da! Saiatu berriro!',
+                    '¡Subió la marea! ¡Inténtalo de nuevo!',
+                    'The tide rose! Try again!'
+                  )
+            }
+            subtitle={
+              summary
+                ? `${t('Asmatutakoak', 'Aciertos', 'Correct')}: ${summary.correct}/${summary.total}`
+                : undefined
+            }
+            stars={summary?.stars ?? 0}
+            xpEarned={summary?.xpEarned ?? 0}
+            onRestart={restartGame}
+            onBack={onExit}
+            restartLabel={t('Berriro jolastu', 'Jugar otra vez', 'Play again')}
+            backLabel={t('Munduetara itzuli', 'Volver a los mundos', 'Back to worlds')}
+          />
+        </>
+      )}
+    </GameShell>
   );
 };
