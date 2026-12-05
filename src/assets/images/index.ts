@@ -88,8 +88,8 @@ export const IMAGES = {
     1200
   ),
   euskaraWorldCoast: responsive(
-    new URL('./euskara_world_coast.webp', import.meta.url),
-    new URL('./euskara_world_coast-640.webp', import.meta.url),
+    new URL('./itsasaldeko_herria_bira.webp', import.meta.url),
+    new URL('./itsasaldeko_herria_bira-640.webp', import.meta.url),
     1376
   ),
   euskaraWorldForest: responsive(
