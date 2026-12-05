@@ -29,8 +29,8 @@ export const GAME_CATALOG: GameCatalogItem[] = [
     id: 'pitch-runner',
     category: 'theory',
     isArcade: true,
-    accentBg: 'bg-violet-50 dark:bg-violet-950/40',
-    accentText: 'text-violet-700 dark:text-violet-300',
+    accentBg: 'bg-sky-50 dark:bg-sky-950/40',
+    accentText: 'text-sky-700 dark:text-sky-300',
     defaultConfig: { gameId: 'pitch-runner', level: 1 },
   },
   {
@@ -44,8 +44,8 @@ export const GAME_CATALOG: GameCatalogItem[] = [
   {
     id: 'note-reading',
     category: 'theory',
-    accentBg: 'bg-violet-50 dark:bg-violet-950/40',
-    accentText: 'text-violet-700 dark:text-violet-300',
+    accentBg: 'bg-sky-50 dark:bg-sky-950/40',
+    accentText: 'text-sky-700 dark:text-sky-300',
     defaultConfig: { gameId: 'note-reading', clef: 'treble', level: 1 },
   },
   {
@@ -251,7 +251,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     levelIndex: 1,
     titleKey: 'courses.levels.l1Title',
     descKey: 'courses.levels.l1Desc',
-    accentColor: 'text-violet-700 dark:text-violet-300',
+    accentColor: 'text-sky-700 dark:text-sky-300',
     lessons: [
       {
         id: 'l1-five-notes',

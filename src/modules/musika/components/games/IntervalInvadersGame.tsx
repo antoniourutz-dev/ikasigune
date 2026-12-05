@@ -590,7 +590,7 @@ export const IntervalInvadersGame: React.FC<{
           onClick={() => setShowVisualHint((v) => !v)}
           className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
             showVisualHint
-              ? 'bg-violet-700 text-white'
+              ? 'bg-sky-700 text-white'
               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
           }`}
         >
@@ -675,7 +675,7 @@ export const IntervalInvadersGame: React.FC<{
               <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                 {t('arcade.waveLabel')}
               </span>
-              <span className="text-lg font-bold text-violet-400">
+              <span className="text-lg font-bold text-sky-400">
                 {hud.wave} / {TOTAL_WAVES}
               </span>
             </div>
@@ -780,7 +780,7 @@ export const IntervalInvadersGame: React.FC<{
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => fireWeapon(opt.id)}
-              className="py-3.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/40 text-sm font-bold text-slate-900 dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+              className="py-3.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sm font-bold text-slate-900 dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
             >
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1.5">[{idx + 1}]</span>
               {opt.label[language]}

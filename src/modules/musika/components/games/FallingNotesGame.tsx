@@ -660,7 +660,7 @@ export const FallingNotesGame: React.FC<{
               <button
                 type="button"
                 onClick={handleStartOrResume}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-violet-700 hover:bg-violet-800 text-white shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -690,7 +690,7 @@ export const FallingNotesGame: React.FC<{
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => handleGuess(pc)}
-              className="py-3.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/50 text-base font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
+              className="py-3.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-base font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
             >
               {formatPitchClass(pc, notation)}
             </button>

@@ -9,6 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
 
 interface GameHudHeaderProps {
   backLabel: string;
@@ -54,13 +55,16 @@ export function GameHudHeader({
           <span className="hidden sm:inline">{backLabel}</span>
         </button>
 
-        <div className="min-w-0">
-          <div className={`text-[11px] sm:text-xs font-semibold truncate ${eyebrowColorClass}`}>
-            {eyebrow}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <GuardianAvatar guardian="ku" size={34} className="hidden sm:inline-flex shrink-0" />
+          <div className="min-w-0">
+            <div className={`text-[11px] sm:text-xs font-semibold truncate ${eyebrowColorClass}`}>
+              {eyebrow} · Las montañas de Ku
+            </div>
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
+              {title}
+            </h2>
           </div>
-          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
-            {title}
-          </h2>
         </div>
       </div>
 
@@ -162,7 +166,7 @@ export function GameStageFrame({ children }: GameStageFrameProps) {
       data-game-focus={isFocusMode ? 'true' : 'false'}
       className={
         isFocusMode
-          ? 'fixed inset-0 z-50 bg-[#FFFDF8] overflow-y-auto p-3 sm:p-5 pb-safe'
+          ? 'fixed inset-0 z-50 bg-[#F6F5F9] overflow-y-auto p-3 sm:p-5 pb-safe'
           : 'space-y-3 sm:space-y-5'
       }
     >
@@ -214,8 +218,11 @@ export function GameVictoryModal({
       className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        className={`bg-white border-2 ${borderClass} rounded-2xl p-5 sm:p-6 max-w-md w-full text-center space-y-4 shadow-2xl my-auto`}
+        className={`bg-white border ${borderClass} rounded-2xl p-5 sm:p-6 max-w-md w-full text-center space-y-4 shadow-2xl my-auto`}
       >
+        <div className="flex justify-center">
+          <GuardianAvatar guardian="ku" mood="celebrate" size={84} />
+        </div>
         <div
           style={{ color: accentHex }}
           className="inline-flex items-center gap-1.5 text-xs font-bold"
@@ -244,7 +251,7 @@ export function GameVictoryModal({
           ))}
         </div>
         <p className="text-sm text-slate-600">
-          Ganaste <strong className="text-[#2563EB]">+{xpEarned} XP</strong> y desbloqueaste el título{' '}
+          Ganaste <strong className="text-[#58527A]">+{xpEarned} XP</strong> y desbloqueaste el título{' '}
           <strong className="text-slate-900">{rewardTitle}</strong>.
         </p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-1">

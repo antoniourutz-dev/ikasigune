@@ -217,12 +217,12 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                 onClick={() => onSelectWorkId(work.id)}
                 className={`p-4 rounded-xl border text-left transition-all cursor-pointer space-y-1.5 ${
                   isSel
-                    ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/50 ring-1 ring-violet-500/40'
+                    ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 ring-1 ring-sky-500/40'
                     : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-semibold text-violet-700 dark:text-violet-400">
+                  <span className="font-semibold text-sky-700 dark:text-sky-400">
                     {getEraLabel(work.era, language)} · {work.year}
                   </span>
                   <span className="font-mono text-slate-500 dark:text-slate-400">
@@ -259,7 +259,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
             <button
               type="button"
               onClick={() => onOpenInListeningLab(selectedWork.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 hover:bg-violet-100 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 hover:bg-sky-100 cursor-pointer whitespace-nowrap"
             >
               <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('soundLibrary.classical.useInListeningLab')}</span>
@@ -303,7 +303,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                     onClick={() => musikaMidiEngine.seekToMeasure(m)}
                     className={`w-8 h-7 text-xs font-mono font-bold rounded-md transition-colors cursor-pointer tabular-nums ${
                       midiSnap.currentMeasure === m
-                        ? 'bg-violet-700 text-white'
+                        ? 'bg-sky-700 text-white'
                         : inLoop
                           ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800'
                           : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
@@ -326,7 +326,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                   midiSnap.isPlaying ? musikaMidiEngine.pause() : void musikaMidiEngine.play()
                 }
                 disabled={midiSnap.isPreloading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-violet-700 hover:bg-violet-800 text-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer disabled:opacity-60"
               >
                 {midiSnap.isPreloading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -387,7 +387,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                   max={180}
                   value={midiSnap.bpm}
                   onChange={(e) => musikaMidiEngine.setBpm(Number(e.target.value))}
-                  className="w-full accent-violet-600 cursor-pointer"
+                  className="w-full accent-sky-600 cursor-pointer"
                 />
               </label>
 
@@ -408,7 +408,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                   max={12}
                   value={midiSnap.transposeSemitones}
                   onChange={(e) => musikaMidiEngine.setTranspose(Number(e.target.value))}
-                  className="w-full accent-violet-600 cursor-pointer"
+                  className="w-full accent-sky-600 cursor-pointer"
                 />
               </label>
             </div>
@@ -444,7 +444,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
             {/* Multi-Track Mixer */}
             <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <Sliders className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                <Sliders className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                 <span>{t('soundLibrary.midi.tracksMixer')}</span>
               </div>
 
@@ -522,7 +522,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                             Number(e.target.value) / 100
                           )
                         }
-                        className="w-20 accent-violet-600 cursor-pointer"
+                        className="w-20 accent-sky-600 cursor-pointer"
                       />
                     </div>
                   </div>
@@ -561,8 +561,8 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
 
             {/* MusicXML Preview if linked */}
             {parsedXmlSummary && (
-              <div className="p-3.5 rounded-xl bg-violet-50/50 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-900 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-violet-800 dark:text-violet-300">
+              <div className="p-3.5 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-sky-800 dark:text-sky-300">
                   <Music className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>MusicXML: {parsedXmlSummary.title}</span>
                 </div>
@@ -589,7 +589,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                 href={selectedWork.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 dark:text-violet-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline"
               >
                 <span>{selectedWork.sourceName}</span>
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />

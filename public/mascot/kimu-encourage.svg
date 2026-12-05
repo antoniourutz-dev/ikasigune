@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Kimu animando">
+  <defs>
+    <radialGradient id="kimuBodyEnc" cx="38%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="58%" stop-color="#F5F3EE" />
+      <stop offset="100%" stop-color="#DFDDD5" />
+    </radialGradient>
+    <linearGradient id="kimuLeafLeftE" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58CFA9" />
+      <stop offset="100%" stop-color="#339F80" />
+    </linearGradient>
+    <linearGradient id="kimuLeafRightE" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#65DAB4" />
+      <stop offset="100%" stop-color="#3BA989" />
+    </linearGradient>
+  </defs>
+  <!-- Ground mint shadow -->
+  <ellipse cx="128" cy="228" rx="64" ry="11" fill="#C7E8DE" opacity="0.85" />
+  <!-- Cheer spark rays -->
+  <path d="M196 58 L210 42" stroke="#45B897" stroke-width="8" stroke-linecap="round" />
+  <path d="M210 76 L228 68" stroke="#45B897" stroke-width="8" stroke-linecap="round" />
+  <!-- Sprout stem -->
+  <path d="M128 76 C128 64 127 56 126 50" stroke="#2D8B6F" stroke-width="10" stroke-linecap="round" />
+  <!-- Left leaf -->
+  <path d="M124 56 C100 56 82 42 82 30 C82 20 98 18 112 26 C122 32 126 44 124 56 Z" fill="url(#kimuLeafLeftE)" />
+  <!-- Right leaf -->
+  <path d="M126 54 C130 32 146 14 164 14 C174 14 178 24 172 36 C164 50 146 56 126 54 Z" fill="url(#kimuLeafRightE)" />
+  <!-- Body sphere -->
+  <circle cx="128" cy="146" r="78" fill="url(#kimuBodyEnc)" />
+  <ellipse cx="102" cy="100" rx="26" ry="14" transform="rotate(-24 102 100)" fill="#FFFFFF" opacity="0.55" />
+  <!-- Navy face visor -->
+  <rect x="74" y="112" width="108" height="66" rx="33" fill="#253244" />
+  <!-- Encouraging chevron eyes -->
+  <path d="M97 151 L109 137 L121 151" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M135 151 L147 137 L159 151" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

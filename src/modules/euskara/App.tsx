@@ -353,7 +353,7 @@ export default function EuskaraApp() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[#FAF9F6] text-zinc-900">
+    <div className="min-h-[calc(100vh-3.5rem)] bg-[#F4F9F9] world-river-bg text-zinc-900">
       <EuskaraTopBar
         activeView={activeView}
         progress={progress}

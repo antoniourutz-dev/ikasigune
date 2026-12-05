@@ -100,6 +100,9 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
         ? 'Daily challenge'
         : 'Reto diario';
 
+  const worldName =
+    lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
+
   return (
     <SubjectBar
       themeKey="euskara"
@@ -115,8 +118,9 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <span className="leading-tight">
             <span className="block font-display text-sm font-bold tracking-tight whitespace-nowrap sm:text-base">
               Euskara Gunea
+              <span className="hidden font-sans text-xs font-medium text-[#0B636A] lg:inline dark:text-[#6FD3D8]"> · {worldName}</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-emerald-700 whitespace-nowrap tabular-nums sm:block dark:text-emerald-300">
+            <span className="hidden text-[11px] font-medium text-[#0B6870] whitespace-nowrap tabular-nums sm:block dark:text-[#6FD3D8]">
               Lv. {levelInfo.level} · {progress.xp} XP · ★ {worldStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
             </span>
           </span>
@@ -140,7 +144,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                 onClick={() => onSelectSupportLang(id)}
                 className={`h-full rounded-md px-2 uppercase transition-colors cursor-pointer ${
                   lang === id
-                    ? 'bg-emerald-700 text-white shadow-xs'
+                    ? 'bg-[#0F7E86] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-950 dark:text-slate-300'
                 }`}
               >
@@ -169,7 +173,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             aria-label={dailyCtaLabel}
             className={
               dailyDoneToday
-                ? 'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 cursor-pointer'
+                ? 'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#CCE6E7] bg-[#EBF6F6] px-2 text-xs font-semibold text-[#0B6870] transition-colors hover:bg-[#D9EEEE] cursor-pointer'
                 : subjectPrimaryButton('euskara')
             }
           >

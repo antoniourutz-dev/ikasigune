@@ -7,7 +7,6 @@ import {
   Maximize2,
   Minimize2,
   Moon,
-  Music,
   Piano,
   Sliders,
   Sun,
@@ -15,6 +14,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { GuardianAvatar } from '../../guardians/GuardianAvatar';
+import { getWorldName } from '../../guardians/worldThemes';
 import type {
   AppSection,
   GameLaunchConfig,
@@ -180,7 +181,7 @@ function AppContent() {
   const activeTab = activeGame ? null : section;
 
   return (
-    <div className="min-h-[calc(100dvh-67px)] bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+    <div className="min-h-[calc(100dvh-67px)] bg-[#FBF8F3] dark:bg-[#120F0C] text-[#1A1612] dark:text-[#F5F1EB]">
       <SubjectBar
         themeKey="musica"
         label={t('app.name')}
@@ -188,11 +189,16 @@ function AppContent() {
         onBrandClick={() => navigate('home')}
         brand={
           <>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-700 text-white">
-              <Music className="h-4 w-4" aria-hidden="true" />
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#EBDCB8] bg-[#FAF3E6] dark:border-[#3B2E1E] dark:bg-[#241C13]">
+              <GuardianAvatar guardian="doinu" size={28} decorative eager />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
-              {t('app.name')}
+            <span className="leading-tight">
+              <span className="block font-display text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
+                {t('app.name')}
+              </span>
+              <span className="hidden truncate text-[11px] font-medium text-[#965414] sm:block dark:text-[#F0B469]">
+                {getWorldName('musica', language)}
+              </span>
             </span>
           </>
         }
@@ -208,7 +214,7 @@ function AppContent() {
               className={`hidden tabular-nums sm:inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`}
             >
               <span>{t('courses.levelPrefix', { n: levelInfo.level })}</span>
-              <span className="text-violet-700 dark:text-violet-300">{progress.xp} XP</span>
+              <span className="text-[#965414] dark:text-[#F0B469]">{progress.xp} XP</span>
             </button>
             <button
               type="button"

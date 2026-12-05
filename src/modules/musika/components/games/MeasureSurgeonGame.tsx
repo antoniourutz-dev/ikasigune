@@ -246,7 +246,7 @@ export const MeasureSurgeonGame: React.FC<{
               </div>
               <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
                 <div
-                  className="h-full bg-violet-700 transition-all"
+                  className="h-full bg-sky-700 transition-all"
                   style={{ width: `${isAnswered ? 100 : filledPct}%` }}
                 />
                 {!isAnswered && (

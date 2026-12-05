@@ -33,6 +33,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
         <>
           <GuardianAvatar guardian="ku" size={32} decorative eager />
           <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">Ábaco Vivo</span>
+          <span className="hidden text-xs font-medium whitespace-nowrap text-[#4B456B] xl:inline">· Las montañas de Ku</span>
         </>
       }
       items={ABACO_NAV_ITEMS}
