@@ -14,7 +14,7 @@ import type {
 } from '../types';
 
 export const EUSKARA_WORLD_ASSETS = {
-  coastMap: '/src/assets/images/euskara_world_coast_1796384504367.jpg',
+  coastMap: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.jpg',
   forestMap: '/src/assets/images/euskara_world_forest_1796384506836.jpg',
   plazaMap: '/src/assets/images/euskara_world_plaza_1796384506863.jpg',
   summitMap: '/src/assets/images/euskara_world_summit_1796384508899.jpg',
@@ -35,10 +35,10 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     taglineEu: 'Portua, merkatua eta itsasargiko zubia: euskararen oinarri biziak.',
     taglineEs: 'Puerto, mercado y puente del faro: los cimientos vivos del euskera.',
     taglineEn: 'Harbor, market, and lighthouse bridge: living foundations of Basque.',
-    lurGreetingEu: 'Kaixo! Bira naiz. Zurekin gurutzatuko dut kaiako zubia hitz berriak harrapatuz!',
-    lurGreetingEs: '¡Kaixo! Soy Bira. Cruzaremos el puente del puerto mientras atrapamos tus primeras palabras.',
-    lurGreetingEn: 'Kaixo! I am Bira. Let’s cross the harbor bridge and collect everyday Basque words!',
-    accentHex: '#059669',
+    lurGreetingEu: 'Kaixo! Bira naiz. Portuko ur bareetatik itsasargiko zubiraino lagunduko dizut hitz berriak deskubritzen.',
+    lurGreetingEs: '¡Kaixo! Soy Bira. Desde las aguas tranquilas del puerto hasta el puente del faro, descubriremos juntos tus primeras palabras.',
+    lurGreetingEn: 'Kaixo! I am Bira. From the calm harbor waters to the lighthouse bridge, let’s discover living Basque words together.',
+    accentHex: '#0F7E86',
     mapImage: EUSKARA_WORLD_ASSETS.coastMap,
     chapters: [
       {
@@ -54,8 +54,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Lotu portuko eta eguneroko hitzak ahoskera entzunez.',
         descEs: 'Asocia vocabulario esencial con audio y notas de uso real.',
         descEn: 'Match essential Basque vocabulary with audio and usage notes.',
-        mapX: 64,
-        mapY: 56,
+        mapX: 75,
+        mapY: 63,
       },
       {
         id: 'kaia-zubia',
@@ -70,8 +70,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Lagundu Birari itsasargira iristen deklinabide zuzena aukeratuz.',
         descEs: 'Ayuda a Bira a cruzar el puente hacia el faro eligiendo cada sufijo antes de que suba la marea.',
         descEn: 'Guide Bira across the harbor bridge by choosing the right suffix on each pier.',
-        mapX: 41,
-        mapY: 53,
+        mapX: 37,
+        mapY: 28,
       },
       {
         id: 'azoka-bikoteak',
@@ -86,8 +86,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Buelta eman karteei eta lotu euskarazko hitzak bikoteka.',
         descEs: 'Voltea cartas ilustradas y empareja cada palabra vasca en el menor número de jugadas.',
         descEn: 'Flip cards and match Basque words with their meanings in as few moves as possible.',
-        mapX: 54,
-        mapY: 74,
+        mapX: 60,
+        mapY: 85,
       },
     ],
   },

@@ -32,29 +32,31 @@ export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
   };
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+    <div className="space-y-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#EBDCB8]/70 dark:border-[#2E251B]">
+        <div className="space-y-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
             {t('lab.title')}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-            {t('lab.subtitle')}
-          </p>
+          {activeTab !== 'rhythmLab' && (
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              {t('lab.subtitle')}
+            </p>
+          )}
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-1">
+        <div className="inline-flex flex-wrap rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
           <button
             type="button"
             data-testid="lab-tab-rhythm"
             onClick={() => switchTab('rhythmLab')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'rhythmLab'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Drum className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Drum className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{RHYTHM_TAB_LABEL[language]}</span>
           </button>
 
@@ -62,38 +64,38 @@ export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
             type="button"
             data-testid="lab-tab-sequencer"
             onClick={() => switchTab('sequencer')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'sequencer'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Grid3X3 className="w-4 h-4" aria-hidden="true" />
+            <Grid3X3 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('lab.tabSequencer')}</span>
           </button>
           <button
             type="button"
             onClick={() => switchTab('metronome')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'metronome'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Timer className="w-4 h-4" aria-hidden="true" />
+            <Timer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('lab.tabMetronome')}</span>
           </button>
           <button
             type="button"
             data-testid="lab-tab-audio"
             onClick={() => switchTab('audioLab')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'audioLab'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <AudioWaveform className="w-4 h-4" aria-hidden="true" />
+            <AudioWaveform className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('lab.tabAudioLab')}</span>
           </button>
         </div>

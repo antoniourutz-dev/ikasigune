@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { audioEngine } from '../../audio/audioEngine';
 import { StaffScore } from '../notation/StaffScore';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 import type { Language } from '../../types/music';
@@ -240,11 +241,7 @@ export const RhythmLabStudio: React.FC = () => {
     timeoutRef.current = window.setTimeout(scheduleNextStep, delayMs);
   }, []);
 
-  const handleTogglePlay = async () => {
-    if (isPlaying) {
-      stopMachine();
-      return;
-    }
+  const startMachineLive = useCallback(async () => {
     await audioEngine.ensureStarted();
     await Promise.all([
       audioEngine.preloadInstrument('drums'),
@@ -255,6 +252,20 @@ export const RhythmLabStudio: React.FC = () => {
     isPlayingRef.current = true;
     setIsPlaying(true);
     scheduleNextStep();
+  }, [scheduleNextStep]);
+
+  const focus = usePlayFocusCountdown({
+    onBeginLive: startMachineLive,
+    onExitFocus: stopMachine,
+  });
+
+  const handleTogglePlay = async () => {
+    if (isPlaying) {
+      stopMachine();
+      return;
+    }
+    void audioEngine.ensureStarted();
+    focus.startFocusWithCountdown();
   };
 
   const updateCurrentSlotGrid = (nextGrid: boolean[][]) => {
@@ -337,32 +348,27 @@ export const RhythmLabStudio: React.FC = () => {
   return (
     <section
       data-testid="rhythm-lab-studio"
-      className="space-y-6"
+      className="space-y-3"
       aria-label={c.title}
     >
-      {/* Header & Mode Switcher */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {c.title}
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            {c.subtitle}
-          </p>
-        </div>
+      {/* Compact Header & Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+          {c.title}
+        </h2>
 
-        <div className="inline-flex rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-1">
+        <div className="inline-flex rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
           <button
             type="button"
             data-testid="rhythm-mode-machine"
             onClick={() => setMode('machine')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               mode === 'machine'
                 ? 'bg-[#B4691E] text-white'
                 : 'text-slate-700 dark:text-slate-300'
             }`}
           >
-            <Drum className="w-4 h-4" aria-hidden="true" />
+            <Drum className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{c.tabDrumMachine}</span>
           </button>
           <button
@@ -372,28 +378,37 @@ export const RhythmLabStudio: React.FC = () => {
               stopMachine();
               setMode('challenge');
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               mode === 'challenge'
                 ? 'bg-[#B4691E] text-white'
                 : 'text-slate-700 dark:text-slate-300'
             }`}
           >
-            <Puzzle className="w-4 h-4" aria-hidden="true" />
+            <Puzzle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{c.tabCompleteBars}</span>
           </button>
         </div>
       </div>
 
       {mode === 'machine' ? (
-        <div className="space-y-4">
+        <PlayFocusFrame
+          isFocused={focus.isFocused}
+          isCountingDown={focus.isCountingDown}
+          countdownRemaining={focus.countdownRemaining}
+          title={c.title}
+          language={language}
+          onExitFocus={focus.exitFocus}
+          onSkipCountdown={focus.skipCountdown}
+        >
+        <div className="space-y-3 w-full">
           {/* Transport & Preset Bar */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="px-3 py-2 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 data-testid="rhythm-play-btn"
                 onClick={() => void handleTogglePlay()}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl text-white cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-white cursor-pointer ${
                   isPlaying
                     ? 'bg-rose-600 hover:bg-rose-700'
                     : 'bg-[#B4691E] hover:bg-[#945414]'
@@ -401,12 +416,12 @@ export const RhythmLabStudio: React.FC = () => {
               >
                 {isPlaying ? (
                   <>
-                    <Square className="w-4 h-4" aria-hidden="true" />
+                    <Square className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{c.stop}</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{c.play}</span>
                   </>
                 )}
@@ -417,7 +432,7 @@ export const RhythmLabStudio: React.FC = () => {
                 defaultValue={RHYTHM_LAB_PRESETS[0].id}
                 onChange={(e) => handleLoadPreset(e.target.value)}
                 aria-label={c.presetLabel}
-                className="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
+                className="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
               >
                 {RHYTHM_LAB_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -429,15 +444,15 @@ export const RhythmLabStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updateCurrentSlotGrid(createEmptyDrumGrid())}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:bg-[#FAF3E6] dark:hover:bg-[#241C13] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:bg-[#FAF3E6] dark:hover:bg-[#241C13] cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{c.clear}</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span>{c.tempoLabel}:</span>
                 <input
                   type="range"
@@ -456,7 +471,7 @@ export const RhythmLabStudio: React.FC = () => {
                 type="button"
                 onClick={() => setSwing((v) => !v)}
                 aria-pressed={swing}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                   swing
                     ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] text-[#965414] dark:text-[#F0B469]'
                     : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-600 dark:text-slate-400'
@@ -468,8 +483,11 @@ export const RhythmLabStudio: React.FC = () => {
           </div>
 
           {/* Studio Dark-Slate Hardware Drum Machine Console */}
-          <div className="rounded-2xl bg-[#16181F] border border-[#2D313E] p-4 sm:p-5 text-slate-100 shadow-sm overflow-x-auto">
-            <div className="min-w-[680px] space-y-3">
+          <div
+            data-testid="rhythm-machine-console"
+            className="rounded-2xl bg-[#16181F] border border-[#2D313E] p-3.5 sm:p-4 text-slate-100 shadow-sm overflow-x-auto"
+          >
+            <div className="min-w-[680px] space-y-2">
               {/* Console Top Readout */}
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="text-xs font-mono font-bold tracking-widest text-amber-300">
@@ -553,7 +571,7 @@ export const RhythmLabStudio: React.FC = () => {
                             aria-pressed={active}
                             aria-label={`${voice.name[language]} step ${stepIdx + 1}`}
                             onClick={() => handlePadClick(rowIdx, stepIdx)}
-                            className={`h-9 rounded-md border transition-all cursor-pointer ${
+                            className={`${focus.isFocused ? 'h-10 sm:h-11' : 'h-8'} rounded-md border transition-all cursor-pointer ${
                               active
                                 ? `${voice.colorClass} ${voice.activeBorderClass} ${
                                     isNow ? 'ring-2 ring-white scale-105' : ''
@@ -575,7 +593,7 @@ export const RhythmLabStudio: React.FC = () => {
               </div>
 
               {/* Bottom Pattern Slot Switcher (Pattern 1 / 2 / 3) */}
-              <div className="pt-3 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-2.5 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-400">
                     {c.patternsLabel}:
@@ -614,18 +632,19 @@ export const RhythmLabStudio: React.FC = () => {
             </div>
           </div>
         </div>
+        </PlayFocusFrame>
       ) : (
         /* COMPLETE-THE-MEASURE CHALLENGE MODE */
         <div
           data-testid="rhythm-challenge-panel"
-          className="p-6 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-6"
+          className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[#965414] dark:text-[#F0B469]">
                 {c.challengeSolvedCount}: {solvedChallengeIds.length} / {RHYTHM_MEASURE_CHALLENGES.length}
               </p>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {c.challengeTitle} · <span className="font-mono">{challenge.timeSignature}</span>
               </h3>
             </div>
@@ -634,7 +653,7 @@ export const RhythmLabStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handlePlayChallengeBar()}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{c.challengeListen}</span>
@@ -660,19 +679,19 @@ export const RhythmLabStudio: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
             {challenge.prompt[language]}
           </p>
 
           {/* VexFlow Rhythmic Staff + Beat Progress Bar */}
-          <div className="p-4 rounded-xl bg-[#FFFDF9] dark:bg-[#14100C] border border-[#EBDCB8]/80 dark:border-[#2E251B] space-y-3">
-            <div className="max-w-xl mx-auto">
+          <div className="p-3 rounded-xl bg-[#FFFDF9] dark:bg-[#14100C] border border-[#EBDCB8]/80 dark:border-[#2E251B] space-y-2">
+            <div className="max-w-lg mx-auto">
               <StaffScore
                 timeSignature={challenge.timeSignature}
                 rhythmEvents={evalState.combinedEvents}
                 highlightIndex={activeRhythmHighlight}
                 width={520}
-                height={128}
+                height={102}
                 compact
                 ariaLabel={`${c.challengeTitle} ${challenge.timeSignature}`}
               />

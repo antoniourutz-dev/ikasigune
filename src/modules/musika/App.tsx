@@ -477,7 +477,13 @@ function AppContent() {
       )}
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 sm:py-8">
+      <main
+        className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 ${
+          activeGame || section === 'instruments' || section === 'lab'
+            ? 'py-2.5 sm:py-3.5'
+            : 'py-5 sm:py-7'
+        }`}
+      >
         <div className="max-w-6xl mx-auto">
           {activeGame ? (
             <GameRunner

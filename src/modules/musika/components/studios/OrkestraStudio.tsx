@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { audioEngine } from '../../audio/audioEngine';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 import type { Language } from '../../types/music';
@@ -262,6 +263,12 @@ export const OrkestraStudio: React.FC = () => {
     audioEngine.stopAll();
   }, [clearFlashes]);
 
+  const startEnsembleRef = useRef<() => Promise<void>>(async () => {});
+  const focus = usePlayFocusCountdown({
+    onBeginLive: () => startEnsembleRef.current(),
+    onExitFocus: stopPlayback,
+  });
+
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
@@ -454,21 +461,16 @@ export const OrkestraStudio: React.FC = () => {
   return (
     <section
       data-testid="orkestra-studio"
-      className="space-y-6"
+      className="space-y-3"
       aria-label={c.title}
     >
-      {/* Top Studio Header & Mode Switcher */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {c.title}
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            {c.subtitle}
-          </p>
-        </div>
+      {/* Compact Studio Header & Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+          {c.title}
+        </h2>
 
-        <div className="inline-flex rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-1">
+        <div className="inline-flex rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
           <button
             type="button"
             data-testid="orkestra-mode-stage"
@@ -476,13 +478,13 @@ export const OrkestraStudio: React.FC = () => {
               stopPlayback();
               setStudioMode('stage');
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               studioMode === 'stage'
                 ? 'bg-[#B4691E] text-white'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Layers className="w-4 h-4" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{c.tabStage}</span>
           </button>
           <button
@@ -492,34 +494,46 @@ export const OrkestraStudio: React.FC = () => {
               stopPlayback();
               setStudioMode('quiz');
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               studioMode === 'quiz'
                 ? 'bg-[#B4691E] text-white'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Ear className="w-4 h-4" aria-hidden="true" />
+            <Ear className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{c.tabQuiz}</span>
           </button>
         </div>
       </div>
 
       {/* Main Two-Zone Simulation Layout (Stage Left/Main + Control/Concept Deck Right) */}
-      <div className="grid xl:grid-cols-[1.45fr_1fr] gap-6 items-start">
+      <div className="grid xl:grid-cols-[1.45fr_1fr] gap-4 items-start">
         {/* ZONE 1: Symphonic Amphitheater Stage */}
-        <div className="rounded-2xl overflow-hidden border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410]">
+        <PlayFocusFrame
+          isFocused={focus.isFocused}
+          isCountingDown={focus.isCountingDown}
+          countdownRemaining={focus.countdownRemaining}
+          title={`${c.title} · ${piece.title[language]}`}
+          language={language}
+          onExitFocus={focus.exitFocus}
+          onSkipCountdown={focus.skipCountdown}
+        >
+        <div
+          data-testid="orkestra-stage-card"
+          className="rounded-2xl overflow-hidden border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] w-full"
+        >
           {/* Stage Transport Header */}
           {studioMode === 'stage' && (
-            <div className="p-4 border-b border-[#EBDCB8]/80 dark:border-[#2E251B] bg-[#FAF3E6]/60 dark:bg-[#1E1812] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-3 py-2 border-b border-[#EBDCB8]/80 dark:border-[#2E251B] bg-[#FAF3E6]/60 dark:bg-[#1E1812] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {isPlaying ? (
                   <button
                     type="button"
                     data-testid="orkestra-stop-btn"
                     onClick={stopPlayback}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
                   >
-                    <Square className="w-4 h-4" aria-hidden="true" />
+                    <Square className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{c.stopEnsemble}</span>
                   </button>
                 ) : (
@@ -527,21 +541,25 @@ export const OrkestraStudio: React.FC = () => {
                     type="button"
                     data-testid="orkestra-play-btn"
                     disabled={isLoadingAudio}
-                    onClick={() => void startEnsemble()}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white disabled:opacity-60 cursor-pointer"
+                    onClick={() => {
+                      startEnsembleRef.current = startEnsemble;
+                      void audioEngine.ensureStarted();
+                      focus.startFocusWithCountdown();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white disabled:opacity-60 cursor-pointer"
                   >
-                    <Play className="w-4 h-4" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isLoadingAudio ? c.loadingSamples : c.playEnsemble}</span>
                   </button>
                 )}
 
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  <span>{c.pieceLabel}:</span>
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="hidden sm:inline">{c.pieceLabel}:</span>
                   <select
                     value={piece.id}
                     onChange={(e) => handlePieceChange(e.target.value)}
                     aria-label={c.pieceLabel}
-                    className="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
                   >
                     {ORCHESTRA_PIECES.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -552,34 +570,34 @@ export const OrkestraStudio: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                  <span>{c.tempoLabel}:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                   <input
                     type="range"
                     min={72}
                     max={140}
                     value={bpm}
                     onChange={(e) => setBpm(Number(e.target.value))}
-                    className="w-24 accent-[#B4691E]"
+                    aria-label={c.tempoLabel}
+                    className="w-20 accent-[#B4691E]"
                   />
                   <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100 w-14">
                     {bpm} BPM
                   </span>
                 </label>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setActiveSeatIds(ORCHESTRA_SEATS.map((s) => s.id))}
-                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-[#B4691E] cursor-pointer"
+                    className="px-2 py-1 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-[#B4691E] cursor-pointer"
                   >
                     {c.tutti}
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveSeatIds([])}
-                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-rose-400 cursor-pointer"
+                    className="px-2 py-1 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-rose-400 cursor-pointer"
                   >
                     {c.clearAll}
                   </button>
@@ -589,12 +607,12 @@ export const OrkestraStudio: React.FC = () => {
           )}
 
           {/* Concert Hall Semi-Circular SVG Stage */}
-          <div className="relative bg-gradient-to-b from-[#1A1E3A] via-[#22284D] to-[#161931] p-4 sm:p-6">
-            <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
-              <span className="font-semibold">
+          <div className="relative bg-gradient-to-b from-[#1A1E3A] via-[#22284D] to-[#161931] px-3.5 py-2.5 sm:px-4 sm:py-3">
+            <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+              <span className="font-semibold truncate">
                 {piece.title[language]} · <span className="text-slate-400">{piece.composer}</span>
               </span>
-              <span className="font-mono tabular-nums text-amber-300">
+              <span className="font-mono tabular-nums text-amber-300 shrink-0">
                 {studioMode === 'stage'
                   ? `${activeSeatIds.length}/${ORCHESTRA_SEATS.length} ${c.activeInstruments}`
                   : `${c.quizQuestion} ${Math.min(quizIndex + 1, QUIZ_LENGTH)}/${QUIZ_LENGTH}`}
@@ -603,7 +621,11 @@ export const OrkestraStudio: React.FC = () => {
 
             <svg
               viewBox="0 0 640 358"
-              className="w-full h-auto select-none"
+              className={`w-full h-auto mx-auto select-none transition-all duration-300 ${
+                focus.isFocused
+                  ? 'max-h-[clamp(300px,56dvh,500px)]'
+                  : 'max-h-[clamp(220px,42dvh,350px)]'
+              }`}
               role="img"
               aria-label={c.title}
             >
@@ -763,8 +785,8 @@ export const OrkestraStudio: React.FC = () => {
 
             {/* Playback Beat Progress Bar */}
             {studioMode === 'stage' && (
-              <div className="mt-3 space-y-1.5">
-                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="mt-2 flex items-center gap-3">
+                <div className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full bg-[#F0B469] transition-all duration-100"
                     style={{
@@ -772,17 +794,14 @@ export const OrkestraStudio: React.FC = () => {
                     }}
                   />
                 </div>
-                <p className="text-[11px] text-slate-300/90">{c.seatHint}</p>
+                <p className="hidden sm:block text-[11px] text-slate-300/90 shrink-0">{c.seatHint}</p>
               </div>
             )}
           </div>
 
           {/* Family Toggle Bar */}
           {studioMode === 'stage' && (
-            <div className="p-4 bg-white dark:bg-[#181410] border-t border-[#EBDCB8]/80 dark:border-[#2E251B]">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
-                {c.familiesTitle}
-              </p>
+            <div className="p-2.5 sm:p-3 bg-white dark:bg-[#181410] border-t border-[#EBDCB8]/80 dark:border-[#2E251B]">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {ORCHESTRA_FAMILIES.map((fam) => {
                   const famSeats = ORCHESTRA_SEATS.filter((s) => s.family === fam.id);
@@ -796,7 +815,7 @@ export const OrkestraStudio: React.FC = () => {
                       onClick={() =>
                         setActiveSeatIds((prev) => toggleFamilySelection(prev, fam.id))
                       }
-                      className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`px-2.5 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
                         allOn
                           ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] dark:border-[#E09B4B]'
                           : activeCount > 0
@@ -824,34 +843,31 @@ export const OrkestraStudio: React.FC = () => {
             </div>
           )}
         </div>
+        </PlayFocusFrame>
 
         {/* ZONE 2: Concept & Mixer Deck OR Listening Quiz Panel */}
         {studioMode === 'stage' ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Selected Instrument Detail Card */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4">
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-2.5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-[#965414] dark:text-[#F0B469]">
+                  <p className="text-[11px] font-semibold text-[#965414] dark:text-[#F0B469]">
                     {selectedFamily.name[language]} · {c.registerLabel}: {selectedSeat.register[language]}
                   </p>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">
                     {selectedSeat.name[language]}
                   </h3>
                 </div>
                 <span
-                  className="w-3.5 h-3.5 rounded-full mt-1.5 shrink-0"
+                  className="w-3 h-3 rounded-full mt-1 shrink-0"
                   style={{ backgroundColor: selectedFamily.colorHex }}
                   aria-hidden="true"
                 />
               </div>
 
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-snug">
                 {selectedSeat.description[language]}
-              </p>
-
-              <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-[#EBDCB8]/70 dark:border-[#2E251B]">
-                {selectedFamily.description[language]}
               </p>
 
               <div className="flex flex-wrap gap-2 pt-1">

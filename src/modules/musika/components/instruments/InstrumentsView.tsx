@@ -71,31 +71,31 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
   const tabCopy = TAB_LABELS[language];
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-1 border-b border-[#EBDCB8]/70 dark:border-[#2E251B]">
+    <div className="space-y-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#EBDCB8]/70 dark:border-[#2E251B]">
         <div className="space-y-0.5">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
             {t('instruments.title')}
           </h1>
           {activeTab === 'catalog' && (
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               {t('instruments.subtitle')}
             </p>
           )}
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-1">
+        <div className="inline-flex flex-wrap rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
           <button
             type="button"
             data-testid="instruments-tab-orkestra"
             onClick={() => switchTab('orkestra')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'orkestra'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Layers className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.orkestra}</span>
           </button>
 
@@ -103,13 +103,13 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
             type="button"
             data-testid="instruments-tab-piano"
             onClick={() => switchTab('piano')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'piano'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Piano className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Piano className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.piano}</span>
           </button>
 
@@ -117,13 +117,13 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
             type="button"
             data-testid="instruments-tab-catalog"
             onClick={() => switchTab('catalog')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'catalog'
                 ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <BookOpen className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.catalog}</span>
           </button>
         </div>

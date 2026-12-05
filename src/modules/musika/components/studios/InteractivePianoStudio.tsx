@@ -11,6 +11,7 @@ import {
 import { audioEngine } from '../../audio/audioEngine';
 import { formatNoteName } from '../../music/theory';
 import { StaffScore } from '../notation/StaffScore';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 import type { Language } from '../../types/music';
@@ -336,11 +337,7 @@ export const InteractivePianoStudio: React.FC = () => {
     language,
   ]);
 
-  const handleTogglePlay = async () => {
-    if (isPlaying) {
-      setIsPlaying(false);
-      return;
-    }
+  const beginLivePlayback = useCallback(async () => {
     await audioEngine.ensureStarted();
     void audioEngine.preloadInstrument('piano');
     if (currentBeatRef.current >= song.totalBeats - 0.05) {
@@ -349,6 +346,24 @@ export const InteractivePianoStudio: React.FC = () => {
     }
     setCompletedXp(null);
     setIsPlaying(true);
+  }, [resetPlayback, song.totalBeats]);
+
+  const focus = usePlayFocusCountdown({
+    onBeginLive: beginLivePlayback,
+    onExitFocus: () => {
+      setIsPlaying(false);
+      audioEngine.stopAll();
+    },
+  });
+
+  const handleTogglePlay = async () => {
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+    void audioEngine.ensureStarted();
+    void audioEngine.preloadInstrument('piano');
+    focus.startFocusWithCountdown();
   };
 
   const handleKeyPress = useCallback(
@@ -438,45 +453,34 @@ export const InteractivePianoStudio: React.FC = () => {
     []
   );
 
+  const stageRef = useRef<HTMLDivElement>(null);
+
   return (
-    <section
-      data-testid="interactive-piano-studio"
-      className="space-y-4"
-      aria-label={c.title}
+    <PlayFocusFrame
+      isFocused={focus.isFocused}
+      isCountingDown={focus.isCountingDown}
+      countdownRemaining={focus.countdownRemaining}
+      title={`${c.title} · ${song.title[language]}`}
+      language={language}
+      onExitFocus={focus.exitFocus}
+      onSkipCountdown={focus.skipCountdown}
     >
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {c.title}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            {c.subtitle}
-          </p>
-        </div>
-
-        {/* Hand Color Legend */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-[#2E8B57]" aria-hidden="true" />
-            <span>{c.rightLegend}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-[#3B7CC4]" aria-hidden="true" />
-            <span>{c.leftLegend}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Control Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-wrap items-center justify-between gap-4">
+      <section
+        data-testid="interactive-piano-studio"
+        className="space-y-2.5 w-full"
+        aria-label={c.title}
+      >
+      {/* Unified Compact Transport & Practice Bar */}
+      <div className="px-3 py-2 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-wrap items-center justify-between gap-2.5">
         {/* Transport + Song Picker */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             data-testid="piano-play-btn"
-            onClick={() => void handleTogglePlay()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+            onClick={() => {
+              void handleTogglePlay();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
           >
             {isPlaying ? (
               <>
@@ -497,7 +501,7 @@ export const InteractivePianoStudio: React.FC = () => {
             onClick={() => resetPlayback(false)}
             aria-label={c.restart}
             title={c.restart}
-            className="p-2.5 rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:bg-[#FAF3E6] dark:hover:bg-[#241C13] cursor-pointer"
+            className="p-2 rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:bg-[#FAF3E6] dark:hover:bg-[#241C13] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -510,7 +514,7 @@ export const InteractivePianoStudio: React.FC = () => {
               setSongId(e.target.value);
             }}
             aria-label={c.songLabel}
-            className="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
+            className="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100 max-w-[260px]"
           >
             {INTERACTIVE_PIANO_SONGS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -519,15 +523,15 @@ export const InteractivePianoStudio: React.FC = () => {
             ))}
           </select>
 
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="hidden xl:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {c.difficulty[song.difficulty]}
           </span>
         </div>
 
         {/* Hands + Speed + Practice toggles */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Separate Hands */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <Hand className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             <div className="inline-flex rounded-lg bg-[#FAF3E6] dark:bg-[#241C13] p-0.5 border border-[#EBDCB8]/70 dark:border-[#3B2E1E]">
               {([
@@ -543,7 +547,7 @@ export const InteractivePianoStudio: React.FC = () => {
                     resetPlayback(false);
                     setHandMode(h.id);
                   }}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                     handMode === h.id
                       ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400'
@@ -556,10 +560,7 @@ export const InteractivePianoStudio: React.FC = () => {
           </div>
 
           {/* Speed Control */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {c.speedLabel}:
-            </span>
+          <div className="flex items-center gap-1">
             <div className="inline-flex rounded-lg bg-[#FAF3E6] dark:bg-[#241C13] p-0.5 border border-[#EBDCB8]/70 dark:border-[#3B2E1E]">
               {SPEED_OPTIONS.map((sp) => (
                 <button
@@ -567,7 +568,7 @@ export const InteractivePianoStudio: React.FC = () => {
                   type="button"
                   data-testid={`piano-speed-${Math.round(sp * 100)}`}
                   onClick={() => setSpeedMultiplier(sp)}
-                  className={`px-2 py-1 text-xs font-mono font-semibold rounded-md cursor-pointer ${
+                  className={`px-1.5 py-1 text-xs font-mono font-semibold rounded-md cursor-pointer ${
                     speedMultiplier === sp
                       ? 'bg-white dark:bg-[#181410] text-[#965414] dark:text-[#F0B469] shadow-xs'
                       : 'text-slate-600 dark:text-slate-400'
@@ -577,7 +578,7 @@ export const InteractivePianoStudio: React.FC = () => {
                 </button>
               ))}
             </div>
-            <span className="text-xs font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
+            <span className="text-[11px] font-mono tabular-nums font-semibold text-slate-600 dark:text-slate-300">
               {effectiveBpm} BPM
             </span>
           </div>
@@ -591,7 +592,7 @@ export const InteractivePianoStudio: React.FC = () => {
               setWaitMode((v) => !v);
             }}
             title={c.waitModeHint}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
               waitMode
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200'
                 : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-300'
@@ -605,7 +606,7 @@ export const InteractivePianoStudio: React.FC = () => {
             type="button"
             onClick={() => setLoopEnabled((v) => !v)}
             aria-pressed={loopEnabled}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
               loopEnabled
                 ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] text-[#965414] dark:text-[#F0B469]'
                 : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-300'
@@ -618,16 +619,31 @@ export const InteractivePianoStudio: React.FC = () => {
       </div>
 
       {/* Synchronized 3-Band Workspace: Sheet Music + Falling Roll + Interactive Piano */}
-      <div className="rounded-2xl overflow-hidden border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410]">
+      <div
+        ref={stageRef}
+        data-testid="piano-stage"
+        className="rounded-2xl overflow-hidden border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410]"
+      >
         {/* Band 1: Synchronized VexFlow Sheet Music */}
-        <div className="px-4 py-2 bg-[#FFFDF9] dark:bg-[#1B1611] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {c.measureLabel} {staffState.measureIndex + 1} / {staffState.totalMeasures} ·{' '}
-              <span className="font-mono text-[#965414] dark:text-[#F0B469]">
-                {song.timeSignature}
+        <div className="px-3.5 py-1.5 bg-[#FFFDF9] dark:bg-[#1B1611] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center gap-3">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {c.measureLabel} {staffState.measureIndex + 1} / {staffState.totalMeasures} ·{' '}
+                <span className="font-mono text-[#965414] dark:text-[#F0B469]">
+                  {song.timeSignature}
+                </span>
               </span>
-            </span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#2E8B57]" aria-hidden="true" />
+                <span>{c.handRight}</span>
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#3B7CC4]" aria-hidden="true" />
+                <span>{c.handLeft}</span>
+              </span>
+            </div>
+
             {waitMode && waitingNotes.length > 0 ? (
               <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                 {c.waitingForKey}{' '}
@@ -636,13 +652,13 @@ export const InteractivePianoStudio: React.FC = () => {
                   .join(' + ')}
               </span>
             ) : (
-              <span className="text-slate-500 dark:text-slate-400">
-                {waitMode ? `${c.notesHit}: ${notesHitCount}/${activeNotes.length}` : c.waitModeHint}
+              <span className="text-slate-500 dark:text-slate-400 truncate max-w-md">
+                {waitMode ? `${c.notesHit}: ${notesHitCount}/${activeNotes.length}` : c.keyboardHint}
               </span>
             )}
           </div>
 
-          <div className="max-w-xl mx-auto">
+          <div className="max-w-[460px] mx-auto">
             <StaffScore
               clef={staffState.clef}
               timeSignature={song.timeSignature}
@@ -650,7 +666,7 @@ export const InteractivePianoStudio: React.FC = () => {
               highlightIndex={staffState.highlightIndex}
               cursorProgress={isPlaying || currentBeat > 0 ? staffState.cursorProgress : null}
               width={560}
-              height={108}
+              height={94}
               compact
               ariaLabel={`${song.title[language]} - ${c.measureLabel} ${staffState.measureIndex + 1}`}
             />
@@ -659,7 +675,11 @@ export const InteractivePianoStudio: React.FC = () => {
 
         {/* Band 2: Synthesia-style Falling Notes Roll */}
         <div
-          className="relative h-40 sm:h-44 bg-[#181B22] overflow-hidden select-none"
+          className={`relative bg-[#181B22] overflow-hidden select-none transition-all duration-300 ${
+            focus.isFocused
+              ? 'h-[clamp(200px,40dvh,380px)]'
+              : 'h-[clamp(140px,26dvh,224px)]'
+          }`}
           aria-hidden="true"
         >
           {/* Subtle vertical key guide lanes */}
@@ -721,8 +741,17 @@ export const InteractivePianoStudio: React.FC = () => {
         </div>
 
         {/* Band 3: Interactive 29-Key Playable Piano Keyboard (C3..E5) */}
-        <div className="bg-[#12141A] px-2 pb-2.5 pt-1 overflow-x-auto">
-          <div className="relative h-32 sm:h-36 min-w-[640px] w-full select-none">
+        <div
+          data-testid="piano-keyboard"
+          className="bg-[#12141A] px-2 pb-2 pt-1 overflow-x-auto"
+        >
+          <div
+            className={`relative min-w-[640px] w-full select-none transition-all duration-300 ${
+              focus.isFocused
+                ? 'h-[clamp(128px,21dvh,182px)]'
+                : 'h-[clamp(108px,18dvh,148px)]'
+            }`}
+          >
             {/* White Keys */}
             {whiteKeys.map((wk) => {
               const pressed = Boolean(pressedMidis[wk.midi]);
@@ -746,7 +775,7 @@ export const InteractivePianoStudio: React.FC = () => {
                   data-testid={`piano-key-${wk.midi}`}
                   onPointerDown={() => handleKeyPress(wk.midi)}
                   aria-label={formatNoteName(wk.note, notation, true)}
-                  className={`absolute top-0 bottom-0 rounded-b-lg border transition-colors flex flex-col items-center justify-end pb-2 cursor-pointer ${keyStyle}`}
+                  className={`absolute top-0 bottom-0 rounded-b-lg border transition-colors flex flex-col items-center justify-end pb-1.5 cursor-pointer ${keyStyle}`}
                   style={{
                     left: `${wk.xPercent}%`,
                     width: `${wk.widthPercent}%`,
@@ -789,7 +818,7 @@ export const InteractivePianoStudio: React.FC = () => {
                   data-testid={`piano-key-${bk.midi}`}
                   onPointerDown={() => handleKeyPress(bk.midi)}
                   aria-label={formatNoteName(bk.note, notation, true)}
-                  className={`absolute top-0 h-[62%] z-10 rounded-b-md border shadow-md flex flex-col items-center justify-end pb-1.5 cursor-pointer ${keyStyle}`}
+                  className={`absolute top-0 h-[62%] z-10 rounded-b-md border shadow-md flex flex-col items-center justify-end pb-1 cursor-pointer ${keyStyle}`}
                   style={{
                     left: `${bk.xPercent}%`,
                     width: `${bk.widthPercent}%`,
@@ -802,7 +831,6 @@ export const InteractivePianoStudio: React.FC = () => {
               );
             })}
           </div>
-          <p className="mt-2 px-1 text-[11px] text-slate-400">{c.keyboardHint}</p>
         </div>
       </div>
 
@@ -824,6 +852,7 @@ export const InteractivePianoStudio: React.FC = () => {
           </button>
         </div>
       )}
-    </section>
+      </section>
+    </PlayFocusFrame>
   );
 };

@@ -545,22 +545,22 @@ export const EarTrainingGame: React.FC<{
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-3">
         {/* Audio playback + Staff Stage (Shuffle / Listen / Reveal) */}
-        <div className="p-6 rounded-2xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-col items-center gap-4 text-center">
-          <p className="text-base font-semibold text-slate-900 dark:text-slate-100 max-w-lg">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-col items-center gap-2.5 text-center">
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 max-w-lg">
             {promptText}
           </p>
 
           {/* Staff Preview (Revealed on Reveal or Answer) */}
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-[#14100C] border border-[#EBDCB8]/80 dark:border-[#2E251B] px-3 py-2 min-h-[120px] flex items-center justify-center">
+          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-[#14100C] border border-[#EBDCB8]/80 dark:border-[#2E251B] px-3 py-1 min-h-[86px] flex items-center justify-center">
             {revealed && mode !== 'instrument' ? (
               <StaffScore
                 clef="treble"
                 notes={question.notes}
                 asChord={question.harmonic}
                 width={300}
-                height={118}
+                height={92}
                 compact
               />
             ) : (
@@ -573,13 +573,13 @@ export const EarTrainingGame: React.FC<{
           </div>
 
           {/* Action Row: Shuffle / Listen / Reveal */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-slate-800 dark:text-slate-100 hover:border-[#B4691E] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-slate-800 dark:text-slate-100 hover:border-[#B4691E] cursor-pointer"
             >
-              <Shuffle className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <Shuffle className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
               <span>{extra.shuffleBtn}</span>
             </button>
 
@@ -587,7 +587,7 @@ export const EarTrainingGame: React.FC<{
               type="button"
               data-testid="ear-listen-btn"
               onClick={playQuestionAudio}
-              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('ear.playPrompt')}</span>
@@ -596,9 +596,9 @@ export const EarTrainingGame: React.FC<{
             <button
               type="button"
               onClick={() => setRevealed(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl border border-emerald-600/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-emerald-600/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 cursor-pointer"
             >
-              <Eye className="w-4 h-4" aria-hidden="true" />
+              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{extra.revealBtn}</span>
             </button>
 
@@ -606,7 +606,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 type="button"
                 onClick={() => void audioEngine.playNote(C4, '2n', 'piano')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <span>{t('ear.playReference')}</span>
               </button>
@@ -616,7 +616,7 @@ export const EarTrainingGame: React.FC<{
 
         {/* Options */}
         <div
-          className={`grid gap-3 ${
+          className={`grid gap-2 ${
             options.length === 2
               ? 'grid-cols-2 max-w-md mx-auto'
               : options.length === 3
@@ -649,7 +649,7 @@ export const EarTrainingGame: React.FC<{
                 type="button"
                 disabled={isAnswered}
                 onClick={() => handleSelect(opt.key)}
-                className={`py-3.5 px-3 rounded-xl border-2 text-sm font-bold transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                className={`py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:cursor-default ${cls}`}
               >
                 {opt.label}
               </button>
@@ -658,11 +658,11 @@ export const EarTrainingGame: React.FC<{
         </div>
 
         {/* Interactive Reference Mini-Piano Keyboard */}
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div data-testid="ear-mini-piano" className="space-y-1">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {extra.pianoHint}
           </p>
-          <div className="grid grid-cols-7 gap-1 p-2 rounded-xl bg-[#181B22]">
+          <div className="grid grid-cols-7 gap-1 p-1.5 rounded-xl bg-[#181B22]">
             {NATURAL_SCALE_C4.map((n) => {
               const isHighlighted = revealedNotePitchClasses.has(n.pitchClass);
               return (
@@ -675,7 +675,7 @@ export const EarTrainingGame: React.FC<{
                       handleSelect(n.pitchClass);
                     }
                   }}
-                  className={`h-16 rounded-b-lg border text-xs font-bold flex items-end justify-center pb-2 transition-colors cursor-pointer ${
+                  className={`h-12 rounded-b-lg border text-xs font-bold flex items-end justify-center pb-1.5 transition-colors cursor-pointer ${
                     isHighlighted
                       ? 'bg-amber-300 border-amber-500 text-slate-950'
                       : 'bg-[#FFFEFB] border-slate-300 text-slate-700 hover:bg-[#FAF3E6]'
@@ -690,9 +690,9 @@ export const EarTrainingGame: React.FC<{
 
         {/* Explained Correction */}
         {isAnswered && (
-          <div className="p-5 rounded-xl bg-[#FAF3E6]/70 dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E]">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
+          <div className="p-3.5 rounded-xl bg-[#FAF3E6]/70 dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
                 {isCorrect ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
                 ) : (
@@ -713,7 +713,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
               >
                 <span>{t('games.nextQuestion')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
