@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GUARDIANS, type GuardianId, type GuardianMood } from './guardianCatalog';
+import { GUARDIANS, GUARDIAN_POSES, GUARDIAN_POSE_CELL, type GuardianId, type GuardianMood } from './guardianCatalog';
 
 interface GuardianAvatarProps {
   guardian: GuardianId;
@@ -10,7 +10,7 @@ interface GuardianAvatarProps {
   eager?: boolean;
 }
 
-/** Keep the artwork intact: no cropping, automatic speech or looping animation. */
+/** Isolate a complete pose; gestures play once and respect reduced motion. */
 export function GuardianAvatar({
   guardian,
   size = 96,
@@ -21,6 +21,10 @@ export function GuardianAvatar({
 }: GuardianAvatarProps) {
   const character = GUARDIANS[guardian];
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  const poseImage = mood === 'idle' ? character.image : GUARDIAN_POSES[guardian];
+  const image = failedImage === poseImage ? character.image : poseImage;
+  const isPose = image !== character.image;
+  const poseCell = mood === 'idle' ? 0 : GUARDIAN_POSE_CELL[mood];
 
   return (
     <span
@@ -35,18 +39,23 @@ export function GuardianAvatar({
           {character.name}
         </span>
       ) : (
+        <span key={mood} className="guardian-gesture relative block h-full w-full" data-mood={mood}>
+        <span className="relative block h-full w-full overflow-hidden">
         <img
-          src={character.image}
+          src={image}
           alt={decorative ? '' : character.name}
           width={size}
           height={size}
-          loading={eager ? 'eager' : 'lazy'}
+          loading={eager || isPose ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : undefined}
           decoding="async"
           draggable={false}
-          onError={() => setFailedImage(character.image)}
-          className="h-full w-full select-none object-contain"
+          onError={() => setFailedImage(image)}
+          className={isPose ? 'absolute top-0 h-full select-none' : 'h-full w-full select-none object-contain'}
+          style={isPose ? { width: '300%', maxWidth: 'none', left: `${-100 * poseCell}%` } : undefined}
         />
+        </span>
+        </span>
       )}
     </span>
   );

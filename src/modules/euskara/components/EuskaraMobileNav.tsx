@@ -38,10 +38,10 @@ export const EuskaraMobileNav: React.FC<EuskaraMobileNavProps> = ({
               type="button"
               onClick={() => onNavigate(item.id)}
               className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
-                isActive ? 'text-emerald-700' : 'text-zinc-500 hover:text-zinc-800'
+                isActive ? 'text-[#0B636A]' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
-              <Icon className={`h-4 w-4 ${isActive ? 'text-emerald-600' : ''}`} />
+              <Icon className={`h-4 w-4 ${isActive ? 'text-[#0F7E86]' : ''}`} />
               <span className="truncate">{item.label}</span>
             </button>
           );

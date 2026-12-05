@@ -19,7 +19,7 @@ export type SupportLanguage = 'eu' | 'es' | 'en';
 
 export type EuskaraCompanionId = 'lur' | 'axeri' | 'mendi';
 
-export type EuskaraCompanionMood = 'happy' | 'celebrate';
+export type EuskaraCompanionMood = 'happy' | 'celebrate' | 'wave' | 'thinking' | 'encourage';
 
 export type EuskaraAccessoryId =
   | 'ninguno'

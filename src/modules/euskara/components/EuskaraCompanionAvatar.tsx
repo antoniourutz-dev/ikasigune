@@ -44,7 +44,7 @@ export const EuskaraCompanionAvatar: React.FC<EuskaraCompanionAvatarProps> = ({
     <div className={`relative inline-flex shrink-0 items-center justify-center rounded-2xl bg-teal-50/70 ${className}`}>
       <GuardianAvatar
         guardian="bira"
-        mood={mood === 'celebrate' ? 'celebrate' : 'idle'}
+        mood={mood === 'happy' ? 'idle' : mood}
         size={SIZES[size]}
         decorative
       />

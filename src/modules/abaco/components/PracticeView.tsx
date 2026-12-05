@@ -339,16 +339,16 @@ export function PracticeView({
           <div
             role="tablist"
             aria-label="Modalidad de práctica"
-            className="inline-flex items-center gap-1 p-1 bg-blue-50/70 rounded-lg border border-blue-200/80"
+            className="inline-flex items-center gap-1 p-1 bg-[#F0EFF6] rounded-lg border border-[#DCD9EA]"
           >
             <button
               type="button"
               role="tab"
               aria-selected={practiceTab === 'adaptativa'}
               onClick={() => setPracticeTab('adaptativa')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 practiceTab === 'adaptativa'
-                  ? 'bg-[#2563EB] text-white shadow-xs font-semibold'
+                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
                   : 'text-slate-700 hover:text-slate-900'
               }`}
             >
@@ -359,9 +359,9 @@ export function PracticeView({
               role="tab"
               aria-selected={practiceTab === 'taller'}
               onClick={() => setPracticeTab('taller')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 practiceTab === 'taller'
-                  ? 'bg-[#2563EB] text-white shadow-xs font-semibold'
+                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
                   : 'text-slate-700 hover:text-slate-900'
               }`}
             >
