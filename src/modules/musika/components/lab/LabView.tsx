@@ -1,16 +1,32 @@
-import React, { useState } from 'react';
-import { AudioWaveform, Grid3X3, Timer } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AudioWaveform, Drum, Grid3X3, Timer } from 'lucide-react';
+import { RhythmLabStudio } from '../studios/RhythmLabStudio';
 import { GridSequencer } from './GridSequencer';
 import { MetronomeTool } from './MetronomeTool';
 import { AudioTestLab } from './AudioTestLab';
 import { audioEngine } from '../../audio/audioEngine';
 import { useI18n } from '../../i18n';
+import type { Language } from '../../types/music';
 
-export const LabView: React.FC = () => {
-  const { t } = useI18n();
-  const [activeTab, setActiveTab] = useState<'sequencer' | 'metronome' | 'audioLab'>('sequencer');
+export type LabTabId = 'rhythmLab' | 'sequencer' | 'metronome' | 'audioLab';
 
-  const switchTab = (tab: 'sequencer' | 'metronome' | 'audioLab') => {
+const RHYTHM_TAB_LABEL: Record<Language, string> = {
+  es: 'Laboratorio de ritmos',
+  eu: 'Erritmo laborategia',
+  en: 'Rhythm Lab',
+};
+
+export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
+  initialTab = 'rhythmLab',
+}) => {
+  const { t, language } = useI18n();
+  const [activeTab, setActiveTab] = useState<LabTabId>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const switchTab = (tab: LabTabId) => {
     audioEngine.stopAll();
     setActiveTab(tab);
   };
@@ -27,13 +43,28 @@ export const LabView: React.FC = () => {
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+        <div className="inline-flex flex-wrap rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-1">
           <button
             type="button"
+            data-testid="lab-tab-rhythm"
+            onClick={() => switchTab('rhythmLab')}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'rhythmLab'
+                ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            <Drum className="w-4 h-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <span>{RHYTHM_TAB_LABEL[language]}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="lab-tab-sequencer"
             onClick={() => switchTab('sequencer')}
             className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'sequencer'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -45,7 +76,7 @@ export const LabView: React.FC = () => {
             onClick={() => switchTab('metronome')}
             className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'metronome'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -58,7 +89,7 @@ export const LabView: React.FC = () => {
             onClick={() => switchTab('audioLab')}
             className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
               activeTab === 'audioLab'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                ? 'bg-white dark:bg-[#181410] text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -68,6 +99,7 @@ export const LabView: React.FC = () => {
         </div>
       </header>
 
+      {activeTab === 'rhythmLab' && <RhythmLabStudio />}
       {activeTab === 'sequencer' && <GridSequencer />}
       {activeTab === 'metronome' && <MetronomeTool />}
       {activeTab === 'audioLab' && <AudioTestLab />}
