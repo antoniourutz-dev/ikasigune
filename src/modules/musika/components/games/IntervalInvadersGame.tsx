@@ -11,6 +11,7 @@ import {
 } from '../../games/arcadeEngines';
 import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { GameShell } from './GameShell';
+import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
@@ -582,6 +583,25 @@ export const IntervalInvadersGame: React.FC<{
     };
   }, [fireWeapon, playEnemySignal, startGame, togglePause]);
 
+  const focus = usePlayFocusCountdown({
+    onBeginLive: () => {
+      startGame();
+    },
+    onExitFocus: () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      audioEngine.stopAll();
+      if (phaseRef.current === 'playing') {
+        phaseRef.current = 'paused';
+        setPhase('paused');
+      }
+    },
+  });
+
+  const { setFocusedOnly } = focus;
+  useEffect(() => {
+    if (summary) setFocusedOnly(false);
+  }, [summary, setFocusedOnly]);
+
   const controls = (
     <div className="flex flex-wrap items-center justify-between gap-3 w-full">
       <div className="flex items-center gap-2">
@@ -667,33 +687,37 @@ export const IntervalInvadersGame: React.FC<{
           : null
       }
     >
-      <div className="space-y-4">
-        {/* Space Defense HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
-          <div className="flex items-center gap-5">
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+      <PlayFocusFrame
+        isFocused={focus.isFocused}
+        isCountingDown={focus.isCountingDown}
+        countdownRemaining={focus.countdownRemaining}
+        title={t('games.catalog.interval-invaders.title')}
+        language={language}
+        onExitFocus={focus.exitFocus}
+        onSkipCountdown={focus.skipCountdown}
+      >
+      <div className="space-y-2.5 w-full">
+        {/* Compact Single-Row Space Defense HUD */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+          <div className="flex items-center gap-4 text-xs sm:text-sm">
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">
                 {t('arcade.waveLabel')}
               </span>
-              <span className="text-lg font-bold text-sky-400">
-                {hud.wave} / {TOTAL_WAVES}
-              </span>
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+              <strong className="text-base font-bold text-sky-400">
+                {hud.wave}/{TOTAL_WAVES}
+              </strong>
+            </span>
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400">
                 {t('arcade.pointsLabel')}
               </span>
-              <span className="text-lg font-bold">{hud.score}</span>
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Combo
-              </span>
-              <span className="inline-flex items-center gap-1 text-lg font-bold text-amber-400">
-                <Flame className="w-4 h-4" />
-                {hud.combo}
-              </span>
-            </div>
+              <strong className="text-base font-bold">{hud.score}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+              <Flame className="w-3.5 h-3.5" />
+              <span>{hud.combo}</span>
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -721,12 +745,16 @@ export const IntervalInvadersGame: React.FC<{
             width={760}
             height={340}
             data-testid="interval-invaders-canvas"
-            className="w-full h-[290px] sm:h-[340px] block"
+            className={`w-full block transition-all duration-300 ${
+              focus.isFocused
+                ? 'h-[clamp(280px,58dvh,520px)]'
+                : 'h-[clamp(220px,42dvh,336px)]'
+            }`}
           />
 
-          {phase === 'title' && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold">
+          {phase === 'title' && !focus.isCountingDown && (
+            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.interval-invaders.title')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md">
@@ -735,8 +763,11 @@ export const IntervalInvadersGame: React.FC<{
               <button
                 type="button"
                 data-start="true"
-                onClick={startGame}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer"
+                onClick={() => {
+                  void audioEngine.ensureStarted();
+                  focus.startFocusWithCountdown();
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
@@ -748,13 +779,13 @@ export const IntervalInvadersGame: React.FC<{
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-              <h2 className="font-display text-2xl font-bold">{t('arcade.pausedTitle')}</h2>
+            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+              <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -762,7 +793,7 @@ export const IntervalInvadersGame: React.FC<{
                 <button
                   type="button"
                   onClick={startGame}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -773,14 +804,14 @@ export const IntervalInvadersGame: React.FC<{
         </div>
 
         {/* 4 Harmonic Weapon Trigger Buttons */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div data-testid="interval-invaders-weapons" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(activeEnemyUi?.challenge.options ?? []).map((opt, idx) => (
             <button
               key={opt.id}
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => fireWeapon(opt.id)}
-              className="py-3.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sm font-bold text-slate-900 dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
             >
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1.5">[{idx + 1}]</span>
               {opt.label[language]}
@@ -788,6 +819,7 @@ export const IntervalInvadersGame: React.FC<{
           ))}
         </div>
       </div>
+      </PlayFocusFrame>
     </GameShell>
   );
 };
