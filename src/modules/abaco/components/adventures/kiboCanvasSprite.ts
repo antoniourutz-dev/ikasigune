@@ -14,7 +14,9 @@ function drawKuSprite(
   x: number,
   y: number,
   scale: number,
-  figureHeight: number
+  figureHeight: number,
+  timeSec = 0,
+  mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): boolean {
   if (!kuSprite && typeof Image !== 'undefined') {
     kuSprite = new Image();
@@ -25,10 +27,35 @@ function drawKuSprite(
   if (kuSpriteFailed || !kuSprite) return false;
   if (!kuSprite.complete || kuSprite.naturalWidth === 0) return true;
 
-  // Ku stays still while the learner thinks; game movement comes from x/y.
+  const animT = fallbackAnimationTime(timeSec);
+  const hopOffset =
+    mood === 'cheer'
+      ? Math.abs(Math.sin(animT * 7.5)) * 7 * scale
+      : mood === 'happy'
+        ? Math.sin(animT * 3.2) * 1.8 * scale
+        : 0;
+  const tilt = mood === 'oops' ? Math.sin(animT * 14) * 0.06 : 0;
+
   const imageHeight = (figureHeight * scale) / 0.8684;
-  const imageWidth = imageHeight * kuSprite.naturalWidth / kuSprite.naturalHeight;
-  ctx.drawImage(kuSprite, x - imageWidth * 0.529, y - imageHeight * 0.9234, imageWidth, imageHeight);
+  const imageWidth = (imageHeight * kuSprite.naturalWidth) / kuSprite.naturalHeight;
+
+  ctx.save();
+  // Grounded contact shadow anchoring Ku onto stone ledges, counters, and tiles
+  ctx.fillStyle = 'rgba(30, 27, 46, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2 * scale, 22 * scale, 5.5 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(x, y - hopOffset);
+  if (tilt !== 0) ctx.rotate(tilt);
+  ctx.drawImage(
+    kuSprite,
+    -imageWidth * 0.529,
+    -imageHeight * 0.9234,
+    imageWidth,
+    imageHeight
+  );
+  ctx.restore();
   return true;
 }
 
@@ -181,7 +208,7 @@ export function drawKiboMini(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
-  if (drawKuSprite(ctx, x, y, scale, 74)) return;
+  if (drawKuSprite(ctx, x, y, scale, 74, timeSec, mood)) return;
   timeSec = fallbackAnimationTime(timeSec);
   const bob = mood === 'cheer' ? Math.abs(Math.sin(timeSec * 9)) * 7 : Math.sin(timeSec * 3.5) * 2.2;
 
@@ -325,7 +352,7 @@ export function drawKiboTaller(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
-  if (drawKuSprite(ctx, x, y, scale, 86)) return;
+  if (drawKuSprite(ctx, x, y, scale, 86, timeSec, mood)) return;
   timeSec = fallbackAnimationTime(timeSec);
   const bob = mood === 'cheer' ? Math.abs(Math.sin(timeSec * 8.5)) * 7 : Math.sin(timeSec * 3.1) * 2;
 
@@ -506,7 +533,7 @@ export function drawKiboPro(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
-  if (drawKuSprite(ctx, x, y, scale, 82)) return;
+  if (drawKuSprite(ctx, x, y, scale, 82, timeSec, mood)) return;
   timeSec = fallbackAnimationTime(timeSec);
   const hover =
     mood === 'cheer'
