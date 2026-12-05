@@ -9,7 +9,7 @@ import { IMAGES } from '../../../assets/images';
 export { EUSKARA_WORLD_ASSETS };
 
 export const EUSKARA_ASSETS = {
-  hero: IMAGES.heroEuskaraGunea.src,
+  hero: EUSKARA_WORLD_ASSETS.coastMap,
   reading: IMAGES.euskaraReadingCorner.src,
   workshop: IMAGES.euskaraMorphologyWorkshop.src,
   companionLur: EUSKARA_WORLD_ASSETS.companionLur,

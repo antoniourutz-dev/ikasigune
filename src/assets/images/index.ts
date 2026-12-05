@@ -17,6 +17,36 @@ function responsive(full: URL, small: URL, fullWidth: number): ResponsiveImage {
 }
 
 export const IMAGES = {
+  campusBosqueKimu: responsive(
+    new URL('./campus_bosque_kimu.webp', import.meta.url),
+    new URL('./campus_bosque_kimu-640.webp', import.meta.url),
+    1376
+  ),
+  euskaraBasoaBira: responsive(
+    new URL('./euskara_basoa_bira.webp', import.meta.url),
+    new URL('./euskara_basoa_bira-640.webp', import.meta.url),
+    1376
+  ),
+  euskaraGailurraBira: responsive(
+    new URL('./euskara_gailurra_bira.webp', import.meta.url),
+    new URL('./euskara_gailurra_bira-640.webp', import.meta.url),
+    1376
+  ),
+  euskaraPlazaBira: responsive(
+    new URL('./euskara_plaza_bira.webp', import.meta.url),
+    new URL('./euskara_plaza_bira-640.webp', import.meta.url),
+    1376
+  ),
+  matematicasMontanasKu: responsive(
+    new URL('./matematicas_montanas_ku.webp', import.meta.url),
+    new URL('./matematicas_montanas_ku-640.webp', import.meta.url),
+    1376
+  ),
+  musicaValleDoinu: responsive(
+    new URL('./musica_valle_doinu.webp', import.meta.url),
+    new URL('./musica_valle_doinu-640.webp', import.meta.url),
+    1376
+  ),
   adventureBridgeScene: responsive(
     new URL('./adventure_bridge_scene.webp', import.meta.url),
     new URL('./adventure_bridge_scene-640.webp', import.meta.url),
