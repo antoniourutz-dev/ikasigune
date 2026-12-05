@@ -1,4 +1,4 @@
-import { AgeTrackId, BranchCategory } from './curriculum';
+import type { AgeTrackId, BranchCategory } from './curriculum';
 import { GUARDIANS } from '../../../guardians/guardianCatalog';
 
 export type MascotMood = 'happy' | 'celebrate' | 'thinking';

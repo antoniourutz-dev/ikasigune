@@ -1,4 +1,4 @@
-import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyBasics';
 import type {
   EuskaraAccessoryId,
   EuskaraAchievement,
@@ -11,7 +11,7 @@ import type {
   EuskaraSessionRecord,
   SupportLanguage,
 } from '../types';
-import { EUSKARA_DAILY_XP } from './euskaraEngine';
+import { EUSKARA_DAILY_XP } from './dailyBasics';
 
 export const EUSKARA_STORAGE_KEY = 'euskara_gunea_progress_v1';
 export const TOTAL_EUSKARA_CHAPTER_STARS = 36;

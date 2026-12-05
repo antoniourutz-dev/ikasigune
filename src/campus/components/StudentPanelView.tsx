@@ -39,7 +39,7 @@ import {
   CampusSectionHeader,
   LanguageSwitcher,
 } from '../ui/Primitives';
-import { getTodayDateKey } from '../../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../modules/abaco/math/dailyBasics';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
