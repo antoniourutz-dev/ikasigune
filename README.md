@@ -27,6 +27,10 @@ npm run test
 
 Se utiliza el `bun.lock` existente para reproducir las dependencias. La instalación con npm sin este lockfile puede resolver versiones con conflictos de dependencias opcionales; no es necesario regenerar el lockfile para trabajar en la interfaz.
 
+## App instalable y sin conexión
+
+`vite-plugin-pwa` genera `manifest.webmanifest` y un service worker (`sw.js`) en cada build. Al abrir la web por primera vez se guardan el código, los estilos y las imágenes pequeñas (unos 5,6 MB); a partir de ahí las tres asignaturas funcionan sin conexión. Las ilustraciones grandes y las muestras de instrumentos de MusikaLab se guardan la primera vez que se usan. Cada despliegue nuevo se activa solo en la siguiente visita. Los iconos están en `public/icons/`.
+
 ## Integración continua
 
 Cada push y pull request ejecuta `.github/workflows/ci.yml`: instalación con `bun install --frozen-lockfile`, `npm run lint` (TypeScript), `npm test` y `npm run build`. La build de cada ejecución queda disponible como artefacto `dist` durante 7 días.
