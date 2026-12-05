@@ -16,14 +16,14 @@ import { IMAGES } from '../../../assets/images';
 
 export const EUSKARA_WORLD_ASSETS = {
   coastMap: IMAGES.euskaraWorldCoast.src,
-  forestMap: IMAGES.euskaraWorldForest.src,
-  plazaMap: IMAGES.euskaraWorldPlaza.src,
-  summitMap: IMAGES.euskaraWorldSummit.src,
+  forestMap: IMAGES.euskaraBasoaBira.src,
+  plazaMap: IMAGES.euskaraPlazaBira.src,
+  summitMap: IMAGES.euskaraGailurraBira.src,
   companionLur: GUARDIANS.bira.image,
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4 ILLUSTRATED BASQUE WORLDS · 12 INTERACTIVE ADVENTURE CHAPTERS (A1 -> C1)
+// 4 SCULPTED 3D BASQUE WORLDS · 12 INTERACTIVE ADVENTURE CHAPTERS (A1 -> C1)
 // ─────────────────────────────────────────────────────────────────────────────
 export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
   {
@@ -87,8 +87,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Buelta eman karteei eta lotu euskarazko hitzak bikoteka.',
         descEs: 'Voltea cartas ilustradas y empareja cada palabra vasca en el menor número de jugadas.',
         descEn: 'Flip cards and match Basque words with their meanings in as few moves as possible.',
-        mapX: 60,
-        mapY: 85,
+        mapX: 56,
+        mapY: 73,
       },
     ],
   },
@@ -105,7 +105,7 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     lurGreetingEu: 'Basoko bidezidorretan esaldi osoak eraikiko ditugu eta errekako harrietan jauzi egingo dugu!',
     lurGreetingEs: 'En el valle construiremos frases completas, buscaremos palabras ocultas y cruzaremos el río verbo a verbo.',
     lurGreetingEn: 'In the valley we’ll build SOV sentences, solve word searches, and leap across verb stones!',
-    accentHex: '#047857',
+    accentHex: '#0F7E86',
     mapImage: EUSKARA_WORLD_ASSETS.forestMap,
     chapters: [
       {
@@ -121,8 +121,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Bilatu ezkutatutako 6 euskal hitz sarean pisten laguntzarekin.',
         descEs: 'Encuentra 6 palabras vascas ocultas en el tablero interactivo con pistas progresivas.',
         descEn: 'Spot 6 hidden Basque words on an interactive grid with progressive hints.',
-        mapX: 33,
-        mapY: 50,
+        mapX: 23,
+        mapY: 47,
       },
       {
         id: 'erreka-aditzak',
@@ -137,8 +137,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Gurutzatu erreka harriz harri NOR, NOR-NORI eta NOR-NORK aditzak asmatuz.',
         descEs: 'Cruza el río piedra a piedra dominando IZAN, EGON, JOAN, UKAN y NOR-NORI.',
         descEn: 'Leap stone-to-stone across the river mastering Basque verb forms.',
-        mapX: 50,
-        mapY: 73,
+        mapX: 51,
+        mapY: 68,
       },
       {
         id: 'baserri-esaldiak',
@@ -153,8 +153,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Ordenatu hitzak baserriko esaldi biziak eta zuzenak eraikitzeko.',
         descEs: 'Ensambla piezas para crear frases naturales respetando el orden SOV del euskera.',
         descEn: 'Assemble word tiles into natural verb-final Basque sentences.',
-        mapX: 75,
-        mapY: 47,
+        mapX: 68,
+        mapY: 52,
       },
     ],
   },
@@ -171,7 +171,7 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     lurGreetingEu: 'Plazan bertsoak errimatuko ditugu, lokailuak josiko ditugu eta erlojuaren aurka arituko gara!',
     lurGreetingEs: 'En la plaza rimaremos bertsos, enlazaremos conectores B2 y competiremos contra el reloj.',
     lurGreetingEn: 'In the plaza we’ll rhyme Basque bertsos, master B2 connectors, and race the clock!',
-    accentHex: '#0F766E',
+    accentHex: '#0F7E86',
     mapImage: EUSKARA_WORLD_ASSETS.plazaMap,
     chapters: [
       {
@@ -187,8 +187,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Osatu bertsoen azken oinak errima eta zentzua zainduz oholtza gainean.',
         descEs: 'Completa estrofas tradicionales eligiendo la rima (oina) y el sentido adecuados.',
         descEn: 'Complete Basque improvised verse stanzas by choosing the exact rhyming word.',
-        mapX: 60,
-        mapY: 56,
+        mapX: 48,
+        mapY: 53,
       },
       {
         id: 'plaza-konektoreak',
@@ -203,8 +203,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Lotu ideiak zehatz-mehatz: nahiz eta, arren, bait-, izan ere, alabaina.',
         descEs: 'Enlaza ideas con precisión B2: nahiz eta, arren, baizik, bait-, izan ere.',
         descEn: 'Link complex ideas accurately with B2 Basque discourse markers.',
-        mapX: 78,
-        mapY: 39,
+        mapX: 65,
+        mapY: 49,
       },
       {
         id: 'erloju-tximista',
@@ -219,8 +219,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: '60 segundo atzizkiak, aditzak eta lokailuak konboz asmatzeko!',
         descEs: '60 segundos de reflejos lingüísticos con racha multiplicadora ×1→×4 y récord personal.',
         descEn: '60-second linguistic sprint with ×1 to ×4 combo multipliers and personal high score.',
-        mapX: 39,
-        mapY: 31,
+        mapX: 25,
+        mapY: 61,
       },
     ],
   },
@@ -237,7 +237,7 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     lurGreetingEu: 'Gailurrera heldu zara! Hemen C1 eta EGA mailako euskara jaso eta zehatza landuko dugu.',
     lurGreetingEs: '¡Has llegado a la cumbre! Aquí entrenamos el euskera culto y preciso de nivel C1 / EGA.',
     lurGreetingEn: 'Welcome to the summit! Here we train authentic C1 / EGA mastery in Basque.',
-    accentHex: '#065F46',
+    accentHex: '#0B636A',
     mapImage: EUSKARA_WORLD_ASSETS.summitMap,
     chapters: [
       {
@@ -253,8 +253,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Berridatzi esaldiak esanahia galdu gabe C1 egitura jasoekin.',
         descEs: 'Reformula frases manteniendo el significado exacto con estructuras clave de examen C1.',
         descEn: 'Transform sentences while preserving exact meaning using C1/EGA grammar structures.',
-        mapX: 66,
-        mapY: 54,
+        mapX: 31,
+        mapY: 56,
       },
       {
         id: 'esapide-dorrea',
@@ -269,8 +269,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Igo dorreko 8 solairuak euskal esapideak eta hiztegi jasoa menperatuz.',
         descEs: 'Escala la torre dominando modismos vascos (esapideak) y sinónimos de registro culto.',
         descEn: 'Climb all 8 floors mastering authentic Basque idioms and elevated synonyms.',
-        mapX: 80,
-        mapY: 38,
+        mapX: 77,
+        mapY: 44,
       },
       {
         id: 'aditz-gailurra',
@@ -285,8 +285,8 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         descEu: 'Menderatu balitz, luke, lezake, dadin eta dezan bezalako aditz-formak.',
         descEs: 'Domina formas verbales de nivel C1: hipotético, potencial (ahalera) y subjuntivo.',
         descEn: 'Master C1 Basque verb forms: hypothetical, potential, and subjunctive auxiliaries.',
-        mapX: 55,
-        mapY: 28,
+        mapX: 52,
+        mapY: 36,
       },
     ],
   },
