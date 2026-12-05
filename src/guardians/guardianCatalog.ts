@@ -18,26 +18,26 @@ export const GUARDIANS = {
   kimu: {
     name: 'Kimu',
     image: new URL('../assets/guardians/kimu.webp', import.meta.url).href,
-    surface: 'bg-lime-50 dark:bg-lime-950/30',
-    ink: 'text-lime-900 dark:text-lime-200',
+    surface: 'bg-[#F2F5EA] dark:bg-[#172118]',
+    ink: 'text-[#3F5F22] dark:text-[#A9CE7A]',
   },
   ku: {
     name: 'Ku',
     image: new URL('../assets/guardians/ku.webp', import.meta.url).href,
-    surface: 'bg-slate-100 dark:bg-slate-800/70',
-    ink: 'text-slate-700 dark:text-slate-200',
+    surface: 'bg-[#F0EFF6] dark:bg-[#1D1B2B]',
+    ink: 'text-[#4B456B] dark:text-[#C0B9E0]',
   },
   doinu: {
     name: 'Doinu',
     image: new URL('../assets/guardians/doinu.webp', import.meta.url).href,
-    surface: 'bg-amber-50 dark:bg-amber-950/30',
-    ink: 'text-amber-900 dark:text-amber-200',
+    surface: 'bg-[#FAF3E6] dark:bg-[#1E1812]',
+    ink: 'text-[#965414] dark:text-[#F0B469]',
   },
   bira: {
     name: 'Bira',
     image: new URL('../assets/guardians/bira.webp', import.meta.url).href,
-    surface: 'bg-teal-50 dark:bg-teal-950/30',
-    ink: 'text-teal-900 dark:text-teal-200',
+    surface: 'bg-[#EBF6F6] dark:bg-[#122427]',
+    ink: 'text-[#0B6870] dark:text-[#6FD3D8]',
   },
 } as const;
 

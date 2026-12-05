@@ -15,6 +15,8 @@ import {
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
 import { GuardianGestures, useGuardianGesture } from '../../../../guardians/GuardianGestures';
 import { GUARDIANS } from '../../../../guardians/guardianCatalog';
+import { WorldBackdrop } from '../../../../guardians/WorldBackdrop';
+import { getWorldName } from '../../../../guardians/worldThemes';
 import type { AppSection, GameLaunchConfig, LearningCategory } from '../../types/music';
 import { GAME_CATALOG } from '../../data/curriculum';
 import {
@@ -93,12 +95,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
 
   return (
     <div className="space-y-10">
-      {/* Hero Split */}
+      {/* Hero Split — El valle de los sonidos */}
       <section className="grid lg:grid-cols-[1.15fr_1fr] gap-6 items-stretch">
-        <div className="p-7 sm:p-9 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
+        <div className="p-7 sm:p-9 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8]/90 dark:border-[#2E251B] flex flex-col justify-between gap-6">
           <div className="space-y-4">
-            <p className="text-sm font-semibold text-sky-700 dark:text-sky-400">
-              {t('home.welcome', { name: progress.displayName })}
+            <p className="text-sm font-semibold text-[#965414] dark:text-[#F0B469]">
+              {getWorldName('musica', language)} · {t('home.welcome', { name: progress.displayName })}
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
               {t('home.heroTitle')}
@@ -112,7 +114,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             <button
               type="button"
               onClick={() => onNavigate('courses')}
-              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t('home.continueLearning')}</span>
@@ -120,9 +122,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             <button
               type="button"
               onClick={() => onLaunchGame(daily.config)}
-              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/70 dark:bg-[#241C13] text-slate-800 dark:text-slate-100 hover:bg-[#FAF3E6] dark:hover:bg-[#2F2418] transition-colors cursor-pointer"
             >
-              <CalendarCheck2 className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <CalendarCheck2 className="w-4 h-4 shrink-0 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
               <span>{t('home.openDailyChallenge')}</span>
             </button>
           </div>
@@ -131,11 +133,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
         {/* Doinu offers real entry points without interrupting practice. */}
         <aside
           aria-labelledby="doinu-home-title"
-          className="min-w-0 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-5 sm:p-6 flex flex-col justify-between gap-5"
+          className="relative isolate overflow-hidden min-w-0 rounded-2xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6] dark:bg-[#1E1812] p-5 sm:p-6 flex flex-col justify-between gap-5"
         >
+          <WorldBackdrop
+            world="musica"
+            className="absolute inset-x-0 bottom-0 -z-10 h-44 w-full text-[#965414] dark:text-[#F0B469]"
+          />
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+              <p className="text-xs font-semibold text-[#965414] dark:text-[#F0B469]">
                 {t('home.guardianRole')}
               </p>
               <h2 id="doinu-home-title" className="text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -159,11 +165,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
                 key={label}
                 type="button"
                 onClick={onClick}
-                className="flex min-w-0 items-center gap-3 rounded-xl border border-amber-200/70 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-3.5 py-3 text-left text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-amber-400 dark:hover:border-amber-700 hover:bg-white dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 cursor-pointer"
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-[#EBDCB8]/90 dark:border-[#3B2E1E] bg-white/85 dark:bg-[#181410]/90 px-3.5 py-3 text-left text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-[#B4691E] dark:hover:border-[#E09B4B] hover:bg-white dark:hover:bg-[#241C13] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4691E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181410] cursor-pointer"
               >
-                <Icon className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                <Icon className="h-4 w-4 shrink-0 text-[#965414] dark:text-[#F0B469]" aria-hidden="true" />
                 <span className="min-w-0 flex-1">{t(label)}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#965414] dark:text-[#F0B469]" aria-hidden="true" />
               </button>
             ))}
           </nav>
@@ -172,7 +178,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
 
       {/* Progress Strip + Daily Challenge Row */}
       <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8]/80 dark:border-[#2E251B] space-y-2">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {t('home.statsXp')}
           </p>
@@ -182,9 +188,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
           >
             {progress.xp} XP
           </p>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
             <div
-              className="h-full bg-sky-600 dark:bg-sky-500"
+              className="h-full bg-[#B4691E] dark:bg-[#E09B4B]"
               style={{ width: `${levelInfo.percent}%` }}
             />
           </div>
@@ -245,7 +251,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
           <button
             type="button"
             onClick={() => onNavigate('games')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#965414] dark:text-[#F0B469] hover:underline cursor-pointer"
           >
             <span>{t('home.viewAllGames')}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -258,7 +264,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
               key={area.id}
               type="button"
               onClick={area.onClick}
-              className="group rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-600 text-left flex flex-col transition-all cursor-pointer"
+              className="group rounded-2xl overflow-hidden bg-white dark:bg-[#181410] border border-[#EBDCB8]/80 dark:border-[#2E251B] hover:border-[#B4691E] dark:hover:border-[#E09B4B] text-left flex flex-col transition-all cursor-pointer"
             >
               <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <img
@@ -379,7 +385,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             <button
               type="button"
               onClick={() => onNavigate('progress')}
-              className="text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#965414] dark:text-[#F0B469] hover:underline cursor-pointer"
             >
               {t('home.viewProgress')}
             </button>

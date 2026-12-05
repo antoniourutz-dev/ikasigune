@@ -132,7 +132,7 @@ export function CampusSectionHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
-        <p className="text-xs font-semibold tracking-wide text-indigo-700 dark:text-indigo-400">
+        <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">
           {kicker}
         </p>
         <h2

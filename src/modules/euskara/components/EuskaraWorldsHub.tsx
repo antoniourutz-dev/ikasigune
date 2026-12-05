@@ -212,14 +212,14 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner + Quick Shortcuts (Daily + Tximista 60s) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-emerald-200/80 bg-white px-5 py-4 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-[#CCE6E7] bg-white px-5 py-4 shadow-sm">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EBF6F6] text-[#0B636A]">
             <Compass className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-              {t('Euskal Munduak eta Abenturak', 'Mundos y Aventuras en Euskera', 'Basque Adventure Worlds')}
+              {t('Hitzen ibaia · Euskal Munduak', 'El río de las palabras · Mundos en Euskera', 'The River of Words · Basque Worlds')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600">
               {t(
@@ -242,7 +242,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               euskaraSfx.tap(soundOn);
               setActiveChapter('erloju-tximista');
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CCE6E7] bg-[#EBF6F6] px-3.5 py-2 text-xs font-extrabold text-[#0B636A] transition hover:bg-[#DCF0F1] whitespace-nowrap"
           >
             <Zap className="h-4 w-4 text-amber-500 fill-amber-500" />
             {t('Tximista 60s', 'Arcade 60s', '60s Sprint')}
@@ -255,8 +255,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             }}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition whitespace-nowrap ${
               dailyDoneToday
-                ? 'border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
-                : 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                ? 'border border-[#94CDD1] bg-white text-[#0B636A] hover:bg-[#EBF6F6]'
+                : 'bg-[#0F7E86] text-white shadow-sm hover:bg-[#0B636A]'
             }`}
           >
             <CalendarCheck className="h-4 w-4" />
@@ -282,12 +282,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               }}
               className={`group relative overflow-hidden rounded-2xl border-2 p-3 text-left transition ${
                 isSelected
-                  ? 'border-emerald-600 bg-emerald-50/70 shadow-sm'
-                  : 'border-slate-200 bg-white hover:border-emerald-300'
+                  ? 'border-[#0F7E86] bg-[#EBF6F6] shadow-sm'
+                  : 'border-slate-200 bg-white hover:border-[#94CDD1]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#0B636A]">
                   {world.cefrRange}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums text-amber-700">
@@ -300,7 +300,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                 <div
-                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  className="h-full rounded-full bg-[#0F7E86] transition-all duration-300"
                   style={{ width: `${Math.round((earned / 9) * 100)}%` }}
                 />
               </div>
@@ -310,8 +310,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
       </div>
 
       {/* Interactive Illustrated World Map + Clickable Landmark Pins */}
-      <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-sm">
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-emerald-950">
+      <div className="overflow-hidden rounded-3xl border border-[#CCE6E7] bg-white shadow-sm">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B3236]">
           <img
             src={activeWorld.mapImage}
             alt={lang === 'eu' ? activeWorld.nameEu : activeWorld.nameEs}
@@ -322,7 +322,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
 
           {/* Top-left World Title overlay */}
           <div className="absolute left-4 top-4 max-w-md rounded-2xl bg-slate-950/65 px-4 py-2.5 text-white backdrop-blur-sm">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8FE0E5]">
               {activeWorld.cefrRange}
             </span>
             <h2 className="text-lg sm:text-xl font-black leading-tight">
@@ -350,7 +350,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
                 className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none"
                 aria-label={`${chapter.titleEu} (${chapter.cefrRange})`}
               >
-                <div className="flex items-center gap-1 rounded-2xl border-2 border-white bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-emerald-500">
+                <div className="flex items-center gap-1 rounded-2xl border-2 border-white bg-[#0F7E86] px-3 py-1.5 text-xs font-extrabold text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-[#0B636A]">
                   <MapPin className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline whitespace-nowrap">{chapter.titleEu}</span>
                   <span className="sm:hidden">{idx + 1}</span>
@@ -371,7 +371,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         </div>
 
         {/* Active Companion Guide Strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 border-t border-emerald-100 bg-emerald-50/60 px-5 py-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 border-t border-[#CCE6E7] bg-[#EBF6F6]/80 px-5 py-3.5">
           <EuskaraCompanionAvatar
             companionId={activeCompanion.id}
             mood={worldStarsEarned(activeWorld.id) >= 6 ? 'celebrate' : 'happy'}
@@ -379,7 +379,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             size="sm"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B636A]">
               {activeCompanion.name} ·{' '}
               {t(activeCompanion.speciesEu, activeCompanion.speciesEs, activeCompanion.speciesEn)}
             </p>
@@ -387,7 +387,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               {getCompanionWorldGreeting(activeCompanion.id, activeWorld, lang)}
             </p>
           </div>
-          <span className="text-xs font-bold text-emerald-700 whitespace-nowrap">
+          <span className="text-xs font-bold text-[#0B636A] whitespace-nowrap">
             {t('Sakatu mapa edo txartelak', 'Pulsa un pin o una misión', 'Tap a map pin or mission')}
           </span>
         </div>
@@ -400,11 +400,11 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
           return (
             <div
               key={chapter.id}
-              className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+              className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-[#94CDD1] hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B636A]">
                     {idx + 1}. {chapter.cefrRange} ·{' '}
                     {lang === 'eu'
                       ? chapter.mechanicLabelEu
@@ -428,7 +428,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
                   {chapter.titleEu}
                 </h3>
                 {lang !== 'eu' && (
-                  <p className="text-xs font-semibold text-emerald-700">
+                  <p className="text-xs font-semibold text-[#0B636A]">
                     {lang === 'en' ? chapter.titleEn : chapter.titleEs}
                   </p>
                 )}
@@ -448,7 +448,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
                   setActiveCategory('all');
                   setActiveChapter(chapter.id);
                 }}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F7E86] px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0B636A]"
               >
                 <Play className="h-4 w-4 fill-current" />
                 {stars > 0
@@ -462,9 +462,9 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
 
       {/* Subtle C1 / EGA Highlight Footer Strip when not already on Gailurra */}
       {activeWorld.id !== 'gailurra' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#CCE6E7] bg-[#EBF6F6]/90 px-5 py-4">
           <div className="flex items-center gap-3">
-            <Sparkles className="h-5 w-5 shrink-0 text-emerald-700" />
+            <Sparkles className="h-5 w-5 shrink-0 text-[#0F7E86]" />
             <p className="text-sm font-semibold text-slate-800">
               {t(
                 'B2 edo C1/EGA maila prestatzen ari zara? Ireki Gailur Akademikoa mundua!',
@@ -479,7 +479,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               euskaraSfx.tap(soundOn);
               setSelectedWorldId('gailurra');
             }}
-            className="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-800 whitespace-nowrap"
+            className="shrink-0 rounded-xl bg-[#0B636A] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#084D52] whitespace-nowrap"
           >
             {t('Joan C1 Gailurrera', 'Ir a la Cumbre C1', 'Go to C1 Summit')}
           </button>
