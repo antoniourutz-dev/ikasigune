@@ -160,7 +160,7 @@ export const BRANCH_FILTERS: { id: 'todos' | BranchCategory; label: string }[] =
   { id: 'problemas', label: 'Problemas, finanzas y retos' },
 ];
 
-export const HERO_IMAGE_URL = '/src/assets/images/hero_math_atelier_1796163091962.jpg';
+export const HERO_IMAGE_URL = '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg';
 
 export const AGE_TRACKS: AgeTrack[] = [
   {

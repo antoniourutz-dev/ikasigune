@@ -8,7 +8,7 @@ import {
 export { EUSKARA_WORLD_ASSETS };
 
 export const EUSKARA_ASSETS = {
-  hero: '/src/assets/images/hero_euskara_gunea_1796383013205.jpg',
+  hero: EUSKARA_WORLD_ASSETS.coastMap,
   reading: '/src/assets/images/euskara_reading_corner_1796383014121.jpg',
   workshop: '/src/assets/images/euskara_morphology_workshop_1796383013006.jpg',
   companionLur: EUSKARA_WORLD_ASSETS.companionLur,

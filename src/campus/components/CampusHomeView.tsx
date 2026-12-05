@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import {
-  ArrowDownRight,
   ArrowRight,
   Award,
   CheckCircle2,
@@ -13,6 +12,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import {
+  CAMPUS_MEDIA,
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
 } from '../designTokens';
@@ -33,13 +33,28 @@ import {
   LanguageSwitcher,
 } from '../ui/Primitives';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
-import { GuardianGestures, useGuardianGesture } from '../../guardians/GuardianGestures';
 import { GUARDIANS, SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
-import { WorldBackdrop } from '../../guardians/WorldBackdrop';
+import {
+  WorldScenarioStage,
+  type AmbientSparkPoint,
+  type ScenarioStationNode,
+} from '../../guardians/WorldScenarioStage';
 import { getWorldName } from '../../guardians/worldThemes';
 import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 import { HoyConKimuSection } from './HoyConKimuSection';
+
+const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
+  { x: 47, y: 55, kind: 'mote' },
+  { x: 64, y: 27, kind: 'beacon' },
+  { x: 76, y: 74, kind: 'shimmer' },
+];
+
+const SUBJECT_DIORAMA_BY_SLUG: Record<ActiveSubjectId, string> = {
+  matematicas: CAMPUS_MEDIA.mathWorld,
+  musica: CAMPUS_MEDIA.musicWorld,
+  euskara: CAMPUS_MEDIA.euskaraWorld,
+};
 
 interface CampusHomeViewProps {
   language: CampusLanguage;
@@ -62,7 +77,6 @@ export function CampusHomeView({
   const plannedSubjects = getPlannedSubjects();
   const lastSubject = activeSubjects.find((s) => s.slug === lastVisitedSubject);
   const guardianCopy = GUARDIAN_COPY[language];
-  const kimuGesture = useGuardianGesture();
 
   const snapshotById = new Map(summary.subjects.map((s) => [s.subjectId, s]));
   const campusWorldName = getWorldName('campus', language);
@@ -72,15 +86,56 @@ export function CampusHomeView({
     [summary, language]
   );
 
+  const campusStations: ScenarioStationNode[] = useMemo(() => {
+    const coords: Record<
+      ActiveSubjectId,
+      { x: number; y: number; kind: 'world-math' | 'world-music' | 'world-euskara'; labelPlacement: 'top' | 'bottom' }
+    > = {
+      matematicas: { x: 33, y: 36, kind: 'world-math', labelPlacement: 'top' },
+      musica: { x: 61, y: 41, kind: 'world-music', labelPlacement: 'top' },
+      euskara: { x: 66, y: 68, kind: 'world-euskara', labelPlacement: 'bottom' },
+    };
+
+    return activeSubjects.map((subject, idx) => {
+      const slug = subject.slug as ActiveSubjectId;
+      const snap = snapshotById.get(slug);
+      const guardianId = SUBJECT_GUARDIANS[slug];
+      const guardian = GUARDIANS[guardianId];
+      const pos = coords[slug];
+      return {
+        id: slug,
+        order: idx + 1,
+        title: subject.worldName[language],
+        subtitle: `${guardian.name} · ${subject.appName}`,
+        kind: pos.kind,
+        cefrOrTag: `${subject.subjectLabel[language]} · ${subject.ageRange[language]}`,
+        learningGoal: subject.summary[language],
+        description: subject.summary[language],
+        mapX: pos.x,
+        mapY: pos.y,
+        stars: 0,
+        maxStars: 0,
+        progressText: snap
+          ? `${copy.home.levelLabel} ${snap.level} · ${snap.xp} XP`
+          : subject.highlights[language].join(' · '),
+        labelPlacement: pos.labelPlacement,
+        actionLabel: `${copy.home.enterPrefix} ${subject.appName}`,
+      };
+    });
+  }, [activeSubjects, snapshotById, language, copy.home.levelLabel, copy.home.enterPrefix]);
+
+  const handleEnterWorld = (stationId: string) => {
+    const slug = stationId as ActiveSubjectId;
+    window.location.hash = routeToHref(slug);
+  };
+
   return (
-    <main className={`${CAMPUS_UI_CLASSES.container} space-y-12 py-8 sm:space-y-14 sm:py-10 lg:py-12`}>
-      {/* 1. Editorial Campus Hero — El bosque de Kimu */}
-      <section className="grid items-stretch gap-6 lg:grid-cols-[1.08fr_1fr]">
-        <div
-          className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-col justify-between gap-7 p-6 sm:p-8 lg:p-10`}
-        >
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+    <main className={`${CAMPUS_UI_CLASSES.container} space-y-10 py-6 sm:space-y-12 sm:py-8 lg:py-10`}>
+      {/* 1. Sculpted Campus Hero — El bosque del conocimiento (Kimu) */}
+      <section className="space-y-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-3">
               <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">
                 {campusWorldName} · {copy.home.eyebrow}
               </p>
@@ -91,107 +146,75 @@ export function CampusHomeView({
               />
             </div>
 
-            <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-3xl">
               {copy.home.heroTitle}
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="text-sm leading-snug text-slate-600 dark:text-slate-300 max-w-2xl">
               {copy.home.heroSubtitle}
             </p>
           </div>
 
-          <div className="space-y-5">
-            {/* Single dominant Primary CTA + quiet secondary action */}
-            <div className="flex flex-wrap items-center gap-3">
-              {lastSubject ? (
-                <a
-                  href={routeToHref(lastSubject.slug as ActiveSubjectId)}
-                  className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} px-5`}
-                >
-                  <span>
-                    {copy.home.primaryCtaResume} {lastSubject.subjectLabel[language]}
-                  </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById('asignaturas')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
-                  className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} px-5`}
-                >
-                  <span>{copy.home.primaryCtaExplore}</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {lastSubject && (
               <a
-                href={routeToHref('panel')}
-                className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary}`}
+                href={routeToHref(lastSubject.slug as ActiveSubjectId)}
+                className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} px-4`}
               >
-                <Trophy className="h-4 w-4 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
-                <span>{copy.home.secondaryCtaPanel}</span>
+                <span>
+                  {copy.home.primaryCtaResume} {lastSubject.subjectLabel[language]}
+                </span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
-            </div>
-
-            {/* Clean unboxed inline metadata */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-stone-200/80 pt-4 text-xs font-medium text-slate-500 dark:border-slate-800 dark:text-slate-400">
-              <span>{copy.home.subjectsCount}</span>
-              <span aria-hidden="true">·</span>
-              <span>ES / EU / EN</span>
-              <span aria-hidden="true">·</span>
-              <span>{copy.footer.localStorageNote}</span>
-            </div>
+            )}
+            <a
+              href={routeToHref('panel')}
+              className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary}`}
+            >
+              <Trophy className="h-4 w-4 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
+              <span>{copy.home.secondaryCtaPanel}</span>
+            </a>
           </div>
         </div>
 
-        {/* Kimu Welcome Showcase — El bosque de Kimu */}
-        <aside
-          aria-labelledby="kimu-welcome"
-          className="relative isolate flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DCE4CE] bg-[#F2F5EA] p-6 sm:p-8 dark:border-[#2A3B2B] dark:bg-[#172118]"
-        >
-          <WorldBackdrop
-            world="campus"
-            className="absolute inset-x-0 bottom-0 -z-10 h-44 w-full text-[#3F5F22] dark:text-[#A9CE7A]"
-          />
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">
-              {guardianCopy.roles.kimu}
-            </p>
-            <span className="font-display text-xs font-semibold tracking-[0.18em] text-[#3F5F22]/60 dark:text-[#A9CE7A]/60">
-              IKASIGUNE
-            </span>
-          </div>
-          <div className="flex items-center gap-2 py-4 sm:gap-4">
-            <div className="min-w-0 flex-1 space-y-3">
-              <h2
-                id="kimu-welcome"
-                className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl dark:text-white"
-              >
-                {guardianCopy.introduction}
-              </h2>
-              <p className="text-sm leading-relaxed text-[#2D4417]/85 dark:text-[#D5E6BC]/85">
-                {guardianCopy.welcome}
-              </p>
-            </div>
-            <div className="w-32 shrink-0 sm:w-48 lg:w-44 xl:w-52">
-              <GuardianAvatar
-                key={kimuGesture.revision}
-                guardian="kimu"
-                size={224}
-                mood={kimuGesture.mood}
-                eager
-              />
-            </div>
-          </div>
-          <GuardianGestures guardian="kimu" language={language} {...kimuGesture} />
-          <p className="border-t border-[#3F5F22]/15 pt-4 text-sm leading-relaxed text-[#2D4417]/85 dark:border-[#A9CE7A]/15 dark:text-[#D5E6BC]/85">
-            {lastSubject ? guardianCopy.returnBody : guardianCopy.welcomeBody}
-          </p>
-        </aside>
+        <WorldScenarioStage
+          worldTheme="campus"
+          imageSrc={CAMPUS_MEDIA.heroCampus}
+          imageAlt="Diorama 3D de El bosque del conocimiento de Kimu con miradores hacia las montañas de Ku, el valle de Doinu y el río de Bira"
+          regionTitle={campusWorldName}
+          regionTag={copy.home.subjectsCount}
+          regionTagline={guardianCopy.introduction}
+          guardianId="kimu"
+          guardianName={GUARDIANS.kimu.name}
+          guardianRole={guardianCopy.roles.kimu}
+          guardianGreeting={lastSubject ? guardianCopy.returnBody : guardianCopy.welcome}
+          ambientPoints={CAMPUS_AMBIENT_POINTS}
+          trailStationIds={['matematicas', 'musica', 'euskara']}
+          stations={campusStations}
+          onLaunchStation={handleEnterWorld}
+          actionLabel={copy.home.primaryCtaExplore}
+          hintLabel={
+            language === 'eu'
+              ? 'Aukeratu mundu bat mapan'
+              : language === 'en'
+                ? 'Choose a world on the map'
+                : 'Elige un mundo en el mapa'
+          }
+          panelLabels={{
+            whatYouLearn:
+              language === 'eu'
+                ? 'Zer aurkituko duzu'
+                : language === 'en'
+                  ? 'Inside this world'
+                  : 'Qué explorarás',
+            close:
+              language === 'eu'
+                ? 'Itxi xehetasuna'
+                : language === 'en'
+                  ? 'Close details'
+                  : 'Cerrar detalle',
+          }}
+        />
       </section>
 
       {/* 2. «Hoy con Kimu» — Evidence-based Pedagogical Hub & 6-Step Session */}
@@ -218,50 +241,47 @@ export function CampusHomeView({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {activeSubjects.map((subject) => {
             const Icon = subject.icon;
-            const snap = snapshotById.get(subject.slug as ActiveSubjectId);
-            const href = routeToHref(subject.slug as ActiveSubjectId);
-            const guardianId = SUBJECT_GUARDIANS[subject.slug as ActiveSubjectId];
+            const slug = subject.slug as ActiveSubjectId;
+            const snap = snapshotById.get(slug);
+            const href = routeToHref(slug);
+            const guardianId = SUBJECT_GUARDIANS[slug];
             const guardian = GUARDIANS[guardianId];
-            const worldId = subject.slug as ActiveSubjectId;
+            const dioramaSrc = SUBJECT_DIORAMA_BY_SLUG[slug];
 
             return (
               <article
                 key={subject.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
               >
-                {/* Differentiated world chromatic identity strip */}
-                <div aria-hidden="true" className={`h-1.5 w-full ${subject.theme.topStripClass}`} />
-
-                {/* Subject World & Guardian Header */}
+                {/* Sculpted 3D World Diorama Preview + Official Guardian */}
                 <a
                   href={href}
                   aria-label={`${subject.worldName[language]} · ${guardian.name} — ${copy.home.enterPrefix} ${subject.appName}`}
-                  className={`relative isolate grid h-52 grid-cols-[0.95fr_1.05fr] items-center gap-2 overflow-hidden px-5 pb-9 pt-4 ${guardian.surface}`}
+                  className="relative block aspect-[16/10] w-full overflow-hidden bg-stone-200"
                 >
-                  <WorldBackdrop
-                    world={worldId}
-                    className={`absolute inset-x-0 bottom-0 -z-10 h-36 w-full ${guardian.ink}`}
+                  <img
+                    src={dioramaSrc}
+                    alt={subject.worldName[language]}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className={`min-w-0 space-y-1.5 ${guardian.ink}`}>
-                    <p className="text-[11px] font-semibold tracking-wide opacity-80">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent"
+                  />
+                  <div className="absolute bottom-3 left-4 right-20 text-white">
+                    <p className="text-[11px] font-semibold tracking-wide text-white/85">
                       {subject.worldName[language]}
                     </p>
-                    <p className="font-display text-2xl font-bold tracking-tight">
-                      {guardian.name}
-                    </p>
-                    <p className="text-xs font-medium leading-relaxed opacity-85">
-                      {guardianCopy.gestures[guardianId]}
-                    </p>
-                  </div>
-                  <GuardianAvatar guardian={guardianId} size={160} />
-                  <div
-                    className={`absolute inset-x-5 bottom-3.5 flex items-center justify-between gap-2 ${guardian.ink}`}
-                  >
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="mt-0.5 flex items-center gap-2 text-xs font-semibold text-white">
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{subject.subjectLabel[language]}</span>
-                    </span>
-                    <span className="text-[11px] font-medium">{subject.ageRange[language]}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-white/85">{subject.ageRange[language]}</span>
+                    </div>
+                  </div>
+                  <div className="pointer-events-none absolute bottom-2 right-2.5">
+                    <GuardianAvatar guardian={guardianId} size={74} />
                   </div>
                 </a>
 
@@ -273,7 +293,7 @@ export function CampusHomeView({
                         {subject.appName}
                       </h3>
                       <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        {subject.supportedLanguages.map((l) => l.toUpperCase()).join(' / ')}
+                        {guardian.name} · {subject.supportedLanguages.map((l) => l.toUpperCase()).join('/')}
                       </span>
                     </div>
 

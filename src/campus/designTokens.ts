@@ -84,10 +84,10 @@ export const SUBJECT_CHROMATIC_THEMES: Record<SubjectThemeKey, SubjectChromaticT
 };
 
 export const CAMPUS_MEDIA = {
-  heroCampus: '/src/assets/images/hero_ikasigune_campus_1796369205460.jpg',
-  mathWorld: '/src/assets/images/hero_math_atelier_1796163091962.jpg',
-  musicWorld: '/src/assets/images/hero_musikalab_studio_1796325790196.jpg',
-  euskaraWorld: '/src/assets/images/hero_euskara_gunea_1796383013205.jpg',
+  heroCampus: '/src/assets/images/campus_bosque_kimu_1796489924616.jpg',
+  mathWorld: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
+  musicWorld: '/src/assets/images/musica_valle_doinu_1796489926876.jpg',
+  euskaraWorld: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.jpg',
 } as const;
 
 export const CAMPUS_UI_CLASSES = {

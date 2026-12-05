@@ -1,24 +1,85 @@
-import React, { useState } from 'react';
-import { Play, Star } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Anchor,
+  BookOpen,
+  Calculator,
+  Check,
+  Clock,
+  Cog,
+  Compass,
+  Drum,
+  Footprints,
+  Gem,
+  Headphones,
+  Home,
+  Landmark,
+  Languages,
+  Lock,
+  Mic2,
+  Mountain,
+  Music2,
+  Piano,
+  Play,
+  Sparkles,
+  Star,
+  Store,
+  Telescope,
+  Timer,
+  Trees,
+  Waves,
+  X,
+  Zap,
+} from 'lucide-react';
 import { GUARDIANS, type GuardianId } from './guardianCatalog';
+import {
+  WORLD_STAGE_PALETTES,
+  buildSmoothTrailPath,
+  clampMapCoordinate,
+  pickRecommendedStationId,
+  resolveStationStatus,
+  summarizeScenarioCompletion,
+  type ScenarioStationKind,
+  type ScenarioWorldTheme,
+} from './worldScenarioLogic';
 
 export interface ScenarioStationNode {
   id: string;
   order: number;
   title: string;
   subtitle?: string;
+  /** Semantic landmark/activity icon rendered inside the sculpted marker */
+  kind?: ScenarioStationKind;
+  /** Difficulty, age range, or CEFR badge displayed in the preview drawer */
   cefrOrTag?: string;
+  /** Concise learning objective ("Qué aprenderás") */
+  learningGoal?: string;
+  /** Optional reliable approximate duration (e.g. "~4 min") */
+  durationLabel?: string;
+  /** Short contextual description */
   description: string;
   mapX: number;
   mapY: number;
   stars: number;
+  /** Set to 0 for world-gateway nodes that show custom progressText instead of stars */
   maxStars?: number;
+  /** Optional custom progress string (e.g. "Nivel 2 · 240 XP") for gateway stations */
+  progressText?: string;
   locked?: boolean;
-  /** Places the label pill above or below the anchor medallion so landmarks stay uncovered */
+  lockedReason?: string;
+  /** Places the compact label above or below the marker so nearby landmarks stay clear */
   labelPlacement?: 'top' | 'bottom';
+  /** Optional custom CTA text override for this specific station */
+  actionLabel?: string;
+}
+
+export interface AmbientSparkPoint {
+  x: number;
+  y: number;
+  kind: 'beacon' | 'crystal' | 'ripple' | 'mote' | 'shimmer';
 }
 
 interface WorldScenarioStageProps {
+  worldTheme: ScenarioWorldTheme;
   imageSrc: string;
   imageAlt: string;
   regionTitle: string;
@@ -26,30 +87,102 @@ interface WorldScenarioStageProps {
   regionTagline?: string;
   guardianId: GuardianId;
   guardianGreeting: string;
+  guardianCelebration?: string;
   guardianName: string;
   guardianRole: string;
-  /** Whether this region uses the new Phase-2 sculpted pilot lighting & ambient layer */
-  isSculptedPilot?: boolean;
-  /** Optional lighthouse beacon coordinates (% of stage) for subtle warm atmospheric pulse */
-  lighthouseBeacon?: { x: number; y: number } | null;
+  /** Optional explicit order of station IDs for the subtle connecting path; pass false to hide trail */
+  trailStationIds?: string[] | false;
+  /** Optional subtle living-world ambience anchors (compositor-only, prefers-reduced-motion safe) */
+  ambientPoints?: AmbientSparkPoint[];
+  /** Show discreet step numbers alongside the activity icon */
+  showOrderBadge?: boolean;
+  /** Optional quick action rendered in the header bar */
+  headerRightSlot?: React.ReactNode;
   stations: ScenarioStationNode[];
-  onSelectStation: (stationId: string) => void;
+  onLaunchStation: (stationId: string) => void;
   actionLabel?: string;
   hintLabel?: string;
   accentHex?: string;
+  /** Localized labels for the contextual preview panel */
+  panelLabels?: {
+    whatYouLearn?: string;
+    recommended?: string;
+    completed?: string;
+    locked?: string;
+    close?: string;
+  };
+}
+
+function getStationIcon(kind?: ScenarioStationKind) {
+  switch (kind) {
+    case 'harbor':
+      return Anchor;
+    case 'bridge':
+      return Footprints;
+    case 'market':
+      return Store;
+    case 'forest':
+      return Trees;
+    case 'river':
+      return Waves;
+    case 'house':
+      return Home;
+    case 'stage':
+      return Mic2;
+    case 'maze':
+      return Compass;
+    case 'clock':
+      return Timer;
+    case 'book':
+      return BookOpen;
+    case 'tower':
+      return Landmark;
+    case 'summit':
+      return Mountain;
+    case 'crystal':
+      return Gem;
+    case 'citadel':
+      return Landmark;
+    case 'courtyard':
+      return Compass;
+    case 'conduit':
+      return Zap;
+    case 'observatory':
+      return Telescope;
+    case 'gears':
+      return Cog;
+    case 'amphitheater':
+      return Drum;
+    case 'cavern':
+      return Headphones;
+    case 'workshop':
+      return Piano;
+    case 'chime':
+      return Music2;
+    case 'world-math':
+      return Calculator;
+    case 'world-music':
+      return Music2;
+    case 'world-euskara':
+      return Languages;
+    default:
+      return Compass;
+  }
 }
 
 /**
  * Unified IkasiGune Interactive World Scenario Stage
  *
- * Establishes the global art direction for illustrated region maps:
- * - Clean sculpted 16:9 diorama framing with subtle living daylight & water atmosphere
- * - Curved flowing path connecting stations in pedagogical progression
- * - Refined matte-stone & world-accent numbered markers positioned on open plazas
- *   so key architectural and cultural landmarks remain unobstructed
- * - Natural guardian integration grounded in the scene
+ * Shared 3D artisanal diorama viewport across all 4 guardian worlds:
+ * - Sculpted 16:9 architectural diorama with lightweight living-world ambience
+ * - Compact activity-typed iconic markers positioned on open plazas/terraces
+ *   with explicit states (recommended, available, completed, locked) and >=44px targets
+ * - Integrated contextual activity drawer (activity name, learning goal, difficulty,
+ *   duration, stars/progress, Start CTA) when a location is selected
+ * - Natural presence of the official guardian inside the world
  */
 export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
+  worldTheme,
   imageSrc,
   imageAlt,
   regionTitle,
@@ -57,103 +190,207 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
   regionTagline,
   guardianId,
   guardianGreeting,
+  guardianCelebration,
   guardianName,
   guardianRole,
-  isSculptedPilot = false,
-  lighthouseBeacon = null,
+  trailStationIds,
+  ambientPoints = [],
+  showOrderBadge = false,
+  headerRightSlot,
   stations,
-  onSelectStation,
-  actionLabel = 'Explorar',
-  hintLabel,
-  accentHex = '#0F7E86',
+  onLaunchStation,
+  actionLabel = 'Comenzar',
+  hintLabel = 'Selecciona un lugar en el mapa',
+  accentHex,
+  panelLabels,
 }) => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
 
+  // Reset broken-image fallback and stale selection when switching region maps
+  useEffect(() => {
+    setImgFailed(false);
+    setSelectedId(null);
+    setHoveredId(null);
+  }, [imageSrc]);
+
+  // Dismiss selected station panel with Escape key
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedId]);
+
+  const palette = WORLD_STAGE_PALETTES[worldTheme];
+  const activeAccent = accentHex ?? palette.accentHex;
   const guardian = GUARDIANS[guardianId];
+
+  const recommendedId = useMemo(() => pickRecommendedStationId(stations), [stations]);
+  const completion = useMemo(() => summarizeScenarioCompletion(stations), [stations]);
+
+  const selectedStation = stations.find((s) => s.id === selectedId) ?? null;
   const hoveredStation = stations.find((s) => s.id === hoveredId) ?? null;
+  const recommendedStation = stations.find((s) => s.id === recommendedId) ?? null;
 
-  // Route trail smoothly along the scenic shoreline from bridge -> harbor -> plaza without crossing boats
-  const trailStations =
-    isSculptedPilot && stations.length === 3
-      ? [stations[1], stations[0], stations[2]]
-      : stations;
-
-  const pathPoints = trailStations.map((s) => ({
-    x: s.mapX * 10,
-    y: s.mapY * 5.625,
-  }));
-
-  let trailD = '';
-  if (pathPoints.length >= 2) {
-    trailD = `M ${pathPoints[0].x} ${pathPoints[0].y}`;
-    for (let i = 1; i < pathPoints.length; i += 1) {
-      const prev = pathPoints[i - 1];
-      const curr = pathPoints[i];
-      const cx = (prev.x + curr.x) / 2 + (i === 2 ? 42 : 0);
-      const cy = (prev.y + curr.y) / 2 - (i === 1 ? 26 : -14);
-      trailD += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  const trailD = useMemo(() => {
+    if (trailStationIds === false) return '';
+    if (Array.isArray(trailStationIds) && trailStationIds.length >= 2) {
+      const ordered = trailStationIds
+        .map((id) => stations.find((s) => s.id === id))
+        .filter((s): s is ScenarioStationNode => Boolean(s));
+      return buildSmoothTrailPath(ordered);
     }
-  }
+    return buildSmoothTrailPath(stations);
+  }, [stations, trailStationIds]);
+
+  const labels = {
+    whatYouLearn: panelLabels?.whatYouLearn ?? 'Qué aprenderás',
+    recommended: panelLabels?.recommended ?? 'Siguiente paso',
+    completed: panelLabels?.completed ?? 'Completado',
+    locked: panelLabels?.locked ?? 'Bloqueado',
+    close: panelLabels?.close ?? 'Cerrar detalle',
+  };
+
+  const handlePinClick = (station: ScenarioStationNode) => {
+    if (selectedId === station.id && !station.locked) {
+      onLaunchStation(station.id);
+      return;
+    }
+    setSelectedId(station.id);
+  };
 
   return (
-    <div
-      data-testid="world-scenario-stage"
-      className="overflow-hidden rounded-3xl border border-[#CCE6E7] bg-[#F7FBF9] shadow-[0_12px_36px_-18px_rgba(11,99,106,0.22)]"
+    <section
+      data-testid={`world-scenario-stage-${worldTheme}`}
+      aria-label={`${regionTitle} — ${regionTag}`}
+      className={`overflow-hidden rounded-3xl border ${palette.frameBorder} ${palette.frameBg}`}
+      style={{ boxShadow: `0 14px 36px -20px ${palette.shadowTint}` }}
     >
-      {/* Integrated Architectural Region Header Bar (keeps 100% of sky & lighthouse unobstructed) */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D5EAEB] bg-[#F4EFE1]/75 px-4 py-2.5 sm:px-5">
+      {/* Clean Architectural Region Bar */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 border-b ${palette.headerBorder} ${palette.headerBg} px-4 py-2.5 sm:px-5`}
+      >
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-          <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#14282A]">
+          <h2 className={`font-display text-base sm:text-lg font-bold tracking-tight ${palette.titleText}`}>
             {regionTitle}
           </h2>
-          <span className="text-xs font-bold text-[#0B6870]">{regionTag}</span>
+          <span className={`text-xs font-semibold ${palette.tagText}`}>{regionTag}</span>
+          {regionTagline && (
+            <span className="hidden xl:inline text-xs text-slate-600 truncate max-w-md">
+              · {regionTagline}
+            </span>
+          )}
         </div>
-        {regionTagline && (
-          <p className="hidden lg:block text-xs font-medium text-[#3C585B] truncate max-w-md">
-            {regionTagline}
-          </p>
-        )}
+
+        <div className="flex items-center gap-3 shrink-0">
+          {completion.totalCount > 0 && (
+            <span
+              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums"
+              aria-label={`${completion.earnedStars} de ${completion.maxStars} estrellas`}
+            >
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
+              {completion.earnedStars}/{completion.maxStars}
+            </span>
+          )}
+          {headerRightSlot}
+        </div>
       </div>
 
-      {/* 16:9 Sculpted Diorama Viewport */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[#D8F0EF] via-[#B4E0E0] to-[#74BFC2] select-none">
+      {/* Relative Wrapper: 16:9 Sculpted 3D Diorama + Floating Contextual Preview Card */}
+      <div className="relative">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-200 select-none">
         {!imgFailed ? (
           <img
             src={imageSrc}
             alt={imageAlt}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#DDF3F2] to-[#9ED4D6] p-6 text-center">
-            <p className="text-lg font-bold text-[#0B5A60]">{regionTitle}</p>
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-200 to-stone-300 p-6 text-center">
+            <p className={`font-display text-lg font-bold ${palette.titleText}`}>{regionTitle}</p>
           </div>
         )}
 
-        {/* Measured subtle atmospheric edge grading (keeps sculpted daylight luminous & clear) */}
+        {/* Measured bottom atmospheric vignette (preserves daylight clarity across the diorama) */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${
-            isSculptedPilot
-              ? 'bg-gradient-to-t from-[#0A3035]/42 via-transparent to-[#0A3035]/14'
-              : 'bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/20'
-          }`}
+          className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${palette.vignetteFrom} via-transparent to-black/10`}
         />
 
-        {/* Subtle lighthouse warm beacon pulse (pilot coastal atmosphere, compositor-only) */}
-        {lighthouseBeacon && (
-          <div
-            aria-hidden="true"
-            style={{ left: `${lighthouseBeacon.x}%`, top: `${lighthouseBeacon.y}%` }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-          >
-            <span className="block h-14 w-14 rounded-full bg-amber-300/35 blur-md motion-safe:animate-pulse" />
-          </div>
-        )}
+        {/* Living-World Lightweight Ambient Layer (compositor-only, prefers-reduced-motion safe) */}
+        {ambientPoints.map((pt, idx) => {
+          const left = `${pt.x}%`;
+          const top = `${pt.y}%`;
+          if (pt.kind === 'beacon') {
+            return (
+              <div
+                key={`amb-${idx}`}
+                aria-hidden="true"
+                style={{ left, top }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+              >
+                <span className="block h-14 w-14 rounded-full bg-amber-300/35 blur-md motion-safe:animate-pulse" />
+              </div>
+            );
+          }
+          if (pt.kind === 'crystal') {
+            return (
+              <div
+                key={`amb-${idx}`}
+                aria-hidden="true"
+                style={{ left, top }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+              >
+                <span className="block h-10 w-10 rounded-full bg-violet-100/45 blur-md motion-safe:animate-pulse" />
+              </div>
+            );
+          }
+          if (pt.kind === 'ripple') {
+            return (
+              <div
+                key={`amb-${idx}`}
+                aria-hidden="true"
+                style={{ left, top }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+              >
+                <span className="block h-16 w-16 rounded-full border border-amber-200/55 motion-safe:animate-ping [animation-duration:4.5s]" />
+              </div>
+            );
+          }
+          if (pt.kind === 'shimmer') {
+            return (
+              <div
+                key={`amb-${idx}`}
+                aria-hidden="true"
+                style={{ left, top }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+              >
+                <span className="block h-4 w-14 rounded-full bg-cyan-100/35 blur-sm motion-safe:animate-pulse [animation-duration:3.5s]" />
+              </div>
+            );
+          }
+          // 'mote' (Kimu forest sunlight)
+          return (
+            <div
+              key={`amb-${idx}`}
+              aria-hidden="true"
+              style={{ left, top }}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+            >
+              <span className="block h-12 w-12 rounded-full bg-amber-100/30 blur-lg motion-safe:animate-pulse [animation-duration:4s]" />
+            </div>
+          );
+        })}
 
-        {/* Flowing organic water-trail connecting pedagogical stations */}
+        {/* Subtle Flowing Path connecting open plazas */}
         {trailD && (
           <svg
             aria-hidden="true"
@@ -164,146 +401,323 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
             <path
               d={trailD}
               fill="none"
-              stroke="rgba(244, 239, 225, 0.72)"
-              strokeWidth="4"
+              stroke={palette.trailStroke}
+              strokeWidth="3.5"
               strokeLinecap="round"
-              strokeDasharray="10 12"
+              strokeDasharray="8 12"
             />
             <path
               d={trailD}
               fill="none"
-              stroke={accentHex}
-              strokeOpacity="0.45"
-              strokeWidth="2"
+              stroke={activeAccent}
+              strokeOpacity="0.4"
+              strokeWidth="1.75"
               strokeLinecap="round"
-              strokeDasharray="10 12"
+              strokeDasharray="8 12"
             />
           </svg>
         )}
 
-        {/* Natural Guardian Presence grounded in the lower-left foreground water ribbon */}
-        {isSculptedPilot && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-3 sm:bottom-4 sm:left-5 z-10 hidden sm:flex flex-col items-center"
-          >
-            <div className="relative flex flex-col items-center">
-              <img
-                src={guardian.image}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="h-24 w-24 md:h-28 md:w-28 lg:h-32 lg:w-32 object-contain drop-shadow-[0_10px_14px_rgba(9,64,70,0.32)] transition-transform duration-300"
-              />
-              {/* Soft elliptical contact ripple grounding Bira in the sculpted water */}
-              <div className="-mt-3 h-3 w-20 rounded-full bg-[#09484F]/30 blur-[3px]" />
-            </div>
+        {/* Official Guardian Grounded Naturally in the Foreground */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 left-3 sm:bottom-3.5 sm:left-4 z-10 hidden sm:flex flex-col items-center"
+        >
+          <div className="relative flex flex-col items-center">
+            <img
+              src={guardian.image}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-20 w-20 md:h-24 md:w-24 lg:h-28 lg:w-28 object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.34)]"
+            />
+            <div className="-mt-2.5 h-2.5 w-16 rounded-full bg-slate-950/28 blur-[3px]" />
           </div>
-        )}
+        </div>
 
-        {/* Interactive Activity Markers positioned on open scenic plazas */}
+        {/* Compact Activity-Typed Iconic Station Markers */}
         {stations.map((station) => {
           const maxStars = station.maxStars ?? 3;
+          const status = resolveStationStatus(station, recommendedId);
+          const isSelected = selectedId === station.id;
           const isHovered = hoveredId === station.id;
-          const isCompleted = station.stars >= maxStars;
+          const isActive = isSelected || isHovered;
           const labelTop = station.labelPlacement === 'top';
+          const Icon = status === 'locked' ? Lock : getStationIcon(station.kind);
+          const safeX = clampMapCoordinate(station.mapX, 'x');
+          const safeY = clampMapCoordinate(station.mapY, 'y');
+
+          const markerBg =
+            status === 'locked'
+              ? '#64748B'
+              : status === 'completed'
+                ? palette.completedHex
+                : activeAccent;
 
           return (
             <button
               key={station.id}
               type="button"
               data-testid={`scenario-pin-${station.id}`}
-              onClick={() => onSelectStation(station.id)}
+              data-status={status}
+              aria-pressed={isSelected}
+              onClick={() => handlePinClick(station)}
               onMouseEnter={() => setHoveredId(station.id)}
               onMouseLeave={() => setHoveredId((prev) => (prev === station.id ? null : prev))}
               onFocus={() => setHoveredId(station.id)}
               onBlur={() => setHoveredId((prev) => (prev === station.id ? null : prev))}
-              style={{ left: `${station.mapX}%`, top: `${station.mapY}%` }}
-              className={`group absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer focus:outline-none ${
-                labelTop ? 'flex-col-reverse' : 'flex-col'
-              }`}
-              aria-label={`${station.order}. ${station.title} (${station.stars}/${maxStars} estrellas)`}
+              style={{ left: `${safeX}%`, top: `${safeY}%` }}
+              className={`group absolute -translate-x-1/2 -translate-y-1/2 flex items-center cursor-pointer focus:outline-none ${
+                isActive ? 'z-30' : 'z-20'
+              } ${labelTop ? 'flex-col-reverse' : 'flex-col'}`}
+              aria-label={
+                maxStars > 0
+                  ? `${station.title} (${station.stars}/${maxStars} estrellas)`
+                  : station.title
+              }
             >
-              {/* Sculpted Matte-Limestone & Teal Medallion */}
-              <div
-                className={`relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border-[2.5px] border-[#F4EFE1] text-sm font-black text-white shadow-[0_8px_18px_rgba(10,58,64,0.34)] transition-transform duration-200 group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-[#F4EFE1] ${
-                  isCompleted ? 'bg-[#0B636A]' : 'bg-[#0F7E86]'
-                }`}
-              >
-                <span className="tabular-nums">{station.order}</span>
-                {isHovered && (
+              {/* >=44px Sculpted Iconic Medallion */}
+              <span className="relative flex h-11 w-11 items-center justify-center">
+                {/* Gentle breathing ring for the next recommended station */}
+                {status === 'recommended' && !isSelected && (
                   <span
                     aria-hidden="true"
-                    className="absolute -inset-1.5 rounded-full border-2 border-[#F4EFE1]/85"
+                    style={{ borderColor: '#F7F4EA' }}
+                    className="absolute inset-0 rounded-full border-2 opacity-80 motion-safe:animate-ping [animation-duration:2.8s]"
                   />
                 )}
-              </div>
 
-              {/* Clean Compact Architectural Label Plate + Star Dots */}
-              <div
-                className={`${labelTop ? 'mb-1.5' : 'mt-1.5'} flex flex-col items-center rounded-xl border border-[#F4EFE1]/75 bg-[#113135]/86 px-2.5 py-1 text-center text-[#F7F4EA] shadow-md backdrop-blur-md transition-transform duration-200 group-hover:scale-105`}
+                {/* Crisp selection halo */}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -inset-1 rounded-full border-2 border-[#FFFDF8] shadow-[0_0_0_3px_rgba(15,23,42,0.22)]"
+                  />
+                )}
+
+                <span
+                  style={{ backgroundColor: markerBg }}
+                  className={`relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F7F4EA] text-[#FFFDF8] shadow-[0_8px_18px_rgba(15,23,42,0.34)] transition-transform duration-200 group-hover:scale-110 group-focus-visible:ring-4 group-focus-visible:ring-[#FFFDF8] ${
+                    isSelected ? 'scale-110' : ''
+                  } ${status === 'locked' ? 'opacity-80' : ''}`}
+                >
+                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+
+                  {/* Compact corner indicator: gold check when mastered, discreet step index otherwise */}
+                  {status === 'completed' ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[#FFFDF8] bg-amber-400 text-slate-950 shadow-xs"
+                    >
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    </span>
+                  ) : (
+                    showOrderBadge &&
+                    status !== 'locked' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-[#FFFDF8] bg-slate-900/90 px-1 text-[9px] font-bold text-[#FFFDF8] tabular-nums"
+                      >
+                        {station.order}
+                      </span>
+                    )
+                  )}
+                </span>
+              </span>
+
+              {/* Integrated Micro-Stars + Compact Contextual Label */}
+              <span
+                className={`${labelTop ? 'mb-1' : 'mt-1'} flex flex-col items-center gap-0.5`}
               >
-                <span className="hidden sm:block text-[11px] font-bold leading-tight whitespace-nowrap">
+                <span
+                  className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold leading-tight whitespace-nowrap shadow-sm backdrop-blur-md transition-all duration-150 ${
+                    isActive
+                      ? 'border-[#FFFDF8]/90 bg-slate-950/92 text-white scale-[1.03]'
+                      : 'hidden sm:inline-block border-[#FFFDF8]/55 bg-slate-950/76 text-[#F7F4EA]'
+                  }`}
+                >
                   {station.title}
                 </span>
-                <div className="mt-0.5 flex items-center gap-0.5">
-                  {Array.from({ length: maxStars }).map((_, idx) => (
-                    <Star
-                      key={idx}
-                      className={`h-2.5 w-2.5 ${
-                        idx + 1 <= station.stars
-                          ? 'fill-amber-300 text-amber-300'
-                          : 'text-[#8AB5B8]/55'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ))}
-                </div>
-              </div>
+
+                {maxStars > 0 && status !== 'locked' && (
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center gap-0.5 rounded-full bg-slate-950/65 px-1.5 py-0.5 backdrop-blur-xs"
+                  >
+                    {Array.from({ length: maxStars }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className={`h-2.5 w-2.5 ${
+                          idx + 1 <= station.stars
+                            ? 'fill-amber-300 text-amber-300'
+                            : 'text-white/35'
+                        }`}
+                      />
+                    ))}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
-      </div>
-
-      {/* Narrative Guide Ribbon — Bira speaks naturally about the region or the hovered station */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#CCE6E7] bg-[#F2F9F8] px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#CBE4E5] bg-[#F4EFE1] p-1">
-            <img
-              src={guardian.image}
-              alt={guardianName}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#0B6870]">
-              {hoveredStation
-                ? `${hoveredStation.order}. ${hoveredStation.title}${hoveredStation.cefrOrTag ? ` · ${hoveredStation.cefrOrTag}` : ''}`
-                : `${guardianName} · ${guardianRole}`}
-            </p>
-            <p className="text-sm font-medium text-[#1D3234] leading-snug">
-              {hoveredStation ? hoveredStation.description : guardianGreeting}
-            </p>
-          </div>
         </div>
 
-        {hoveredStation ? (
-          <button
-            type="button"
-            onClick={() => onSelectStation(hoveredStation.id)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F7E86] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0B636A] transition-colors whitespace-nowrap cursor-pointer"
+        {/* Contextual Activity Preview Card: Floating Bottom-Right on Desktop, In-Flow on Mobile */}
+        {selectedStation && (
+          <div
+            data-testid="scenario-activity-panel"
+            className={`border-t ${palette.dockBorder} bg-[#FFFDF8]/96 px-4 py-3.5 backdrop-blur-md md:absolute md:bottom-3.5 md:right-3.5 md:z-30 md:w-[min(430px,calc(100%-156px))] md:rounded-2xl md:border md:shadow-[0_18px_40px_-12px_rgba(15,23,42,0.42)]`}
           >
-            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            <span>{actionLabel}</span>
-          </button>
-        ) : (
-          hintLabel && (
-            <span className="text-xs font-semibold text-[#0B6870] whitespace-nowrap shrink-0">
-              {hintLabel}
-            </span>
-          )
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div
+                  style={{ backgroundColor: selectedStation.locked ? '#64748B' : activeAccent }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
+                >
+                  {(() => {
+                    const SelectedIcon = selectedStation.locked
+                      ? Lock
+                      : getStationIcon(selectedStation.kind);
+                    return <SelectedIcon className="h-5 w-5" aria-hidden="true" />;
+                  })()}
+                </div>
+
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <h3 className={`font-display text-sm sm:text-base font-bold ${palette.titleText}`}>
+                      {selectedStation.title}
+                    </h3>
+                    {selectedStation.cefrOrTag && (
+                      <span className={`text-[11px] font-bold ${palette.tagText}`}>
+                        · {selectedStation.cefrOrTag}
+                      </span>
+                    )}
+                    {selectedStation.durationLabel && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        {selectedStation.durationLabel}
+                      </span>
+                    )}
+                  </div>
+                  {selectedStation.subtitle && (
+                    <p className="text-xs font-semibold text-slate-600">
+                      {selectedStation.subtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                aria-label={labels.close}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300/80 bg-white/90 text-slate-600 hover:bg-white hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-snug">
+              {selectedStation.locked && selectedStation.lockedReason ? (
+                selectedStation.lockedReason
+              ) : selectedStation.learningGoal ? (
+                <>
+                  <span className="font-semibold text-slate-900">{labels.whatYouLearn}: </span>
+                  {selectedStation.learningGoal}
+                </>
+              ) : (
+                selectedStation.description
+              )}
+            </p>
+
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
+                {(selectedStation.maxStars ?? 3) > 0 ? (
+                  <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
+                    {Array.from({ length: selectedStation.maxStars ?? 3 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-3.5 w-3.5 ${
+                          i + 1 <= selectedStation.stars
+                            ? 'fill-amber-400 text-amber-500'
+                            : 'text-slate-300'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ))}
+                    <span className="ml-0.5">
+                      {selectedStation.stars}/{selectedStation.maxStars ?? 3}
+                    </span>
+                  </span>
+                ) : (
+                  selectedStation.progressText && (
+                    <span className="font-semibold text-slate-700 tabular-nums">
+                      {selectedStation.progressText}
+                    </span>
+                  )
+                )}
+
+                {resolveStationStatus(selectedStation, recommendedId) === 'completed' && (
+                  <span className={`font-semibold ${palette.tagText}`}>· {labels.completed}</span>
+                )}
+                {resolveStationStatus(selectedStation, recommendedId) === 'recommended' && (
+                  <span className={`font-semibold ${palette.tagText}`}>· {labels.recommended}</span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                data-testid="scenario-panel-launch"
+                disabled={Boolean(selectedStation.locked)}
+                onClick={() => onLaunchStation(selectedStation.id)}
+                style={{
+                  backgroundColor: selectedStation.locked ? '#94A3B8' : activeAccent,
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>{selectedStation.actionLabel ?? actionLabel}</span>
+              </button>
+            </div>
+          </div>
         )}
       </div>
-    </div>
+
+      {/* Compact Single-Row Guardian Caption Strip */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 border-t ${palette.dockBorder} ${palette.dockBg} px-4 py-2.5 sm:px-5`}
+      >
+        <p className="min-w-0 flex-1 text-xs sm:text-sm text-slate-700 leading-snug truncate">
+          <span className={`font-bold ${palette.tagText}`}>
+            {hoveredStation
+              ? `${hoveredStation.title}${hoveredStation.cefrOrTag ? ` · ${hoveredStation.cefrOrTag}` : ''}`
+              : `${guardianName} · ${guardianRole}`}
+            :{' '}
+          </span>
+          <span className="font-medium text-slate-800">
+            {hoveredStation
+              ? hoveredStation.learningGoal ?? hoveredStation.description
+              : completion.allCompleted && guardianCelebration
+                ? guardianCelebration
+                : guardianGreeting}
+          </span>
+        </p>
+
+        {recommendedStation && !selectedStation && !hoveredStation ? (
+          <button
+            type="button"
+            onClick={() => setSelectedId(recommendedStation.id)}
+            style={{ backgroundColor: activeAccent }}
+            className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold text-white shadow-xs hover:opacity-95 transition-opacity whitespace-nowrap cursor-pointer"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{recommendedStation.title}</span>
+          </button>
+        ) : (
+          <span className={`text-xs font-semibold ${palette.tagText} whitespace-nowrap shrink-0`}>
+            {hintLabel}
+          </span>
+        )}
+      </div>
+    </section>
   );
 };
