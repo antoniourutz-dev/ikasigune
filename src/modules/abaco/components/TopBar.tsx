@@ -22,16 +22,19 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#DCD9EA]">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
         {/* Zone 1: Single-element brand wordmark */}
         <button
           type="button"
           onClick={() => handleNav('ruta')}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] rounded-sm min-h-[40px] flex items-center gap-2"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 hover:text-[#58527A] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#58527A] rounded-sm min-h-[40px] flex items-center gap-2 cursor-pointer"
         >
           <GuardianAvatar guardian="ku" size={32} decorative eager />
-          Ábaco Vivo
+          <span>Ábaco Vivo</span>
+          <span className="hidden lg:inline text-xs font-medium text-[#58527A]/80">
+            · Las montañas de Ku
+          </span>
         </button>
 
         {/* Zone 2: 5 single-line text navigation links (desktop/tablet landscape) */}
@@ -48,9 +51,9 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
                 type="button"
                 onClick={() => handleNav(item.id)}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] rounded-xs ${
+                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#58527A] rounded-xs cursor-pointer ${
                   isCurrent
-                    ? 'text-slate-900 font-semibold'
+                    ? 'text-[#454063] font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -58,7 +61,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
                 {isCurrent && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 right-0 -bottom-[21px] h-0.5 bg-[#2563EB]"
+                    className="absolute left-0 right-0 -bottom-[21px] h-0.5 bg-[#58527A]"
                   />
                 )}
               </button>
@@ -71,7 +74,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
           <button
             type="button"
             onClick={onQuickPractice}
-            className="min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            className="min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#58527A] hover:bg-[#454063] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58527A] cursor-pointer"
           >
             Practicar<span className="hidden sm:inline"> ahora</span>
           </button>
