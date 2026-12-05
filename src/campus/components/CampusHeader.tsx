@@ -98,12 +98,12 @@ export function CampusHeader({
         <a
           href={routeToHref('inicio')}
           onClick={() => setMobileOpen(false)}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-lg text-slate-950 transition-colors hover:text-indigo-700 dark:text-white dark:hover:text-indigo-300 whitespace-nowrap"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-lg text-slate-950 transition-colors hover:text-[#3F5F22] dark:text-white dark:hover:text-[#A9CE7A] whitespace-nowrap"
         >
           <span
-            className={`grid h-8 w-8 place-items-center rounded-lg text-white transition-colors ${activeTheme.accentBgClass}`}
+            className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${activeTheme.softBorderClass} ${activeTheme.softSurfaceClass}`}
           >
-            <GraduationCap className="h-4.5 w-4.5" aria-hidden="true" />
+            <GraduationCap className={`h-4 w-4 ${activeTheme.accentTextClass}`} aria-hidden="true" />
           </span>
           <span className="font-display text-lg font-bold tracking-tight sm:text-xl">
             IkasiGune

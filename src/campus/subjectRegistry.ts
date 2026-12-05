@@ -37,6 +37,8 @@ export interface SubjectModuleDefinition {
   slug: string;
   status: SubjectStatus;
   appName: string;
+  worldName: LocalizedText;
+  guardianId: 'kimu' | 'ku' | 'doinu' | 'bira';
   subjectLabel: LocalizedText;
   ageRange: LocalizedText;
   summary: LocalizedText;
@@ -66,6 +68,12 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
     slug: 'matematicas',
     status: 'active',
     appName: 'Ábaco Vivo',
+    worldName: {
+      es: 'Las montañas de Ku',
+      eu: 'Kuren mendiak',
+      en: 'Ku’s Mountains',
+    },
+    guardianId: 'ku',
     subjectLabel: {
       es: 'Matemáticas',
       eu: 'Matematika',
@@ -100,6 +108,12 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
     slug: 'musica',
     status: 'active',
     appName: 'MusikaLab',
+    worldName: {
+      es: 'El valle de los sonidos',
+      eu: 'Soinuen harana',
+      en: 'Valley of Sounds',
+    },
+    guardianId: 'doinu',
     subjectLabel: {
       es: 'Música',
       eu: 'Musika',
@@ -111,9 +125,9 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
       en: 'All levels',
     },
     summary: {
-      es: 'Lenguaje musical con partituras reales, entrenamiento auditivo, ritmo, piano virtual y biblioteca sonora.',
-      eu: 'Musika-hizkuntza benetako partiturekin, entzumen-entrenamendua, erritmoa, piano birtuala eta soinu-liburutegia.',
-      en: 'Real staff notation, ear training, rhythm performance, virtual instruments, and a full sound library.',
+      es: 'Lenguaje musical con partituras reales, entrenamiento auditivo, ritmo, piano virtual y biblioteca sonora junto a Doinu.',
+      eu: 'Musika-hizkuntza benetako partiturekin, entzumen-entrenamendua, erritmoa, piano birtuala eta soinu-liburutegia Doinurekin.',
+      en: 'Real staff notation, ear training, rhythm performance, virtual instruments, and a full sound library with Doinu.',
     },
     highlights: {
       es: ['Instrumentos reales', 'Partituras VexFlow', 'Juegos y secuenciador'],
@@ -134,6 +148,12 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
     slug: 'euskara',
     status: 'active',
     appName: 'Euskara Gunea',
+    worldName: {
+      es: 'El río de las palabras',
+      eu: 'Hitzen ibaia',
+      en: 'River of Words',
+    },
+    guardianId: 'bira',
     subjectLabel: {
       es: 'Euskara',
       eu: 'Euskara',
@@ -145,9 +165,9 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
       en: 'Levels A1–C1',
     },
     summary: {
-      es: '4 mundos ilustrados con 12 juegos interactivos desde A1 hasta C1/EGA: puentes 2D, sopa de letras, Tximista 60s, bertsolaritza, berridazketak y 7 lecturas.',
-      eu: '4 mundu ilustratu eta 12 jolas A1etik C1/EGA mailaraino: 2D zubiak, hitz-zopa, Tximista 60s, bertsolaritza, berridazketak eta 7 irakurmen.',
-      en: '4 illustrated Basque worlds and 12 games from A1 to C1/EGA: 2D crossings, word search, Tximista 60s arcade, bertsolaritza, rewrites, and 7 readings.',
+      es: '4 mundos ilustrados con 12 juegos interactivos desde A1 hasta C1/EGA: puentes 2D, sopa de letras, Tximista 60s, bertsolaritza y 7 lecturas junto a Bira.',
+      eu: '4 mundu ilustratu eta 12 jolas A1etik C1/EGA mailaraino: 2D zubiak, hitz-zopa, Tximista 60s, bertsolaritza eta 7 irakurmen Birarekin.',
+      en: '4 illustrated Basque worlds and 12 games from A1 to C1/EGA: 2D crossings, word search, Tximista 60s arcade, bertsolaritza, and 7 readings with Bira.',
     },
     highlights: {
       es: ['4 mundos · 12 juegos', 'Nivel hasta C1 / EGA', 'Taller y 7 lecturas'],
@@ -168,6 +188,12 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
     slug: 'ciencias',
     status: 'planned',
     appName: 'Zientzia Gunea',
+    worldName: {
+      es: 'El jardín de las semillas',
+      eu: 'Hazien lorategia',
+      en: 'Garden of Seeds',
+    },
+    guardianId: 'kimu',
     subjectLabel: {
       es: 'Ciencias',
       eu: 'Zientziak',

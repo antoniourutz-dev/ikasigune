@@ -197,7 +197,7 @@ export const VirtualPiano: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           {instState?.status === 'loading' && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-700 dark:text-violet-400 tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 tabular-nums">
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
               <span>{t('lab.audioLab.statusLoading', { pct: instState.progress })}</span>
             </span>
@@ -231,7 +231,7 @@ export const VirtualPiano: React.FC = () => {
               type="checkbox"
               checked={showKeyHints}
               onChange={(e) => setShowKeyHints(e.target.checked)}
-              className="rounded accent-violet-600"
+              className="rounded accent-sky-600"
             />
             <span>{t('instruments.showKeyHints')}</span>
           </label>
@@ -274,7 +274,7 @@ export const VirtualPiano: React.FC = () => {
             {lastPlayed ? formatNoteName(lastPlayed, notation, true) : '—'}
           </p>
           {lastHz !== null && (
-            <p className="text-xs font-mono text-violet-700 dark:text-violet-400 tabular-nums">
+            <p className="text-xs font-mono text-sky-700 dark:text-sky-400 tabular-nums">
               {lastHz.toFixed(2)} Hz · A4 = {audioSnap.a4Hz} Hz
             </p>
           )}
@@ -315,7 +315,7 @@ export const VirtualPiano: React.FC = () => {
                   style={{ width: `${whiteWidthPct}%` }}
                   className={`relative h-full border-r last:border-r-0 border-slate-300 dark:border-slate-700 rounded-b-lg flex flex-col justify-end items-center pb-2.5 transition-colors cursor-pointer ${
                     isDown
-                      ? 'bg-violet-100 dark:bg-violet-900 text-violet-900 dark:text-violet-100'
+                      ? 'bg-sky-100 dark:bg-sky-900 text-sky-900 dark:text-sky-100'
                       : 'bg-white dark:bg-slate-100 hover:bg-slate-50 text-slate-800'
                   }`}
                 >
@@ -357,7 +357,7 @@ export const VirtualPiano: React.FC = () => {
                   }}
                   className={`absolute top-0 h-[60%] z-10 rounded-b-md flex flex-col justify-end items-center pb-2 transition-colors shadow-md cursor-pointer ${
                     isDown
-                      ? 'bg-violet-700 text-white'
+                      ? 'bg-sky-700 text-white'
                       : 'bg-slate-900 hover:bg-slate-800 text-slate-200'
                   }`}
                 >

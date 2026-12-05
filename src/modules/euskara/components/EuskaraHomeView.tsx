@@ -42,6 +42,7 @@ import type {
 import { EuskaraCompanionPanel } from './EuskaraCompanionPanel';
 import { EuskaraOnboardingCard } from './EuskaraOnboardingCard';
 import { srcSetFor } from '../../../assets/images';
+import { WorldBackdrop } from '../../../guardians/WorldBackdrop';
 
 interface EuskaraHomeViewProps {
   progress: EuskaraProgress;
@@ -168,13 +169,21 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
       )}
 
       {/* Editorial Hero */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-xs">
-        <div className="grid items-stretch lg:grid-cols-12">
+      <section className="relative overflow-hidden rounded-2xl border border-[#CCE6E7] bg-white shadow-xs">
+        <WorldBackdrop
+          world="euskara"
+          className="absolute inset-0 h-full w-full text-[#0F7E86] opacity-65"
+        />
+        <div className="relative grid items-stretch lg:grid-cols-12">
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-                  Euskara Batua · A1 → C1 (EGA)
+                <p className="text-xs font-semibold tracking-wider text-[#0B636A] uppercase">
+                  {t(
+                    'Hitzen ibaia · Euskara Batua · A1 → C1 (EGA)',
+                    'El río de las palabras · Euskara Batua · A1 → C1 (EGA)',
+                    'The River of Words · Euskara Batua · A1 → C1 (EGA)'
+                  )}
                 </p>
 
               </div>
@@ -213,13 +222,13 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                         onClick={() => onSelectLevel(lvl)}
                         className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
                           selected
-                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
+                            ? 'border-[#0F7E86] bg-[#0F7E86] text-white shadow-xs'
+                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#94CDD1]'
                         }`}
                       >
                         <span
                           className={`font-mono text-xs font-black ${
-                            selected ? 'text-emerald-100' : 'text-emerald-700'
+                            selected ? 'text-white' : 'text-[#0B636A]'
                           }`}
                         >
                           {meta.code}
@@ -241,7 +250,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('munduak')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 whitespace-nowrap"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0B636A] whitespace-nowrap"
                 >
                   <MapIcon className="h-4 w-4" />
                   <span>
@@ -251,9 +260,9 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('ibilbidea')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:border-[#94CDD1] hover:text-[#0B636A] whitespace-nowrap"
                 >
-                  <Compass className="h-4 w-4 text-emerald-600" />
+                  <Compass className="h-4 w-4 text-[#0F7E86]" />
                   <span>
                     {t('Ibilbidea (15 ikasgai)', 'Ruta A1–C1 (15 uds.)', 'A1–C1 Path (15)')}
                   </span>
@@ -265,7 +274,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                   <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
                   {totalStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
                 </span>
-                <span className="inline-flex items-center gap-1 text-emerald-700">
+                <span className="inline-flex items-center gap-1 text-[#0B636A]">
                   <Flame className="h-4 w-4" />
                   {progress.dailyStreak}{' '}
                   {t(
@@ -279,7 +288,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           </div>
 
           {/* Progress summary; Bira's main illustration stays in the guidance card. */}
-          <div className="relative min-h-[250px] bg-emerald-950 lg:col-span-5">
+          <div className="relative min-h-[250px] bg-[#0B3236] lg:col-span-5">
             <img
               src={EUSKARA_ASSETS.hero}
               srcSet={srcSetFor(EUSKARA_ASSETS.hero)}
@@ -305,13 +314,13 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                     {progress.studentName} &amp; {activeCompanion.name} ·{' '}
                     {t(levelInfo.titleEu, levelInfo.titleEs, levelInfo.titleEn)}
                   </span>
-                  <span className="shrink-0 font-mono text-emerald-700 tabular-nums">
+                  <span className="shrink-0 font-mono text-[#0B636A] tabular-nums">
                     Lv. {levelInfo.level}
                   </span>
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200">
                   <div
-                    className="h-full rounded-full bg-emerald-700 transition-all"
+                    className="h-full rounded-full bg-[#0F7E86] transition-all"
                     style={{ width: `${levelInfo.progressPercent}%` }}
                   />
                 </div>
@@ -341,7 +350,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#0B636A] uppercase">
               {t('4 Mundu Ilustratu · 36 Izar', '4 Mundos Ilustrados · 36 Estrellas', '4 Illustrated Worlds · 36 Stars')}
             </p>
             <h2 className="font-display text-xl font-bold text-zinc-900">
@@ -355,7 +364,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('munduak')}
-            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap"
+            className="text-xs font-semibold text-[#0B636A] hover:text-[#084D52] whitespace-nowrap"
           >
             {t('Ireki mapa interaktiboa →', 'Abrir mapa interactivo →', 'Open interactive map →')}
           </button>
@@ -372,9 +381,9 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 key={world.id}
                 type="button"
                 onClick={() => onOpenWorld(world.id)}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-xs transition-all hover:border-emerald-400 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-xs transition-all hover:border-[#0F7E86] hover:shadow-md"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-950">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B3236]">
                   <img
                     src={world.mapImage}
                     srcSet={srcSetFor(world.mapImage)}
@@ -394,7 +403,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 </div>
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
-                    <h3 className="font-display text-base font-bold text-zinc-900 group-hover:text-emerald-800">
+                    <h3 className="font-display text-base font-bold text-zinc-900 group-hover:text-[#0B636A]">
                       {lang === 'eu' ? world.nameEu : lang === 'en' ? world.nameEn : world.nameEs}
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-600 line-clamp-2">
@@ -405,7 +414,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                           : world.taglineEs}
                     </p>
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs font-bold text-emerald-700">
+                  <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs font-bold text-[#0B636A]">
                     <span>{t('3 misio', '3 juegos', '3 games')}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -417,21 +426,21 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
       </section>
 
       {/* Daily Challenge Banner */}
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 sm:p-6">
+      <section className="rounded-2xl border border-[#CCE6E7] bg-[#EBF6F6]/80 p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0B636A]">
               {dailyCompleted ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 text-[#0F7E86]" />
               ) : (
-                <Sparkles className="h-4 w-4 text-emerald-600" />
+                <Sparkles className="h-4 w-4 text-[#0F7E86]" />
               )}
               <span>
                 {dailyCompleted
                   ? t('Gaurko erronka osatuta', 'Reto de hoy completado', 'Today’s challenge completed')
                   : t('Eguneko Erronka · 4 urrats', 'Reto Diario · 4 pasos', 'Daily Challenge · 4 steps')}
               </span>
-              <span className="text-emerald-600">·</span>
+              <span className="text-[#0F7E86]">·</span>
               <span className="font-mono tabular-nums">+{dailyChallenge.rewardXp} XP</span>
             </div>
             <h2 className="font-display text-lg font-bold text-zinc-900">
@@ -444,7 +453,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           <button
             type="button"
             onClick={() => onLaunchChapter('eguneko-erronka')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B636A] whitespace-nowrap"
           >
             <span>
               {dailyCompleted
@@ -459,7 +468,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
       {/* 4 Featured Studios & C1 / Arcade Launchers */}
       <section className="space-y-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#0B636A] uppercase">
             {t('Modu bereziak eta laborategiak', 'Arcade, nivel C1 y laboratorios', 'Arcade, C1 mastery & labs')}
           </p>
           <h2 className="font-display text-xl font-bold text-zinc-900">
@@ -479,18 +488,18 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 key={card.id}
                 type="button"
                 onClick={card.action}
-                className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 text-left transition-all hover:border-emerald-300 hover:shadow-sm"
+                className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 text-left transition-all hover:border-[#94CDD1] hover:shadow-sm"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-emerald-700">
+                    <span className="text-xs font-semibold text-[#0B636A]">
                       {card.eyebrow}
                     </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EBF6F6] text-[#0B636A] transition-colors group-hover:bg-[#0F7E86] group-hover:text-white">
                       <Icon className="h-4 w-4" />
                     </span>
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-bold text-zinc-900 group-hover:text-emerald-800">
+                  <h3 className="mt-3 font-display text-lg font-bold text-zinc-900 group-hover:text-[#0B636A]">
                     {card.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
@@ -500,7 +509,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
 
                 <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-semibold">
                   <span className="text-zinc-500 tabular-nums">{card.meta}</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-700 transition-transform group-hover:translate-x-0.5">
+                  <span className="inline-flex items-center gap-1 text-[#0B636A] transition-transform group-hover:translate-x-0.5">
                     {t('Sartu', 'Entrar', 'Open')}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -531,9 +540,9 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           <button
             type="button"
             onClick={() => speakBasqueText(proverb.eu, progress.soundEnabled)}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 sm:self-center"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-[#94CDD1] hover:bg-[#EBF6F6] hover:text-[#0B636A] sm:self-center"
           >
-            <Volume2 className="h-4 w-4 text-emerald-600" />
+            <Volume2 className="h-4 w-4 text-[#0F7E86]" />
             <span>{t('Entzun', 'Escuchar', 'Listen')}</span>
           </button>
         </div>

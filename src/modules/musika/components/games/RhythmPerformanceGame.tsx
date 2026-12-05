@@ -264,7 +264,7 @@ export const RhythmPerformanceGame: React.FC<{
               value={bpm}
               disabled={phase === 'playing' || phase === 'countin'}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-28 accent-violet-600"
+              className="w-28 accent-sky-600"
             />
           </div>
 
@@ -316,7 +316,7 @@ export const RhythmPerformanceGame: React.FC<{
                   {t('rhythm.perf.calibrationDesc')}
                 </p>
               </div>
-              <span className="text-xs font-mono font-semibold text-violet-700 dark:text-violet-300">
+              <span className="text-xs font-mono font-semibold text-sky-700 dark:text-sky-300">
                 {t('rhythm.perf.currentLatency', { ms: progress.latencyOffsetMs })}
               </span>
             </div>
@@ -326,7 +326,7 @@ export const RhythmPerformanceGame: React.FC<{
                 <button
                   type="button"
                   onClick={startCalibration}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-violet-700 hover:bg-violet-800 text-white cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
                 >
                   {t('rhythm.perf.startCalibration')}
                 </button>
@@ -367,7 +367,7 @@ export const RhythmPerformanceGame: React.FC<{
                 }}
                 className={`px-2.5 py-1 text-xs font-mono rounded-md border transition-colors cursor-pointer ${
                   idx === patternIdx
-                    ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 font-semibold'
+                    ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-semibold'
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -416,7 +416,7 @@ export const RhythmPerformanceGame: React.FC<{
             <button
               type="button"
               onClick={startPerformance}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-violet-700 hover:bg-violet-800 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.perf.start')}</span>
@@ -450,7 +450,7 @@ export const RhythmPerformanceGame: React.FC<{
               <div className="flex items-center gap-4 text-sm font-mono tabular-nums">
                 <span>
                   {t('rhythm.perf.accuracy')}:{' '}
-                  <strong className="text-violet-700 dark:text-violet-400">
+                  <strong className="text-sky-700 dark:text-sky-400">
                     {evaluation.accuracyPercent}%
                   </strong>
                 </span>

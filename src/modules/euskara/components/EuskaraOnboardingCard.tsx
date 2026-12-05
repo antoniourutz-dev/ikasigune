@@ -68,15 +68,19 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
   };
 
   return (
-    <section className="rounded-2xl border border-emerald-300/80 bg-gradient-to-br from-emerald-50/90 via-white to-[#FAF8F5] p-5 shadow-xs sm:p-6">
+    <section className="rounded-2xl border border-[#CCE6E7] bg-gradient-to-br from-[#EBF6F6] via-white to-[#F4F9F9] p-5 shadow-xs sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <EuskaraCompanionAvatar companionId={companionId} size="md" />
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-700 uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#0B636A] uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-[#0F7E86]" />
               <span>
-                {t(`Bira zurekin · ${stepNumber}/${totalSteps} urratsa`, `Bienvenida con Bira · Paso ${stepNumber} de ${totalSteps}`, `Welcome with Bira · Step ${stepNumber} of ${totalSteps}`)}
+                {t(
+                  `Hitzen ibaia · Bira · ${stepNumber}/${totalSteps} urratsa`,
+                  `El río de las palabras · Bira · Paso ${stepNumber} de ${totalSteps}`,
+                  `The River of Words · Bira · Step ${stepNumber} of ${totalSteps}`
+                )}
               </span>
             </div>
             <h2 className="font-display text-xl font-bold text-zinc-900">
@@ -119,7 +123,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
             onChange={(e) => setName(e.target.value)}
             maxLength={28}
             placeholder={t('Adib. Ane, Jon, Irati...', 'Ej. Ane, Jon, Irati...', 'e.g. Ane, Jon, Irati...')}
-            className="w-full max-w-xs rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-emerald-500 focus:outline-none"
+            className="w-full max-w-xs rounded-xl border border-[#CCE6E7] bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#0F7E86] focus:outline-none"
           />
           <button
             type="button"
@@ -127,7 +131,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
               euskaraSfx.tap(progress.soundEnabled);
               setStep(2);
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0B636A]"
           >
             <span>{t('Jarraitu', 'Siguiente', 'Next')}</span>
             <ArrowRight className="h-4 w-4" />
@@ -152,8 +156,8 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                   }}
                   className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-all ${
                     selected
-                      ? 'border-emerald-600 bg-white shadow-sm'
-                      : 'border-zinc-200 bg-white/80 hover:border-emerald-300'
+                      ? 'border-[#0F7E86] bg-white shadow-sm'
+                      : 'border-zinc-200 bg-white/80 hover:border-[#94CDD1]'
                   }`}
                 >
                   <div className="min-w-0">
@@ -161,7 +165,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                       <span className="font-display text-sm font-bold text-zinc-900">
                         {t(comp.styleEu, comp.styleEs, comp.styleEn)}
                       </span>
-                      <span className="font-mono text-[10px] font-bold text-emerald-700">
+                      <span className="font-mono text-[10px] font-bold text-[#0B636A]">
                         {comp.affinityLabel}
                       </span>
                     </div>
@@ -189,7 +193,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                 euskaraSfx.tap(progress.soundEnabled);
                 setStep(3);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0B636A]"
             >
               <span>{t('Jarraitu', 'Siguiente', 'Next')}</span>
               <ArrowRight className="h-4 w-4" />
@@ -215,8 +219,8 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
                     active
-                      ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
+                      ? 'border-[#0F7E86] bg-[#0F7E86] text-white shadow-xs'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#94CDD1]'
                   }`}
                 >
                   <span className="font-mono">{meta.code}</span>
@@ -240,7 +244,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                   type="button"
                   onClick={() => setLang(opt.id)}
                   className={`rounded-lg px-2.5 py-1.5 transition-colors ${
-                    lang === opt.id ? 'bg-emerald-700 text-white' : 'text-zinc-600 hover:text-zinc-900'
+                    lang === opt.id ? 'bg-[#0F7E86] text-white' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   {opt.label}
@@ -259,7 +263,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
               <button
                 type="button"
                 onClick={finish}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0B636A]"
               >
                 <Check className="h-4 w-4" />
                 <span>{t('Hasi abentura!', '¡Empezar aventura!', 'Start adventure!')}</span>
