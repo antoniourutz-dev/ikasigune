@@ -1,3 +1,4 @@
+import { IMAGES } from '../../../assets/images';
 export {
   ADVENTURE_CHAPTERS,
   getAdventureChapterById,
@@ -13,19 +14,19 @@ export type {
 } from './adventureChapters';
 
 export const ADVENTURE_ASSETS = {
-  islandMap: '/src/assets/images/adventure_island_map_1796206861091.jpg',
-  bridgeScene: '/src/assets/images/adventure_bridge_scene_1796206863509.jpg',
-  lighthouseScene: '/src/assets/images/adventure_lighthouse_scene_1796206862674.jpg',
-  marketScene: '/src/assets/images/explorer_market_scene_1796211698461.jpg',
-  citadelMap: '/src/assets/images/constructor_citadel_map_1796208409887.jpg',
-  elevatorScene: '/src/assets/images/constructor_elevator_scene_1796208411441.jpg',
-  circuitScene: '/src/assets/images/constructor_circuit_scene_1796208414372.jpg',
-  vaultScene: '/src/assets/images/constructor_vault_scene_1796211699279.jpg',
-  orbitalMap: '/src/assets/images/estrategas_orbital_map_1796333281840.jpg',
-  orbitalCannonScene: '/src/assets/images/orbital_cannon_scene_1796333284265.jpg',
-  orbitalLaserScene: '/src/assets/images/orbital_laser_scene_1796333284619.jpg',
-  orbitalLogicScene: '/src/assets/images/orbital_logic_scene_1796363394908.jpg',
-  orbitalForgeScene: '/src/assets/images/orbital_forge_scene_1796363395835.jpg',
+  islandMap: IMAGES.adventureIslandMap.src,
+  bridgeScene: IMAGES.adventureBridgeScene.src,
+  lighthouseScene: IMAGES.adventureLighthouseScene.src,
+  marketScene: IMAGES.explorerMarketScene.src,
+  citadelMap: IMAGES.constructorCitadelMap.src,
+  elevatorScene: IMAGES.constructorElevatorScene.src,
+  circuitScene: IMAGES.constructorCircuitScene.src,
+  vaultScene: IMAGES.constructorVaultScene.src,
+  orbitalMap: IMAGES.estrategasOrbitalMap.src,
+  orbitalCannonScene: IMAGES.orbitalCannonScene.src,
+  orbitalLaserScene: IMAGES.orbitalLaserScene.src,
+  orbitalLogicScene: IMAGES.orbitalLogicScene.src,
+  orbitalForgeScene: IMAGES.orbitalForgeScene.src,
 } as const;
 
 export function calculateAdventureStars(mistakes: number): 1 | 2 | 3 {

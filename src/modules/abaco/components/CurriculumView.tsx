@@ -67,6 +67,7 @@ import {
 import { DailyChallengeCard } from './DailyChallengeCard';
 import { KiboOnboardingCard } from './KiboOnboardingCard';
 import { MascotGuide } from './MascotGuide';
+import { srcSetFor } from '../../../assets/images';
 
 interface CurriculumViewProps {
   progress: StudentProgress;
@@ -401,6 +402,8 @@ export function CurriculumView({
                 {!heroImgFailed[heroMedia.key] ? (
                   <img
                     src={heroMedia.src}
+                    srcSet={srcSetFor(heroMedia.src)}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
                     alt={heroMedia.alt}
                     referrerPolicy="no-referrer"
                     onError={() =>
@@ -1045,6 +1048,8 @@ export function CurriculumView({
                       {!failedTracks[track.id] ? (
                         <img
                           src={track.imageUrl}
+                          srcSet={srcSetFor(track.imageUrl)}
+                          sizes="(min-width: 768px) 33vw, 100vw"
                           alt={track.imageAlt}
                           referrerPolicy="no-referrer"
                           onError={() =>

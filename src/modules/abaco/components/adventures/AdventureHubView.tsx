@@ -41,6 +41,7 @@ import { ProportionObservatoryGame } from './ProportionObservatoryGame';
 import { PythagorasLaserGame } from './PythagorasLaserGame';
 import { SymmetryMosaicGame } from './SymmetryMosaicGame';
 import { SystemsReactorGame } from './SystemsReactorGame';
+import { srcSetFor } from '../../../../assets/images';
 
 interface AdventureHubViewProps {
   progress: StudentProgress;
@@ -247,6 +248,8 @@ export function AdventureHubView({
             >
               <img
                 src={ADVENTURE_ASSETS.islandMap}
+                srcSet={srcSetFor(ADVENTURE_ASSETS.islandMap)}
+                sizes="(min-width: 768px) 33vw, 100vw"
                 alt="Vista previa de La Isla de los Números (8–10 años)"
                 referrerPolicy="no-referrer"
                 className="w-20 h-16 rounded-xl object-cover shrink-0 border border-amber-200"
@@ -284,6 +287,8 @@ export function AdventureHubView({
             >
               <img
                 src={ADVENTURE_ASSETS.citadelMap}
+                srcSet={srcSetFor(ADVENTURE_ASSETS.citadelMap)}
+                sizes="(min-width: 768px) 33vw, 100vw"
                 alt="Vista previa de La Ciudadela del Taller (11–13 años)"
                 referrerPolicy="no-referrer"
                 className="w-20 h-16 rounded-xl object-cover shrink-0 border border-teal-200"
@@ -321,6 +326,8 @@ export function AdventureHubView({
             >
               <img
                 src={ADVENTURE_ASSETS.orbitalMap}
+                srcSet={srcSetFor(ADVENTURE_ASSETS.orbitalMap)}
+                sizes="(min-width: 768px) 33vw, 100vw"
                 alt="Vista previa de La Estación Orbital (14–16 años)"
                 referrerPolicy="no-referrer"
                 className="w-20 h-16 rounded-xl object-cover shrink-0 border border-blue-200"
@@ -640,6 +647,8 @@ export function AdventureHubView({
               {!mapImgFailed[activeWorld] ? (
                 <img
                   src={mapSrc}
+                  srcSet={srcSetFor(mapSrc)}
+                  sizes="(min-width: 1024px) 66vw, 100vw"
                   alt={mapAlt}
                   referrerPolicy="no-referrer"
                   onError={() =>

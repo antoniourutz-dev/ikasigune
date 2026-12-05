@@ -12,7 +12,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import { getEuskaraCompanionById } from '../data/companions';
 import { BASQUE_PROVERBS, READING_PASSAGES } from '../data/grammarAndReadings';
@@ -41,6 +41,7 @@ import type {
 } from '../types';
 import { EuskaraCompanionPanel } from './EuskaraCompanionPanel';
 import { EuskaraOnboardingCard } from './EuskaraOnboardingCard';
+import { srcSetFor } from '../../../assets/images';
 
 interface EuskaraHomeViewProps {
   progress: EuskaraProgress;
@@ -310,6 +311,8 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
           <div className="relative min-h-[250px] bg-emerald-950 lg:col-span-5">
             <img
               src={EUSKARA_ASSETS.hero}
+              srcSet={srcSetFor(EUSKARA_ASSETS.hero)}
+              sizes="(min-width: 1024px) 50vw, 100vw"
               alt="Euskara Gunea — Txoko eta paisaia euskalduna"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
@@ -403,6 +406,8 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-950">
                   <img
                     src={world.mapImage}
+                    srcSet={srcSetFor(world.mapImage)}
+                    sizes="(min-width: 768px) 25vw, 50vw"
                     alt={lang === 'eu' ? world.nameEu : world.nameEs}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

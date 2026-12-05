@@ -13,6 +13,7 @@ import {
 } from '../logic/euskaraEngine';
 import { euskaraSfx, speakBasqueText } from '../logic/soundFx';
 import type { BasqueCaseId, EuskaraProgress, VocabCategoryId } from '../types';
+import { srcSetFor } from '../../../assets/images';
 
 interface GrammarWorkshopViewProps {
   progress: EuskaraProgress;
@@ -157,6 +158,8 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           <div className="relative hidden min-h-[180px] bg-emerald-950 md:col-span-4 md:block">
             <img
               src={EUSKARA_ASSETS.workshop}
+              srcSet={srcSetFor(EUSKARA_ASSETS.workshop)}
+              sizes="(min-width: 1024px) 33vw, 100vw"
               alt="Deklinabide-Tailerra"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"

@@ -12,12 +12,13 @@ import type {
   VocabEntry,
   WordSearchTheme,
 } from '../types';
+import { IMAGES } from '../../../assets/images';
 
 export const EUSKARA_WORLD_ASSETS = {
-  coastMap: '/src/assets/images/euskara_world_coast_1796384504367.jpg',
-  forestMap: '/src/assets/images/euskara_world_forest_1796384506836.jpg',
-  plazaMap: '/src/assets/images/euskara_world_plaza_1796384506863.jpg',
-  summitMap: '/src/assets/images/euskara_world_summit_1796384508899.jpg',
+  coastMap: IMAGES.euskaraWorldCoast.src,
+  forestMap: IMAGES.euskaraWorldForest.src,
+  plazaMap: IMAGES.euskaraWorldPlaza.src,
+  summitMap: IMAGES.euskaraWorldSummit.src,
   companionLur: GUARDIANS.bira.image,
 } as const;
 

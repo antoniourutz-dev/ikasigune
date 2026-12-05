@@ -4,13 +4,14 @@ import {
   B2_C1_VOCABULARY,
   EUSKARA_WORLD_ASSETS,
 } from './c1AndWorldsContent';
+import { IMAGES } from '../../../assets/images';
 
 export { EUSKARA_WORLD_ASSETS };
 
 export const EUSKARA_ASSETS = {
-  hero: '/src/assets/images/hero_euskara_gunea_1796383013205.jpg',
-  reading: '/src/assets/images/euskara_reading_corner_1796383014121.jpg',
-  workshop: '/src/assets/images/euskara_morphology_workshop_1796383013006.jpg',
+  hero: IMAGES.heroEuskaraGunea.src,
+  reading: IMAGES.euskaraReadingCorner.src,
+  workshop: IMAGES.euskaraMorphologyWorkshop.src,
   companionLur: EUSKARA_WORLD_ASSETS.companionLur,
 } as const;
 

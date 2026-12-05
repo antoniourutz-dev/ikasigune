@@ -8,7 +8,7 @@ import {
   Star,
   Zap,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import {
   getCompanionWorldGreeting,
@@ -35,6 +35,7 @@ import { MemoryPairsGame } from './games/MemoryPairsGame';
 import { TximistaArcadeGame } from './games/TximistaArcadeGame';
 import { WordSearchGame } from './games/WordSearchGame';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import { srcSetFor } from '../../../assets/images';
 
 interface EuskaraWorldsHubProps {
   progress: EuskaraProgress;
@@ -314,6 +315,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-emerald-950">
           <img
             src={activeWorld.mapImage}
+            srcSet={srcSetFor(activeWorld.mapImage)}
+            sizes="(min-width: 1024px) 66vw, 100vw"
             alt={lang === 'eu' ? activeWorld.nameEu : activeWorld.nameEs}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"

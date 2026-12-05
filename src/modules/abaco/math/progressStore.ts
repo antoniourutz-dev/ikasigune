@@ -4,8 +4,8 @@ import {
   DAILY_CHALLENGE_XP,
   computeNextDailyStreak,
   getTodayDateKey,
-} from './dailyChallenge';
-import { InterestId } from './interests';
+} from './dailyBasics';
+import type { InterestId } from './interests';
 import {
   CompanionId,
   KiboAccessoryId,

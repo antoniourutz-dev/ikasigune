@@ -24,12 +24,14 @@ import {
 } from '../../store/progressLogic';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
+import { IMAGES } from '../../../../assets/images';
+import { srcSetFor } from '../../../../assets/images';
 
 const AREA_IMAGES = {
-  theory: '/src/assets/images/card_music_theory_1796325789371.jpg',
-  rhythm: '/src/assets/images/card_rhythm_lab_1796325791435.jpg',
-  ear: '/src/assets/images/card_ear_training_1796325791746.jpg',
-  instruments: '/src/assets/images/card_instruments_lab_1796325790952.jpg',
+  theory: IMAGES.cardMusicTheory.src,
+  rhythm: IMAGES.cardRhythmLab.src,
+  ear: IMAGES.cardEarTraining.src,
+  instruments: IMAGES.cardInstrumentsLab.src,
 };
 
 interface HomeViewProps {
@@ -260,6 +262,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
               <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <img
                   src={area.img}
+                  srcSet={srcSetFor(area.img)}
+                  sizes="(min-width: 768px) 25vw, 50vw"
                   alt={area.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"

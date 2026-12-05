@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { CampusLanguage } from '../i18n';
+import { srcSetFor } from '../../assets/images';
 
 export function CampusProgressBar({
   percent,
@@ -98,6 +99,8 @@ export function ResilientMedia({
       {src && !failed ? (
         <img
           src={src}
+          srcSet={srcSetFor(src)}
+          sizes="(min-width: 1024px) 50vw, 100vw"
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}

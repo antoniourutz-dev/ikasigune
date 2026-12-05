@@ -1,3 +1,4 @@
+import { IMAGES } from '../assets/images';
 /**
  * IkasiGune Global Design System Tokens
  *
@@ -84,10 +85,10 @@ export const SUBJECT_CHROMATIC_THEMES: Record<SubjectThemeKey, SubjectChromaticT
 };
 
 export const CAMPUS_MEDIA = {
-  heroCampus: '/src/assets/images/hero_ikasigune_campus_1796369205460.jpg',
-  mathWorld: '/src/assets/images/hero_math_atelier_1796163091962.jpg',
-  musicWorld: '/src/assets/images/hero_musikalab_studio_1796325790196.jpg',
-  euskaraWorld: '/src/assets/images/hero_euskara_gunea_1796383013205.jpg',
+  heroCampus: IMAGES.heroIkasiguneCampus.src,
+  mathWorld: IMAGES.heroMathAtelier.src,
+  musicWorld: IMAGES.heroMusikalabStudio.src,
+  euskaraWorld: IMAGES.heroEuskaraGunea.src,
 } as const;
 
 export const CAMPUS_UI_CLASSES = {
