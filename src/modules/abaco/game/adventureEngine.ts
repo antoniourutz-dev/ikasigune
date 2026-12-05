@@ -14,15 +14,15 @@ export type {
 } from './adventureChapters';
 
 export const ADVENTURE_ASSETS = {
-  islandMap: IMAGES.adventureIslandMap.src,
+  islandMap: IMAGES.matematicasMontanasKu.src,
   bridgeScene: IMAGES.adventureBridgeScene.src,
   lighthouseScene: IMAGES.adventureLighthouseScene.src,
   marketScene: IMAGES.explorerMarketScene.src,
-  citadelMap: IMAGES.constructorCitadelMap.src,
+  citadelMap: IMAGES.matematicasMontanasKu.src,
   elevatorScene: IMAGES.constructorElevatorScene.src,
   circuitScene: IMAGES.constructorCircuitScene.src,
   vaultScene: IMAGES.constructorVaultScene.src,
-  orbitalMap: IMAGES.estrategasOrbitalMap.src,
+  orbitalMap: IMAGES.matematicasMontanasKu.src,
   orbitalCannonScene: IMAGES.orbitalCannonScene.src,
   orbitalLaserScene: IMAGES.orbitalLaserScene.src,
   orbitalLogicScene: IMAGES.orbitalLogicScene.src,

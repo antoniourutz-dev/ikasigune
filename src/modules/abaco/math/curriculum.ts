@@ -161,7 +161,7 @@ export const BRANCH_FILTERS: { id: 'todos' | BranchCategory; label: string }[] =
   { id: 'problemas', label: 'Problemas, finanzas y retos' },
 ];
 
-export const HERO_IMAGE_URL = IMAGES.heroMathAtelier.src;
+export const HERO_IMAGE_URL = IMAGES.matematicasMontanasKu.src;
 
 export const AGE_TRACKS: AgeTrack[] = [
   {

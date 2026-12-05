@@ -85,10 +85,10 @@ export const SUBJECT_CHROMATIC_THEMES: Record<SubjectThemeKey, SubjectChromaticT
 };
 
 export const CAMPUS_MEDIA = {
-  heroCampus: IMAGES.heroIkasiguneCampus.src,
-  mathWorld: IMAGES.heroMathAtelier.src,
-  musicWorld: IMAGES.heroMusikalabStudio.src,
-  euskaraWorld: IMAGES.heroEuskaraGunea.src,
+  heroCampus: IMAGES.campusBosqueKimu.src,
+  mathWorld: IMAGES.matematicasMontanasKu.src,
+  musicWorld: IMAGES.musicaValleDoinu.src,
+  euskaraWorld: IMAGES.euskaraWorldCoast.src,
 } as const;
 
 export const CAMPUS_UI_CLASSES = {
