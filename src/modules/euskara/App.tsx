@@ -371,7 +371,6 @@ export default function EuskaraApp() {
             onOpenWorld={handleOpenWorld}
             onLaunchChapter={(ch) => handleLaunchChapter(ch)}
             onSelectLevel={handleSelectLevel}
-            onSelectSupportLang={handleSelectSupportLang}
             onSelectCompanion={handleSelectCompanion}
             onEquipAccessory={handleEquipAccessory}
             onCompanionHighFive={handleCompanionHighFive}
@@ -438,7 +437,7 @@ export default function EuskaraApp() {
         onDismiss={() => setMilestone(null)}
       />
 
-      <EuskaraMobileNav activeView={activeView} onNavigate={handleNavigate} />
+      <EuskaraMobileNav activeView={activeView} supportLanguage={progress.supportLanguage} onNavigate={handleNavigate} />
     </div>
   );
 }

@@ -49,7 +49,6 @@ interface EuskaraHomeViewProps {
   onOpenWorld: (worldId: EuskaraWorldId) => void;
   onLaunchChapter: (chapter: EuskaraChapterId | 'eguneko-erronka') => void;
   onSelectLevel: (level: EuskaraLevelId) => void;
-  onSelectSupportLang: (lang: SupportLanguage) => void;
   onSelectCompanion: (id: EuskaraCompanionId) => void;
   onEquipAccessory: (id: EuskaraAccessoryId) => void;
   onCompanionHighFive: () => void;
@@ -77,7 +76,6 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
   onOpenWorld,
   onLaunchChapter,
   onSelectLevel,
-  onSelectSupportLang,
   onSelectCompanion,
   onEquipAccessory,
   onCompanionHighFive,
@@ -179,33 +177,6 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                   Euskara Batua · A1 → C1 (EGA)
                 </p>
 
-                {/* Support Language Switcher */}
-                <div
-                  role="group"
-                  aria-label="Laguntza hizkuntza"
-                  className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold"
-                >
-                  {(
-                    [
-                      { id: 'eu', label: 'EU murgiltzea' },
-                      { id: 'es', label: 'EU + ES' },
-                      { id: 'en', label: 'EU + EN' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onSelectSupportLang(opt.id)}
-                      className={`rounded-md px-2.5 py-1 whitespace-nowrap transition-colors ${
-                        lang === opt.id
-                          ? 'bg-emerald-700 text-white shadow-xs'
-                          : 'text-zinc-600 hover:text-zinc-900'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="space-y-2">

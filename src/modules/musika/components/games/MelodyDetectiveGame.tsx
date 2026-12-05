@@ -246,7 +246,7 @@ export const MelodyDetectiveGame: React.FC<{
                 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-teal-500';
               if (isPlayingNow && !isAnswered) {
                 cls =
-                  'bg-sky-50 dark:bg-sky-950/60 border-sky-500 text-sky-900 dark:text-sky-100 scale-[1.02]';
+                  'bg-violet-50 dark:bg-violet-950/60 border-violet-500 text-violet-900 dark:text-violet-100 scale-[1.02]';
               }
               if (isAnswered) {
                 if (isCulprit) {

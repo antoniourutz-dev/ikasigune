@@ -610,7 +610,7 @@ export const RhythmHighwayGame: React.FC<{
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               trackId === tr.id
-                ? 'bg-sky-700 text-white'
+                ? 'bg-violet-700 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -693,7 +693,7 @@ export const RhythmHighwayGame: React.FC<{
               </span>
               <span className="inline-flex items-center gap-1 text-lg font-bold text-amber-400">
                 <Flame className="w-4 h-4" aria-hidden="true" />
-                {hud.combo} <span className="text-xs text-sky-300">×{hud.multiplier}</span>
+                {hud.combo} <span className="text-xs text-violet-300">×{hud.multiplier}</span>
               </span>
             </div>
           </div>
@@ -735,7 +735,7 @@ export const RhythmHighwayGame: React.FC<{
                 type="button"
                 data-start="true"
                 onClick={() => startGame()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('arcade.startPlay')}</span>
@@ -753,7 +753,7 @@ export const RhythmHighwayGame: React.FC<{
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>

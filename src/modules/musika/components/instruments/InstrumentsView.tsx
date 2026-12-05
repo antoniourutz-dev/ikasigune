@@ -90,7 +90,7 @@ export const InstrumentsView: React.FC = () => {
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-sky-700 dark:text-sky-400">
+                    <span className="font-semibold text-violet-700 dark:text-violet-400">
                       {familyLabel(inst.family)}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -132,7 +132,7 @@ export const InstrumentsView: React.FC = () => {
                       }}
                       className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     >
-                      <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                      <Volume2 className="w-4 h-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
                       <span>{t('instruments.listenPitchRange')}</span>
                     </button>
                   ) : (

@@ -362,7 +362,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
       <section className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-sky-600" aria-hidden="true" />
+            <Cpu className="w-4 h-4 text-violet-600" aria-hidden="true" />
             <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
               {t('soundLibrary.manager.performanceTitle')}
             </h3>
@@ -395,7 +395,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>{t('soundLibrary.manager.polyphonyLabel')}</span>
-              <span className="tabular-nums font-bold text-sky-700 dark:text-sky-400">
+              <span className="tabular-nums font-bold text-violet-700 dark:text-violet-400">
                 {audioSnap.maxPolyphony}
               </span>
             </div>
@@ -407,7 +407,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
               value={audioSnap.maxPolyphony}
               onChange={(e) => musikaAudioEngine.setMaxPolyphony(Number(e.target.value))}
               aria-label={t('soundLibrary.manager.polyphonyLabel')}
-              className="mt-2.5 w-full accent-sky-600 cursor-pointer"
+              className="mt-2.5 w-full accent-violet-600 cursor-pointer"
             />
           </div>
 
@@ -428,7 +428,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
         {/* Upload WAV / MP3 / OGG / MIDI / MusicXML */}
         <section className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
           <div className="flex items-center gap-2">
-            <Upload className="w-4 h-4 text-sky-600" aria-hidden="true" />
+            <Upload className="w-4 h-4 text-violet-600" aria-hidden="true" />
             <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
               {t('soundLibrary.manager.uploadHeading')}
             </h3>
@@ -443,7 +443,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
             type="file"
             accept=".wav,.mp3,.ogg,.oga,.mid,.midi,.musicxml,.xml"
             onChange={handleFileChange}
-            className="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-700 file:cursor-pointer"
+            className="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-violet-600 file:text-white hover:file:bg-violet-700 file:cursor-pointer"
           />
 
           {uploadError && (
@@ -610,7 +610,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                         onClick={() => toggleActivity(act)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                           active
-                            ? 'bg-sky-700 text-white'
+                            ? 'bg-violet-700 text-white'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -627,14 +627,14 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                     type="checkbox"
                     checked={publishedOnSave}
                     onChange={(e) => setPublishedOnSave(e.target.checked)}
-                    className="rounded accent-sky-600"
+                    className="rounded accent-violet-600"
                   />
                   <span>{t('soundLibrary.manager.publishImmediately')}</span>
                 </label>
 
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-semibold cursor-pointer"
                 >
                   {t('soundLibrary.manager.saveAssetBtn')}
                 </button>
@@ -778,13 +778,13 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                   key={asset.id}
                   className={`p-3.5 rounded-xl border transition-colors ${
                     isSelected
-                      ? 'border-sky-400 bg-sky-50/40 dark:bg-sky-950/20'
+                      ? 'border-violet-400 bg-violet-50/40 dark:bg-violet-950/20'
                       : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <Icon className="w-5 h-5 text-sky-600 shrink-0" aria-hidden="true" />
+                      <Icon className="w-5 h-5 text-violet-600 shrink-0" aria-hidden="true" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -820,7 +820,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                           setMidiPreviewPlaying(false);
                           setPreviewAssetId(isSelected ? null : asset.id);
                         }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-violet-400 cursor-pointer"
                       >
                         {t('soundLibrary.manager.previewBtn')}
                       </button>
@@ -893,7 +893,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                               <button
                                 type="button"
                                 onClick={handleAddFragment}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-semibold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-700 text-white text-xs font-semibold cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>{t('soundLibrary.manager.addFragmentBtn')}</span>
@@ -933,7 +933,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handlePreviewMidiToggle(asset)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white text-xs font-semibold cursor-pointer"
                           >
                             {midiPreviewPlaying ? (
                               <>

@@ -31,7 +31,7 @@ const SCALES: Record<'pentatonic' | 'major', MusicalNote[]> = {
 };
 
 const ROW_COLORS = [
-  'bg-sky-500 border-sky-600',
+  'bg-violet-500 border-violet-600',
   'bg-indigo-500 border-indigo-600',
   'bg-emerald-500 border-emerald-600',
   'bg-teal-500 border-teal-600',
@@ -248,7 +248,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="button"
               onClick={start}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-violet-700 hover:bg-violet-800 text-white cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.play')}</span>
@@ -312,7 +312,7 @@ export const GridSequencer: React.FC = () => {
               max={160}
               value={bpm}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-28 accent-sky-600"
+              className="w-28 accent-violet-600"
             />
           </div>
         </div>
@@ -329,7 +329,7 @@ export const GridSequencer: React.FC = () => {
                 key={s}
                 className={`text-[11px] font-mono tabular-nums ${
                   currentStep === s
-                    ? 'text-sky-600 dark:text-sky-400 font-bold'
+                    ? 'text-violet-600 dark:text-violet-400 font-bold'
                     : s % 4 === 0
                       ? 'text-slate-700 dark:text-slate-300 font-semibold'
                       : 'text-slate-500 dark:text-slate-600'
@@ -367,7 +367,7 @@ export const GridSequencer: React.FC = () => {
                               s % 4 === 0
                                 ? 'bg-slate-100 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700'
                                 : 'bg-slate-50 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800'
-                            } ${isNow ? 'border-sky-400 dark:border-sky-500' : 'hover:border-slate-400'}`
+                            } ${isNow ? 'border-violet-400 dark:border-violet-500' : 'hover:border-slate-400'}`
                       }`}
                     />
                   );
@@ -401,12 +401,12 @@ export const GridSequencer: React.FC = () => {
                       onClick={() => toggleDrumCell(dIdx, s)}
                       className={`h-7 rounded-md border transition-colors cursor-pointer ${
                         active
-                          ? `bg-slate-800 dark:bg-amber-500 border-slate-900 dark:border-amber-400 ${isNow ? 'ring-2 ring-sky-500' : ''}`
+                          ? `bg-slate-800 dark:bg-amber-500 border-slate-900 dark:border-amber-400 ${isNow ? 'ring-2 ring-violet-500' : ''}`
                           : `${
                               s % 4 === 0
                                 ? 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
                                 : 'bg-slate-50 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800'
-                            } ${isNow ? 'border-sky-400' : 'hover:border-slate-400'}`
+                            } ${isNow ? 'border-violet-400' : 'hover:border-slate-400'}`
                       }`}
                     />
                   );
@@ -439,7 +439,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="submit"
               disabled={!compName.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-violet-700 hover:bg-violet-800 text-white disabled:opacity-40 cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.saveBtn')}</span>

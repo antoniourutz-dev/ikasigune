@@ -116,7 +116,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       {loadingInstrument && (
         <div
           role="status"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/80 dark:bg-sky-950/40 text-xs font-medium text-sky-800 dark:text-sky-200 tabular-nums"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50/80 dark:bg-violet-950/40 text-xs font-medium text-violet-800 dark:text-violet-200 tabular-nums"
         >
           <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
           <span>
@@ -178,7 +178,7 @@ export const GameShell: React.FC<GameShellProps> = ({
           </div>
           <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-sky-700 dark:bg-sky-500 transition-all duration-300"
+              className="h-full bg-violet-700 dark:bg-violet-500 transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -224,7 +224,7 @@ export const GameShell: React.FC<GameShellProps> = ({
             <button
               type="button"
               onClick={onRestart}
-              className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-violet-700 hover:bg-violet-800 text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('games.playAgain')}
             </button>

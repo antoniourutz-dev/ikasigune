@@ -265,7 +265,7 @@ export const NoteReadingGame: React.FC<{
             onClick={() => audioEngine.playNote(currentNote, '2n', 'piano')}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <Volume2 className="w-4 h-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
             <span>{t('noteReading.listenNote')}</span>
           </button>
         </div>
@@ -280,7 +280,7 @@ export const NoteReadingGame: React.FC<{
             const isSelected = selectedAnswer === opt.key;
             const isRight = opt.key === expectedKey;
             let stateClasses =
-              'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-sky-500 hover:bg-sky-50/50 dark:hover:bg-sky-950/40';
+              'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-violet-500 hover:bg-violet-50/50 dark:hover:bg-violet-950/40';
             if (isAnswered) {
               if (isRight) {
                 stateClasses =

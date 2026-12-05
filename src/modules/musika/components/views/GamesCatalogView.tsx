@@ -138,7 +138,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                 type="button"
                 data-testid={`play-game-${item.id}`}
                 onClick={() => onLaunchGame(item.defaultConfig)}
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-violet-700 hover:bg-violet-800 text-white transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('games.play')}</span>

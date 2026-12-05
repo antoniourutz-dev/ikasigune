@@ -137,7 +137,7 @@ export const ProgressView: React.FC<{
                       onClick={() => updateProfile({ avatarId: av.id })}
                       className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-sky-700 border-sky-600 text-white'
+                          ? 'bg-violet-700 border-violet-600 text-white'
                           : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -162,7 +162,7 @@ export const ProgressView: React.FC<{
             </div>
             <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-sky-700 dark:bg-sky-500 transition-all"
+                className="h-full bg-violet-700 dark:bg-violet-500 transition-all"
                 style={{ width: `${levelInfo.percent}%` }}
               />
             </div>
@@ -251,7 +251,7 @@ export const ProgressView: React.FC<{
                 <button
                   type="button"
                   onClick={() => launchWeakConceptPractice(item.conceptKey)}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-violet-700 hover:bg-violet-800 text-white cursor-pointer"
                 >
                   {t('progress.practiceWeakness')}
                 </button>

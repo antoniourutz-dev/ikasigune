@@ -182,7 +182,7 @@ export const MusicTriviaGame: React.FC<{
               const isSel = selectedIdx === optIdx;
               const isRight = optIdx === current.correctIndex;
               let cls =
-                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-sky-500';
+                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-violet-500';
               if (isAnswered) {
                 if (isRight) {
                   cls =

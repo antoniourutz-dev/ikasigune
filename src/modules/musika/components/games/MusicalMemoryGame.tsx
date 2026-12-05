@@ -228,8 +228,8 @@ export const MusicalMemoryGame: React.FC<{
                 isMatched
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700'
                   : isOpen
-                    ? 'bg-white dark:bg-slate-900 border-sky-500 shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                    ? 'bg-white dark:bg-slate-900 border-violet-500 shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-violet-400'
               }`}
             >
               {isOpen ? (
