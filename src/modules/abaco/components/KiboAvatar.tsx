@@ -43,7 +43,7 @@ export function KiboAvatar({
     <>
       <GuardianAvatar
         guardian="ku"
-        mood={mood === 'happy' ? 'idle' : mood}
+        mood={mood === 'happy' ? (interactive ? 'wave' : 'idle') : mood}
         size={SIZES[size]}
         decorative
       />

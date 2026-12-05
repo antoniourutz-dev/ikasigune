@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowLeft, Loader2, RotateCcw, Star, Trophy } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Loader2, RotateCcw, Star } from 'lucide-react';
 import { useI18n } from '../../i18n';
+import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
+import { getPedagogicalMessage, getWorldName } from '../../../../guardians/worldThemes';
 import {
   audioEngine,
   getCatalogEntry,
@@ -80,15 +82,21 @@ export const GameShell: React.FC<GameShellProps> = ({
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{t('games.backToGames')}</span>
           </button>
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 truncate">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
-                {subtitle}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <GuardianAvatar guardian="doinu" size={40} className="hidden sm:inline-flex shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#965414] dark:text-[#F0B469] truncate">
+                {getWorldName('musica', language)}
               </p>
-            )}
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 truncate">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+                  {subtitle}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -176,9 +184,9 @@ export const GameShell: React.FC<GameShellProps> = ({
               </span>
             )}
           </div>
-          <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
             <div
-              className="h-full bg-sky-600 dark:bg-sky-500 transition-all duration-300"
+              className="h-full bg-[#B4691E] dark:bg-[#E09B4B] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -187,20 +195,31 @@ export const GameShell: React.FC<GameShellProps> = ({
 
       {/* Summary or Game Stage */}
       {summary ? (
-        <section className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
-            <Trophy className="w-7 h-7" aria-hidden="true" />
+        <section className="p-8 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] text-center space-y-6">
+          <div className="flex justify-center">
+            <GuardianAvatar
+              guardian="doinu"
+              mood={summary.stars >= 2 ? 'celebrate' : 'encourage'}
+              size={88}
+            />
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
               {t('games.roundComplete')}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 tabular-nums">
               {t('games.scoreLabel')}: {summary.score} / {summary.total} ·{' '}
-              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
                 {t('games.earnedXp', { xp: summary.xpEarned })}
               </span>
+            </p>
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-[#965414] dark:text-[#F0B469]">
+              {getPedagogicalMessage(
+                'musica',
+                summary.stars >= 2 ? 'celebrate' : 'corrective',
+                language
+              )}
             </p>
           </div>
 
@@ -224,21 +243,21 @@ export const GameShell: React.FC<GameShellProps> = ({
             <button
               type="button"
               onClick={onRestart}
-              className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#945414] text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('games.playAgain')}
             </button>
             <button
               type="button"
               onClick={onExit}
-              className="px-5 py-2.5 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 text-sm font-medium rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#1E1812] text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('games.backToGames')}
             </button>
           </div>
         </section>
       ) : (
-        <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8]/80 dark:border-[#2E251B]">
           {children}
         </div>
       )}
