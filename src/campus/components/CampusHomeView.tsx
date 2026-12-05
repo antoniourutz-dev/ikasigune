@@ -32,6 +32,7 @@ import {
   LanguageSwitcher,
 } from '../ui/Primitives';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
+import { GuardianGestures, useGuardianGesture } from '../../guardians/GuardianGestures';
 import { GUARDIANS, SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
 
@@ -56,6 +57,7 @@ export function CampusHomeView({
   const plannedSubjects = getPlannedSubjects();
   const lastSubject = activeSubjects.find((s) => s.slug === lastVisitedSubject);
   const guardianCopy = GUARDIAN_COPY[language];
+  const kimuGesture = useGuardianGesture();
 
   const snapshotById = new Map(summary.subjects.map((s) => [s.subjectId, s]));
 
@@ -150,9 +152,10 @@ export function CampusHomeView({
               <p className="text-sm leading-relaxed text-lime-950/80 dark:text-lime-100/80">{guardianCopy.welcome}</p>
             </div>
             <div className="w-32 shrink-0 sm:w-48 lg:w-44 xl:w-52">
-              <GuardianAvatar guardian="kimu" size={224} eager />
+              <GuardianAvatar key={kimuGesture.revision} guardian="kimu" size={224} mood={kimuGesture.mood} eager />
             </div>
           </div>
+          <GuardianGestures guardian="kimu" language={language} {...kimuGesture} />
           <p className="border-t border-lime-900/10 pt-4 text-sm leading-relaxed text-lime-950/80 dark:border-lime-100/10 dark:text-lime-100/80">
             {lastSubject ? guardianCopy.returnBody : guardianCopy.welcomeBody}
           </p>

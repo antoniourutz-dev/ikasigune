@@ -113,7 +113,7 @@ export function MascotGuide({
 
   const companion = getCompanionById(companionId);
   const effectiveMood: MascotMood =
-    highFiveBurst || riddleFeedback?.status === 'correct' ? 'celebrate' : mood;
+    highFiveBurst || riddleFeedback?.status === 'correct' ? 'celebrate' : activePanel === 'riddle' ? 'thinking' : mood;
 
   const friendship = getKiboFriendshipInfo(friendshipPoints);
   const riddles = KIBO_QUICK_RIDDLES[companionId] ?? KIBO_QUICK_RIDDLES['kibo-mini'];

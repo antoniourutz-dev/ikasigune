@@ -23,6 +23,7 @@ import type {
   EuskaraProgress,
 } from '../types';
 import { EuskaraAccessoryBadge, EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import { useGuardianGesture } from '../../../guardians/GuardianGestures';
 
 interface EuskaraCompanionPanelProps {
   progress: EuskaraProgress;
@@ -48,6 +49,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
 
   const [tab, setTab] = useState<'wardrobe' | 'express'>('express');
   const [celebrating, setCelebrating] = useState(false);
+  const gesture = useGuardianGesture();
   const [cheerNotice, setCheerNotice] = useState<string | null>(null);
   const [challengeSeed, setChallengeSeed] = useState(() =>
     (progress.companionInteractions + progress.totalCorrect) % 12
@@ -94,11 +96,13 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
         t('Primeran! +15 XP irabazi dituzu!', '¡Genial! ¡+15 XP ganados!', 'Spot on! +15 XP earned!')
       );
     } else {
+      gesture.onGesture('encourage');
       euskaraSfx.retry(soundOn);
     }
   };
 
   const handleNextExpress = () => {
+    gesture.onGesture('thinking');
     euskaraSfx.tap(soundOn);
     setSelectedOption(null);
     setChallengeSeed((s) => s + 1);
@@ -119,7 +123,8 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
             >
               <EuskaraCompanionAvatar
                 companionId={activeCompanion.id}
-                mood={celebrating ? 'celebrate' : 'happy'}
+                key={gesture.revision}
+                mood={celebrating ? 'celebrate' : gesture.mood === 'idle' ? 'happy' : gesture.mood}
                 accessory={progress.equippedAccessory}
                 size="xl"
                 animated={celebrating}
@@ -153,7 +158,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => speakBasqueText(activeCompanion.greetingEu, soundOn)}
+                  onClick={() => { gesture.onGesture('wave'); speakBasqueText(activeCompanion.greetingEu, soundOn); }}
                   className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 max-w-full whitespace-normal"
                 >
                   <Volume2 className="h-3.5 w-3.5 text-emerald-600" />
@@ -221,6 +226,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                     onClick={() => {
                       euskaraSfx.tap(soundOn);
                       setTab('express');
+                      gesture.onGesture('thinking');
                     }}
                     className={`rounded-lg px-3 py-1.5 transition-colors max-w-full whitespace-normal ${
                       tab === 'express'

@@ -13,6 +13,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
+import { GuardianGestures, useGuardianGesture } from '../../../../guardians/GuardianGestures';
 import { GUARDIANS } from '../../../../guardians/guardianCatalog';
 import type { AppSection, GameLaunchConfig, LearningCategory } from '../../types/music';
 import { GAME_CATALOG } from '../../data/curriculum';
@@ -38,7 +39,8 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const doinuGesture = useGuardianGesture();
   const { progress, toggleFavorite } = useProgress();
 
   const levelInfo = getLevelInfo(progress.xp);
@@ -143,9 +145,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
                 {t('home.guardianDescription')}
               </p>
             </div>
-            <GuardianAvatar guardian="doinu" size={112} className="shrink-0" eager />
+            <GuardianAvatar key={doinuGesture.revision} guardian="doinu" size={112} mood={doinuGesture.mood} className="shrink-0" eager />
           </div>
 
+          <GuardianGestures guardian="doinu" language={language} {...doinuGesture} />
           <nav aria-label={t('home.guardianRoutesLabel')} className="grid gap-2">
             {[
               { label: 'home.guardianListen', icon: Headphones, onClick: () => onNavigate('games', 'ear') },

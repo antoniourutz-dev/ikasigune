@@ -1,6 +1,18 @@
 export type GuardianId = 'kimu' | 'ku' | 'doinu' | 'bira';
 export type GuardianMood = 'idle' | 'thinking' | 'celebrate' | 'encourage' | 'wave';
 
+/** Three equal cells: greeting, reflection, celebration. Originals remain the idle pose. */
+export const GUARDIAN_POSES = {
+  kimu: new URL('../assets/guardians/kimu-poses.webp', import.meta.url).href,
+  ku: new URL('../assets/guardians/ku-poses.webp', import.meta.url).href,
+  doinu: new URL('../assets/guardians/doinu-poses.webp', import.meta.url).href,
+  bira: new URL('../assets/guardians/bira-poses.webp', import.meta.url).href,
+} as const;
+
+export const GUARDIAN_POSE_CELL: Record<Exclude<GuardianMood, 'idle'>, number> = {
+  wave: 0, thinking: 1, encourage: 0, celebrate: 2,
+};
+
 /** Static URLs work in Vite builds and in the Node-based progress tests. */
 export const GUARDIANS = {
   kimu: {
