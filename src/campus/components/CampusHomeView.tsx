@@ -15,7 +15,8 @@ import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
 } from '../designTokens';
-import type { CampusCopy, CampusLanguage } from '../i18n';
+import type { CampusAgeBand, CampusCopy, CampusLanguage, CampusProfileStorage } from '../i18n';
+import { CampusWelcomeCard } from './CampusWelcomeCard';
 import type {
   ActiveSubjectId,
   AggregatedStudentSummary,
@@ -43,6 +44,9 @@ interface CampusHomeViewProps {
   summary: AggregatedStudentSummary;
   lastVisitedSubject: ActiveSubjectId | null;
   onOpenSearch: () => void;
+  profile: CampusProfileStorage;
+  onSaveProfile: (profile: { displayName: string; ageBand?: CampusAgeBand }) => void;
+  onSkipWelcome: () => void;
 }
 
 export function CampusHomeView({
@@ -52,6 +56,9 @@ export function CampusHomeView({
   summary,
   lastVisitedSubject,
   onOpenSearch,
+  profile,
+  onSaveProfile,
+  onSkipWelcome,
 }: CampusHomeViewProps) {
   const activeSubjects = getActiveSubjects();
   const plannedSubjects = getPlannedSubjects();
@@ -62,6 +69,16 @@ export function CampusHomeView({
 
   return (
     <main className={`${CAMPUS_UI_CLASSES.container} space-y-12 py-8 sm:space-y-14 sm:py-10 lg:py-12`}>
+      {!profile.welcomeDone && (
+        <CampusWelcomeCard
+          copy={copy}
+          initialName={profile.displayName}
+          initialAgeBand={profile.ageBand}
+          onSave={onSaveProfile}
+          onSkip={onSkipWelcome}
+        />
+      )}
+
       {/* 1. Editorial Campus Hero — Balanced 2-Column Split */}
       <section className="grid items-stretch gap-6 lg:grid-cols-[1.08fr_1fr]">
         <div

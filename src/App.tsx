@@ -20,6 +20,8 @@ import {
   loadCampusLanguage,
   loadCampusProfile,
   saveCampusLanguage,
+  saveCampusProfile,
+  type CampusAgeBand,
   saveStudentDisplayName,
 } from './campus/i18n';
 import {
@@ -313,6 +315,24 @@ export default function App() {
     setRefreshToken((n) => n + 1);
   }, []);
 
+  const campusProfile = useMemo(() => {
+    void refreshToken;
+    return loadCampusProfile();
+  }, [refreshToken]);
+
+  const handleSaveProfile = useCallback(
+    (profile: { displayName: string; ageBand?: CampusAgeBand }) => {
+      saveCampusProfile({ ...profile, welcomeDone: true });
+      setRefreshToken((n) => n + 1);
+    },
+    []
+  );
+
+  const handleSkipWelcome = useCallback(() => {
+    saveCampusProfile({ welcomeDone: true });
+    setRefreshToken((n) => n + 1);
+  }, []);
+
   const [retryNonce, setRetryNonce] = useState(0);
 
   const handleRetrySubject = useCallback(() => {
@@ -359,6 +379,9 @@ export default function App() {
                 summary={studentSummary}
                 lastVisitedSubject={lastVisitedSubject}
                 onOpenSearch={() => setSearchOpen(true)}
+                profile={campusProfile}
+                onSaveProfile={handleSaveProfile}
+                onSkipWelcome={handleSkipWelcome}
               />
             </div>
             <CampusFooter

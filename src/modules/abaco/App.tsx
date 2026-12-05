@@ -47,6 +47,29 @@ import {
   getStageTheme,
 } from './math/stageTheme';
 import { scrollBehavior } from '../../campus/motion';
+import {
+  abacoTrackToAgeBand,
+  adoptCampusName,
+  ageBandToAbacoTrack,
+  getCampusAgeBand,
+  shareAgeBandWithCampus,
+  shareNameWithCampus,
+} from '../../campus/sharedProfile';
+
+const ABACO_PLACEHOLDER_NAMES = ['Estudiante'];
+
+/** Loads Ábaco Vivo progress, filling name and age stage from the campus profile. */
+function loadProgressWithCampusProfile(): StudentProgress {
+  const progress = loadProgress();
+  const studentName = adoptCampusName(progress.studentName, ABACO_PLACEHOLDER_NAMES);
+  const band = getCampusAgeBand();
+  const selectedTrack =
+    !progress.onboardingCompleted && band ? ageBandToAbacoTrack(band) : progress.selectedTrack;
+  if (studentName === progress.studentName && selectedTrack === progress.selectedTrack) {
+    return progress;
+  }
+  return { ...progress, studentName, selectedTrack };
+}
 
 function readAbacoHashParams(): URLSearchParams {
   if (typeof window === 'undefined') return new URLSearchParams();
@@ -80,7 +103,7 @@ function resolveInitialView(): AppView {
 }
 
 export default function App() {
-  const [progress, setProgress] = useState<StudentProgress>(() => loadProgress());
+  const [progress, setProgress] = useState<StudentProgress>(() => loadProgressWithCampusProfile());
   const [view, setView] = useState<AppView>(() => resolveInitialView());
   const [autoStartDaily, setAutoStartDaily] = useState<boolean>(
     () => readAbacoHashParams().get('daily') === '1'
@@ -88,7 +111,7 @@ export default function App() {
   const [activeTopicId, setActiveTopicId] = useState<TopicId>(() => {
     const paramTopic = readAbacoHashParams().get('topic') as TopicId | null;
     if (paramTopic) return paramTopic;
-    const initial = loadProgress();
+    const initial = loadProgressWithCampusProfile();
     const trackTopics = getTopicsForTrack(initial.selectedTrack);
     return trackTopics[0]?.id ?? 'tablas-multiplicar';
   });
@@ -152,7 +175,7 @@ export default function App() {
       }, 180);
     }
 
-    const onExternalReload = () => setProgress(loadProgress());
+    const onExternalReload = () => setProgress(loadProgressWithCampusProfile());
     window.addEventListener('hashchange', applyDeepLink);
     window.addEventListener('ikasigune:backup-restored', onExternalReload);
     return () => {
@@ -234,6 +257,8 @@ export default function App() {
 
   const handleCompleteOnboarding = useCallback(
     (payload: { studentName: string; trackId: AgeTrackId; interestId: InterestId }) => {
+      shareNameWithCampus(payload.studentName, ABACO_PLACEHOLDER_NAMES);
+      shareAgeBandWithCampus(abacoTrackToAgeBand(payload.trackId));
       setProgress((prev) => {
         const next = completeOnboarding(prev, payload);
         const nameGreeting =
@@ -423,6 +448,7 @@ export default function App() {
   );
 
   const handleUpdateName = useCallback((studentName: string) => {
+    shareNameWithCampus(studentName, ABACO_PLACEHOLDER_NAMES);
     setProgress((prev) => ({ ...prev, studentName }));
   }, []);
 

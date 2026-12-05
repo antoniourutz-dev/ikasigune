@@ -13,6 +13,7 @@ import {
   MUSIKA_PREFS_KEY,
   type CampusLanguage,
   type CampusProfileStorage,
+  isValidCampusAgeBand,
   isValidCampusLanguage,
 } from './i18n';
 import {
@@ -103,6 +104,9 @@ export function createCampusBackupPayload(
   if (isPlainRecord(input.profile) && typeof input.profile.displayName === 'string') {
     const clean = input.profile.displayName.trim().slice(0, 32);
     if (clean) profile.displayName = clean;
+  }
+  if (isPlainRecord(input.profile) && isValidCampusAgeBand(input.profile.ageBand)) {
+    profile.ageBand = input.profile.ageBand;
   }
 
   const subjects: IkasiGuneBackupV1['subjects'] = {};
@@ -204,7 +208,12 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
   const backup = createCampusBackupPayload(
     {
       language: parsed.language,
-      profile: profileName ? { displayName: profileName } : {},
+      profile: {
+        ...(profileName ? { displayName: profileName } : {}),
+        ...(isPlainRecord(parsed.profile) && isValidCampusAgeBand(parsed.profile.ageBand)
+          ? { ageBand: parsed.profile.ageBand }
+          : {}),
+      },
       lastSubject: parsed.lastSubject,
       matematicas: cleanSubjects.matematicas,
       musica: cleanSubjects.musica,
@@ -254,8 +263,11 @@ export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
 
   try {
     ls.setItem(STORAGE_KEYS.campusLang, backup.language);
-    if (backup.profile.displayName) {
-      ls.setItem(STORAGE_KEYS.campusProfile, JSON.stringify(backup.profile));
+    if (backup.profile.displayName || backup.profile.ageBand) {
+      ls.setItem(
+        STORAGE_KEYS.campusProfile,
+        JSON.stringify({ ...backup.profile, welcomeDone: true })
+      );
     }
     if (backup.lastSubject) {
       ls.setItem(STORAGE_KEYS.lastSubject, backup.lastSubject);
