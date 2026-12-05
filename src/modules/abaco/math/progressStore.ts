@@ -667,8 +667,8 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
     },
     {
       id: 'amigo-kibo',
-      title: 'Mejores Amigos con Kibo',
-      description: 'Interactúa con Kibo chocando los cinco y resolviendo sus retos express.',
+      title: 'Mejores Amigos con Ku',
+      description: 'Interactúa con Ku chocando los cinco y resolviendo sus retos express.',
       unlocked: (progress.kiboHighFives ?? 0) >= 3 && (progress.kiboRiddlesSolved ?? 0) >= 1,
       progressLabel: `${Math.min((progress.kiboHighFives ?? 0) + (progress.kiboRiddlesSolved ?? 0), 4)} / 4 interacciones`,
     },

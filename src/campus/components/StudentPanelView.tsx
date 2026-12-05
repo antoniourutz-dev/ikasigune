@@ -40,6 +40,9 @@ import {
   LanguageSwitcher,
 } from '../ui/Primitives';
 import { getTodayDateKey } from '../../modules/abaco/math/dailyChallenge';
+import { GuardianAvatar } from '../../guardians/GuardianAvatar';
+import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
+import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
 
 interface StudentPanelViewProps {
   language: CampusLanguage;
@@ -73,6 +76,7 @@ export function StudentPanelView({
   onSaveDisplayName,
   onBackupRestored,
 }: StudentPanelViewProps) {
+  const guardianCopy = GUARDIAN_COPY[language];
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(summary.displayName);
   const [nameSavedFeedback, setNameSavedFeedback] = useState(false);
@@ -245,14 +249,12 @@ export function StudentPanelView({
                 aria-label={copy.panel.companionsTitle}
                 className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-950/60"
               >
-                <div className="flex -space-x-2">
+                <div className="flex gap-0.5">
                   {summary.activeCompanions.map((comp) => (
-                    <img
+                    <GuardianAvatar
                       key={`${comp.subjectId}-${comp.name}`}
-                      src={comp.imageSrc}
-                      alt={`${comp.name} (${comp.subjectLabel})`}
-                      title={`${comp.name} · ${comp.subjectLabel}`}
-                      className="h-8 w-8 rounded-full border-2 border-white object-cover dark:border-slate-900"
+                      guardian={SUBJECT_GUARDIANS[comp.subjectId]}
+                      size={36}
                     />
                   ))}
                 </div>
@@ -278,6 +280,15 @@ export function StudentPanelView({
                 ariaLabel={copy.footer.languageLabel}
               />
             </div>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center gap-4 rounded-xl bg-lime-50/80 px-4 py-3 dark:bg-lime-950/20">
+          <GuardianAvatar guardian="kimu" size={64} />
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-semibold text-lime-900 dark:text-lime-200">Kimu · {guardianCopy.roles.kimu}</p>
+            <h2 className="text-sm font-bold text-slate-950 dark:text-white">{guardianCopy.panelTitle}</h2>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{guardianCopy.panelBody}</p>
           </div>
         </div>
 

@@ -331,7 +331,7 @@ export function CartesianRadarGame({
           ctx.fill();
           ctx.restore();
 
-          // Right side Kibo console column
+          // Right side Ku console column
           ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
           ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
           ctx.lineWidth = 1.5;
@@ -565,7 +565,7 @@ export function CartesianRadarGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Kibo Taller:</strong> {currentMission.hint}
+                  <strong>Pista de Ku:</strong> {currentMission.hint}
                 </div>
               )}
 
@@ -578,7 +578,7 @@ export function CartesianRadarGame({
                     : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
-                <strong>Kibo Taller:</strong> {feedback.text}
+                <strong>Ku:</strong> {feedback.text}
               </div>
             </div>
           </div>

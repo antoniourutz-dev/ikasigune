@@ -157,7 +157,7 @@ export const SYMMETRY_PUZZLES: SymmetryPuzzle[] = [
   {
     id: 'sym-2',
     puzzleNumber: 2,
-    title: 'Cohete de Kibo',
+    title: 'Cohete de Ku',
     axis: 'vertical',
     size: 6,
     colorHex: '#2563EB',
@@ -223,7 +223,7 @@ export const SYMMETRY_PUZZLES: SymmetryPuzzle[] = [
   {
     id: 'sym-5',
     puzzleNumber: 5,
-    title: 'Retrato de Kibo Mini',
+    title: 'Retrato de Ku',
     axis: 'vertical',
     size: 6,
     colorHex: '#0D9488',

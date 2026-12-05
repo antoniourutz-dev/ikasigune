@@ -1,3 +1,5 @@
+import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
+
 export type AppView = 'ruta' | 'mapa' | 'practica' | 'laboratorios' | 'desafio' | 'progreso';
 
 interface TopBarProps {
@@ -26,8 +28,9 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
         <button
           type="button"
           onClick={() => handleNav('ruta')}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] rounded-sm min-h-[40px] flex items-center"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] rounded-sm min-h-[40px] flex items-center gap-2"
         >
+          <GuardianAvatar guardian="ku" size={32} decorative eager />
           Ábaco Vivo
         </button>
 

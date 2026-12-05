@@ -989,7 +989,7 @@ export const BOOLEAN_AIRLOCK_MISSIONS: BooleanAirlockMission[] = [
     circuitId: 'xor-and-not-3',
     formulaLabel: '(A XOR B) AND (NOT C)',
     storyPrompt:
-      'Desafío final de Kibo Pro: la línea A está fija en 1. Deduce los valores exactos de B y C para desbloquear la compuerta maestra.',
+      'Desafío final de Ku: la línea A está fija en 1. Deduce los valores exactos de B y C para desbloquear la compuerta maestra.',
     inputCount: 3,
     initialInputs: [1, 1, 1],
     lockedSwitch: { index: 0, value: 1, reason: 'A fijado en 1' },

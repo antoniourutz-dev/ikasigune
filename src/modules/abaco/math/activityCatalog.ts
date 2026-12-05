@@ -1040,7 +1040,7 @@ export function getActivityOriginalInsight(
 
   if (topic === 'ecuaciones-balanza' || topic === 'lenguaje-algebraico' || topic === 'sistemas-cuadraticas') {
     return {
-      analogyTitle: 'La balanza de precisión de Kibo',
+      analogyTitle: 'La balanza de precisión de Ku',
       analogyStory:
         'El signo «=» es el pivote central de una balanza perfectamente nivelada. Lo que añadas, quites o dividas en el platillo izquierdo debes hacerlo idéntico en el derecho para que no se incline.',
       secretRule: 'Deshaz las operaciones desde fuera hacia la x y comprueba siempre sustituyendo al final.',

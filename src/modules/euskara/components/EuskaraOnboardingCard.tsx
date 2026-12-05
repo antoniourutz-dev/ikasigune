@@ -61,29 +61,32 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
   return (
     <section className="rounded-2xl border border-emerald-300/80 bg-gradient-to-br from-emerald-50/90 via-white to-[#FAF8F5] p-5 shadow-xs sm:p-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-700 uppercase">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>
-              {t(`Ongi etorri · ${step}/3 urratsa`, `Bienvenida rápida · Paso ${step} de 3`, `Quick setup · Step ${step} of 3`)}
-            </span>
+        <div className="flex min-w-0 items-center gap-3">
+          <EuskaraCompanionAvatar companionId={companionId} size="md" />
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-700 uppercase">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {t(`Bira zurekin · ${step}/3 urratsa`, `Bienvenida con Bira · Paso ${step} de 3`, `Welcome with Bira · Step ${step} of 3`)}
+              </span>
+            </div>
+            <h2 className="font-display text-xl font-bold text-zinc-900">
+              {step === 1 &&
+                t('Nola duzu izena?', '¿Cómo quieres que te saludemos?', 'What should we call you?')}
+              {step === 2 &&
+                t(
+                  'Nola ikasi nahi duzu Birarekin?',
+                  '¿Cómo quieres aprender con Bira?',
+                  'How would you like to learn with Bira?'
+                )}
+              {step === 3 &&
+                t(
+                  'Zein mailatan hasi nahi duzu?',
+                  'Elige tu nivel CEFR (A1 → C1) y modo de idioma',
+                  'Choose your CEFR level (A1 → C1) & language mode'
+                )}
+            </h2>
           </div>
-          <h2 className="font-display text-xl font-bold text-zinc-900">
-            {step === 1 &&
-              t('Nola duzu izena?', '¿Cómo quieres que te saludemos?', 'What should we call you?')}
-            {step === 2 &&
-              t(
-                'Aukeratu zure bidailaguna',
-                'Elige a tu compañero de aventuras en Euskara',
-                'Pick your Basque adventure companion'
-              )}
-            {step === 3 &&
-              t(
-                'Zein mailatan hasi nahi duzu?',
-                'Elige tu nivel CEFR (A1 → C1) y modo de idioma',
-                'Choose your CEFR level (A1 → C1) & language mode'
-              )}
-          </h2>
         </div>
 
         <button
@@ -102,6 +105,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
             type="text"
+            aria-label={t('Zure izena', 'Tu nombre', 'Your name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={28}
@@ -122,7 +126,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
         </div>
       )}
 
-      {/* Step 2: Choose Companion */}
+      {/* Step 2: Choose a coaching style, keeping the saved profile IDs. */}
       {step === 2 && (
         <div className="mt-4 space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -132,6 +136,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                 <button
                   key={comp.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => {
                     euskaraSfx.tap(progress.soundEnabled);
                     setCompanionId(comp.id);
@@ -142,15 +147,10 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
                       : 'border-zinc-200 bg-white/80 hover:border-emerald-300'
                   }`}
                 >
-                  <EuskaraCompanionAvatar
-                    companionId={comp.id}
-                    mood={selected ? 'celebrate' : 'happy'}
-                    size="md"
-                  />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-display text-base font-bold text-zinc-900">
-                        {comp.name}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-display text-sm font-bold text-zinc-900">
+                        {t(comp.styleEu, comp.styleEs, comp.styleEn)}
                       </span>
                       <span className="font-mono text-[10px] font-bold text-emerald-700">
                         {comp.affinityLabel}

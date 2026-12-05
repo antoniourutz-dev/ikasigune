@@ -1,3 +1,4 @@
+import { GUARDIANS } from '../../../guardians/guardianCatalog';
 import type {
   BerridazketaItem,
   BertsoChallenge,
@@ -17,7 +18,7 @@ export const EUSKARA_WORLD_ASSETS = {
   forestMap: '/src/assets/images/euskara_world_forest_1796384506836.jpg',
   plazaMap: '/src/assets/images/euskara_world_plaza_1796384506863.jpg',
   summitMap: '/src/assets/images/euskara_world_summit_1796384508899.jpg',
-  companionLur: '/src/assets/images/euskara_lur_happy_1796387879056.jpg',
+  companionLur: GUARDIANS.bira.image,
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,9 +35,9 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
     taglineEu: 'Portua, merkatua eta itsasargiko zubia: euskararen oinarri biziak.',
     taglineEs: 'Puerto, mercado y puente del faro: los cimientos vivos del euskera.',
     taglineEn: 'Harbor, market, and lighthouse bridge: living foundations of Basque.',
-    lurGreetingEu: 'Kaixo! Ni Lur naiz. Zurekin gurutzatuko dut kaiako zubia hitz berriak harrapatuz!',
-    lurGreetingEs: '¡Kaixo! Soy Lur. Cruzaremos el puente del puerto mientras atrapamos tus primeras palabras.',
-    lurGreetingEn: 'Kaixo! I am Lur. Let’s cross the harbor bridge and collect everyday Basque words!',
+    lurGreetingEu: 'Kaixo! Bira naiz. Zurekin gurutzatuko dut kaiako zubia hitz berriak harrapatuz!',
+    lurGreetingEs: '¡Kaixo! Soy Bira. Cruzaremos el puente del puerto mientras atrapamos tus primeras palabras.',
+    lurGreetingEn: 'Kaixo! I am Bira. Let’s cross the harbor bridge and collect everyday Basque words!',
     accentHex: '#059669',
     mapImage: EUSKARA_WORLD_ASSETS.coastMap,
     chapters: [
@@ -66,9 +67,9 @@ export const EUSKARA_WORLDS: EuskaraWorldDef[] = [
         mechanicLabelEu: '2D Jauzi-abentura',
         mechanicLabelEs: 'Juego 2D de cruce de puente',
         mechanicLabelEn: '2D bridge-crossing game',
-        descEu: 'Lagundu Lurri itsasargira iristen deklinabide zuzena aukeratuz.',
-        descEs: 'Ayuda a Lur a cruzar el puente hacia el faro eligiendo cada sufijo antes de que suba la marea.',
-        descEn: 'Guide Lur across the harbor bridge by choosing the right suffix on each pier.',
+        descEu: 'Lagundu Birari itsasargira iristen deklinabide zuzena aukeratuz.',
+        descEs: 'Ayuda a Bira a cruzar el puente hacia el faro eligiendo cada sufijo antes de que suba la marea.',
+        descEn: 'Guide Bira across the harbor bridge by choosing the right suffix on each pier.',
         mapX: 41,
         mapY: 53,
       },

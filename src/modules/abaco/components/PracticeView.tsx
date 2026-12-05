@@ -160,7 +160,7 @@ export function PracticeView({
         setTriedWrongValues([trimmed]);
         setHintLevel((lvl) => (lvl < 1 ? 1 : lvl));
         setSecondChancePrompt(
-          '¡Casi! Prueba otra oportunidad usando la pista de Kibo que acaba de abrirse.'
+          '¡Casi! Prueba otra oportunidad usando la pista de Ku que acaba de abrirse.'
         );
         setTypedAnswer('');
         return;
@@ -986,7 +986,7 @@ export function PracticeView({
                   <div className="rounded-xl bg-white/85 border border-slate-200/80 px-3 py-2.5 space-y-1 text-xs text-slate-700">
                     <div className="font-bold text-[#1D4ED8] inline-flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Truco de Kibo · {storyGuide.metaphorTitle}</span>
+                      <span>Truco de Ku · {storyGuide.metaphorTitle}</span>
                     </div>
                     {feedback.status === 'correct' ? (
                       <p className="leading-relaxed">{storyGuide.mentalTrick}</p>

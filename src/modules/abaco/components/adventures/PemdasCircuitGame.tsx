@@ -211,7 +211,7 @@ export function PemdasCircuitGame({
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Main Copper Power Bus connecting 6 Circuit Nodes to Kibo Taller on the right
+      // Main Copper Power Bus connecting 6 Circuit Nodes to Ku on the right
       const nodeY = 232;
       const nodeXs = [165, 270, 375, 480, 585, 690];
 
@@ -301,7 +301,7 @@ export function PemdasCircuitGame({
         ctx.fillText(anim.expression, 440, 112);
       }
 
-      // Draw Kibo Taller operating the right power console
+      // Draw Ku operating the right power console
       drawKiboTaller(ctx, 815, 286, 0.92, t, anim.victory ? 'cheer' : anim.mood);
       ctx.restore();
 
@@ -349,7 +349,7 @@ export function PemdasCircuitGame({
                 ref={canvasRef}
                 width={880}
                 height={325}
-                aria-label="Circuito eléctrico PEMDAS con 6 nodos y Kibo Taller"
+                aria-label="Circuito eléctrico PEMDAS con 6 nodos y Ku"
                 className="w-full h-auto block select-none touch-none"
               />
             </div>
@@ -407,7 +407,7 @@ export function PemdasCircuitGame({
                 : 'bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <strong className="font-bold">Kibo Taller:</strong>{' '}
+            <strong className="font-bold">Ku:</strong>{' '}
             {showHint && feedback.kind === 'idle' ? node.hint : feedback.text}
           </div>
         </div>

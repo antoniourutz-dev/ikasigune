@@ -29,6 +29,12 @@ export const en: TranslationTree = {
     heroTitle: 'Your interactive music theory studio',
     heroSubtitle:
       'Read real musical notation, train your ear, master rhythmic precision, and experiment with virtual instruments and sequencers from day one.',
+    guardianRole: 'Guardian of music',
+    guardianDescription: 'Listen, find the pulse, and experiment. Choose where to begin.',
+    guardianRoutesLabel: 'Practise music with Doinu',
+    guardianListen: 'Train your ear',
+    guardianRhythm: 'Practise rhythm',
+    guardianCreate: 'Create in the music lab',
     continueLearning: 'Continue learning',
     openDailyChallenge: 'Start daily challenge',
     dailyChallenge: 'Daily musical challenge',

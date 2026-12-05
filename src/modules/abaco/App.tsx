@@ -165,8 +165,8 @@ export default function App() {
   }, []);
 
   /**
-   * Checks whether transitioning from `prev` to `next` unlocked a new Kibo accessory
-   * or crossed a new XP level, and pops a cheerful non-blocking Kibo celebration toast.
+   * Checks whether transitioning from `prev` to `next` unlocked a new Ku accessory
+   * or crossed a new XP level, and pops a cheerful non-blocking Ku celebration toast.
    */
   const detectAndCelebrateMilestone = useCallback(
     (
@@ -183,10 +183,10 @@ export default function App() {
         if (acc) {
           setMilestoneToast({
             id: `acc-${newlyUnlockedId}-${Date.now()}`,
-            eyebrow: '¡Nuevo accesorio para Kibo!',
+            eyebrow: '¡Nuevo distintivo con Ku!',
             title: `Desbloqueaste: ${acc.name}`,
-            message: '¡Qué pasada! Pónmelo ahora mismo para lucirlo en tu mapa y tus aventuras.',
-            actionLabel: `Equipar ${acc.shortTag}`,
+            message: 'Ya está en tu colección. Puedes seleccionarlo para que acompañe a Ku.',
+            actionLabel: `Elegir ${acc.shortTag}`,
             onAction: () => handleSelectKiboAccessory(acc.id),
           });
           return;

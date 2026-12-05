@@ -344,18 +344,19 @@ describe('Euskara Gunea — 4 Worlds, Word Search, Memory, Tximista & C1/EGA Eng
     assert.ok(c1Verbs.every((v) => v.options.includes(v.correctForm)));
   });
 
-  it('supports 3 Basque watercolor companions, 6 unlockable accessories, adaptive Express drills, and legacy normalization', () => {
+  it('supports Bira with 3 saved coaching profiles, 6 unlockable accessories, adaptive Express drills, and legacy normalization', () => {
     assert.equal(EUSKARA_COMPANIONS.length, 3);
     assert.deepEqual(
       EUSKARA_COMPANIONS.map((c) => c.id),
       ['lur', 'axeri', 'mendi']
     );
     assert.equal(EUSKARA_ACCESSORIES.length, 6);
+    assert.equal(new Set(EUSKARA_COMPANIONS.map((c) => c.styleEu)).size, 3);
 
     for (const comp of EUSKARA_COMPANIONS) {
-      assert.equal(getEuskaraCompanionById(comp.id).name, comp.name);
-      assert.ok(comp.happyImg.startsWith('/src/assets/images/euskara_'));
-      assert.ok(comp.celebrateImg.startsWith('/src/assets/images/euskara_'));
+      assert.equal(getEuskaraCompanionById(comp.id).name, 'Bira');
+      assert.ok(comp.happyImg.endsWith('/guardians/bira.webp'));
+      assert.equal(comp.celebrateImg, comp.happyImg);
       for (const world of EUSKARA_WORLDS) {
         const greeting = getCompanionWorldGreeting(comp.id, world, 'es');
         assert.ok(greeting.length > 12);

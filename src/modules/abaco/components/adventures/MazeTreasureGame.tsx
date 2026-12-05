@@ -71,7 +71,7 @@ export function MazeTreasureGame({
   }, [onToggleSound, muted]);
   const [status, setStatus] = useState<'PLAYING' | 'VICTORY'>('PLAYING');
   const [kiboMsg, setKiboMsg] = useState(
-    '¡Hola! Lee las coordenadas o los pasos de la brújula y mueve a Kibo hasta el cristal oculto.'
+    '¡Hola! Lee las coordenadas o los pasos de la brújula y mueve a Ku hasta el cristal oculto.'
   );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -256,7 +256,7 @@ export function MazeTreasureGame({
             ctx.stroke();
           }
 
-          // Hide corner label strictly under Kibo's occupied tile so antennas never overlap text
+          // Hide corner label strictly under Ku's occupied tile so antennas never overlap text
           if (!isCurrent) {
             ctx.fillStyle = '#78716C';
             ctx.font = '600 10px monospace';
@@ -469,7 +469,7 @@ export function MazeTreasureGame({
                 onPointerCancel={() => {
                   swipeStartRef.current = null;
                 }}
-                aria-label="Tablero 6 por 6 de coordenadas del Laberinto del Tesoro con Kibo Mini"
+                aria-label="Tablero 6 por 6 de coordenadas del Laberinto del Tesoro con Ku"
                 className="w-full max-w-[330px] sm:max-w-[420px] max-h-[42svh] sm:max-h-none aspect-square block cursor-pointer select-none touch-none"
               />
             </div>
@@ -562,7 +562,7 @@ export function MazeTreasureGame({
                   className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors"
                 >
                   <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                  {showHint ? 'Ocultar pista del radar' : 'Iluminar casilla con pista de Kibo'}
+                  {showHint ? 'Ocultar pista del radar' : 'Iluminar casilla con pista de Ku'}
                 </button>
                 {showHint && (
                   <p className="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">

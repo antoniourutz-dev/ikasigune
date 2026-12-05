@@ -76,7 +76,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '8–10 años',
     skills: 'Tablas del 2 al 10, factores ocultos y cálculo mental',
     storyIntro:
-      '¡El río turquesa separa a Kibo del bosque! Salta por 6 pilares de piedra eligiendo el resultado correcto para cruzar sin mojarte.',
+      '¡El río turquesa separa a Ku del bosque! Salta por 6 pilares de piedra eligiendo el resultado correcto para cruzar sin mojarte.',
     controlsHint: 'Haz clic en la piedra correcta o pulsa 1, 2 o 3 en el teclado.',
     rewardTitle: 'Saltador de Tablas',
     xpReward: 70,
@@ -94,7 +94,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '8–10 años',
     skills: 'Coordenadas (x, y), puntos cardinales (N/S/E/O) y orientación',
     storyIntro:
-      'En el templo verde se esconden 5 cristales de energía. Guía a Kibo paso a paso usando coordenadas y la brújula del radar.',
+      'En el templo verde se esconden 5 cristales de energía. Guía a Ku paso a paso usando coordenadas y la brújula del radar.',
     controlsHint: 'Usa las flechas, WASD, la cruceta o haz clic en las casillas vecinas.',
     rewardTitle: 'Cartógrafo del Templo',
     xpReward: 80,
@@ -130,7 +130,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '8–10 años',
     skills: 'Reto final mixto: tablas, mental, fracciones, reloj y medidas',
     storyIntro:
-      'Nubes dormilonas flotan hacia el faro al atardecer. Ayuda a Kibo a lanzar rayos de luz resolviendo 6 retos para convertirlas en luciérnagas doradas.',
+      'Nubes dormilonas flotan hacia el faro al atardecer. Ayuda a Ku a lanzar rayos de luz resolviendo 6 retos para convertirlas en luciérnagas doradas.',
     controlsHint: 'Elige la respuesta correcta (o pulsa 1–4) para activar el rayo de luz. Sin prisas.',
     rewardTitle: 'Héroe de la Isla',
     xpReward: 110,
@@ -148,7 +148,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '8–10 años',
     skills: 'Euros, céntimos, decimales y cálculo mental del cambio exacto',
     storyIntro:
-      '¡Atiende el puesto de inventos del puerto junto a Kibo! Coloca monedas y billetes en la bandeja para devolver el cambio exacto a 5 clientes.',
+      '¡Atiende el puesto de inventos del puerto junto a Ku! Coloca monedas y billetes en la bandeja para devolver el cambio exacto a 5 clientes.',
     controlsHint: 'Toca monedas y billetes (5 €, 2 €, 1 €, 50 c, 20 c, 10 c) y pulsa «Entregar cambio».',
     rewardTitle: 'Tendero Brillante',
     xpReward: 95,
@@ -186,7 +186,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '11–13 años',
     skills: 'Números enteros positivos y negativos, paso por cero y restas con signos',
     storyIntro:
-      'Pilota junto a Kibo Taller el ascensor de latón entre el mirador (+8) y las cavernas de cristal (-8), resolviendo saltos de plantas y signos.',
+      'Pilota junto a Ku el ascensor de latón entre el mirador (+8) y las cavernas de cristal (-8), resolviendo saltos de plantas y signos.',
     controlsHint: 'Usa ↑ / ↓ o los mandos de cabina para llegar a la planta exacta y pulsa Confirmar (Enter).',
     rewardTitle: 'Piloto de Signos',
     xpReward: 95,
@@ -240,7 +240,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '11–13 años',
     skills: 'Porcentajes, descuentos, escalas de planos y proporcionalidad directa',
     storyIntro:
-      'Calibra los 6 prismas estelares del observatorio de la bahía calculando porcentajes, descuentos, escalas y razones exactas con Kibo Taller.',
+      'Calibra los 6 prismas estelares del observatorio de la bahía calculando porcentajes, descuentos, escalas y razones exactas con Ku.',
     controlsHint: 'Analiza el medidor proporcional y elige la calibración exacta (clic o teclas 1–4).',
     rewardTitle: 'Arquitecto de la Ciudadela',
     xpReward: 130,
@@ -276,7 +276,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '11–13 años',
     skills: '4 cuadrantes negativos/positivos, reflejos en ejes, punto medio y rectas y = mx + b',
     storyIntro:
-      'Maneja el radar del muelle junto a Kibo Taller para localizar balizas en los 4 cuadrantes, trazar simetrías y detectar puntos de funciones lineales.',
+      'Maneja el radar del muelle junto a Ku para localizar balizas en los 4 cuadrantes, trazar simetrías y detectar puntos de funciones lineales.',
     controlsHint: 'Haz clic en la intersección (x, y) del radar o usa las flechas y pulsa Enter.',
     rewardTitle: 'Navegante Cartesiano',
     xpReward: 135,
@@ -314,7 +314,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '14–16 años',
     skills: 'Teorema de Pitágoras (hipotenusa y catetos) y razones trigonométricas (sen, cos, tan)',
     storyIntro:
-      'Calcula distancias exactas y alturas con Pitágoras y trigonometría para disparar el láser de Kibo Pro entre satélites espejo sin fallar.',
+      'Calcula distancias exactas y alturas con Pitágoras y trigonometría para disparar el láser de Ku entre satélites espejo sin fallar.',
     controlsHint: 'Calibra la medida exacta (botones o teclas 1–4) y dispara el haz óptico en cadena.',
     rewardTitle: 'Óptico de Pitágoras',
     xpReward: 145,
@@ -350,7 +350,7 @@ export const ADVENTURE_CHAPTERS: AdventureChapterMeta[] = [
     ageLabel: '14–16 años',
     skills: 'Probabilidad simple, sucesos complementarios, independientes, sin reemplazo y permutaciones',
     storyIntro:
-      'Calcula probabilidades exactas en la ruleta cuántica de Kibo Pro y activa simulaciones reales en vivo para encadenar combos orbitales.',
+      'Calcula probabilidades exactas en la ruleta cuántica de Ku y activa simulaciones reales en vivo para encadenar combos orbitales.',
     controlsHint: 'Elige la fracción de probabilidad exacta (o teclas 1–4) y activa la simulación cuántica.',
     rewardTitle: 'Estratega del Azar',
     xpReward: 155,
@@ -937,7 +937,7 @@ export function generateLighthouseWave(waveIndex: number): LighthouseWave {
     id: `wave-${waveIndex}-${Date.now()}`,
     waveNumber,
     cloudTag: '¡Gran Nube Final!',
-    prompt: `Kibo guardó ${boxes} cajas con ${perBox} luciérnagas cada una y ${extra} sueltas. ¿Cuántas hay en total?`,
+    prompt: `Ku guardó ${boxes} cajas con ${perBox} luciérnagas cada una y ${extra} sueltas. ¿Cuántas hay en total?`,
     expression: `${boxes} × ${perBox} + ${extra}`,
     answer: String(ans),
     choices: shuffle(opts.map(String)),

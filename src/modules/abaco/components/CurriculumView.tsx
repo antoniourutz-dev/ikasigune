@@ -318,7 +318,7 @@ export function CurriculumView({
         </div>
       </div>
 
-      {/* 0b. Guided 30-Second Inline Welcome Card with Kibo (first visit in Student Mode) */}
+      {/* 0b. Guided 30-Second Inline Welcome Card with Ku (first visit in Student Mode) */}
       {!isTeacherMode && !progress.onboardingCompleted && (
         <KiboOnboardingCard
           initialName={progress.studentName}
@@ -374,9 +374,9 @@ export function CurriculumView({
                 >
                   <Gamepad2 className="w-4 h-4" aria-hidden="true" />
                   {progress.selectedTrack === 'exploradores'
-                    ? 'Jugar en La Isla con Kibo'
+                    ? 'Jugar en La Isla con Ku'
                     : progress.selectedTrack === 'constructores'
-                    ? 'Jugar en La Ciudadela con Kibo'
+                    ? 'Jugar en La Ciudadela con Ku'
                     : 'Jugar en La Estación Orbital'}
                 </button>
                 <button
@@ -444,35 +444,37 @@ export function CurriculumView({
             </div>
           </section>
 
-          {/* 2. Interactive Kibo Companion Card (with visibly worn accessories) */}
-          <MascotGuide
-            companionId={progress.selectedCompanion}
-            mood={progress.currentStreak >= 3 ? 'celebrate' : 'happy'}
-            trackId={progress.selectedTrack}
-            headline={`${activeCompanion.stageName} · ${activeCompanion.roleLabel}`}
-            message={activeCompanionLine}
-            compact={false}
-            actionLabel={
-              progress.selectedCompanion === 'kibo-mini'
-                ? '¡Otro truco!'
-                : 'Otro comentario'
-            }
-            onAction={() => setCompanionLineIndex((i) => i + 1)}
-            showFriendSwitcher={false}
-            onSelectCompanion={handleSelectCompanion}
-            enableBonding={true}
-            soundEnabled={progress.soundEnabled}
-            studentName={progress.studentName}
-            friendshipPoints={getKiboFriendshipPoints(progress)}
-            highFives={progress.kiboHighFives ?? 0}
-            riddlesSolved={progress.kiboRiddlesSolved ?? 0}
-            equippedAccessoryId={progress.kiboAccessoryId ?? 'ninguno'}
-            unlockedAccessoryIds={getUnlockedKiboAccessories(progress)}
-            onHighFive={onKiboHighFive}
-            onRiddleSolved={onKiboRiddleSolved}
-            onSelectAccessory={onSelectKiboAccessory}
-            onUpdateStudentName={onUpdateStudentName}
-          />
+          {/* One main guardian presentation; onboarding takes its place on the first visit. */}
+          {progress.onboardingCompleted && (
+            <MascotGuide
+              companionId={progress.selectedCompanion}
+              mood={progress.currentStreak >= 3 ? 'celebrate' : 'happy'}
+              trackId={progress.selectedTrack}
+              headline={`${activeCompanion.stageName} · ${activeCompanion.roleLabel}`}
+              message={activeCompanionLine}
+              compact={false}
+              actionLabel={
+                progress.selectedCompanion === 'kibo-mini'
+                  ? '¡Otro truco!'
+                  : 'Otro comentario'
+              }
+              onAction={() => setCompanionLineIndex((i) => i + 1)}
+              showFriendSwitcher={false}
+              onSelectCompanion={handleSelectCompanion}
+              enableBonding={true}
+              soundEnabled={progress.soundEnabled}
+              studentName={progress.studentName}
+              friendshipPoints={getKiboFriendshipPoints(progress)}
+              highFives={progress.kiboHighFives ?? 0}
+              riddlesSolved={progress.kiboRiddlesSolved ?? 0}
+              equippedAccessoryId={progress.kiboAccessoryId ?? 'ninguno'}
+              unlockedAccessoryIds={getUnlockedKiboAccessories(progress)}
+              onHighFive={onKiboHighFive}
+              onRiddleSolved={onKiboRiddleSolved}
+              onSelectAccessory={onSelectKiboAccessory}
+              onUpdateStudentName={onUpdateStudentName}
+            />
+          )}
 
           {/* 3. Reto del Día (3 minutos) + 7-Day Flame Streak */}
           <div id="abaco-daily-challenge" className="scroll-mt-24">
@@ -484,22 +486,22 @@ export function CurriculumView({
             />
           </div>
 
-          {/* 3b. Friendly Rematch Strip (Repaso exprés con Kibo) when topics need another try */}
+          {/* 3b. Friendly Rematch Strip (Repaso exprés con Ku) when topics need another try */}
           {progress.reviewTopics.length > 0 && (
             <section
-              aria-label="Repaso exprés con Kibo"
+              aria-label="Repaso exprés con Ku"
               className="rounded-2xl bg-[#FFFBEB] border border-amber-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    Revancha con Kibo · {progress.reviewTopics.length}{' '}
+                    Revancha con Ku · {progress.reviewTopics.length}{' '}
                     {progress.reviewTopics.length === 1 ? 'reto guardado' : 'retos guardados'}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-amber-950/90">
-                  Estos temas se resistieron un poco antes. Consigue 2 aciertos limpios y Kibo los marcará como conquistados.
+                  Estos temas se resistieron un poco antes. Consigue 2 aciertos limpios y Ku los marcará como conquistados.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -523,7 +525,7 @@ export function CurriculumView({
 
           {/* 4. Direct 2D Videogames Strip (8-10, 11-13 & 14-16) */}
           <section
-            aria-label="Videojuegos 2D con Kibo para esta etapa"
+            aria-label="Videojuegos 2D con Ku para esta etapa"
             className={`rounded-2xl p-5 sm:p-6 space-y-4 ${
               progress.selectedTrack === 'estrategas'
                 ? 'bg-blue-50/60 border border-blue-200'
@@ -641,7 +643,7 @@ export function CurriculumView({
                     : `Ruta de ${activeTrack.name} (${activeTrack.ageRange})`}
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  Elige una misión, consigue 3 estrellas con Kibo o entra a trastear en su laboratorio.
+                  Elige una misión, consigue 3 estrellas con Ku o entra a trastear en su laboratorio.
                 </p>
               </div>
               <div className="text-xs text-slate-500 whitespace-nowrap font-mono tabular-nums">
@@ -970,9 +972,9 @@ export function CurriculumView({
             </div>
           </section>
 
-          {/* 2. 15 Real-World Contexts + Kibo Evolution Selector */}
+          {/* 2. 15 Real-World Contexts + Ku Evolution Selector */}
           <section
-            aria-label="Personalización por intereses y etapa de Kibo"
+            aria-label="Personalización por intereses y etapa de Ku"
             className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           >
             <div className="space-y-1">

@@ -32,9 +32,9 @@ export const CAMPUS_CATALOG: CampusCatalogItem[] = [
     levelTag: '3 min',
     href: routeToHref('matematicas', { daily: '1' }),
     title: {
-      es: 'Reto del Día · Matemáticas con Kibo',
-      eu: 'Gaurko Erronka · Matematika Kiborekin',
-      en: 'Daily Math Spark with Kibo',
+      es: 'Reto del Día · Matemáticas con Ku',
+      eu: 'Gaurko Erronka · Matematika Kurekin',
+      en: 'Daily Math Spark with Ku',
     },
     subtitle: {
       es: '3 retos adaptativos para mantener tu racha diaria en Ábaco Vivo',
@@ -385,7 +385,7 @@ export const CAMPUS_CATALOG: CampusCatalogItem[] = [
       en: 'Hitz Zubia · 2D Bridge Crossing Game',
     },
     subtitle: {
-      es: 'Cruza el puente saltando sobre las palabras correctas con Lur/Axeri/Mendi',
+      es: 'Cruza el puente saltando sobre las palabras correctas con Bira',
       eu: 'Zeharkatu zubia hitz zuzenen gainetik salto eginez',
       en: 'Cross the river bridge by jumping onto the matching Basque words',
     },

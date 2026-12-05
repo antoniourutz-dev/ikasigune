@@ -1,3 +1,44 @@
+import { GUARDIANS } from '../../../../guardians/guardianCatalog';
+
+let kuSprite: HTMLImageElement | undefined;
+let kuSpriteFailed = false;
+let fallbackMotionQuery: MediaQueryList | undefined;
+
+/**
+ * One cached image for every adventure. A pending image is left to load; the
+ * legacy vector renderer below is used only if the guardian asset fails.
+ * The contact point follows the transparent margins of the approved Ku art.
+ */
+function drawKuSprite(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  figureHeight: number
+): boolean {
+  if (!kuSprite && typeof Image !== 'undefined') {
+    kuSprite = new Image();
+    kuSprite.decoding = 'async';
+    kuSprite.onerror = () => { kuSpriteFailed = true; };
+    kuSprite.src = GUARDIANS.ku.image;
+  }
+  if (kuSpriteFailed || !kuSprite) return false;
+  if (!kuSprite.complete || kuSprite.naturalWidth === 0) return true;
+
+  // Ku stays still while the learner thinks; game movement comes from x/y.
+  const imageHeight = (figureHeight * scale) / 0.8684;
+  const imageWidth = imageHeight * kuSprite.naturalWidth / kuSprite.naturalHeight;
+  ctx.drawImage(kuSprite, x - imageWidth * 0.529, y - imageHeight * 0.9234, imageWidth, imageHeight);
+  return true;
+}
+
+function fallbackAnimationTime(timeSec: number): number {
+  if (!fallbackMotionQuery && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    fallbackMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  }
+  return fallbackMotionQuery?.matches ? 0 : timeSec;
+}
+
 export interface SparkParticle {
   x: number;
   y: number;
@@ -130,7 +171,7 @@ function drawRoundedRect(
 }
 
 /**
- * Draws our friendly peer robot Kibo Mini (8-10 years) on any 2D HTML5 canvas.
+ * Legacy entry point for the explorer games; renders Ku with the same anchor.
  */
 export function drawKiboMini(
   ctx: CanvasRenderingContext2D,
@@ -140,6 +181,8 @@ export function drawKiboMini(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
+  if (drawKuSprite(ctx, x, y, scale, 74)) return;
+  timeSec = fallbackAnimationTime(timeSec);
   const bob = mood === 'cheer' ? Math.abs(Math.sin(timeSec * 9)) * 7 : Math.sin(timeSec * 3.5) * 2.2;
 
   ctx.save();
@@ -272,8 +315,7 @@ export function drawKiboMini(
 }
 
 /**
- * Draws the evolved Kibo Taller (11-13 years) robot: taller athletic chassis,
- * brass workshop goggles on forehead, copper shoulder trim, and glowing teal visor eyes.
+ * Legacy entry point for the workshop games, preserving their player geometry.
  */
 export function drawKiboTaller(
   ctx: CanvasRenderingContext2D,
@@ -283,6 +325,8 @@ export function drawKiboTaller(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
+  if (drawKuSprite(ctx, x, y, scale, 86)) return;
+  timeSec = fallbackAnimationTime(timeSec);
   const bob = mood === 'cheer' ? Math.abs(Math.sin(timeSec * 8.5)) * 7 : Math.sin(timeSec * 3.1) * 2;
 
   ctx.save();
@@ -452,8 +496,7 @@ export function updateAndDrawShockwaves(
 }
 
 /**
- * Draws the sleek Kibo Pro (14-16 years) orbital strategist robot:
- * floating thruster hover-ring, sapphire-indigo chassis, glowing cyan wraparound visor.
+ * Legacy entry point for the strategy games. The guardian has no idle loop.
  */
 export function drawKiboPro(
   ctx: CanvasRenderingContext2D,
@@ -463,6 +506,8 @@ export function drawKiboPro(
   timeSec = 0,
   mood: 'idle' | 'happy' | 'cheer' | 'oops' = 'idle'
 ): void {
+  if (drawKuSprite(ctx, x, y, scale, 82)) return;
+  timeSec = fallbackAnimationTime(timeSec);
   const hover =
     mood === 'cheer'
       ? 6 + Math.abs(Math.sin(timeSec * 9)) * 7

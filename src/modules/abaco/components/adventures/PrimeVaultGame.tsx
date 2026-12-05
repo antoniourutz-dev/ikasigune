@@ -227,7 +227,7 @@ export function PrimeVaultGame({
           });
           ctx.restore();
 
-          // Kibo Taller engineer inspecting vault
+          // Ku engineer inspecting vault
           drawKiboTaller(ctx, 64, 348, 0.96, t, moodRef.current);
 
           updateAndDrawParticles(ctx, particlesRef.current);
@@ -358,7 +358,7 @@ export function PrimeVaultGame({
                 width={CANVAS_W}
                 height={CANVAS_H}
                 className="w-full h-auto block select-none touch-none"
-                aria-label="Bóveda de engranajes primos con Kibo Taller"
+                aria-label="Bóveda de engranajes primos con Ku"
               />
             </div>
 
@@ -415,7 +415,7 @@ export function PrimeVaultGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Kibo Taller:</strong> {currentLock.hint}
+                  <strong>Pista de Ku:</strong> {currentLock.hint}
                 </div>
               )}
 
@@ -428,7 +428,7 @@ export function PrimeVaultGame({
                     : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
-                <strong>Kibo Taller:</strong> {feedback.text}
+                <strong>Ku:</strong> {feedback.text}
               </div>
             </div>
           </div>

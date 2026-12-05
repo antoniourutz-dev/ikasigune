@@ -100,7 +100,7 @@ export function generateElevatorMission(missionIndex: number, startFloor: number
         startFloor,
         targetFloor: target,
         tag: 'Doble signo (− −)',
-        storyPrompt: `El panel marca la señal de destino (${formatFloor(base)}) − (−${b}). ¡Lleva a Kibo Taller a esa planta!`,
+        storyPrompt: `El panel marca la señal de destino (${formatFloor(base)}) − (−${b}). ¡Lleva a Ku a esa planta!`,
         operationLabel: `(${formatFloor(base)}) − (−${b}) = ?`,
         hint: `Restar un número negativo equivale a sumar: (${formatFloor(base)}) + ${b} = ${formatFloor(target)}.`,
       };
@@ -527,7 +527,7 @@ export function generateObservatoryMission(missionIndex: number): ObservatoryMis
     },
     {
       category: 'Incremento porcentual',
-      prompt: 'Una batería almacena 200 kJ y con la mejora de Kibo aumenta un 15%. ¿Cuál es la nueva capacidad?',
+      prompt: 'Una batería almacena 200 kJ y con la mejora de Ku aumenta un 15%. ¿Cuál es la nueva capacidad?',
       formulaNote: '200 + 15% de 200',
       barPercent: 85,
       barLabel: '200 kJ + 15% extra',

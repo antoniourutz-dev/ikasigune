@@ -222,7 +222,7 @@ export function ProportionObservatoryGame({
       ctx.fillStyle = '#D97706';
       ctx.fillRect(0, h - 54, w, 4);
 
-      // Brass Telescope & Kibo Taller on the Left
+      // Brass Telescope & Ku on the Left
       ctx.save();
       ctx.translate(225, h - 54);
       ctx.strokeStyle = '#D97706';
@@ -371,7 +371,7 @@ export function ProportionObservatoryGame({
                 ref={canvasRef}
                 width={880}
                 height={305}
-                aria-label="Observatorio de Proporciones 2D con Kibo Taller, telescopio y anillo de 6 prismas estelares"
+                aria-label="Observatorio de Proporciones 2D con Ku, telescopio y anillo de 6 prismas estelares"
                 className="w-full h-auto block select-none touch-none"
               />
             </div>
@@ -390,7 +390,7 @@ export function ProportionObservatoryGame({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start shrink-0 whitespace-nowrap"
             >
               <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-              {showHint ? 'Ocultar estrategia' : 'Estrategia de Kibo'}
+              {showHint ? 'Ocultar estrategia' : 'Estrategia de Ku'}
             </button>
           </div>
 
@@ -427,7 +427,7 @@ export function ProportionObservatoryGame({
                 : 'bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <strong className="font-bold">Kibo Taller:</strong>{' '}
+            <strong className="font-bold">Ku:</strong>{' '}
             {showHint && feedback.kind === 'idle' ? mission.hint : feedback.text}
           </div>
         </div>

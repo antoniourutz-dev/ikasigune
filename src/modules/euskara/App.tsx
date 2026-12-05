@@ -105,9 +105,9 @@ function detectMilestone(
         eyebrow: t('Osagarri berria!', '¡Nuevo accesorio!', 'New accessory!'),
         title: t(acc.nameEu, acc.nameEs, acc.nameEn),
         subtitle: t(
-          'Jantzi dezakezu jantzigelan zure bidailagunarentzat.',
-          'Ya puedes equiparlo en el armario de tu compañero.',
-          'Equip it right away in your companion wardrobe.'
+          'Hautatu bilduman, Biraren ondoan erakusteko.',
+          'Elígelo en tu colección para mostrarlo junto a Bira.',
+          'Select it in your collection to display it alongside Bira.'
         ),
       };
     }

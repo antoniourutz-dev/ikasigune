@@ -1,4 +1,5 @@
 import { AgeTrackId, BranchCategory } from './curriculum';
+import { GUARDIANS } from '../../../guardians/guardianCatalog';
 
 export type MascotMood = 'happy' | 'celebrate' | 'thinking';
 export type CompanionId = 'kibo-mini' | 'kibo-taller' | 'kibo-pro';
@@ -17,69 +18,50 @@ export interface CompanionProfile {
   altText: Record<MascotMood, string>;
 }
 
+// Persisted IDs retain age-specific coaching and existing progress. Ku is one guardian.
+const KU_IDENTITY = {
+  name: GUARDIANS.ku.name,
+  speciesLabel: 'Guardián de las matemáticas',
+  accentHex: '#706887',
+  images: {
+    happy: GUARDIANS.ku.image,
+    celebrate: GUARDIANS.ku.image,
+    thinking: GUARDIANS.ku.image,
+  },
+  altText: {
+    happy: 'Ku, el guardián de las matemáticas',
+    celebrate: 'Ku acompaña tu avance',
+    thinking: 'Ku te ayuda a pensar el siguiente paso',
+  },
+};
+
 export const COMPANIONS: Record<CompanionId, CompanionProfile> = {
   'kibo-mini': {
+    ...KU_IDENTITY,
     id: 'kibo-mini',
     defaultTrackId: 'exploradores',
-    name: 'Kibo',
-    stageName: 'Kibo Mini',
-    shortLabel: 'Mini',
-    speciesLabel: 'Etapa Explorador',
-    roleLabel: 'Tu amigo de aventuras',
+    stageName: 'Ku · Exploración',
+    shortLabel: 'Exploración',
+    roleLabel: 'Descubrimos paso a paso',
     ageRange: '8–10 años',
-    accentHex: '#EA580C',
-    images: {
-      happy: '/src/assets/images/kibo_mini_happy_1796197372072.jpg',
-      celebrate: '/src/assets/images/kibo_mini_celebrate_1796197371774.jpg',
-      thinking: '/src/assets/images/kibo_mini_happy_1796197372072.jpg',
-    },
-    altText: {
-      happy: 'Kibo Mini, versión pequeña y redondita del robot Kibo con pañuelo amarillo saludando con una gran sonrisa',
-      celebrate: 'Kibo Mini saltando de alegría con pañuelo amarillo y estrellas de colores a su alrededor',
-      thinking: 'Kibo Mini atento y curioso mirando el reto contigo para buscar una pista juntos',
-    },
   },
   'kibo-taller': {
+    ...KU_IDENTITY,
     id: 'kibo-taller',
     defaultTrackId: 'constructores',
-    name: 'Kibo',
-    stageName: 'Kibo Taller',
+    stageName: 'Ku · Taller',
     shortLabel: 'Taller',
-    speciesLabel: 'Etapa Taller',
-    roleLabel: 'Tu compa de taller',
+    roleLabel: 'Construimos ideas juntos',
     ageRange: '11–13 años',
-    accentHex: '#0F766E',
-    images: {
-      happy: '/src/assets/images/companion_kibo_happy_1796196631809.jpg',
-      celebrate: '/src/assets/images/companion_kibo_celebrate_1796196635019.jpg',
-      thinking: '/src/assets/images/companion_kibo_happy_1796196631809.jpg',
-    },
-    altText: {
-      happy: 'Kibo Taller, versión intermedia del robot Kibo con acabado verde azulado, ojos sonrientes y lápiz de taller',
-      celebrate: 'Kibo Taller celebrando con las manos en alto y chispas doradas sobre sus antenas',
-      thinking: 'Kibo Taller analizando el problema a tu lado para depurar el siguiente paso',
-    },
   },
   'kibo-pro': {
+    ...KU_IDENTITY,
     id: 'kibo-pro',
     defaultTrackId: 'estrategas',
-    name: 'Kibo',
-    stageName: 'Kibo Pro',
-    shortLabel: 'Pro',
-    speciesLabel: 'Etapa Estratega',
-    roleLabel: 'Tu compi de retos',
+    stageName: 'Ku · Estrategia',
+    shortLabel: 'Estrategia',
+    roleLabel: 'Buscamos nuevas estrategias',
     ageRange: '14–16 años',
-    accentHex: '#2563EB',
-    images: {
-      happy: '/src/assets/images/kibo_pro_happy_1796197374204.jpg',
-      celebrate: '/src/assets/images/kibo_pro_happy_1796197374204.jpg',
-      thinking: '/src/assets/images/kibo_pro_happy_1796197374204.jpg',
-    },
-    altText: {
-      happy: 'Kibo Pro, versión más mayor y estilizada del robot Kibo con visor moderno y media sonrisa relajada',
-      celebrate: 'Kibo Pro celebrando contigo el reto resuelto con energía positiva',
-      thinking: 'Kibo Pro observando el esquema contigo para detectar el paso clave',
-    },
   },
 };
 
@@ -122,7 +104,7 @@ export const STAGE_THEMES: Record<AgeTrackId, StageTheme> = {
     pageBgClass: 'bg-[#FFFBF2] paper-dots-bg',
     heroTitle: 'Aprende matemáticas jugando, descubriendo trucos y superando misiones',
     heroSubtitle:
-      'Explora laboratorios coloridos, domina las tablas con atajos divertidos y resuelve misiones paso a paso junto a Kibo.',
+      'Explora laboratorios coloridos, domina las tablas con atajos divertidos y resuelve misiones paso a paso junto a Ku.',
     primaryBtnClass:
       'bg-[#2563EB] hover:bg-[#1D4ED8] text-white border-b-[3px] border-[#1E40AF] active:border-b-0 active:translate-y-[2px]',
     secondaryBtnClass:
@@ -140,7 +122,7 @@ export const STAGE_THEMES: Record<AgeTrackId, StageTheme> = {
     pageBgClass: 'bg-[#F4F8FC] blueprint-subtle-bg',
     heroTitle: 'Construye ideas matemáticas tocándolas, no memorizándolas',
     heroSubtitle:
-      'Trastea en el taller interactivo, conecta álgebra, geometría y finanzas con retos reales y sube de nivel codo a codo con Kibo.',
+      'Trastea en el taller interactivo, conecta álgebra, geometría y finanzas con retos reales y sube de nivel codo a codo con Ku.',
     primaryBtnClass:
       'bg-[#0F766E] hover:bg-[#115E59] text-white border-b-[3px] border-[#134E4A] active:border-b-0 active:translate-y-[2px]',
     secondaryBtnClass:
@@ -158,7 +140,7 @@ export const STAGE_THEMES: Record<AgeTrackId, StageTheme> = {
     pageBgClass: 'bg-[#F8FAFC]',
     heroTitle: 'Entiende las matemáticas tocándolas, no memorizándolas',
     heroSubtitle:
-      'Experimenta en laboratorios visuales, entrena con ejercicios infinitos sin presión y desmonta retos avanzados junto a Kibo.',
+      'Experimenta en laboratorios visuales, entrena con ejercicios infinitos sin presión y desmonta retos avanzados junto a Ku.',
     primaryBtnClass: 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white',
     secondaryBtnClass:
       'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200',
@@ -239,22 +221,22 @@ export function getCompanionHomeLines(companionId: CompanionId, studentName: str
   const who = studentName.trim() && studentName.trim() !== 'Estudiante' ? `, ${studentName.trim()}` : '';
   if (companionId === 'kibo-mini') {
     return [
-      `¡Eh${who}! Soy Kibo. ¿Nos echamos una misión juntos? Si algún reto se atasca, lo desciframos a medias.`,
+      `¡Hola${who}! Soy Ku, tu guardián de las matemáticas. Elige una misión y la descubrimos paso a paso.`,
       '¡Oye, qué truco descubrí! Para hacer 7 × 8 sin liarte, piensa en 5 × 8 (40) y súmale 2 × 8 (16). ¡Da 56 al vuelo!',
-      'A mí también se me cruzan los cables a veces, ¿eh? Lo guay es trastear en el laboratorio hasta ver cómo encaja todo.',
+      'Si una idea todavía no encaja, podemos probarla en el laboratorio y mirar qué cambia.',
       '¿Probamos hoy el Mapa del Tesoro o vamos a por 3 estrellas en las tablas? ¡Tú mandas!',
     ];
   }
   if (companionId === 'kibo-taller') {
     return [
-      `¡Ey${who}! Ya crecimos un poco y tengo el taller encendido: ¿trasteamos con la balanza, proporciones o criptografía?`,
+      `¡Hola${who}! Soy Ku. El taller está listo: ¿probamos la balanza, las proporciones o la criptografía?`,
       'Truco que siempre me salva: antes de echar cuentas, calcula a ojo por dónde debería andar el resultado.',
       'Si un problema parece un lío, saca cuánto vale 1 unidad primero. Casi siempre desbloquea todo el circuito.',
       'Cuando algo no me cuadra, me meto al laboratorio visual a mover piezas hasta que hace clic.',
     ];
   }
   return [
-    `Qué tal${who}, soy Kibo en modo Pro. Cero sermones: vamos a desmontar estos retos como si fueran acertijos de ingeniería.`,
+    `Qué tal${who}, soy Ku. Vamos a explorar estos retos y comprobar cada estrategia con calma.`,
     'Un buen atajo en álgebra y funciones es probar con un caso límite o un contraejemplo rápido antes de darlo por bueno.',
     'Si te apetece cambiar de ritmo, el Taller de 8 formatos tiene retos de detectar fallos y modelizar casos reales.',
     'Puedes abrir el Mapa M01–M18 para ir directo al tema que te interese sin rodeos.',
@@ -336,7 +318,7 @@ export function getCompanionPracticeReaction(params: {
         return {
           mood: 'celebrate',
           headline: `¡${currentStreak} seguidas! ¡Qué racha!`,
-          message: '¡Uau, mis antenas echan chispas! No fallas ni una, ¡sigue así!',
+          message: 'Has conectado muy bien los pasos. Puedes seguir o hacer una pausa cuando quieras.',
         };
       }
       if (companionId === 'kibo-taller') {
@@ -379,7 +361,7 @@ export function getCompanionPracticeReaction(params: {
       return {
         mood: 'thinking',
         headline: '¡Uff, casi!',
-        message: 'A mí este también me habría liado los cables. Mira el truco aquí abajo conmigo y en el siguiente nos desquitamos.',
+        message: 'Vamos a revisar el paso de abajo. Equivocarse también nos ayuda a descubrir cómo funciona.',
       };
     }
     if (companionId === 'kibo-taller') {
@@ -421,20 +403,20 @@ export function getCompanionPracticeReaction(params: {
   if (companionId === 'kibo-mini') {
     return {
       mood: 'happy',
-      headline: 'Kibo está contigo',
+      headline: 'Ku está contigo',
       message: 'Mira el dibujo conmigo sin prisa. Si se complica, pedimos una pista y listo.',
     };
   }
   if (companionId === 'kibo-taller') {
     return {
       mood: 'happy',
-      headline: 'Kibo en modo equipo',
+      headline: 'Ku en modo equipo',
       message: 'Echa un vistazo al diagrama y prueba tu idea. Si se atasca, tiramos de pista.',
     };
   }
   return {
     mood: 'happy',
-    headline: 'A tu ritmo · Kibo Pro',
+    headline: 'A tu ritmo · Ku',
     message: 'Analiza el esquema con calma; si hace falta, abrimos una pista y lo sacamos.',
   };
 }
@@ -471,7 +453,7 @@ export const KIBO_ACCESSORIES: KiboAccessory[] = [
     id: 'panuelo-explorador',
     name: 'Pañuelo Explorador',
     shortTag: 'Explorador',
-    unlockHint: 'Choca los cinco con Kibo 2 veces o supera 1 juego',
+    unlockHint: 'Choca los cinco con Ku 2 veces o supera 1 juego',
     badgeBgClass: 'bg-amber-100',
     badgeTextClass: 'text-amber-900',
   },
@@ -479,7 +461,7 @@ export const KIBO_ACCESSORIES: KiboAccessory[] = [
     id: 'gafas-taller',
     name: 'Gafas de Inventor',
     shortTag: 'Inventor',
-    unlockHint: 'Resuelve 1 reto express de Kibo o explora 2 laboratorios',
+    unlockHint: 'Resuelve 1 reto express de Ku o explora 2 laboratorios',
     badgeBgClass: 'bg-teal-100',
     badgeTextClass: 'text-teal-900',
   },
@@ -526,7 +508,7 @@ export const KIBO_QUICK_RIDDLES: Record<CompanionId, KiboQuickRiddle[]> = {
       options: ['264', '244', '284'],
       correctIndex: 0,
       celebration: '¡BOOM! 2 y 4 con el 6 en medio → 264. ¡Eres rapidísimo!',
-      nudge: 'Pista de Kibo: separa el 2 y el 4 y coloca su suma (2 + 4 = 6) justo en el centro.',
+      nudge: 'Pista de Ku: separa el 2 y el 4 y coloca su suma (2 + 4 = 6) justo en el centro.',
     },
     {
       id: 'mini-r2',
@@ -659,12 +641,12 @@ export function getKiboHighFiveReaction(
 ): string {
   const who = studentName.trim() && studentName.trim() !== 'Estudiante' ? `, ${studentName.trim()}` : '';
   const miniLines = [
-    `¡PLAF! ¡Choca esos cinco${who}! Mis antenas ya brillan al 100%.`,
+    `¡Choca esos cinco${who}! Un paso más en el camino.`,
     `¡Choque #${highFives}! Contigo las mates parecen un videojuego.`,
-    `¡Bip-bop de alegría${who}! ¿Vamos a por una misión o un reto express?`,
+    `¡Buen equipo${who}! ¿Vamos a por una misión o un reto express?`,
   ];
   const tallerLines = [
-    `¡Choque de taller #${highFives}${who}! Engranajes calibrados y listos.`,
+    `¡Choque de taller #${highFives}${who}! Listos para descubrir algo nuevo.`,
     `¡Bien ahí${who}! Entre los dos no se resiste ni una ecuación.`,
     `¡Choca esos cinco! Si te atreves, prueba el reto express de aquí abajo.`,
   ];

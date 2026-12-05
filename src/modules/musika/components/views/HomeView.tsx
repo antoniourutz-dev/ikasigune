@@ -5,10 +5,15 @@ import {
   CalendarCheck2,
   CheckCircle2,
   Flame,
+  Headphones,
+  Music2,
   Play,
   Star,
+  Timer,
   Trophy,
 } from 'lucide-react';
+import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
+import { GUARDIANS } from '../../../../guardians/guardianCatalog';
 import type { AppSection, GameLaunchConfig, LearningCategory } from '../../types/music';
 import { GAME_CATALOG } from '../../data/curriculum';
 import {
@@ -20,7 +25,6 @@ import {
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
-const HERO_IMG = '/src/assets/images/hero_musikalab_studio_1796325790196.jpg';
 const AREA_IMAGES = {
   theory: '/src/assets/images/card_music_theory_1796325789371.jpg',
   rhythm: '/src/assets/images/card_rhythm_lab_1796325791435.jpg',
@@ -106,31 +110,61 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onLaunchGame }) 
             <button
               type="button"
               onClick={() => onNavigate('courses')}
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
             >
-              <Play className="w-4 h-4" aria-hidden="true" />
+              <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t('home.continueLearning')}</span>
             </button>
             <button
               type="button"
               onClick={() => onLaunchGame(daily.config)}
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex max-w-full items-center gap-2 px-5 py-3 text-left text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
-              <CalendarCheck2 className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <CalendarCheck2 className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span>{t('home.openDailyChallenge')}</span>
             </button>
           </div>
         </div>
 
-        {/* Hero Editorial Illustration */}
-        <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 min-h-[240px]">
-          <img
-            src={HERO_IMG}
-            alt={t('home.heroTitle')}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
-        </div>
+        {/* Doinu offers real entry points without interrupting practice. */}
+        <aside
+          aria-labelledby="doinu-home-title"
+          className="min-w-0 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-5 sm:p-6 flex flex-col justify-between gap-5"
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                {t('home.guardianRole')}
+              </p>
+              <h2 id="doinu-home-title" className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                {GUARDIANS.doinu.name}
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t('home.guardianDescription')}
+              </p>
+            </div>
+            <GuardianAvatar guardian="doinu" size={112} className="shrink-0" eager />
+          </div>
+
+          <nav aria-label={t('home.guardianRoutesLabel')} className="grid gap-2">
+            {[
+              { label: 'home.guardianListen', icon: Headphones, onClick: () => onNavigate('games', 'ear') },
+              { label: 'home.guardianRhythm', icon: Timer, onClick: () => onNavigate('games', 'rhythm') },
+              { label: 'home.guardianCreate', icon: Music2, onClick: () => onNavigate('lab') },
+            ].map(({ label, icon: Icon, onClick }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-amber-200/70 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-3.5 py-3 text-left text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-amber-400 dark:hover:border-amber-700 hover:bg-white dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 cursor-pointer"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                <span className="min-w-0 flex-1">{t(label)}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              </button>
+            ))}
+          </nav>
+        </aside>
       </section>
 
       {/* Progress Strip + Daily Challenge Row */}

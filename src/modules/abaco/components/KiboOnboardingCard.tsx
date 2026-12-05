@@ -44,7 +44,7 @@ const STAGE_CHOICES: {
     trackId: 'exploradores',
     companionId: 'kibo-mini',
     ageLabel: '8–10 años',
-    title: 'Exploradores · Kibo Mini',
+    title: 'Exploradores',
     subtitle: 'Tablas, fracciones, Isla de los Números y 6 videojuegos 2D',
     accentHex: '#EA580C',
     selectedClasses: 'border-[#EA580C] bg-[#FFF7ED] ring-2 ring-orange-100',
@@ -53,7 +53,7 @@ const STAGE_CHOICES: {
     trackId: 'constructores',
     companionId: 'kibo-taller',
     ageLabel: '11–13 años',
-    title: 'Constructores · Kibo Taller',
+    title: 'Constructores',
     subtitle: 'Enteros, ecuaciones, Ciudadela del Taller y 6 videojuegos 2D',
     accentHex: '#0F766E',
     selectedClasses: 'border-[#0F766E] bg-teal-50/70 ring-2 ring-teal-100',
@@ -62,7 +62,7 @@ const STAGE_CHOICES: {
     trackId: 'estrategas',
     companionId: 'kibo-pro',
     ageLabel: '14–16 años',
-    title: 'Estrategas · Kibo Pro',
+    title: 'Estrategas',
     subtitle: 'Funciones, trigonometría, modelización y laboratorios avanzados',
     accentHex: '#2563EB',
     selectedClasses: 'border-[#2563EB] bg-blue-50/70 ring-2 ring-blue-100',
@@ -136,7 +136,7 @@ export function KiboOnboardingCard({
 
   return (
     <section
-      aria-label="Bienvenida guiada de 30 segundos con Kibo"
+      aria-label="Bienvenida guiada de 30 segundos con Ku"
       className="bg-white border-2 border-[#FDBA74] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5"
     >
       {/* Top Bar: Step Indicator + Skip */}
@@ -151,12 +151,12 @@ export function KiboOnboardingCard({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#EA580C]">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Bienvenida con Kibo · Paso {step} de 3</span>
+              <span>Bienvenida con Ku · Paso {step} de 3</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-              {step === 1 && '¡Hola! Soy Kibo, tu compi de aventuras. ¿Cómo te llamas?'}
+              {step === 1 && 'Soy Ku, tu guardián de las matemáticas. ¿Cómo te llamas?'}
               {step === 2 &&
-                `${displayName ? `¡Encantado, ${displayName}! ` : ''}¿Qué edad tienes? Así crezco contigo`}
+                `${displayName ? `¡Encantado, ${displayName}! ` : ''}Elige la etapa que mejor encaje contigo`}
               {step === 3 &&
                 `${displayName ? `Último toque, ${displayName}: ` : ''}¿Qué tema te mola más?`}
             </h2>
@@ -224,7 +224,7 @@ export function KiboOnboardingCard({
         </div>
       )}
 
-      {/* Step 2: Age Stage (Kibo evolves live!) */}
+      {/* Step 2: Age-adapted learning path; one guardian throughout. */}
       {step === 2 && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -245,12 +245,9 @@ export function KiboOnboardingCard({
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <KiboAvatar
-                    companionId={stage.companionId}
-                    mood={active ? 'celebrate' : 'happy'}
-                    size="sm"
-                    surfaceBgClass="bg-white"
-                  />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50" style={{ color: stage.accentHex }}>
+                    {active ? <Check className="h-5 w-5" aria-hidden="true" /> : <Compass className="h-5 w-5" aria-hidden="true" />}
+                  </span>
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div
                       className="text-xs font-bold"
@@ -338,7 +335,7 @@ export function KiboOnboardingCard({
               className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              ¡Listo, a jugar con Kibo!
+              ¡Listo, a jugar con Ku!
             </button>
           </div>
         </div>

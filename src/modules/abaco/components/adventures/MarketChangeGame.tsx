@@ -259,7 +259,7 @@ export function MarketChangeGame({
           ctx.fillText(`Total: ${formatEuros(totalInTray)}`, 423, 215);
           ctx.restore();
 
-          // 4. Kibo Mini shopkeeper standing behind left counter
+          // 4. Ku shopkeeper standing behind left counter
           drawKiboMini(ctx, 72, 294, 1.05, t, moodRef.current);
 
           updateAndDrawParticles(ctx, particlesRef.current);
@@ -413,7 +413,7 @@ export function MarketChangeGame({
                 width={CANVAS_W}
                 height={CANVAS_H}
                 className="w-full h-auto block select-none touch-none"
-                aria-label="Puesto del Mercado de los Inventos con Kibo y bandeja de monedas"
+                aria-label="Puesto del Mercado de los Inventos con Ku y bandeja de monedas"
               />
             </div>
 
@@ -509,7 +509,7 @@ export function MarketChangeGame({
 
               {showHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Truco de Kibo:</strong> {currentOrder.hint}
+                  <strong>Truco de Ku:</strong> {currentOrder.hint}
                 </div>
               )}
 
@@ -522,7 +522,7 @@ export function MarketChangeGame({
                     : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
-                <strong>Kibo Mini:</strong> {feedback.text}
+                <strong>Ku:</strong> {feedback.text}
               </div>
             </div>
           </div>

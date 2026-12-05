@@ -27,6 +27,12 @@ export const es = {
     heroTitle: 'Tu estudio interactivo de lenguaje musical',
     heroSubtitle:
       'Practica lectura con partituras reales, afina tu oído, domina el pulso rítmico y experimenta con instrumentos y secuenciadores desde el primer día.',
+    guardianRole: 'Guardián de la música',
+    guardianDescription: 'Escucha, encuentra el pulso y experimenta. Elige por dónde empezar.',
+    guardianRoutesLabel: 'Practica música con Doinu',
+    guardianListen: 'Entrenar el oído',
+    guardianRhythm: 'Practicar el ritmo',
+    guardianCreate: 'Crear en el laboratorio',
     continueLearning: 'Continuar aprendiendo',
     openDailyChallenge: 'Aceptar reto diario',
     dailyChallenge: 'Reto musical diario',
