@@ -203,15 +203,51 @@ export const GRAPHIC_ASSET_INVENTORY: GraphicAssetInventoryItem[] = [
     targetDirection: 'Diorama 3D de claro de bosque en arcilla verde salvia y piedra caliza con miradores hacia Ku, Doinu y Bira.',
   },
 
-  // ── MATEMÁTICAS (Mundo de Ku) ──────────────────────────────────────────────
+  // ── MATEMÁTICAS (Mundo de Ku — 3 regiones + escenarios 2.5D interiores) ────
+  {
+    id: 'math-valley-ku',
+    module: 'matematicas',
+    regionName: 'El valle de los números (Exploradores · 8–10 años)',
+    assetPath: '/src/assets/images/ku_valle_numeros_map.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Sustituye al antiguo mapa isleño por un valle mineral luminoso.',
+    targetDirection: 'Valle soleado en arcilla mate y piedra caliza con puente, cristales de cuarzo, comercio y molino.',
+  },
   {
     id: 'math-mountains-ku',
     module: 'matematicas',
-    regionName: 'Las montañas de la lógica (Exploradores · Constructores · Estrategas)',
+    regionName: 'La ciudadela geométrica (Constructores · 11–13 años)',
     assetPath: '/src/assets/images/matematicas_montanas_ku.webp',
     status: 'migrated-pilot',
-    legacyStyleNotes: 'Unifica las antiguas pantallas de isla, ciudadela steampunk y estación espacial en el universo mineral de Ku.',
-    targetDirection: 'Cordillera mineral facetada de pizarra violeta, cuarzo esmerilado, puente geométrico, ciudadela y observatorio.',
+    legacyStyleNotes: 'Unifica las antiguas pantallas de ciudadela steampunk en el universo mineral de Ku.',
+    targetDirection: 'Cordillera mineral facetada de pizarra violeta, cuarzo esmerilado, puente geométrico y ciudadela.',
+  },
+  {
+    id: 'math-logic-domains-ku',
+    module: 'matematicas',
+    regionName: 'Los dominios de la lógica (Estrategas · 14–16 años)',
+    assetPath: '/src/assets/images/ku_dominios_logica_map.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Sustituye a la antigua estación espacial por observatorios de latón y laberintos de pizarra.',
+    targetDirection: 'Acropolis de pizarra violeta, laberinto concéntrico, torre óptica y observatorios gemelos de latón.',
+  },
+  {
+    id: 'math-bridge-stage-25d',
+    module: 'matematicas',
+    regionName: 'El Puente de las Tablas (Escenario interior 2.5D)',
+    assetPath: '/src/assets/images/ku_puente_mineral_scene.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Sustituye el fondo de puente de madera caricaturesco.',
+    targetDirection: 'Desfiladero mineral 2.5D con pilares tallados y luz alpina.',
+  },
+  {
+    id: 'math-market-stage-25d',
+    module: 'matematicas',
+    regionName: 'El Mercado de los Inventos (Escenario interior 2.5D)',
+    assetPath: '/src/assets/images/ku_mercado_mineral_scene.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Sustituye la tienda oscura anterior por un comercio luminoso artesanal.',
+    targetDirection: 'Comercio soleado de nogal, piedra caliza, cerámica y cobre.',
   },
 
   // ── MÚSICA (Mundo de Doinu) ────────────────────────────────────────────────
@@ -223,6 +259,24 @@ export const GRAPHIC_ASSET_INVENTORY: GraphicAssetInventoryItem[] = [
     status: 'migrated-pilot',
     legacyStyleNotes: 'Sustituye a la portada anterior desconectada del universo táctil de Doinu.',
     targetDirection: 'Valle acústico esculpido en arenisca ocre, madera de nogal satinada y cobre mate con 4 hitos interactivos.',
+  },
+  {
+    id: 'musika-amphitheater-stage-25d',
+    module: 'musica',
+    regionName: 'El anfiteatro del ritmo (Escenario interior 2.5D)',
+    assetPath: '/src/assets/images/doinu_anfiteatro_escena.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Dota a los videojuegos musicales de un escenario acústico coherente.',
+    targetDirection: 'Anfiteatro acústico 2.5D en arenisca crema, arcos de nogal y resonadores de cobre.',
+  },
+  {
+    id: 'euskara-coast-stage-25d',
+    module: 'euskara',
+    regionName: 'Kaiako Zubia (Escenario costero interior 2.5D)',
+    assetPath: '/src/assets/images/bira_puente_costa_scene.webp',
+    status: 'migrated-pilot',
+    legacyStyleNotes: 'Sustituye el puente vectorial plano de Kaiako Zubia.',
+    targetDirection: 'Estuario costero vasco 2.5D en arcilla mate con faro, puente de piedra y cintas turquesa de Bira.',
   },
 
   // ── GUARDIANES OFICIALES ───────────────────────────────────────────────────

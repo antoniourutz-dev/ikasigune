@@ -196,24 +196,24 @@ export function CurriculumView({
       ? {
           key: 'island',
           src: ADVENTURE_ASSETS.islandMap,
-          alt: 'Mapa ilustrado de La Isla de los Números con 6 videojuegos interactivos para 8–10 años',
-          caption: 'La Isla de los Números · 6 videojuegos 2D',
+          alt: 'Diorama 3D de El valle de los números con 6 videojuegos interactivos para 8–10 años',
+          caption: 'El valle de los números · 6 videojuegos 2D',
           clickableWorld: 'exploradores' as AdventureWorldId,
         }
       : !isTeacherMode && progress.selectedTrack === 'constructores'
       ? {
           key: 'citadel',
           src: ADVENTURE_ASSETS.citadelMap,
-          alt: 'Mapa ilustrado de La Ciudadela del Taller con 6 videojuegos interactivos para 11–13 años',
-          caption: 'La Ciudadela del Taller · 6 videojuegos 2D',
+          alt: 'Diorama 3D de La ciudadela geométrica con 6 videojuegos interactivos para 11–13 años',
+          caption: 'La ciudadela geométrica · 6 videojuegos 2D',
           clickableWorld: 'constructores' as AdventureWorldId,
         }
       : !isTeacherMode && progress.selectedTrack === 'estrategas'
       ? {
           key: 'orbital',
           src: ADVENTURE_ASSETS.orbitalMap,
-          alt: 'Mapa ilustrado de La Estación Orbital con 6 videojuegos interactivos para 14–16 años',
-          caption: 'La Estación Orbital · 6 videojuegos 2D',
+          alt: 'Diorama 3D de Los dominios de la lógica con 6 videojuegos interactivos para 14–16 años',
+          caption: 'Los dominios de la lógica · 6 videojuegos 2D',
           clickableWorld: 'estrategas' as AdventureWorldId,
         }
       : {
