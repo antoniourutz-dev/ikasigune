@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarCheck,
   Compass,
-  MapPin,
   Play,
   Sparkles,
   Star,
   Zap,
 } from 'lucide-react';
+import { WorldScenarioStage } from '../../../guardians/WorldScenarioStage';
 import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import {
@@ -34,8 +34,6 @@ import { C1MasteryGames } from './games/C1MasteryGames';
 import { MemoryPairsGame } from './games/MemoryPairsGame';
 import { TximistaArcadeGame } from './games/TximistaArcadeGame';
 import { WordSearchGame } from './games/WordSearchGame';
-import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
-import { srcSetFor } from '../../../assets/images';
 
 interface EuskaraWorldsHubProps {
   progress: EuskaraProgress;
@@ -310,91 +308,57 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         })}
       </div>
 
-      {/* Interactive Illustrated World Map + Clickable Landmark Pins */}
-      <div className="overflow-hidden rounded-3xl border border-[#CCE6E7] bg-white shadow-sm">
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B3236]">
-          <img
-            src={activeWorld.mapImage}
-            srcSet={srcSetFor(activeWorld.mapImage)}
-            sizes="(min-width: 1024px) 66vw, 100vw"
-            alt={lang === 'eu' ? activeWorld.nameEu : activeWorld.nameEs}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/25" />
-
-          {/* Top-left World Title overlay */}
-          <div className="absolute left-4 top-4 max-w-md rounded-2xl bg-slate-950/65 px-4 py-2.5 text-white backdrop-blur-sm">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8FE0E5]">
-              {activeWorld.cefrRange}
-            </span>
-            <h2 className="text-lg sm:text-xl font-black leading-tight">
-              {lang === 'eu'
-                ? activeWorld.nameEu
-                : lang === 'en'
-                  ? activeWorld.nameEn
-                  : activeWorld.nameEs}
-            </h2>
-          </div>
-
-          {/* Clickable Map Pins */}
-          {activeWorld.chapters.map((chapter, idx) => {
-            const stars = progress.chapterStars[chapter.id] ?? 0;
-            return (
-              <button
-                key={chapter.id}
-                type="button"
-                onClick={() => {
-                  euskaraSfx.tap(soundOn);
-                  setActiveCategory('all');
-                  setActiveChapter(chapter.id);
-                }}
-                style={{ left: `${chapter.mapX}%`, top: `${chapter.mapY}%` }}
-                className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none"
-                aria-label={`${chapter.titleEu} (${chapter.cefrRange})`}
-              >
-                <div className="flex items-center gap-1 rounded-2xl border-2 border-white bg-[#0F7E86] px-3 py-1.5 text-xs font-extrabold text-white shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:bg-[#0B636A]">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline whitespace-nowrap">{chapter.titleEu}</span>
-                  <span className="sm:hidden">{idx + 1}</span>
-                </div>
-                <div className="mt-1 flex items-center gap-0.5 rounded-lg bg-slate-950/75 px-1.5 py-0.5 backdrop-blur-xs">
-                  {[1, 2, 3].map((n) => (
-                    <Star
-                      key={n}
-                      className={`h-3 w-3 ${
-                        n <= stars ? 'fill-amber-400 text-amber-400' : 'text-slate-500'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Companion Guide Strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 border-t border-[#CCE6E7] bg-[#EBF6F6]/80 px-5 py-3.5">
-          <EuskaraCompanionAvatar
-            companionId={activeCompanion.id}
-            mood={worldStarsEarned(activeWorld.id) >= 6 ? 'celebrate' : 'happy'}
-            accessory={progress.equippedAccessory}
-            size="sm"
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B636A]">
-              {activeCompanion.name} ·{' '}
-              {t(activeCompanion.speciesEu, activeCompanion.speciesEs, activeCompanion.speciesEn)}
-            </p>
-            <p className="text-sm font-medium text-slate-800 leading-snug">
-              {getCompanionWorldGreeting(activeCompanion.id, activeWorld, lang)}
-            </p>
-          </div>
-          <span className="text-xs font-bold text-[#0B636A] whitespace-nowrap">
-            {t('Sakatu mapa edo txartelak', 'Pulsa un pin o una misión', 'Tap a map pin or mission')}
-          </span>
-        </div>
-      </div>
+      {/* Unified Interactive World Scenario Stage (Pilot: Itsasaldeko Herria in Bira's sculpted universe) */}
+      <WorldScenarioStage
+        imageSrc={activeWorld.mapImage}
+        imageAlt={lang === 'eu' ? activeWorld.nameEu : activeWorld.nameEs}
+        regionTitle={
+          lang === 'eu'
+            ? activeWorld.nameEu
+            : lang === 'en'
+              ? activeWorld.nameEn
+              : activeWorld.nameEs
+        }
+        regionTag={`${activeWorld.cefrRange} · ${t('Hitzen ibaia', 'El río de las palabras', 'River of Words')}`}
+        regionTagline={
+          lang === 'eu'
+            ? activeWorld.taglineEu
+            : lang === 'en'
+              ? activeWorld.taglineEn
+              : activeWorld.taglineEs
+        }
+        guardianId="bira"
+        guardianName={activeCompanion.name}
+        guardianRole={t(activeCompanion.speciesEu, activeCompanion.speciesEs, activeCompanion.speciesEn)}
+        guardianGreeting={getCompanionWorldGreeting(activeCompanion.id, activeWorld, lang)}
+        isSculptedPilot={activeWorld.id === 'kostaldea'}
+        lighthouseBeacon={activeWorld.id === 'kostaldea' ? { x: 18.6, y: 17.5 } : null}
+        accentHex={activeWorld.accentHex}
+        actionLabel={t('Hasi abentura', 'Jugar misión', 'Play mission')}
+        hintLabel={t('Sakatu puntu bat mapan', 'Pulsa un punto del mapa', 'Select a map station')}
+        stations={activeWorld.chapters.map((chapter, idx) => ({
+          id: chapter.id,
+          order: idx + 1,
+          title: chapter.titleEu,
+          cefrOrTag: chapter.cefrRange,
+          description:
+            lang === 'eu'
+              ? chapter.descEu
+              : lang === 'en'
+                ? chapter.descEn
+                : chapter.descEs,
+          mapX: chapter.mapX,
+          mapY: chapter.mapY,
+          stars: progress.chapterStars[chapter.id] ?? 0,
+          maxStars: 3,
+          labelPlacement: chapter.id === 'kaia-zubia' ? 'top' : 'bottom',
+        }))}
+        onSelectStation={(chapterId) => {
+          euskaraSfx.tap(soundOn);
+          setActiveCategory('all');
+          setActiveChapter(chapterId as EuskaraChapterId);
+        }}
+      />
 
       {/* 3 Detailed Chapter Launch Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
