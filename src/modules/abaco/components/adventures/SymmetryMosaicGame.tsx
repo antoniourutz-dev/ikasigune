@@ -5,21 +5,25 @@ import {
   Lightbulb,
   Sparkles,
 } from 'lucide-react';
-import {
-  calculateAdventureStars,
-  getAdventureChapterById,
-} from '../../game/adventureEngine';
+import { calculateAdventureStars } from '../../game/adventureEngine';
 import {
   SYMMETRY_PUZZLES,
   evaluateSymmetryBoard,
 } from '../../game/expandedAdventureEngine';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
 import { gameSfx } from '../../game/soundFx';
 import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import {
   GameHudHeader,
   GameStageFrame,
   GameVictoryModal,
 } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 import {
   FloatingPopup,
   SparkParticle,
@@ -34,7 +38,12 @@ interface SymmetryMosaicGameProps {
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
 }
 
 const CANVAS_W = 500;
@@ -50,11 +59,13 @@ export function SymmetryMosaicGame({
   onBackToMap,
   onComplete,
 }: SymmetryMosaicGameProps) {
-  const chapter = getAdventureChapterById('taller-simetrias');
+  const meta = getCanonicalAdventureMeta('taller-simetrias');
+  const chapter = meta.chapter;
   const [puzzleIndex, setPuzzleIndex] = useState(0);
   const [selectedCells, setSelectedCells] = useState<string[]>([]);
   const [hoverCell, setHoverCell] = useState<[number, number] | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -69,7 +80,7 @@ export function SymmetryMosaicGame({
   const [completedReported, setCompletedReported] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'idle' | 'ok' | 'hint'; text: string }>({
     kind: 'idle',
-    text: 'Toca las casillas oscuras del lado espejo para completar el mosaico simétrico.',
+    text: 'Toca las casillas de piedra del lado espejo para engastar los cristales en simetría.',
   });
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -83,7 +94,8 @@ export function SymmetryMosaicGame({
     showHint: false,
   });
 
-  const currentPuzzle = SYMMETRY_PUZZLES[puzzleIndex] ?? SYMMETRY_PUZZLES[SYMMETRY_PUZZLES.length - 1];
+  const currentPuzzle =
+    SYMMETRY_PUZZLES[puzzleIndex] ?? SYMMETRY_PUZZLES[SYMMETRY_PUZZLES.length - 1];
   const selectedSet = new Set(selectedCells);
   const evaluation = evaluateSymmetryBoard(currentPuzzle, selectedSet);
 
@@ -112,39 +124,55 @@ export function SymmetryMosaicGame({
           const { puzzle, selected, hover } = stateRef.current;
           ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
-          // Artisan dark stained-glass workbench backdrop
+          // Ku 2.5D sculpted mineral limestone & violet-slate atelier backdrop
           const bg = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-          bg.addColorStop(0, '#0F172A');
-          bg.addColorStop(1, '#1E293B');
+          bg.addColorStop(0, '#F6F3FA');
+          bg.addColorStop(0.55, '#ECE7F6');
+          bg.addColorStop(1, '#E2DBEE');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-          // Subtle header title on canvas
-          ctx.fillStyle = '#E2E8F0';
+          // Subtle header title carved on limestone top band
+          ctx.fillStyle = '#2F2A45';
           ctx.font = '700 15px "Bricolage Grotesque", system-ui, sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`Vidriera ${puzzle.puzzleNumber}/5 · ${puzzle.title}`, BOARD_X, 34);
+          ctx.fillText(`Mosaico ${puzzle.puzzleNumber}/5 · ${puzzle.title}`, BOARD_X, 34);
 
-          ctx.fillStyle = '#5EEAD4';
-          ctx.font = '600 12px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillStyle = '#58527A';
+          ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.textAlign = 'right';
           ctx.fillText(
             puzzle.axis === 'vertical' ? 'Eje espejo vertical' : 'Eje espejo horizontal',
-            BOARD_X + 206,
+            478,
             34
           );
+          ctx.textAlign = 'left';
 
-          // Wooden mosaic frame
-          ctx.fillStyle = '#334155';
-          ctx.strokeStyle = '#64748B';
-          ctx.lineWidth = 3;
+          // Sculpted stone & brushed brass mosaic tray frame
+          ctx.save();
+          ctx.shadowColor = 'rgba(55, 50, 80, 0.18)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 5;
+          const frameGrad = ctx.createLinearGradient(
+            BOARD_X - 10,
+            BOARD_Y - 10,
+            BOARD_X + BOARD_SIZE + 10,
+            BOARD_Y + BOARD_SIZE + 10
+          );
+          frameGrad.addColorStop(0, '#D7D1E7');
+          frameGrad.addColorStop(1, '#B3ABC9');
+          ctx.fillStyle = frameGrad;
+          ctx.strokeStyle = '#6E678E';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.roundRect(BOARD_X - 8, BOARD_Y - 8, BOARD_SIZE + 16, BOARD_SIZE + 16, 14);
+          ctx.roundRect(BOARD_X - 9, BOARD_Y - 9, BOARD_SIZE + 18, BOARD_SIZE + 18, 16);
           ctx.fill();
           ctx.stroke();
+          ctx.restore();
 
           const sourceSet = new Set(puzzle.sourceCells.map(([r, c]) => `${r},${c}`));
 
-          // Draw 6×6 cells
+          // Draw 6×6 carved mineral cells
           for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 6; c++) {
               const x = BOARD_X + c * CELL_PX;
@@ -155,49 +183,54 @@ export function SymmetryMosaicGame({
               const isPlayerFilled = selected.has(key);
               const isHovered = hover && hover[0] === r && hover[1] === c && !isSourceSide;
 
-              // Base cell background
-              ctx.fillStyle = isSourceSide ? '#1E293B' : isHovered ? '#164E63' : '#0F172A';
+              // Carved slate recessed stone cell
+              ctx.fillStyle = isSourceSide
+                ? '#36314E'
+                : isHovered
+                  ? '#4E4773'
+                  : '#2A253F';
               ctx.fillRect(x + 1, y + 1, CELL_PX - 2, CELL_PX - 2);
 
-              // Draw stained-glass crystal tile
+              // Draw faceted mineral crystal tile
               if (isSourceFilled || isPlayerFilled) {
                 const grad = ctx.createLinearGradient(x, y, x + CELL_PX, y + CELL_PX);
                 grad.addColorStop(0, puzzle.colorHex);
                 grad.addColorStop(1, puzzle.secondaryHex);
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.roundRect(x + 4, y + 4, CELL_PX - 8, CELL_PX - 8, 8);
+                ctx.roundRect(x + 4, y + 4, CELL_PX - 8, CELL_PX - 8, 9);
                 ctx.fill();
 
-                // Glossy inner diamond highlight
-                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                // Quartz crystal bevel highlight
+                ctx.fillStyle = 'rgba(255,255,255,0.34)';
                 ctx.beginPath();
-                ctx.roundRect(x + 8, y + 8, CELL_PX - 24, 10, 4);
+                ctx.roundRect(x + 8, y + 8, CELL_PX - 24, 9, 4);
                 ctx.fill();
 
-                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.strokeStyle = 'rgba(255,253,249,0.82)';
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.roundRect(x + 4, y + 4, CELL_PX - 8, CELL_PX - 8, 8);
+                ctx.roundRect(x + 4, y + 4, CELL_PX - 8, CELL_PX - 8, 9);
                 ctx.stroke();
               } else if (!isSourceSide) {
-                // Subtle dot indicating clickable mirror cell
-                ctx.fillStyle = isHovered ? 'rgba(94,234,212,0.55)' : 'rgba(148,163,184,0.22)';
+                ctx.fillStyle = isHovered
+                  ? 'rgba(234, 179, 8, 0.72)'
+                  : 'rgba(220, 217, 234, 0.28)';
                 ctx.beginPath();
                 ctx.arc(x + CELL_PX / 2, y + CELL_PX / 2, isHovered ? 5 : 3, 0, Math.PI * 2);
                 ctx.fill();
               }
 
-              ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+              ctx.strokeStyle = 'rgba(220, 217, 234, 0.24)';
               ctx.lineWidth = 1;
               ctx.strokeRect(x, y, CELL_PX, CELL_PX);
             }
           }
 
-          // Glowing golden mirror axis line
-          const glow = 0.72 + Math.sin(t * 4) * 0.28;
+          // Warm brushed-brass mirror axis rod
+          const glow = 0.78 + Math.sin(t * 3.4) * 0.2;
           ctx.save();
-          ctx.strokeStyle = `rgba(253, 224, 71, ${glow})`;
+          ctx.strokeStyle = `rgba(234, 179, 8, ${glow})`;
           ctx.lineWidth = 5;
           ctx.setLineDash([10, 6]);
           ctx.beginPath();
@@ -213,38 +246,45 @@ export function SymmetryMosaicGame({
           ctx.stroke();
           ctx.restore();
 
-          // Side labels
-          ctx.fillStyle = '#94A3B8';
+          // Side labels on limestone base
+          ctx.fillStyle = '#58527A';
           ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
           ctx.textAlign = 'center';
           if (puzzle.axis === 'vertical') {
             ctx.fillText('MODELO', BOARD_X + BOARD_SIZE * 0.25, BOARD_Y + BOARD_SIZE + 26);
-            ctx.fillStyle = '#5EEAD4';
+            ctx.fillStyle = '#373250';
             ctx.fillText('TU ESPEJO', BOARD_X + BOARD_SIZE * 0.75, BOARD_Y + BOARD_SIZE + 26);
           } else {
-            ctx.fillText('ARRIBA: MODELO · ABAJO: TU ESPEJO', BOARD_X + BOARD_SIZE / 2, BOARD_Y + BOARD_SIZE + 26);
+            ctx.fillText(
+              'ARRIBA: MODELO · ABAJO: TU ESPEJO',
+              BOARD_X + BOARD_SIZE / 2,
+              BOARD_Y + BOARD_SIZE + 26
+            );
           }
 
-          // Ku cheering on the right pedestal
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
-          ctx.beginPath();
-          ctx.roundRect(382, 236, 98, 140, 14);
-          ctx.fill();
-          drawKiboMini(ctx, 431, 344, 0.98, t, moodRef.current);
-
-          // Progress mini-box above Ku
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
+          // Sculpted stone pedestal for Ku on the right
+          ctx.fillStyle = 'rgba(255, 253, 249, 0.78)';
+          ctx.strokeStyle = '#DCD9EA';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(382, 74, 98, 72, 12);
+          ctx.roundRect(382, 236, 98, 140, 16);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = '#94A3B8';
-          ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+          drawKiboMini(ctx, 431, 344, 0.98, t, moodRef.current);
+
+          // Limestone & violet crystal counter above Ku
+          ctx.fillStyle = '#FFFDF9';
+          ctx.strokeStyle = '#C9C3DF';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(382, 74, 98, 72, 14);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#58527A';
+          ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('Cristales', 431, 98);
-          ctx.fillStyle = '#5EEAD4';
+          ctx.fillStyle = '#373250';
           ctx.font = '800 20px "IBM Plex Mono", monospace';
           ctx.fillText(`${selected.size}/${puzzle.sourceCells.length}`, 431, 126);
 
@@ -283,7 +323,7 @@ export function SymmetryMosaicGame({
     if (!isEditableCell(row, col)) {
       setFeedback({
         kind: 'hint',
-        text: 'Ese lado es el modelo original. Pinta en el lado espejo para reflejar la figura.',
+        text: 'Ese lado es el modelo original. Coloca los cristales en el lado espejo para reflejar la figura.',
       });
       return;
     }
@@ -306,7 +346,7 @@ export function SymmetryMosaicGame({
         particlesRef.current,
         BOARD_X + BOARD_SIZE / 2,
         BOARD_Y + BOARD_SIZE / 2,
-        [currentPuzzle.colorHex, '#FDE047', '#5EEAD4', '#FFFFFF'],
+        [currentPuzzle.colorHex, '#EAB308', '#DDD6FE', '#FFFDF9'],
         28
       );
       spawnFloatingText(
@@ -314,7 +354,7 @@ export function SymmetryMosaicGame({
         BOARD_X + BOARD_SIZE / 2,
         BOARD_Y + BOARD_SIZE / 2 - 20,
         '¡Simetría perfecta!',
-        '#FDE047'
+        '#EAB308'
       );
 
       if (puzzleIndex + 1 >= SYMMETRY_PUZZLES.length) {
@@ -322,16 +362,25 @@ export function SymmetryMosaicGame({
         setFinished(true);
         setFeedback({
           kind: 'ok',
-          text: '¡Todas las vidrieras brillan con simetría perfecta! Eres un maestro del espejo.',
+          text: '¡Todos los mosaicos minerales brillan con simetría perfecta!',
         });
         if (!completedReported) {
           setCompletedReported(true);
-          onComplete(calculateAdventureStars(mistakes), chapter.xpReward, SYMMETRY_PUZZLES.length);
+          const stars = calculateAdventureStars(mistakes);
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'taller-simetrias',
+            challengesCompleted: SYMMETRY_PUZZLES.length,
+            totalChallenges: SYMMETRY_PUZZLES.length,
+            mistakes,
+            hintsUsed,
+            stars,
+          });
+          onComplete(stars, chapter.xpReward, SYMMETRY_PUZZLES.length, summary.metrics);
         }
       } else {
         setFeedback({
           kind: 'ok',
-          text: `¡Mosaico «${currentPuzzle.title}» encendido! Preparando la siguiente vidriera...`,
+          text: `¡Mosaico «${currentPuzzle.title}» completado! Preparando el siguiente cristal...`,
         });
         window.setTimeout(() => {
           setPuzzleIndex((i) => i + 1);
@@ -359,6 +408,7 @@ export function SymmetryMosaicGame({
     setPuzzleIndex(0);
     setSelectedCells([]);
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setFinished(false);
     setCompletedReported(false);
@@ -367,7 +417,7 @@ export function SymmetryMosaicGame({
     popupsRef.current = [];
     setFeedback({
       kind: 'idle',
-      text: '¡Nueva ronda de vidrieras! Pinta el lado espejo para igualar el modelo.',
+      text: '¡Nueva ronda en el taller mineral! Coloca los cristales del lado espejo.',
     });
   };
 
@@ -378,34 +428,43 @@ export function SymmetryMosaicGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Isla"
-            eyebrow="Capítulo 6 · Puzle de mosaicos 2D"
-            eyebrowColorClass="text-[#0D9488]"
+            chapterId="taller-simetrias"
             title={chapter.title}
-            borderClass="border-2 border-[#EEDFC8]"
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
                 <span className="text-slate-700">
-                  Vidriera <strong>{Math.min(puzzleIndex + 1, SYMMETRY_PUZZLES.length)}/{SYMMETRY_PUZZLES.length}</strong>
+                  Mosaico{' '}
+                  <strong>
+                    {Math.min(puzzleIndex + 1, SYMMETRY_PUZZLES.length)}/{SYMMETRY_PUZZLES.length}
+                  </strong>
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-[#0D9488] font-bold">
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-[#58527A] font-bold">
                   {selectedCells.length}/{currentPuzzle.sourceCells.length}
                 </span>
-                <span className="hidden sm:inline text-slate-500">
-                  Ajustes: {mistakes}
-                </span>
+                <span className="hidden sm:inline text-slate-500">Ajustes: {mistakes}</span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={finished ? SYMMETRY_PUZZLES.length : puzzleIndex}
+            total={SYMMETRY_PUZZLES.length}
+            label="Mosaicos completados"
+            rightText={`${Math.min(puzzleIndex + 1, SYMMETRY_PUZZLES.length)}/${SYMMETRY_PUZZLES.length}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-            <div className="lg:col-span-7 bg-slate-900 rounded-2xl overflow-hidden border-2 border-[#EEDFC8] shadow-sm">
+            <div className="lg:col-span-7 bg-[#EFEBF7] rounded-2xl overflow-hidden border border-[#DCD9EA] shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
@@ -418,14 +477,14 @@ export function SymmetryMosaicGame({
                 }}
                 onPointerLeave={() => setHoverCell(null)}
                 className="w-full h-auto block cursor-pointer select-none touch-none"
-                aria-label="Tablero interactivo de mosaico simétrico 6 por 6"
+                aria-label="Tablero interactivo de mosaico mineral simétrico 6 por 6"
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border-2 border-[#EEDFC8] rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1 min-w-0">
-                  <div className="text-xs font-semibold text-[#0D9488] inline-flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-[#58527A] inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {currentPuzzle.axis === 'vertical'
                       ? 'Espejo vertical (Izq ↔ Der)'
@@ -437,8 +496,13 @@ export function SymmetryMosaicGame({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => {
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((c) => c + 1);
+                      return !h;
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
                   Pista
@@ -446,14 +510,16 @@ export function SymmetryMosaicGame({
               </div>
 
               <p className="text-sm text-slate-600 leading-relaxed">
-                Toca las casillas del lado espejo para colocar los{' '}
-                <strong className="text-slate-900">{currentPuzzle.sourceCells.length} cristales</strong>{' '}
-                a la misma distancia de la línea amarilla brillante.
+                Toca las casillas del lado espejo para engastar los{' '}
+                <strong className="text-slate-900">
+                  {currentPuzzle.sourceCells.length} cristales
+                </strong>{' '}
+                a la misma distancia del eje de latón dorado.
               </p>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs font-mono tabular-nums">
+              <div className="bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl p-3 flex items-center justify-between text-xs font-mono tabular-nums">
                 <span className="text-slate-600">Cristales colocados</span>
-                <span className="text-base font-extrabold text-slate-900">
+                <span className="text-base font-extrabold text-[#373250]">
                   {selectedCells.length} / {evaluation.totalTarget}
                 </span>
               </div>
@@ -463,7 +529,7 @@ export function SymmetryMosaicGame({
                   type="button"
                   onClick={() => setSelectedCells([])}
                   disabled={finished || selectedCells.length === 0}
-                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-xl transition-colors"
+                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 disabled:opacity-40 rounded-xl transition-colors cursor-pointer"
                 >
                   <Eraser className="w-4 h-4" aria-hidden="true" />
                   Limpiar
@@ -472,42 +538,35 @@ export function SymmetryMosaicGame({
                   type="button"
                   disabled={finished}
                   onClick={handleCheckMosaic}
-                  className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-[#0D9488] hover:bg-[#0F766E] border-b-[3px] border-[#115E59] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap"
+                  className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484266] border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap cursor-pointer"
                 >
                   <Check className="w-4 h-4" aria-hidden="true" />
                   Comprobar espejo
                 </button>
               </div>
 
-              {showHint && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Ku:</strong> {currentPuzzle.hint}
-                </div>
-              )}
+              <HintPanel guardian="ku" open={showHint} hint={currentPuzzle.hint} />
 
-              <div
-                className={`rounded-xl p-3 text-xs leading-relaxed border ${
-                  feedback.kind === 'ok'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : feedback.kind === 'hint'
-                    ? 'bg-amber-50 border-amber-200 text-amber-950'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <strong>Ku:</strong> {feedback.text}
-              </div>
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'hint' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
             </div>
           </div>
 
           <GameVictoryModal
+            chapterId="taller-simetrias"
             open={finished}
-            eyebrow="¡Vidrieras iluminadas!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title={`¡${chapter.rewardTitle}!`}
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#0D9488"
-            borderClass="border-teal-300"
+            challengesCompleted={SYMMETRY_PUZZLES.length}
+            totalChallenges={SYMMETRY_PUZZLES.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

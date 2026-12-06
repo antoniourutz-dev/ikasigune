@@ -20,6 +20,8 @@ import {
   HintPanel,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 import {
   FloatingPopup,
   SparkParticle,
@@ -34,7 +36,12 @@ interface BridgeJumpGameProps {
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
 }
 
 const TOTAL_STEPS = 6;
@@ -45,13 +52,15 @@ export function BridgeJumpGame({
   onBackToMap,
   onComplete,
 }: BridgeJumpGameProps) {
-  const chapter = getAdventureChapterById('puente-tablas');
+  const meta = getCanonicalAdventureMeta('puente-tablas');
+  const chapter = meta.chapter;
   const [difficulty, setDifficulty] = useState<BridgeDifficultyMode>('aventura');
   const [stepIndex, setStepIndex] = useState(0);
   const [challenge, setChallenge] = useState<BridgeStepChallenge>(() =>
     generateBridgeStep(0, 'aventura')
   );
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [streak, setStreak] = useState(0);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -120,6 +129,7 @@ export function BridgeJumpGame({
     setStepIndex(0);
     setChallenge(first);
     setMistakes(0);
+    setHintsUsed(0);
     setStreak(0);
     setStatus('PLAYING');
     setShowTrick(false);
@@ -211,9 +221,17 @@ export function BridgeJumpGame({
           gameSfx.success(muted);
           if (nextStep >= TOTAL_STEPS) {
             const earnedStars = calculateAdventureStars(mistakes);
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'puente-tablas',
+              challengesCompleted: TOTAL_STEPS,
+              totalChallenges: TOTAL_STEPS,
+              mistakes,
+              hintsUsed,
+              stars: earnedStars,
+            });
             setStatus('VICTORY');
             gameSfx.victory(muted);
-            onComplete(earnedStars, bonusXp, TOTAL_STEPS);
+            onComplete(earnedStars, bonusXp, TOTAL_STEPS, summary.metrics);
           } else {
             const nextChallenge = generateBridgeStep(nextStep, difficulty);
             setStepIndex(nextStep);
@@ -254,7 +272,7 @@ export function BridgeJumpGame({
         });
       }
     },
-    [locked, status, challenge, streak, muted, stepIndex, difficulty, chapter.xpReward, mistakes, onComplete]
+    [locked, status, challenge, streak, muted, stepIndex, difficulty, chapter.xpReward, mistakes, hintsUsed, onComplete]
   );
 
   useEffect(() => {
@@ -581,6 +599,14 @@ export function BridgeJumpGame({
 
   const earnedStars = calculateAdventureStars(mistakes);
   const xpEarned = difficulty === 'desafio' ? chapter.xpReward + 20 : chapter.xpReward;
+  const victorySummary = buildAdventureMetricsSummary({
+    chapterId: 'puente-tablas',
+    challengesCompleted: TOTAL_STEPS,
+    totalChallenges: TOTAL_STEPS,
+    mistakes,
+    hintsUsed,
+    stars: earnedStars,
+  });
 
   return (
     <GameShell guardian="ku">
@@ -588,16 +614,16 @@ export function BridgeJumpGame({
         <>
           <WorldTransition
             guardian="ku"
-            regionName="El valle de los números"
+            regionName={meta.regionName}
             landmarkName={chapter.title}
-            backdropSrc={ADVENTURE_ASSETS.bridgeScene}
+            backdropSrc={meta.sceneSrc}
           />
 
           <GameHUD
             guardian="ku"
             title={chapter.title}
-            regionLabel="El valle de los números · Puente mineral 2.5D"
-            backLabel="Mapa de Ku"
+            regionLabel={meta.eyebrow}
+            backLabel={meta.backLabel}
             onBack={onBackToMap}
             onRestart={() => startFreshRun(difficulty)}
             muted={muted}
@@ -679,7 +705,12 @@ export function BridgeJumpGame({
 
                 <button
                   type="button"
-                  onClick={() => setShowTrick((v) => !v)}
+                  onClick={() => {
+                    setShowTrick((v) => {
+                      if (!v) setHintsUsed((h) => h + 1);
+                      return !v;
+                    });
+                  }}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#373250] bg-[#F0EFF6] hover:bg-[#E5E2F1] border border-[#DCD9EA] rounded-xl transition-colors self-start sm:self-center whitespace-nowrap cursor-pointer"
                 >
                   <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
@@ -729,11 +760,15 @@ export function BridgeJumpGame({
           <GameResults
             guardian="ku"
             open={status === 'VICTORY'}
-            eyebrow="Puente mineral completado"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Ku cruzó El Puente de las Tablas!"
             stars={earnedStars}
             xpEarned={xpEarned}
             rewardTitle={chapter.rewardTitle}
+            challengesSummary={victorySummary.challengesSummary}
+            accuracySummary={victorySummary.accuracySummary}
+            guardianMessage={victorySummary.guardianMessage}
+            backLabel={meta.backLabel}
             onRestart={() => startFreshRun(difficulty)}
             onBack={onBackToMap}
           />

@@ -18,6 +18,7 @@ import {
   getLevelInfo,
   getOverallAccuracy,
   getTrackMasteryAverage,
+  hasLegacyAbacoAccuracySessions,
 } from '../math/progressStore';
 
 interface ProgressViewProps {
@@ -143,14 +144,14 @@ export function ProgressView({
         <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
           <div
             style={{ width: `${level.progressPercent}%` }}
-            className="h-full bg-[#2563EB] rounded-full transition-all"
+            className="h-full bg-[#58527A] rounded-full transition-all"
           />
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 pt-2 border-t border-slate-100">
           <div>
             <div className="text-xs text-slate-500">XP totales</div>
-            <div className="font-mono text-2xl font-bold text-[#2563EB] tabular-nums mt-0.5">
+            <div className="font-mono text-2xl font-bold text-[#58527A] tabular-nums mt-0.5">
               {progress.xp}
             </div>
           </div>
@@ -165,15 +166,21 @@ export function ProgressView({
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-500">Ejercicios resueltos</div>
+            <div className="text-xs text-slate-500">Retos y ejercicios</div>
             <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-0.5">
               {progress.totalSolved}
             </div>
+            <div className="text-[11px] text-slate-500 tabular-nums">
+              {progress.totalAttempted} intentos registrados
+            </div>
           </div>
           <div>
-            <div className="text-xs text-slate-500">Precisión acumulada</div>
+            <div className="text-xs text-slate-500">Precisión real</div>
             <div className="font-mono text-2xl font-bold text-[#059669] tabular-nums mt-0.5">
-              {accuracy}%
+              {progress.totalAttempted > 0 ? `${accuracy}%` : '—'}
+            </div>
+            <div className="text-[11px] text-slate-500 tabular-nums">
+              {progress.totalMistakes ?? Math.max(0, progress.totalAttempted - progress.totalSolved)} fallos · {progress.totalHintsUsed ?? 0} pistas
             </div>
           </div>
           <div>
@@ -183,6 +190,11 @@ export function ProgressView({
             </div>
           </div>
         </div>
+        {hasLegacyAbacoAccuracySessions(progress) && (
+          <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+            Algunas sesiones guardadas anteriormente no registraban fallos intermedios; a partir de ahora cada intento queda medido por separado.
+          </p>
+        )}
       </div>
 
       {/* Ku Suggested Rematch / Review Queue */}
@@ -401,29 +413,49 @@ export function ProgressView({
                 <tr className="border-b border-slate-200 text-xs text-slate-500">
                   <th className="py-2.5 pr-4 font-medium">Actividad</th>
                   <th className="py-2.5 px-4 font-medium">Modo</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Aciertos</th>
+                  <th className="py-2.5 px-4 font-medium text-right">Retos y precisión</th>
                   <th className="py-2.5 pl-4 font-medium text-right">XP</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {progress.recentSessions.map((ses) => (
-                  <tr key={ses.id}>
-                    <td className="py-3 pr-4 font-medium text-slate-900">{ses.topicTitle}</td>
-                    <td className="py-3 px-4 text-slate-600">
-                      {ses.mode === 'practica'
-                        ? 'Práctica guiada'
-                        : ses.mode === 'reto-diario'
-                        ? 'Reto del Día'
-                        : 'Desafío y Aventuras'}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-right tabular-nums text-slate-700">
-                      {ses.correct} / {ses.total}
-                    </td>
-                    <td className="py-3 pl-4 font-mono text-right tabular-nums font-semibold text-[#2563EB]">
-                      +{ses.xpEarned} XP
-                    </td>
-                  </tr>
-                ))}
+                {progress.recentSessions.map((ses) => {
+                  const pct = ses.total > 0 ? Math.round((ses.correct / ses.total) * 100) : 0;
+                  const detailText = ses.metricsLegacy
+                    ? `${ses.correct}/${ses.total} retos · registro anterior`
+                    : typeof ses.challengesCompleted === 'number' &&
+                      typeof ses.totalChallenges === 'number'
+                    ? `${ses.challengesCompleted}/${ses.totalChallenges} retos · ${pct}% (${ses.correct}/${ses.total})`
+                    : `${ses.correct}/${ses.total} (${pct}%)`;
+                  return (
+                    <tr key={ses.id}>
+                      <td className="py-3 pr-4 font-medium text-slate-900">
+                        <div>{ses.topicTitle}</div>
+                        {(typeof ses.mistakes === 'number' && ses.mistakes > 0) ||
+                        (typeof ses.hintsUsed === 'number' && ses.hintsUsed > 0) ? (
+                          <div className="text-[11px] text-slate-500">
+                            {ses.mistakes ?? 0} {ses.mistakes === 1 ? 'fallo' : 'fallos'}
+                            {typeof ses.hintsUsed === 'number' && ses.hintsUsed > 0
+                              ? ` · ${ses.hintsUsed} ${ses.hintsUsed === 1 ? 'pista' : 'pistas'}`
+                              : ''}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600">
+                        {ses.mode === 'practica'
+                          ? 'Práctica guiada'
+                          : ses.mode === 'reto-diario'
+                          ? 'Reto del Día'
+                          : 'Desafío y Aventuras'}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-xs text-right tabular-nums text-slate-700">
+                        {detailText}
+                      </td>
+                      <td className="py-3 pl-4 font-mono text-right tabular-nums font-semibold text-[#58527A]">
+                        +{ses.xpEarned} XP
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
