@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { accountRequest, normalizeAccountResponse, validAccountPassword } from './campusAccount';
+import { accountRequest, normalizeAccountResponse, validAccountPassword, validateAccountForm } from './campusAccount';
 const account={id:'12345678-1234-1234-1234-123456789abc',username:'izar'};
 test('registration password constraints preserve exact password and bound bytes',()=>{
  assert.equal(validAccountPassword('a'.repeat(12)),true);
@@ -23,4 +23,20 @@ test('account client uses same-origin POST; no token or password persisted by JS
  };
  assert.deepEqual(await accountRequest({action:'login',username:'izar',password},req),{ok:true,account});
  assert.deepEqual(await accountRequest({action:'session'},async()=>new Response('invalid HTML')),{ok:false,code:'unavailable'});
+});
+
+test('registration gives specific feedback instead of a silent disabled submit',()=>{
+ const empty={username:'',password:'',confirm:'',recovery:'',adult:false};
+ const valid={...empty,username:'izar01',password:'synthetic-pass-123',confirm:'synthetic-pass-123',adult:true};
+ assert.equal(validateAccountForm('register',empty),'username-required');
+ assert.equal(validateAccountForm('register',{...empty,username:'izar01'}),'password-required');
+ assert.equal(validateAccountForm('register',{...valid,username:'izar@example.com'}),'username-format');
+ assert.equal(validateAccountForm('register',{...valid,password:'short'}),'password-format');
+ assert.equal(validateAccountForm('register',{...valid,confirm:'different'}),'password-confirm');
+ assert.equal(validateAccountForm('register',{...valid,adult:false}),'adult-required');
+ assert.equal(validateAccountForm('register',valid),null);
+ assert.equal(validateAccountForm('login',{...valid,confirm:'',adult:false}),null);
+ assert.equal(validateAccountForm('recover',valid),'recovery-format');
+ assert.equal(validateAccountForm('recover',{...valid,recovery:'a'.repeat(64)}),null);
+ assert.equal(validateAccountForm('logout',empty),null);
 });
