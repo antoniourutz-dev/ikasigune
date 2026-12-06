@@ -1,3 +1,5 @@
+import { BANK_ROLE_LABELS, bankMeta } from '../data/biraBank';
+import { bankCheckStatus, bankTopicCoverage, nextBankPractice, submitBankCheck } from '../logic/biraBank';
 import React,{useEffect,useRef,useState} from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, FlaskConical, Lightbulb, RotateCcw, X } from 'lucide-react';
 import { copy, type Copy } from '../data/biraCurriculum';
@@ -26,8 +28,9 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
   const initialTopic=focusId?.startsWith('topic:')?focusId.slice(6):'all';
   const [topic,setTopic]=useState(LAB_TOPICS.some(t=>t.id===initialTopic)?initialTopic:'all');
   const [mechanic,setMechanic]=useState('all');
+  const [purpose,setPurpose]=useState('all');
   const [pending,setPending]=useState(false);
-  const items=BIRA_LAB.filter(exercise=>(topic==='all'||exercise.topic===topic)&&(mechanic==='all'||exercise.mechanic===mechanic)&&(!pending||labEvidence(raw,exercise.id)?.lastCorrect!==true));
+  const items=BIRA_LAB.filter(exercise=>(topic==='all'||exercise.topic===topic)&&(mechanic==='all'||exercise.mechanic===mechanic)&&(purpose==='all'||bankMeta(exercise).role===purpose)&&(!pending||labEvidence(raw,exercise.id)?.lastCorrect!==true));
   const stats=labSummary(raw);
   return <div className={layout}>
     <header className="space-y-2"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B636A]"><FlaskConical className="h-4 w-4" aria-hidden="true"/>Bira · Kaixo, Bira!</p><h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">{tr(lang,'Ariketa-laborategia','Laboratorio de ejercicios','Exercise laboratory')}</h1><p className="text-sm leading-relaxed text-slate-600">{tr(lang,'Aukeratu jarduera bat, erabili ikasitakoa eta berrikusi akatsak.','Elige una actividad, aplica lo aprendido y vuelve a practicar las dificultades.','Choose an activity, apply what you learned and practise difficulties again.')}</p></header>
@@ -41,13 +44,28 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
         <label className="block text-sm font-semibold">{tr(lang,'Gaia','Tema','Topic')}<select className={inputClass+' mt-1'} value={topic} onChange={e=>setTopic(e.target.value)}><option value="all">{tr(lang,'Gai guztiak','Todos los temas','All topics')}</option>{LAB_TOPICS.map(t=><option value={t.id} key={t.id}>{copy(t.title,lang)}</option>)}</select></label>
         <label className="block text-sm font-semibold">{tr(lang,'Ariketa mota','Tipo de ejercicio','Exercise type')}<select className={inputClass+' mt-1'} value={mechanic} onChange={e=>setMechanic(e.target.value)}><option value="all">{tr(lang,'Mota guztiak','Todos los tipos','All types')}</option>{LAB_MECHANICS.map(m=><option value={m.id} key={m.id}>{copy(m.title,lang)}</option>)}</select></label>
       </div>
+      <label className="block text-sm font-semibold">{tr(lang,'Helburua','Objetivo','Purpose')}<select className={inputClass+' mt-1'} value={purpose} onChange={e=>setPurpose(e.target.value)}><option value="all">{tr(lang,'Helburu guztiak','Todos los objetivos','All purposes')}</option>{BANK_ROLE_LABELS.map(role=><option key={role.id} value={role.id}>{copy(role.title,lang)}</option>)}</select></label>
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={pending} onChange={e=>setPending(e.target.checked)}/>{tr(lang,'Egitekoak edo berrikustekoak bakarrik','Solo pendientes o para reforzar','Only pending or needs practice')}</label>
+    </section>
+    <section className={panel+' space-y-3'}>
+      <div><h2 className="text-lg font-bold">{tr(lang,'Ikasteko bidea','Tu camino de aprendizaje','Your learning path')}</h2><p className="mt-1 text-sm text-slate-600">{tr(lang,'Ezagutu, praktikatu, indartu eta egiaztatu.','Descubre, practica, refuerza y comprueba lo aprendido.','Discover, practise, reinforce and check what you learned.')}</p></div>
+      <div className="grid gap-3 sm:grid-cols-2">{LAB_TOPICS.filter(t=>topic==='all'||t.id===topic).map(t=>{
+        const coverage=bankTopicCoverage(t.id),check=bankCheckStatus(raw,progress.biraLearning?.checks,t.id),next=nextBankPractice(raw,t.id);
+        return <article key={t.id} className="rounded-xl border border-slate-200 p-3 space-y-2"><h3 className="font-bold text-slate-900">{copy(t.title,lang)}</h3>
+          <p className="text-xs text-slate-600">{coverage.discover+coverage.practice+coverage.reinforce} {tr(lang,'ikasteko ariketa','actividades de aprendizaje','learning activities')} · {coverage.check} {tr(lang,'egiaztapen','preguntas de comprobación','check questions')}</p>
+          <p className="text-xs font-medium text-[#0B636A]">{check.complete?tr(lang,'Egiaztapena eginda','Comprobación realizada','Check completed'):check.unlocked?tr(lang,'Egiaztatzeko prest','Comprobación disponible','Check available'):tr(lang,'Prestaketa','Preparación','Preparation')+' '+check.prepared+'/'+check.prep.length}</p>
+          <div className="flex flex-wrap gap-2">
+            {next&&<button type="button" className={primary} aria-label={tr(lang,'Jarraitu: ','Continuar: ','Continue: ')+copy(t.title,lang)} onClick={()=>onNavigate('bira-lab',next.id)}>{tr(lang,'Jarraitu','Continuar','Continue')}</button>}
+            <button type="button" className={secondary} aria-label={tr(lang,'Egiaztatu: ','Comprobar: ','Check: ')+copy(t.title,lang)} onClick={()=>onNavigate('bira-lab','check:'+t.id)}>{check.complete?tr(lang,'Ikusi emaitza','Ver resultado','See result'):tr(lang,'Egiaztatu','Comprobar','Check')}</button>
+          </div>
+        </article>;
+      })}</div>
     </section>
     <p className="text-xs font-medium text-slate-500">{items.length} {tr(lang,'ariketa','ejercicios','exercises')}</p>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(exercise=>{
       const record=labEvidence(raw,exercise.id);
       return <button key={exercise.id} type="button" className={panel+' group flex min-h-36 flex-col items-start justify-between gap-3 text-left hover:border-[#0F7E86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86]'} onClick={()=>onNavigate('bira-lab',exercise.id)}>
-        <span className="text-xs font-bold text-[#0B636A]">{copy(labMechanicTitle(exercise.mechanic),lang)}</span>
+        <span className="text-xs font-bold text-[#0B636A]">{copy(labMechanicTitle(exercise.mechanic),lang)} · {copy(BANK_ROLE_LABELS.find(role=>role.id===bankMeta(exercise).role)!.title,lang)}</span>
         <span className="block font-bold text-slate-900">{copy(exercise.title,lang)}</span>
         <span className="flex w-full items-center justify-between gap-2"><span className="text-xs text-slate-600">{statusLabel(lang,record)}</span><ArrowRight className="h-4 w-4 shrink-0 text-[#0F7E86]" aria-hidden="true"/></span>
       </button>;
@@ -107,7 +125,7 @@ function LabActivity({progress,onNavigate,onChange,exercise}:Props&{exercise:Lab
     onChange({...raw,version:1,missions:raw?.missions??{},lab:result.state});
     setEvaluation(result.evaluation);
   };
-  const next=BIRA_LAB.find(item=>item.id!==exercise.id&&item.topic===exercise.topic&&labEvidence(raw?.lab,item.id)?.lastCorrect!==true)??BIRA_LAB.find(item=>item.id!==exercise.id&&labEvidence(raw?.lab,item.id)?.lastCorrect!==true);
+  const next=nextBankPractice(raw?.lab,exercise.topic);
   return <div className={layout+' max-w-3xl'}>
     <button className={secondary} type="button" onClick={()=>onNavigate('bira-lab','topic:'+exercise.topic)}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Laborategira itzuli','Volver al laboratorio','Back to laboratory')}</button>
     <section className={panel+' space-y-4'}>
@@ -132,7 +150,46 @@ function LabActivity({progress,onNavigate,onChange,exercise}:Props&{exercise:Lab
     </section>
   </div>;
 }
+function BankCheckForm({item,lang,onSubmit}:{item:LabExercise;lang:SupportLanguage;onSubmit:(answer:LabAnswer)=>void}){
+  const [answer,setAnswer]=useState<LabAnswer>(()=>emptyAnswer(item));
+  return <form className="space-y-4" onSubmit={event=>{event.preventDefault();if(evaluateLabExercise(item,answer))onSubmit(answer);}}>
+    <h2 className="text-lg font-bold">{copy(item.title,lang)}</h2>
+    <div><p lang="eu" className="font-semibold">{item.prompt[0]}</p>{lang!=='eu'&&<p lang={lang} className="mt-1 text-sm text-slate-600">{copy(item.prompt,lang)}</p>}</div>
+    {item.passage&&<div lang="eu" className="rounded-xl bg-[#F0F7F6] p-4 space-y-2">{item.passage.map((line,i)=><p key={i}>{line}</p>)}</div>}
+    {item.model&&<p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-lg font-bold text-[#0B636A]">{item.model}</p>}
+    <AnswerControls exercise={item} answer={answer} onChange={setAnswer} evaluation={null} lang={lang}/>
+    <button className={primary} type="submit" disabled={!evaluateLabExercise(item,answer)}>{tr(lang,'Gorde erantzuna','Guardar respuesta','Save answer')}</button>
+  </form>;
+}
+function BankCheckView({progress,onNavigate,onChange,topic}:Props&{topic:LabTopic}){
+  const lang=progress.supportLanguage,raw=progress.biraLearning,status=bankCheckStatus(raw?.lab,raw?.checks,topic);
+  const headingRef=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{headingRef.current?.focus({preventScroll:true});},[status.records.length]);
+  return <div className={layout+' max-w-3xl'}>
+    <button className={secondary} type="button" onClick={()=>onNavigate('bira-lab','topic:'+topic)}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Laborategira itzuli','Volver al laboratorio','Back to laboratory')}</button>
+    <section className={panel+' space-y-4'}>
+      <p className="text-xs font-bold uppercase text-[#0B636A]">{copy(topicTitle(topic),lang)}</p>
+      <h1 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tr(lang,'Egiaztatu ikasitakoa','Comprueba lo aprendido','Check what you learned')}</h1>
+      {!status.unlocked?<div className="space-y-3"><p className="text-sm">{tr(lang,'Egin prestatzeko bi ariketak.','Completa primero estas dos actividades de preparación.','First complete these two preparation activities.')}</p>{status.prep.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"><span className="text-sm font-bold">{copy(item.title,lang)}</span><button type="button" className={secondary} onClick={()=>onNavigate('bira-lab',item.id)}>{labEvidence(raw?.lab,item.id)?.solved?tr(lang,'Berrikusi','Revisar','Review'):tr(lang,'Hasi','Empezar','Start')}</button></div>)}</div>:status.complete?<div className="space-y-4">
+        <p className="text-2xl font-bold text-[#0B636A]">{status.records.filter(row=>row.correct).length}/{status.items.length} {tr(lang,'zuzen','aciertos en comprobación','correct on check')}</p>
+        <p className="text-sm text-slate-600">{tr(lang,'Emaitza lehen erantzunena da. Ez da maila baten egiaztagiria.','El resultado corresponde a tus primeras respuestas. Es una comprobación personal, no una acreditación de nivel.','This result reflects your first answers. It is a personal check, not a proficiency certificate.')}</p>
+        {status.items.map((item,i)=><article key={item.id} className={'rounded-xl border p-3 space-y-2 '+(status.records[i]?.correct?'border-[#B8DAD0] bg-[#F0F7F6]':'border-amber-200 bg-amber-50')}>
+          <p className="text-xs font-bold">{status.records[i]?.correct?tr(lang,'Ongi','Correcto','Correct'):tr(lang,'Berrikusi','Para reforzar','Needs practice')}</p>
+          <h2 className="font-bold">{copy(item.title,lang)}</h2><p className="text-sm">{copy(item.feedback,lang)}</p>
+          {!status.records[i]?.correct&&item.cardId&&<button className={secondary} type="button" onClick={()=>onNavigate('gramatika',item.cardId)}>{tr(lang,'Ikusi araua','Consultar regla','Look up rule')}</button>}
+        </article>)}
+        <div className="flex flex-wrap gap-2"><button type="button" className={primary} onClick={()=>onNavigate('bira-lab','topic:'+topic)}>{tr(lang,'Gaia landu','Practicar el tema','Practise topic')}</button><button type="button" className={secondary} onClick={()=>onNavigate('bira-tutorea')}>{tr(lang,'Bira tutorea','Tutor de Bira','Bira tutor')}</button></div>
+      </div>:status.current&&<>
+        <p className="text-sm text-slate-600">{tr(lang,'Lehen erantzuna gordeko da. Zuzenketak amaieran ikusiko dituzu.','Solo se conserva el resultado de la primera respuesta. Verás las correcciones al terminar.','Only the first response result is kept. See corrections at the end.')}</p>
+        <p className="text-xs font-bold text-[#0B636A]">{status.records.length+1}/{status.items.length}</p>
+        <BankCheckForm key={status.current.id} item={status.current} lang={lang} onSubmit={answer=>onChange({...raw,version:1,missions:raw?.missions??{},checks:submitBankCheck(raw?.lab,raw?.checks,topic,status.current!.id,answer)})}/>
+      </>}
+    </section>
+  </div>;
+}
 export function BiraLabView(props:Props){
+  const checkTopic=props.focusId?.startsWith('check:')?LAB_TOPICS.find(topic=>topic.id===props.focusId?.slice(6)):undefined;
+  if(checkTopic)return <BankCheckView key={checkTopic.id} {...props} topic={checkTopic.id}/>;
   const exercise=getLabExercise(props.focusId);
   return exercise?<LabActivity key={exercise.id} {...props} exercise={exercise}/>:<LabCatalog key={props.focusId??'all'} {...props}/>;
 }
