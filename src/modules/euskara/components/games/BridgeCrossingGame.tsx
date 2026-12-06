@@ -97,7 +97,7 @@ function buildCrossingQuestions(
   const rounds: VerbDrill[] = buildVerbRounds(scope, TOTAL_STEPS);
   return rounds.map((v) => ({
     id: v.id,
-    tag: `${v.verbGroup} · ${v.subjectPronoun}`,
+    tag: `${v.verbGroup.replace(/\s*\(C1\)$/,'')} · ${v.subjectPronoun}`,
     sentenceBefore: v.sentenceBefore,
     sentenceAfter: v.sentenceAfter,
     correct: v.correctForm,

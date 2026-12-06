@@ -137,7 +137,7 @@ export function buildTximistaPrompt(
       ];
     return {
       id: item.id,
-      tag: item.verbGroup,
+      tag: item.verbGroup.replace(/\s*\(C1\)$/,''),
       promptEu: `${item.sentenceBefore}_____${item.sentenceAfter}`,
       hintText: lang === 'en' ? item.translationEn : item.translationEs,
       correctOption: item.correctForm,
@@ -170,7 +170,7 @@ export function buildTximistaPrompt(
     ];
   return {
     id: item.id,
-    tag: item.kind === 'esapidea' ? 'Esapidea (C1)' : 'Sinonimoa (C1)',
+    tag: item.kind === 'esapidea' ? 'Esapidea' : 'Sinonimoa',
     promptEu: `«${item.expressionEu}» — Zer esan nahi du?`,
     hintText: item.contextEu,
     correctOption: item.correctMeaningEu,
