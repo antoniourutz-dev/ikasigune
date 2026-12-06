@@ -11,13 +11,14 @@ async function send(action,fields={},useCookie=true){
  stage=action;
  const headers={'Content-Type':'application/json',Origin:'https://ikasigune.vercel.app',...(useCookie&&cookie?{Cookie:cookie}:{})};
  const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({action,...fields}),redirect:'error',signal:AbortSignal.timeout(20000)});
- assert.match(r.headers.get('cache-control')??'',/no-store/);
- const setCookie=r.headers.get('set-cookie');
+ const setCookie=r.headers.getSetCookie().find(c=>c.startsWith('__Host-ikasigune_session='));
+ const noStore=/no-store/i.test(r.headers.get('cache-control')??'');
+ console.log('Account smoke stage: '+action+' HTTP '+r.status+'; no-store='+noStore+'; session-cookie='+Boolean(setCookie));
  if(setCookie){
-  assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/Secure/i);assert.match(setCookie,/SameSite=Strict/i);
+  if(!/HttpOnly/i.test(setCookie)||!/Secure/i.test(setCookie)||!/SameSite=Strict/i.test(setCookie)||!/;\s*Path=\//i.test(setCookie)||/;\s*Domain=/i.test(setCookie))throw Error('cookie flags');
   cookie=setCookie.split(';')[0];if(cookie.endsWith('='))cookie='';
  }
- console.log('Account smoke stage: '+action+' HTTP '+r.status);
+ if(!noStore)throw Error('cache policy');
  const data=await r.json();return {status:r.status,data};
 }
 try{
