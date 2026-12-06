@@ -26,7 +26,7 @@ test('release requires documented QA and explicit commercial rights',()=>{
   const data=registry(),item=data.resources.find(x=>x.state==='candidate');
   assert.ok(item);assert.equal(isReleased(item),false);
   item.state='released';assert.throws(()=>planCatalog(root,data),/release blocked/);
-  const review={status:'passed',reviewer:'test-fixture',date:'2026-12-06',evidence:'Synthetic gate test; not an actual review'};
+  const review={status:'passed',reviewer:'test-fixture',date:'2026-12-06',evidence:'Synthetic gate test; not an actual review',assetBlob:item.assetBlob,revision:item.revision};
   item.review={rights:review,technical:review,pedagogical:review};
   assert.equal(isReleased(item),false);
   Object.assign(item.rights,{commercialUse:true,redistribution:true,adaptations:true});

@@ -7,9 +7,10 @@
     "dev": "node scripts/build-musika-catalog.mjs --preview && vite --port=3000 --host=0.0.0.0",
     "build": "node scripts/build-musika-catalog.mjs && vite build",
     "preview": "vite preview",
+    "musika:editorial": "node scripts/musika-editorial.mjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "node --test scripts/musika-catalog.test.mjs && tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
+    "test": "node --test scripts/musika-catalog.test.mjs scripts/musika-editorial.test.mjs && tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

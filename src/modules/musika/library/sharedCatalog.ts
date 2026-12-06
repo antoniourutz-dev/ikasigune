@@ -9,7 +9,7 @@ type ReviewState='pending'|'passed'|'failed';
 export interface SharedCatalogResource {
   id:string; revision:number; state:'released'|'candidate'; format:'musicxml'|'midi';
   title:LocalizedText; creator:string; collections:string[];
-  suggestedDifficulty:1|2|3; measures:number; notes:number;
+  suggestedDifficulty:1|2|3; measures:number; notes:number; style?:string; bpm?:number;
   source:{id:string;name:string;url:string;revision:string;upstreamReview:'declared'|'verified'};
   rights:{license:'CC0-1.0'|'Public-Domain'|'CC-BY-4.0';licenseUrl:string;attribution:string};
   review:{rights:ReviewState;technical:ReviewState;pedagogical:ReviewState};
@@ -39,6 +39,7 @@ export function validateSharedCatalog(raw:unknown,preview=false):SharedCatalog{
   for(const r of data.resources){
     if(!object(r)||!validId(r.id)||ids.has(r.id)||!int(r.revision,1,1e9)||!['released','candidate'].includes(r.state)||(!preview&&r.state!=='released')||!['musicxml','midi'].includes(r.format)||!localized(r.title)||!text(r.creator)||!Array.isArray(r.collections)||!r.collections.length||r.collections.some(c=>!collections.has(c))||![1,2,3].includes(r.suggestedDifficulty)||!int(r.measures,1,10000)||!int(r.notes,1,100000))bad('invalid_resource');
     ids.add(r.id);
+    if((r.style!==undefined||r.bpm!==undefined)&&(r.format!=='midi'||typeof r.style!=='string'||!/^[a-z0-9/-]{1,60}$/.test(r.style)||!int(r.bpm,50,180)))bad('invalid_rhythm_metadata');
     if(!object(r.source)||!validId(r.source.id)||!text(r.source.name)||!https(r.source.url)||!(/^[a-f0-9]{40}$/.test(r.source.revision))||!['declared','verified'].includes(r.source.upstreamReview))bad('invalid_source');
     if(!object(r.rights)||!['CC0-1.0','Public-Domain','CC-BY-4.0'].includes(r.rights.license)||!https(r.rights.licenseUrl)||!text(r.rights.attribution))bad('invalid_rights');
     if(!object(r.review)||!reviewState(r.review.rights)||!reviewState(r.review.technical)||!reviewState(r.review.pedagogical)||r.state==='released'&&Object.values(r.review).some(s=>s!=='passed'))bad('review_required');

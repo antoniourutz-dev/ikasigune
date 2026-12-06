@@ -37,11 +37,14 @@ try{
     for(const entry of catalog.resources){
       try{
         const piece=await loadSharedPiece(entry,undefined,request);
-        resources.push({id:entry.id,format:entry.format,notes:piece.metrics.notes,expected:entry.notes,difficulty:piece.difficulty,piano:!!getPianoPractice(piece,entry.id),reading:!!getReadingPractice(piece),rhythms:getRhythmPractices(piece,entry.id).length,warnings:piece.warnings});
+        const bars=getRhythmPractices(piece,entry.id);
+        const rhythmTotals=bars.reduce((s,b)=>({source:s.source+b.sourceHits,mapped:s.mapped+b.mappedHits,omitted:s.omitted+b.omittedHits,merged:s.merged+b.mergedHits,shifted:s.shifted+b.shiftedHits,approximate:s.approximate+b.approximateHits}),{source:0,mapped:0,omitted:0,merged:0,shifted:0,approximate:0});
+        resources.push({id:entry.id,revision:entry.revision,sha256:entry.asset.sha256,format:entry.format,style:entry.style,notes:piece.metrics.notes,expected:entry.notes,difficulty:piece.difficulty,piano:!!getPianoPractice(piece,entry.id),reading:!!getReadingPractice(piece),rhythms:bars.length,rhythmTotals,warnings:piece.warnings});
       }catch(error){resources.push({id:entry.id,error:String(error)});}
     }
     return {indexRequests,requests,resources};
   });
+  if(process.env.MUSIKA_CATALOG_REPORT)writeFileSync(process.env.MUSIKA_CATALOG_REPORT,JSON.stringify({scope:'Automated browser parse and adapter compatibility; not acoustic or pedagogical approval',...results},null,2)+'\n');
   console.log('Musika browser smoke:',JSON.stringify(results,null,2));
   assert.deepEqual(results.indexRequests,['/musika/catalog/v1/preview.json']);
   assert.ok(results.resources.length>=14);
@@ -50,7 +53,8 @@ try{
   assert.ok(results.resources.every(r=>r.notes>0&&r.notes<=r.expected),'invalid normalized note count');
   assert.equal(results.resources.find(r=>r.id==='groove-funk-138')?.rhythms,16);
   assert.ok(results.resources.some(r=>r.piano));
-  assert.ok(results.resources.filter(r=>r.format==='musicxml').every(r=>r.reading));
+  assert.ok(results.resources.filter(r=>r.format==='musicxml').every(r=>r.reading||r.piano),'Every score must support at least one teaching activity');
+  assert.ok(results.resources.filter(r=>r.format==='midi').every(r=>r.rhythms>0),'Every drum MIDI must project to a rhythm activity');
 }finally{
   if(browser)await browser.close();
   server.kill();

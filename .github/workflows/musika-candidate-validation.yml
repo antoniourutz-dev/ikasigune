@@ -36,4 +36,12 @@ jobs:
         if: success()
         env:
           MUSIKA_PLAYWRIGHT_ROOT: ${{ runner.temp }}/musika-browser
+          MUSIKA_CATALOG_REPORT: ${{ runner.temp }}/musika-catalog-report.json
         run: node scripts/smoke-musika-catalog.mjs
+      - name: Retain resource compatibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: musika-catalog-report
+          path: ${{ runner.temp }}/musika-catalog-report.json
+          if-no-files-found: warn

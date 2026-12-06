@@ -16,7 +16,7 @@ const https=v=>{try{return new URL(v).protocol==='https:';}catch{return false;}}
 const localized=v=>v&&['es','eu','en'].every(k=>string(v[k]));
 const reviewKeys=['rights','technical','pedagogical'];
 export function isReleased(resource) {
-  return resource.state==='released'&&reviewKeys.every(k=>resource.review?.[k]?.status==='passed'&&string(resource.review[k].reviewer)&&/^\d{4}-\d{2}-\d{2}$/.test(resource.review[k].date||'')&&string(resource.review[k].evidence))
+  return resource.state==='released'&&reviewKeys.every(k=>resource.review?.[k]?.status==='passed'&&string(resource.review[k].reviewer)&&/^\d{4}-\d{2}-\d{2}$/.test(resource.review[k].date||'')&&string(resource.review[k].evidence)&&resource.review[k].assetBlob===resource.assetBlob&&resource.review[k].revision===resource.revision)
     &&['CC0-1.0','Public-Domain','CC-BY-4.0'].includes(resource.rights?.license)
     &&resource.rights?.commercialUse===true&&resource.rights?.redistribution===true&&resource.rights?.adaptations===true&&resource.rights?.territory==='ES/EU';
 }
@@ -45,6 +45,7 @@ export function planCatalog(root=ROOT,registry=JSON.parse(readFileSync(resolve(r
       if(review.status!=='pending')ensure(string(review.reviewer)&&/^\d{4}-\d{2}-\d{2}$/.test(review.date||'')&&string(review.evidence),tag+'QA requires reviewer, date and evidence');
     }
     if(r.state==='released')ensure(isReleased(r),tag+'release blocked by QA or rights');
+    if(r.style!==undefined||r.bpm!==undefined)ensure(r.format==='midi'&&typeof r.style==='string'&&/^[a-z0-9/-]{1,60}$/.test(r.style)&&Number.isInteger(r.bpm)&&r.bpm>=50&&r.bpm<=180,tag+'invalid rhythm metadata');
     const original=readSafe(root,r.source.originalPath);
     ensure(gitBlob(original)===r.source.originalBlob,tag+'original source checksum mismatch');
     if(r.source.upstreamReview==='verified'){
@@ -63,7 +64,7 @@ export function planCatalog(root=ROOT,registry=JSON.parse(readFileSync(resolve(r
     const prefix=isReleased(r)?'assets':'preview-assets';
     const url='/musika/catalog/v1/'+prefix+'/'+r.id+'/r'+r.revision+'-'+digest+'.'+extension;
     const {id,revision,state,format,title,creator,suggestedDifficulty,measures,notes,source,rights,review}=r;
-    resources.push({resource:{id,revision,state,format,title,creator,collections:r.collections,suggestedDifficulty,measures,notes,source:{id:source.id,name:source.name,url:source.url,revision:source.revision,upstreamReview:source.upstreamReview},rights:{license:rights.license,licenseUrl:rights.licenseUrl,attribution:rights.attribution},review:Object.fromEntries(reviewKeys.map(k=>[k,review[k].status])),asset:{url,sha256:digest,sizeBytes:bytes.length}},bytes,legacyAlias:r.legacyAlias});
+    resources.push({resource:{id,revision,state,format,title,creator,collections:r.collections,suggestedDifficulty,measures,notes,...(r.style?{style:r.style,bpm:r.bpm}:{}),source:{id:source.id,name:source.name,url:source.url,revision:source.revision,upstreamReview:source.upstreamReview},rights:{license:rights.license,licenseUrl:rights.licenseUrl,attribution:rights.attribution},review:Object.fromEntries(reviewKeys.map(k=>[k,review[k].status])),asset:{url,sha256:digest,sizeBytes:bytes.length}},bytes,legacyAlias:r.legacyAlias});
   }
   return {version:registry.catalogVersion,collections:registry.collections,resources};
 }

@@ -23,6 +23,8 @@ export const SharedCatalogPanel:React.FC<Props>=({onPiano,onReading,onRhythm})=>
   const [query,setQuery]=useState('');
   const [collection,setCollection]=useState('all');
   const [level,setLevel]=useState('all');
+  const [style,setStyle]=useState('all');
+  const [format,setFormat]=useState('all');
   const [page,setPage]=useState(0);
   const [selectedId,setSelectedId]=useState('');
   const [piece,setPiece]=useState<RepertoirePiece>();
@@ -55,7 +57,8 @@ export const SharedCatalogPanel:React.FC<Props>=({onPiano,onReading,onRhythm})=>
     if(reading)reading.title=selected.title[language];
     return {piano,reading,rhythms:getRhythmPractices(piece,id)};
   },[piece,selected,language]);
-  const filtered=(catalog?.resources||[]).filter(r=>(collection==='all'||r.collections.includes(collection))&&(level==='all'||String(r.suggestedDifficulty)===level)&&[...Object.values(r.title),r.creator,r.source.name].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const styles=[...new Set((catalog?.resources||[]).map(r=>r.style).filter((s):s is string=>!!s))].sort();
+  const filtered=(catalog?.resources||[]).filter(r=>(collection==='all'||r.collections.includes(collection))&&(level==='all'||String(r.suggestedDifficulty)===level)&&(format==='all'||r.format===format)&&(style==='all'||r.style===style)&&[...Object.values(r.title),r.creator,r.source.name,r.style||'',r.bpm||''].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   const maxPage=Math.max(0,Math.ceil(filtered.length/20)-1),currentPage=Math.min(page,maxPage);
   const rhythm=projections?.rhythms[bar]||projections?.rhythms[0];
   const choose=(r:SharedCatalogResource)=>{setSelectedId(r.id);setRequested(false);setPiece(undefined);setPieceError('');setBar(0);};
@@ -75,6 +78,10 @@ export const SharedCatalogPanel:React.FC<Props>=({onPiano,onReading,onRhythm})=>
           <input className={FIELD} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} aria-label={tr('Buscar recurso','Bilatu baliabidea','Search resource')} placeholder={tr('Título, autor o fuente','Izenburua, egilea edo iturria','Title, creator or source')}/>
           <select className={FIELD} value={level} onChange={e=>{setLevel(e.target.value);setPage(0);}} aria-label={tr('Nivel','Maila','Level')}><option value="all">{tr('Todos los niveles','Maila guztiak','All levels')}</option><option value="1">{tr('Iniciación','Hasiera','Beginner')}</option><option value="2">{tr('Intermedio','Erdikoa','Intermediate')}</option><option value="3">{tr('Avanzado','Aurreratua','Advanced')}</option></select>
         </div>
+        {!!catalog.resources.length&&<div className="grid grid-cols-2 gap-2">
+          <select className={FIELD} value={format} onChange={e=>{setFormat(e.target.value);setStyle('all');setPage(0);}} aria-label={tr('Formato','Formatua','Format')}><option value="all">{tr('Todos los formatos','Formatu guztiak','All formats')}</option><option value="musicxml">MusicXML</option><option value="midi">MIDI</option></select>
+          <select className={FIELD} value={style} onChange={e=>{setStyle(e.target.value);if(e.target.value!=='all')setFormat('midi');setPage(0);}} aria-label={tr('Estilo rítmico','Erritmo-estiloa','Rhythm style')}><option value="all">{tr('Todos los estilos','Estilo guztiak','All styles')}</option>{styles.map(s=><option key={s} value={s}>{s}</option>)}</select>
+        </div>}
         {!catalog.resources.length&&<p className="text-sm text-slate-500">{tr('Todavía no hay recursos autorizados en la biblioteca común.','Liburutegi komunean ez dago oraindik baimendutako baliabiderik.','No resources have been approved for the shared library yet.')}</p>}
       </>}
     </section>
@@ -89,7 +96,7 @@ export const SharedCatalogPanel:React.FC<Props>=({onPiano,onReading,onRhythm})=>
         {!selected?<p className="text-sm text-slate-500">{tr('Selecciona una obra o un ritmo.','Aukeratu obra edo erritmo bat.','Select a piece or rhythm.')}</p>:<>
           <h3 className="font-bold text-lg">{selected.title[language]}</h3>
           <p className="text-sm">{selected.creator}</p>
-          <p className="text-xs text-slate-500">{selected.measures} {tr('compases','konpas','measures')} · {selected.notes} {tr('notas/eventos','nota/gertaera','notes/events')} · {(selected.asset.sizeBytes/1024).toFixed(1)} KiB</p>
+          <p className="text-xs text-slate-500">{selected.style&&`${selected.style} · ${selected.bpm} BPM · `}{selected.measures} {tr('compases','konpas','measures')} · {selected.notes} {tr('notas/eventos','nota/gertaera','notes/events')} · {(selected.asset.sizeBytes/1024).toFixed(1)} KiB</p>
           <p className="text-xs"><a href={selected.source.url} target="_blank" rel="noopener noreferrer" className="underline">{selected.source.name}</a> · <a href={selected.rights.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{selected.rights.license}</a></p>
           <p className="text-xs text-slate-500">{selected.rights.attribution}</p>
           {selected.state==='candidate'&&<p className="text-xs text-amber-700 dark:text-amber-300">{selected.source.upstreamReview==='verified'?tr('Revisado en la fuente; revisión interna pendiente.','Iturrian berrikusita; barne-berrikuspena egiteke.','Upstream reviewed; internal review pending.'):tr('Procedencia documentada; revisión interna pendiente.','Jatorria dokumentatuta; barne-berrikuspena egiteke.','Provenance documented; internal review pending.')}</p>}
