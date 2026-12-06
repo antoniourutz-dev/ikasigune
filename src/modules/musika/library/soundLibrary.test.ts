@@ -22,7 +22,7 @@ test('CLASSICAL_WORKS compiles into valid binary Standard MIDI Files parsed by @
     assert.ok(work.composer.length > 0);
     assert.ok(work.licenses.composition && work.licenses.edition && work.licenses.recording);
     assert.equal(work.audioRecording.status, 'not_bundled');
-    assert.equal(work.musicXml.status, 'not_bundled');
+    assert.equal(work.musicXml.status, work.pilot ? 'bundled' : 'not_bundled');
     assert.ok(work.fragments.length >= 2);
     assert.ok(work.musicogram.length >= 2);
     assert.ok(work.trackBlueprints && work.trackBlueprints.length > 0);

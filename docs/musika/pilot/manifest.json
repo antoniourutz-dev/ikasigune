@@ -1,0 +1,135 @@
+{
+  "version": "01D.2",
+  "status": "candidate",
+  "source": "Mutopia",
+  "scores": [
+    {
+      "id": "pilot-bwv115",
+      "sourceId": "mutopia",
+      "sourceCommit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceBlob": "c1c07194c893011b785cd079b15f4270232233af",
+      "sourcePath": "ftp/BachJS/BWVAnh115/anna-magdalena-05/anna-magdalena-05.ly",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76",
+      "sourceEditionLicense": "Public Domain (typesetter declaration)",
+      "editor": "Allen Garvin",
+      "originalPath": "docs/musika/pilot/sources/pilot-bwv115.ly",
+      "musicXmlPath": "public/musika/pilot/pilot-bwv115.musicxml",
+      "measures": 4,
+      "noteCount": 20,
+      "voiceNoteCounts": [
+        12,
+        8
+      ],
+      "notes": "Opening measures only; no repeats or expressive markings. Pedagogical tempo and velocity.",
+      "rightsQa": "pending",
+      "technicalQa": "pending",
+      "editorialQa": "pending",
+      "stagingOnly": true
+    },
+    {
+      "id": "pilot-bwv116",
+      "sourceId": "mutopia",
+      "sourceCommit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceBlob": "6ab1eb32b1ece3625ffdb209441ffc86ff4a0b73",
+      "sourcePath": "ftp/BachJS/BWVAnh116/anna-magdalena-07/anna-magdalena-07.ly",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=77",
+      "sourceEditionLicense": "Public Domain (typesetter declaration)",
+      "editor": "Allen Garvin",
+      "originalPath": "docs/musika/pilot/sources/pilot-bwv116.ly",
+      "musicXmlPath": "public/musika/pilot/pilot-bwv116.musicxml",
+      "measures": 8,
+      "noteCount": 63,
+      "voiceNoteCounts": [
+        32,
+        31
+      ],
+      "notes": "Opening measures only; no repeats or expressive markings. Pedagogical tempo and velocity.",
+      "rightsQa": "pending",
+      "technicalQa": "pending",
+      "editorialQa": "pending",
+      "stagingOnly": true
+    },
+    {
+      "id": "pilot-bwv119",
+      "sourceId": "mutopia",
+      "sourceCommit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceBlob": "71a956d93b8c3fd9cac51646f38db85086ad8662",
+      "sourcePath": "ftp/BachJS/BWVAnh119/BWV-119/BWV-119.ly",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1016",
+      "sourceEditionLicense": "Public Domain (typesetter declaration)",
+      "editor": "Steven McDougall",
+      "originalPath": "docs/musika/pilot/sources/pilot-bwv119.ly",
+      "musicXmlPath": "public/musika/pilot/pilot-bwv119.musicxml",
+      "measures": 4,
+      "noteCount": 35,
+      "voiceNoteCounts": [
+        19,
+        16
+      ],
+      "notes": "Opening measures only; no repeats or expressive markings. Pedagogical tempo and velocity.",
+      "rightsQa": "pending",
+      "technicalQa": "pending",
+      "editorialQa": "pending",
+      "stagingOnly": true
+    },
+    {
+      "id": "pilot-bwv126",
+      "sourceId": "mutopia",
+      "sourceCommit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceBlob": "919bdb127ecc7a49757fe6d6f74d75555d794350",
+      "sourcePath": "ftp/BachJS/BWVAnh126/anna-magdalena-22/anna-magdalena-22.ly",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79",
+      "sourceEditionLicense": "Public Domain (typesetter declaration)",
+      "editor": "Allen Garvin",
+      "originalPath": "docs/musika/pilot/sources/pilot-bwv126.ly",
+      "musicXmlPath": "public/musika/pilot/pilot-bwv126.musicxml",
+      "measures": 8,
+      "noteCount": 70,
+      "voiceNoteCounts": [
+        37,
+        33
+      ],
+      "notes": "Opening measures only; no repeats or expressive markings. Pedagogical tempo and velocity.",
+      "rightsQa": "pending",
+      "technicalQa": "pending",
+      "editorialQa": "pending",
+      "stagingOnly": true
+    },
+    {
+      "id": "pilot-mozart-k2",
+      "sourceId": "mutopia",
+      "sourceCommit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceBlob": "bfb273312a83103d0651f462c785fdf266b27067",
+      "sourcePath": "ftp/MozartWA/KV2/menuet_k2/menuet_k2.ly",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1770",
+      "sourceEditionLicense": "Public Domain (typesetter declaration)",
+      "editor": "Nicolas Morant",
+      "originalPath": "docs/musika/pilot/sources/pilot-mozart-k2.ly",
+      "musicXmlPath": "public/musika/pilot/pilot-mozart-k2.musicxml",
+      "measures": 6,
+      "noteCount": 33,
+      "voiceNoteCounts": [
+        22,
+        11
+      ],
+      "notes": "Opening measures only; no repeats or expressive markings. Pedagogical tempo and velocity.",
+      "rightsQa": "pending",
+      "technicalQa": "pending",
+      "editorialQa": "pending",
+      "stagingOnly": true
+    }
+  ],
+  "groove": {
+    "status": "not_imported",
+    "url": "https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip",
+    "sha256": "651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e",
+    "license": "CC BY 4.0",
+    "reason": "Official download unavailable in current environment"
+  },
+  "freepats": {
+    "status": "candidate_not_imported",
+    "url": "https://github.com/freepats/spanish-classical-guitar",
+    "license": "CC0-1.0",
+    "reason": "Acquisition, conversion and acoustic QA pending"
+  }
+}

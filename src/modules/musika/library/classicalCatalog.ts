@@ -1,6 +1,7 @@
 import * as ToneMidiModule from '@tonejs/midi';
 import type { Language, LocalizedText } from '../types/music';
 import type { AudioInstrumentId } from '../audio/soundCatalog';
+import { PILOT_REPERTOIRE } from './pilotRepertoire';
 
 const Midi =
   ToneMidiModule.Midi ??
@@ -65,8 +66,9 @@ export interface ClassicalWork {
   };
   /** Honest status of MusicXML score */
   musicXml: {
-    status: 'not_bundled' | 'uploaded';
+    status: 'not_bundled' | 'uploaded' | 'bundled';
     mediaAssetId?: string;
+    url?: string;
     note: LocalizedText;
   };
   sourceName: string;
@@ -79,6 +81,8 @@ export interface ClassicalWork {
   };
   /** Built-in tracks compiled into real Standard MIDI bytes with @tonejs/midi */
   trackBlueprints?: ClassicalWorkTrackBlueprint[];
+  /** Explicit review candidate; do not promote to production until cleared. */
+  pilot?: boolean;
   /** True if created/imported by user via Media Manager */
   isUserAdded?: boolean;
   published?: boolean;
@@ -1215,6 +1219,7 @@ export const CLASSICAL_WORKS: ClassicalWork[] = [
       },
     ],
   },
+  ...PILOT_REPERTOIRE,
 ];
 
 export function getClassicalWorkById(id: string): ClassicalWork | undefined {

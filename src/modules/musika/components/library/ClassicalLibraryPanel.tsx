@@ -559,6 +559,13 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
               </div>
             )}
 
+            {selectedWork.pilot && selectedWork.musicXml.url && (
+              <div className="space-y-2 rounded-xl border border-amber-200 dark:border-amber-800 p-3 text-xs">
+                <p className="font-semibold text-amber-800 dark:text-amber-300">{language === 'eu' ? 'Berrikuspeneko zati pilotua' : language === 'en' ? 'Pilot excerpt — review pending' : 'Fragmento piloto — revisión pendiente'}</p>
+                <p>{selectedWork.musicXml.note[language]}</p>
+                <a className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300 underline" href={selectedWork.musicXml.url} download>MusicXML · {language === 'eu' ? 'Deskargatu' : language === 'en' ? 'Download' : 'Descargar'}</a>
+              </div>
+            )}
             {/* MusicXML Preview if linked */}
             {parsedXmlSummary && (
               <div className="p-3.5 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 space-y-2">
