@@ -58,3 +58,5 @@ Only three uniquely named RPCs in public are executable by service_role; neither
 CI tests private schema ACL/RLS, lifecycle, password changes, recovery, rate limits and client contract using synthetic data. Deploy the SQL and gateway only after disposable DB tests pass; perform a one-off direct backend smoke with a synthetic account and remove it, then validate the exact production rewrite and cookie flow after deployment. Do not collect real credentials in previews.
 
 The live backend smoke is an explicit release gate before merging to main.
+
+Backend smoke passed on 2026-12-06 (run 47678554053): synthetic registration, session, logout, rejection of incorrect password, login, recovery, deletion and rejection after deletion. Production release triggers the separate official-domain smoke. Guest learning and local progress remain independent.
