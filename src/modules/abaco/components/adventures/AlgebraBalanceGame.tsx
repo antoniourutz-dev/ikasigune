@@ -27,11 +27,23 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
 interface AlgebraBalanceGameProps {
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
 }
@@ -44,7 +56,8 @@ export function AlgebraBalanceGame({
   soundEnabled,
   onToggleSound,
 }: AlgebraBalanceGameProps) {
-  const chapter = getAdventureChapterById('balanza-ecuaciones');
+  const meta = getCanonicalAdventureMeta('balanza-ecuaciones');
+  const chapter = meta.chapter;
   const [levelIndex, setLevelIndex] = useState(0);
   const [challenge, setChallenge] = useState<BalanceEquationChallenge>(() =>
     generateBalanceEquation(0)
@@ -54,6 +67,7 @@ export function AlgebraBalanceGame({
   );
   const [stepsHistory, setStepsHistory] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -100,6 +114,7 @@ export function AlgebraBalanceGame({
 
   const handleRestart = useCallback(() => {
     setMistakes(0);
+    setHintsUsed(0);
     setStatus('PLAYING');
     particlesRef.current = [];
     popupsRef.current = [];
@@ -148,9 +163,17 @@ export function AlgebraBalanceGame({
       window.setTimeout(() => {
         if (nextIdx >= TOTAL_LEVELS) {
           const stars = calculateAdventureStars(mistakes);
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'balanza-ecuaciones',
+            challengesCompleted: TOTAL_LEVELS,
+            totalChallenges: TOTAL_LEVELS,
+            mistakes,
+            hintsUsed,
+            stars,
+          });
           setStatus('VICTORY');
           gameSfx.victory(muted);
-          onComplete(stars, chapter.xpReward, TOTAL_LEVELS);
+          onComplete(stars, chapter.xpReward, TOTAL_LEVELS, summary.metrics);
         } else {
           gameSfx.success(muted);
           loadLevel(nextIdx);
@@ -189,11 +212,11 @@ export function AlgebraBalanceGame({
       anim.tiltVelocity += -anim.tiltAngle * 0.14;
       anim.tiltVelocity *= 0.84;
 
-      // Warm courtyard stone studio gradient
+      // Ku violet-slate mineral stone studio gradient
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, '#0F172A');
-      bg.addColorStop(0.55, '#1E293B');
-      bg.addColorStop(1, '#334155');
+      bg.addColorStop(0, '#27223B');
+      bg.addColorStop(0.55, '#373250');
+      bg.addColorStop(1, '#4B456B');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
@@ -376,13 +399,12 @@ export function AlgebraBalanceGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Ciudadela"
-            eyebrow="Capítulo 2 (11–13 años) · Puzle físico 2D de álgebra"
-            eyebrowColorClass="text-[#D97706]"
+            chapterId="balanza-ecuaciones"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
@@ -390,14 +412,24 @@ export function AlgebraBalanceGame({
                 <span className="text-slate-700">
                   Ecuación {Math.min(levelIndex + 1, TOTAL_LEVELS)}/{TOTAL_LEVELS}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
                 <span className="text-slate-700">Ajustes: {mistakes}</span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={status === 'VICTORY' ? TOTAL_LEVELS : levelIndex}
+            total={TOTAL_LEVELS}
+            label="Ecuaciones equilibradas"
+            rightText={`${Math.min(levelIndex + 1, TOTAL_LEVELS)}/${TOTAL_LEVELS}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            <div className="lg:col-span-7 relative bg-slate-900 border border-slate-300 rounded-2xl overflow-hidden flex items-center justify-center">
+            <div className="lg:col-span-7 relative bg-[#27223B] border border-[#DCD9EA] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={540}
@@ -407,87 +439,95 @@ export function AlgebraBalanceGame({
               />
             </div>
 
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97706]">
-                  <Scale className="w-4 h-4" aria-hidden="true" />
-                  {challenge.title}
-                </div>
-                <div className="font-mono text-2xl font-extrabold text-slate-900 tabular-nums">
-                  {formatBalanceEquation(balanceState)}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowHint((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                {showHint ? 'Ocultar' : 'Pista'}
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-xs font-semibold text-slate-500">
-                Elige la operación equilibrada en ambos platillos:
-              </div>
-              <div className="grid grid-cols-1 gap-2">
-                {challenge.ops.map((op) => (
-                  <button
-                    key={op.id}
-                    type="button"
-                    disabled={locked || status !== 'PLAYING'}
-                    onClick={() => handleApplyOp(op)}
-                    className="w-full min-h-[46px] py-2.5 px-4 rounded-xl text-left text-sm font-semibold text-slate-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 border-b-[3px] border-b-amber-400 active:border-b active:translate-y-[1px] transition-all flex items-center justify-between gap-2"
-                  >
-                    <span>{op.label}</span>
-                    <span className="font-mono text-xs font-bold text-amber-800">
-                      {op.kind === 'add' ? `+${op.value}` : op.kind === 'sub' ? `−${op.value}` : `÷${op.value}`}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Step-by-step algebra log */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-slate-500">Cuaderno de equivalencia</div>
-              <div className="space-y-0.5 font-mono text-xs text-slate-800">
-                {stepsHistory.slice(-3).map((step, i) => (
-                  <div key={`${step}-${i}`} className="truncate">
-                    {step}
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#58527A]">
+                      <Scale className="w-4 h-4" aria-hidden="true" />
+                      {challenge.title}
+                    </div>
+                    <div className="font-mono text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {formatBalanceEquation(balanceState)}
+                    </div>
                   </div>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowHint((v) => {
+                        if (!v) setHintsUsed((h) => h + 1);
+                        return !v;
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+                  >
+                    <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
+                    {showHint ? 'Ocultar' : 'Pista'}
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-slate-500">
+                    Elige la operación equilibrada en ambos platillos:
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {challenge.ops.map((op) => (
+                      <button
+                        key={op.id}
+                        type="button"
+                        disabled={locked || status !== 'PLAYING'}
+                        onClick={() => handleApplyOp(op)}
+                        className="w-full min-h-[46px] py-2.5 px-4 rounded-xl text-left text-sm font-semibold text-slate-900 bg-[#F5F4FA] hover:bg-[#EAE7F5] border border-[#DCD9EA] border-b-[3px] border-b-[#B9B3D4] active:border-b active:translate-y-[1px] transition-all flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span>{op.label}</span>
+                        <span className="font-mono text-xs font-bold text-[#4B456B]">
+                          {op.kind === 'add'
+                            ? `+${op.value}`
+                            : op.kind === 'sub'
+                              ? `−${op.value}`
+                              : `÷${op.value}`}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl p-3 space-y-1">
+                  <div className="text-[11px] font-semibold text-[#58527A]">
+                    Cuaderno de equivalencia
+                  </div>
+                  <div className="space-y-0.5 font-mono text-xs text-slate-800">
+                    {stepsHistory.slice(-3).map((step, i) => (
+                      <div key={`${step}-${i}`} className="truncate">
+                        {step}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <HintPanel guardian="ku" open={showHint} hint={challenge.hint} />
               </div>
+
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'retry' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
             </div>
           </div>
-
-          <div
-            className={`rounded-xl px-4 py-3 text-sm font-medium ${
-              feedback.kind === 'ok'
-                ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                : feedback.kind === 'retry'
-                ? 'bg-amber-50 text-amber-950 border border-amber-200'
-                : 'bg-slate-50 text-slate-700 border border-slate-200'
-            }`}
-          >
-            <strong className="font-bold">Ku:</strong>{' '}
-            {showHint && feedback.kind === 'idle' ? challenge.hint : feedback.text}
-          </div>
-        </div>
-      </div>
 
           <GameVictoryModal
+            chapterId="balanza-ecuaciones"
             open={status === 'VICTORY'}
-            eyebrow="¡6 ecuaciones equilibradas!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Maestro del Equilibrio Algebraico!"
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#D97706"
-            borderClass="border-amber-400"
+            challengesCompleted={TOTAL_LEVELS}
+            totalChallenges={TOTAL_LEVELS}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

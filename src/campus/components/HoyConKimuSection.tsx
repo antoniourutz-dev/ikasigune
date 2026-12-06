@@ -4,6 +4,8 @@ import {
   BookOpenCheck,
   Check,
   CheckCircle2,
+  ChevronDown,
+  Clock,
   Compass,
   Gamepad2,
   RefreshCw,
@@ -135,6 +137,7 @@ const UI_TEXT: Record<
 export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
   const t = UI_TEXT[language];
   const [sessionState, setSessionState] = useState(() => loadTodayGuidedSession(plan.todayKey));
+  const [sessionOpen, setSessionOpen] = useState(false);
   const [selectedStepId, setSelectedStepId] = useState<GuidedSessionStepId>(() => {
     const saved = loadTodayGuidedSession(plan.todayKey);
     const firstPending = plan.guidedSessionSteps.find(
@@ -238,43 +241,46 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
         </div>
       </div>
 
-      {/* Core Today Grid: Study Focus + Reinforce + Game + Goal */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Card 1: What to study today (primary focus) */}
+      {/* Core Today Grid: One clear primary recommendation + Reinforcement & Game */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* Card 1: Primary Focus Recommendation (prominent 5 cols) */}
         <div
-          className={`flex flex-col justify-between gap-4 rounded-2xl border p-5 ${focusTheme.softBorderClass} ${focusTheme.softSurfaceClass}`}
+          className={`flex flex-col justify-between gap-4 rounded-2xl border-2 p-5 sm:p-6 shadow-xs lg:col-span-5 ${focusTheme.softBorderClass} ${focusTheme.softSurfaceClass}`}
         >
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${focusTheme.accentTextClass}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${focusTheme.accentTextClass}`}>
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.studyNowLabel}</span>
               </span>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {GUARDIANS[plan.studyToday.guardianId].name}
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <Clock className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                <span>{plan.studyToday.durationLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{GUARDIANS[plan.studyToday.guardianId].name}</span>
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <GuardianAvatar guardian={plan.studyToday.guardianId} mood="encourage" size={52} />
+            <div className="flex items-center gap-3.5">
+              <GuardianAvatar guardian={plan.studyToday.guardianId} mood="encourage" size={56} />
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   {plan.studyToday.worldName}
                 </p>
-                <h3 className="font-display text-lg font-bold leading-snug text-slate-950 dark:text-white">
+                <h3 className="font-display text-xl font-bold leading-snug text-slate-950 dark:text-white">
                   {plan.studyToday.title}
                 </h3>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {plan.studyToday.reason}
             </p>
           </div>
 
           <a
             href={plan.studyToday.href}
-            className={`inline-flex min-h-[42px] w-full items-center justify-between rounded-xl px-4 py-2 text-sm font-semibold text-white transition-colors ${focusTheme.accentBgClass} ${focusTheme.accentHoverBgClass}`}
+            className={`inline-flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold text-white transition-colors ${focusTheme.accentBgClass} ${focusTheme.accentHoverBgClass}`}
           >
             <span>{plan.studyToday.ctaLabel}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -282,7 +288,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
         </div>
 
         {/* Card 2: What to reinforce (real performance data) */}
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 lg:col-span-4 dark:border-slate-800 dark:bg-slate-950/40">
           <div className="space-y-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
               <RefreshCw className="h-3.5 w-3.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
@@ -346,7 +352,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
         </div>
 
         {/* Card 3: Level-appropriate Game */}
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 lg:col-span-3 dark:border-slate-800 dark:bg-slate-950/40">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${gameTheme.accentTextClass}`}>
@@ -354,7 +360,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                 <span>{t.gameLabel}</span>
               </span>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {plan.recommendedGame.levelLabel}
+                {plan.recommendedGame.durationLabel ?? plan.recommendedGame.levelLabel}
               </span>
             </div>
 
@@ -362,7 +368,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {plan.recommendedGame.worldName}
               </p>
-              <h3 className="font-display text-lg font-bold leading-snug text-slate-950 dark:text-white">
+              <h3 className="font-display text-base font-bold leading-snug text-slate-950 dark:text-white">
                 {plan.recommendedGame.gameTitle}
               </h3>
               <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -381,106 +387,123 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
         </div>
       </div>
 
-      {/* Interactive 6-Step Guided Learning Session */}
-      <div className="space-y-4 border-t border-stone-200/80 pt-6 dark:border-slate-800">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      {/* Collapsible 6-Step Guided Learning Session (keeps focus uncluttered) */}
+      <div className="border-t border-stone-200/80 pt-4 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => setSessionOpen((v) => !v)}
+          aria-expanded={sessionOpen}
+          className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-1.5 text-left transition-colors hover:bg-stone-50 dark:hover:bg-slate-800/60 cursor-pointer"
+        >
           <div>
-            <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+            <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
               {t.sessionTitle}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">{t.sessionSubtitle}</p>
           </div>
-          <span className="font-mono text-xs font-semibold text-[#3F5F22] tabular-nums dark:text-[#A9CE7A]">
-            {completedCount} / {plan.guidedSessionSteps.length}
-          </span>
-        </div>
-
-        {/* 6 clickable step buttons */}
-        <div
-          role="tablist"
-          aria-label={t.sessionTitle}
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
-        >
-          {plan.guidedSessionSteps.map((step) => {
-            const isDone = sessionState.completedSteps.includes(step.id);
-            const isSelected = activeStep.id === step.id;
-            return (
-              <button
-                key={step.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setSelectedStepId(step.id)}
-                className={`flex min-h-[46px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'border-[#4B6E2A] bg-[#F2F5EA] text-[#2D4417] dark:border-[#84B354] dark:bg-[#1B281B] dark:text-[#CBE3A8]'
-                    : isDone
-                    ? 'border-stone-200 bg-stone-50/80 text-slate-600 hover:border-stone-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-                    : 'border-stone-200 bg-white text-slate-700 hover:border-stone-300 hover:bg-stone-50 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300'
-                }`}
-              >
-                <span className="truncate">
-                  <span className="font-mono opacity-65">{step.order}.</span> {step.label}
-                </span>
-                {isDone && (
-                  <CheckCircle2
-                    className="h-3.5 w-3.5 shrink-0 text-[#4B6E2A] dark:text-[#84B354]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Step Detail Panel with Guardian Handoff */}
-        <div
-          role="tabpanel"
-          className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5 ${activeStepTheme.palette.surfaceBorderClass} ${activeStepTheme.palette.surfaceTintClass}`}
-        >
-          <div className="flex items-start gap-3.5 sm:items-center">
-            <GuardianAvatar
-              guardian={activeStep.guardianId}
-              mood={getMoodForPedagogicalState(activeStep.pedagogicalState)}
-              size={58}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="font-mono text-xs font-semibold text-[#3F5F22] tabular-nums dark:text-[#A9CE7A]">
+              {completedCount} / {plan.guidedSessionSteps.length}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 text-slate-500 transition-transform ${
+                sessionOpen ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
             />
-            <div className="min-w-0 space-y-1">
-              <p className={`text-xs font-semibold ${activeStepTheme.palette.accentTextClass}`}>
-                {activeStep.order}. {activeStep.label} · {GUARDIANS[activeStep.guardianId].name} ·{' '}
-                {getPedagogicalStateLabel(activeStep.pedagogicalState, language)}
-              </p>
-              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                {activeStep.prompt}
-              </p>
+          </div>
+        </button>
+
+        {sessionOpen && (
+          <div className="mt-4 space-y-4">
+            {/* 6 clickable step buttons */}
+            <div
+              role="tablist"
+              aria-label={t.sessionTitle}
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+            >
+              {plan.guidedSessionSteps.map((step) => {
+                const isDone = sessionState.completedSteps.includes(step.id);
+                const isSelected = activeStep.id === step.id;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedStepId(step.id)}
+                    className={`flex min-h-[46px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#4B6E2A] bg-[#F2F5EA] text-[#2D4417] dark:border-[#84B354] dark:bg-[#1B281B] dark:text-[#CBE3A8]'
+                        : isDone
+                        ? 'border-stone-200 bg-stone-50/80 text-slate-600 hover:border-stone-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                        : 'border-stone-200 bg-white text-slate-700 hover:border-stone-300 hover:bg-stone-50 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-300'
+                    }`}
+                  >
+                    <span className="truncate">
+                      <span className="font-mono opacity-65">{step.order}.</span> {step.label}
+                    </span>
+                    {isDone && (
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 text-[#4B6E2A] dark:text-[#84B354]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Step Detail Panel with Guardian Handoff */}
+            <div
+              role="tabpanel"
+              className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5 ${activeStepTheme.palette.surfaceBorderClass} ${activeStepTheme.palette.surfaceTintClass}`}
+            >
+              <div className="flex items-start gap-3.5 sm:items-center">
+                <GuardianAvatar
+                  guardian={activeStep.guardianId}
+                  mood={getMoodForPedagogicalState(activeStep.pedagogicalState)}
+                  size={58}
+                />
+                <div className="min-w-0 space-y-1">
+                  <p className={`text-xs font-semibold ${activeStepTheme.palette.accentTextClass}`}>
+                    {activeStep.order}. {activeStep.label} · {GUARDIANS[activeStep.guardianId].name} ·{' '}
+                    {getPedagogicalStateLabel(activeStep.pedagogicalState, language)}
+                  </p>
+                  <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                    {activeStep.prompt}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleToggleStep(activeStep.id)}
+                  aria-pressed={sessionState.completedSteps.includes(activeStep.id)}
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    sessionState.completedSteps.includes(activeStep.id)
+                      ? 'border-[#4B6E2A] bg-[#4B6E2A] text-white'
+                      : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                  }`}
+                >
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {sessionState.completedSteps.includes(activeStep.id) ? t.markedDone : t.markDone}
+                  </span>
+                </button>
+
+                <a
+                  href={activeStep.href}
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-colors ${activeStepTheme.palette.accentBgClass} ${activeStepTheme.palette.accentHoverBgClass}`}
+                >
+                  <span>{activeStep.actionLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleToggleStep(activeStep.id)}
-              aria-pressed={sessionState.completedSteps.includes(activeStep.id)}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                sessionState.completedSteps.includes(activeStep.id)
-                  ? 'border-[#4B6E2A] bg-[#4B6E2A] text-white'
-                  : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {sessionState.completedSteps.includes(activeStep.id) ? t.markedDone : t.markDone}
-              </span>
-            </button>
-
-            <a
-              href={activeStep.href}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-colors ${activeStepTheme.palette.accentBgClass} ${activeStepTheme.palette.accentHoverBgClass}`}
-            >
-              <span>{activeStep.actionLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

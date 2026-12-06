@@ -29,12 +29,24 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
 interface CartesianRadarGameProps {
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
 }
@@ -51,10 +63,12 @@ export function CartesianRadarGame({
   soundEnabled,
   onToggleSound,
 }: CartesianRadarGameProps) {
-  const chapter = getAdventureChapterById('radar-coordenadas');
+  const meta = getCanonicalAdventureMeta('radar-coordenadas');
+  const chapter = meta.chapter;
   const [missionIndex, setMissionIndex] = useState(0);
   const [cursor, setCursor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -115,7 +129,16 @@ export function CartesianRadarGame({
           });
           if (!completedReported) {
             setCompletedReported(true);
-            onComplete(calculateAdventureStars(mistakes), chapter.xpReward, RADAR_MISSIONS.length);
+            const stars = calculateAdventureStars(mistakes);
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'radar-coordenadas',
+              challengesCompleted: RADAR_MISSIONS.length,
+              totalChallenges: RADAR_MISSIONS.length,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
+            onComplete(stars, chapter.xpReward, RADAR_MISSIONS.length, summary.metrics);
           }
         } else {
           setFeedback({ kind: 'ok', text: `${res.feedback} Cargando siguiente señal...` });
@@ -133,7 +156,7 @@ export function CartesianRadarGame({
         setFeedback({ kind: 'hint', text: res.feedback });
       }
     },
-    [finished, currentMission, muted, missionIndex, completedReported, mistakes, onComplete, chapter.xpReward]
+    [finished, currentMission, muted, missionIndex, completedReported, mistakes, hintsUsed, onComplete, chapter.xpReward]
   );
 
   // Keyboard navigation + Enter to ping
@@ -172,7 +195,7 @@ export function CartesianRadarGame({
           const { mission, cursor: cur } = liveRef.current;
           ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
-          // Deep maritime radar console background
+          // Ku mineral astrolabe radar console background
           const bg = ctx.createRadialGradient(
             GRID_CENTER_X,
             GRID_CENTER_Y,
@@ -181,8 +204,8 @@ export function CartesianRadarGame({
             GRID_CENTER_Y,
             250
           );
-          bg.addColorStop(0, '#042F2E');
-          bg.addColorStop(1, '#020617');
+          bg.addColorStop(0, '#373250');
+          bg.addColorStop(1, '#1E1A30');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -399,6 +422,7 @@ export function CartesianRadarGame({
     setMissionIndex(0);
     setCursor({ x: 0, y: 0 });
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setFinished(false);
     setCompletedReported(false);
@@ -418,32 +442,48 @@ export function CartesianRadarGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Ciudadela"
-            eyebrow="Capítulo 6 (11–13 años) · Sonar cartesiano 2D"
-            eyebrowColorClass="text-[#059669]"
+            chapterId="radar-coordenadas"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
                 <span className="text-slate-700">
-                  Señal <strong>{Math.min(missionIndex + 1, RADAR_MISSIONS.length)}/{RADAR_MISSIONS.length}</strong>
+                  Señal{' '}
+                  <strong>
+                    {Math.min(missionIndex + 1, RADAR_MISSIONS.length)}/{RADAR_MISSIONS.length}
+                  </strong>
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
                 <span className="text-slate-700">
-                  Mira: <strong className="text-[#059669]">({cursor.x}, {cursor.y})</strong>
+                  Mira: <strong className="text-[#4B456B]">({cursor.x}, {cursor.y})</strong>
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-slate-700">Ajustes: <strong>{mistakes}</strong></span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-slate-700">
+                  Ajustes: <strong>{mistakes}</strong>
+                </span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={finished ? RADAR_MISSIONS.length : missionIndex}
+            total={RADAR_MISSIONS.length}
+            label="Señales localizadas"
+            rightText={`${Math.min(missionIndex + 1, RADAR_MISSIONS.length)}/${RADAR_MISSIONS.length}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-            <div className="lg:col-span-7 bg-slate-950 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="lg:col-span-7 bg-[#1E1A30] rounded-2xl overflow-hidden border border-[#DCD9EA] shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
@@ -457,8 +497,6 @@ export function CartesianRadarGame({
                   const pt = getGridPointFromEvent(e);
                   if (!pt) return;
                   setCursor(pt);
-                  // On touch screens, tapping/dragging aims safely without fat-finger misfires;
-                  // on mouse/pen, clicking pings immediately.
                   if (e.pointerType !== 'touch') {
                     fireSonarAt(pt.x, pt.y);
                   } else {
@@ -470,12 +508,13 @@ export function CartesianRadarGame({
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#059669] inline-flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-[#58527A] inline-flex items-center gap-1.5">
                     <Radar className="w-3.5 h-3.5" aria-hidden="true" />
-                    {currentMission.category} · Misión {currentMission.missionNumber} de {RADAR_MISSIONS.length}
+                    {currentMission.category} · Misión {currentMission.missionNumber} de{' '}
+                    {RADAR_MISSIONS.length}
                   </div>
                   <h3 className="font-display text-xl font-bold text-slate-900 leading-snug">
                     {currentMission.prompt}
@@ -483,18 +522,23 @@ export function CartesianRadarGame({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => {
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((c) => c + 1);
+                      return !h;
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
                   Pista
                 </button>
               </div>
 
-              <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between">
+              <div className="bg-[#373250] text-white rounded-xl px-4 py-3 flex items-center justify-between border border-[#58527A]">
                 <div>
-                  <div className="text-[11px] text-slate-400">Posición de tu mira</div>
-                  <div className="text-xs text-emerald-300 font-medium">
+                  <div className="text-[11px] text-[#DCD9EA]">Posición de tu mira</div>
+                  <div className="text-xs text-amber-200 font-semibold">
                     {getQuadrantLabel(cursor.x, cursor.y)}
                   </div>
                 </div>
@@ -503,7 +547,6 @@ export function CartesianRadarGame({
                 </div>
               </div>
 
-              {/* Tactile Coordinate Fine-Tuning D-Pad for Phones & Tablets */}
               <div
                 aria-label="Cruceta de precisión para ajustar la mira cartesiana"
                 className="grid grid-cols-4 gap-2"
@@ -513,7 +556,7 @@ export function CartesianRadarGame({
                   disabled={finished}
                   onClick={() => nudgeCursor(-1, 0)}
                   aria-label="Mover mira a la izquierda (x menos 1)"
-                  className="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-2 border-slate-300 active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all"
+                  className="min-h-[44px] rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] border border-[#DCD9EA] border-b-2 border-b-[#B9B3D4] active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   <span>x−1</span>
@@ -523,7 +566,7 @@ export function CartesianRadarGame({
                   disabled={finished}
                   onClick={() => nudgeCursor(0, 1)}
                   aria-label="Mover mira arriba (y más 1)"
-                  className="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-2 border-slate-300 active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all"
+                  className="min-h-[44px] rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] border border-[#DCD9EA] border-b-2 border-b-[#B9B3D4] active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all cursor-pointer"
                 >
                   <ArrowUp className="w-4 h-4" aria-hidden="true" />
                   <span>y+1</span>
@@ -533,7 +576,7 @@ export function CartesianRadarGame({
                   disabled={finished}
                   onClick={() => nudgeCursor(0, -1)}
                   aria-label="Mover mira abajo (y menos 1)"
-                  className="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-2 border-slate-300 active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all"
+                  className="min-h-[44px] rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] border border-[#DCD9EA] border-b-2 border-b-[#B9B3D4] active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all cursor-pointer"
                 >
                   <ArrowDown className="w-4 h-4" aria-hidden="true" />
                   <span>y−1</span>
@@ -543,7 +586,7 @@ export function CartesianRadarGame({
                   disabled={finished}
                   onClick={() => nudgeCursor(1, 0)}
                   aria-label="Mover mira a la derecha (x más 1)"
-                  className="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-2 border-slate-300 active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all"
+                  className="min-h-[44px] rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] border border-[#DCD9EA] border-b-2 border-b-[#B9B3D4] active:border-b-0 active:translate-y-[1px] inline-flex items-center justify-center gap-1 font-mono text-xs font-bold transition-all cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   <span>x+1</span>
@@ -554,7 +597,7 @@ export function CartesianRadarGame({
                 type="button"
                 disabled={finished}
                 onClick={() => fireSonarAt(cursor.x, cursor.y)}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] border-b-[3px] border-[#065F46] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all disabled:opacity-50"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484266] border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all disabled:opacity-50 cursor-pointer"
               >
                 <Crosshair className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -563,35 +606,28 @@ export function CartesianRadarGame({
                 </span>
               </button>
 
-              {showHint && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Ku:</strong> {currentMission.hint}
-                </div>
-              )}
+              <HintPanel guardian="ku" open={showHint} hint={currentMission.hint} />
 
-              <div
-                className={`rounded-xl p-3 text-xs leading-relaxed border ${
-                  feedback.kind === 'ok'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : feedback.kind === 'hint'
-                    ? 'bg-amber-50 border-amber-200 text-amber-950'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <strong>Ku:</strong> {feedback.text}
-              </div>
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'hint' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
             </div>
           </div>
 
           <GameVictoryModal
+            chapterId="radar-coordenadas"
             open={finished}
-            eyebrow="¡6 señales localizadas!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title={`¡${chapter.rewardTitle}!`}
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#059669"
-            borderClass="border-emerald-300"
+            challengesCompleted={RADAR_MISSIONS.length}
+            totalChallenges={RADAR_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

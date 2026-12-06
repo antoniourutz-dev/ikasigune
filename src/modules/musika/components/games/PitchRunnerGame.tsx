@@ -214,18 +214,18 @@ export const PitchRunnerGame: React.FC<{
     ctx.clearRect(0, 0, W, H);
     ctx.translate(sx, sy);
 
-    // Sunlit twilight parchment-sky gradient
+    // Warm Doinu walnut acoustic amphitheater gradient
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#0F172A');
-    grad.addColorStop(0.5, '#1E293B');
-    grad.addColorStop(1, '#0F172A');
+    grad.addColorStop(0, '#251A11');
+    grad.addColorStop(0.5, '#372619');
+    grad.addColorStop(1, '#20160E');
     ctx.fillStyle = grad;
     ctx.fillRect(-10, -10, W + 20, H + 20);
 
-    // Parallax vertical measure bars
+    // Parallax vertical brass measure bars
     const barSpacing = 140;
     const off = (scrollOffsetRef.current * 380) % barSpacing;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = 'rgba(242, 214, 168, 0.14)';
     ctx.lineWidth = 1.5;
     for (let x = W - off; x >= 0; x -= barSpacing) {
       ctx.beginPath();
@@ -234,7 +234,7 @@ export const PitchRunnerGame: React.FC<{
       ctx.stroke();
     }
 
-    // 5-line Treble Staff (lanes 2=E4, 4=G4, 6=B4, plus top lines 8/10 implied; draw crisp guide lines for lines 2, 4, 6 + faint spaces)
+    // 5-line Treble Staff in warm parchment-gold
     for (let l = 0; l < 8; l++) {
       const y = laneToY(l, H);
       const isStaffLine = l === 2 || l === 4 || l === 6;
@@ -242,13 +242,13 @@ export const PitchRunnerGame: React.FC<{
       ctx.moveTo(46, y);
       ctx.lineTo(W - 16, y);
       ctx.strokeStyle = isStaffLine
-        ? 'rgba(226, 232, 240, 0.48)'
-        : 'rgba(148, 163, 184, 0.14)';
+        ? 'rgba(250, 232, 198, 0.52)'
+        : 'rgba(224, 190, 140, 0.14)';
       ctx.lineWidth = isStaffLine ? 2 : 1;
       ctx.stroke();
 
       // Left note ladder label
-      ctx.fillStyle = targetLaneRef.current === l ? '#38BDF8' : '#94A3B8';
+      ctx.fillStyle = targetLaneRef.current === l ? '#F3C46B' : '#C7AE8D';
       ctx.font = targetLaneRef.current === l
         ? '800 12px "Plus Jakarta Sans", sans-serif'
         : '600 11px "Plus Jakarta Sans", sans-serif';
@@ -261,7 +261,7 @@ export const PitchRunnerGame: React.FC<{
       );
     }
 
-    // Draw items (golden musical gems + crimson rest barriers)
+    // Draw items (burnished golden gems + terracotta rest barriers)
     for (const item of itemsRef.current) {
       if (item.collected || item.x < -0.1 || item.x > 1.15) continue;
       const ix = item.x * W;
@@ -270,7 +270,7 @@ export const PitchRunnerGame: React.FC<{
       if (item.kind === 'gem') {
         // Ledger line for C4
         if (item.lane === 0) {
-          ctx.strokeStyle = '#E2E8F0';
+          ctx.strokeStyle = '#F5E4C3';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(ix - 22, iy);
@@ -279,27 +279,27 @@ export const PitchRunnerGame: React.FC<{
         }
         ctx.beginPath();
         ctx.arc(ix, iy, 15, 0, Math.PI * 2);
-        ctx.fillStyle = item.hit ? 'rgba(148, 163, 184, 0.35)' : '#FBBF24';
+        ctx.fillStyle = item.hit ? 'rgba(199, 174, 141, 0.35)' : '#E69F38';
         ctx.fill();
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#FEF3C7';
+        ctx.strokeStyle = '#FFF4D9';
         ctx.stroke();
 
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = '#241911';
         ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(formatNoteName(item.note, notationRef.current, false), ix, iy + 0.5);
       } else {
-        // Rest-barrier obstacle
-        ctx.fillStyle = '#E11D48';
+        // Terracotta rest-barrier obstacle
+        ctx.fillStyle = '#C44536';
         ctx.beginPath();
         ctx.roundRect(ix - 13, iy - 13, 26, 26, 6);
         ctx.fill();
-        ctx.strokeStyle = '#FECDD3';
+        ctx.strokeStyle = '#FDE2DD';
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#FFFDF9';
         ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -326,7 +326,7 @@ export const PitchRunnerGame: React.FC<{
     }
     ctx.globalAlpha = 1;
 
-    // Animated musical runner hero with squash & stretch
+    // Animated Doinu acoustic note explorer with squash & stretch
     visualLaneRef.current +=
       (targetLaneRef.current - visualLaneRef.current) * Math.min(1, dt * 16);
     squashRef.current += (1 - squashRef.current) * Math.min(1, dt * 12);
@@ -340,17 +340,17 @@ export const PitchRunnerGame: React.FC<{
       ctx.translate(px, py);
       ctx.scale(2 - squashRef.current, squashRef.current);
 
-      // Glowing musical note explorer body
+      // Warm hammered-copper note explorer body
       ctx.beginPath();
       ctx.ellipse(0, 0, 18, 14, -0.22, 0, Math.PI * 2);
-      ctx.fillStyle = '#38BDF8';
+      ctx.fillStyle = '#D9822B';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#E0F2FE';
+      ctx.strokeStyle = '#FFF2D6';
       ctx.stroke();
 
-      // Stem & flag (cape)
-      ctx.strokeStyle = '#E0F2FE';
+      // Stem & flowing acoustic flag
+      ctx.strokeStyle = '#FFF2D6';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(12, -4);
@@ -359,7 +359,7 @@ export const PitchRunnerGame: React.FC<{
       ctx.stroke();
 
       // Eyes
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#241911';
       ctx.beginPath();
       ctx.arc(4, -2, 2.5, 0, Math.PI * 2);
       ctx.arc(-4, -1, 2.2, 0, Math.PI * 2);
@@ -558,10 +558,10 @@ export const PitchRunnerGame: React.FC<{
               setStageId(st.id);
               if (phase === 'playing') startGame(st.id);
             }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
               stageId === st.id
-                ? 'bg-sky-600 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                ? 'bg-[#B4691E] text-white shadow-xs'
+                : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] hover:bg-[#F3E2C3]'
             }`}
           >
             {st.title[language]}
@@ -574,7 +574,7 @@ export const PitchRunnerGame: React.FC<{
           aria-label={t('nav.instruments')}
           value={instrument}
           onChange={(e) => setInstrument(e.target.value as AudioInstrumentId)}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#F5E6CE]"
         >
           {RUNNER_INSTRUMENTS.map((id) => (
             <option key={id} value={id}>
@@ -595,7 +595,7 @@ export const PitchRunnerGame: React.FC<{
           <button
             type="button"
             onClick={togglePause}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#5B3C1C] dark:text-[#F5E6CE] bg-[#FFFDF9] dark:bg-[#241A12] cursor-pointer"
           >
             <Pause className="w-3.5 h-3.5" />
             <span>{t('falling.pause')}</span>
@@ -628,6 +628,7 @@ export const PitchRunnerGame: React.FC<{
     <GameShell
       title={t('games.catalog.pitch-runner.title')}
       subtitle={t('games.catalog.pitch-runner.desc')}
+      skill="theory"
       onExit={onExit}
       onRestart={() => startGame()}
       isDailyChallenge={config.isDailyChallenge}
@@ -640,7 +641,7 @@ export const PitchRunnerGame: React.FC<{
               xpEarned: summary.xpEarned,
               stars: summary.stars,
               extraDetails: (
-                <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-[#6B543F] dark:text-[#D9C6AA] tabular-nums">
                   {t('arcade.pointsLabel')}: <strong>{hud.score}</strong>
                 </p>
               ),
@@ -658,24 +659,24 @@ export const PitchRunnerGame: React.FC<{
         onSkipCountdown={focus.skipCountdown}
       >
       <div className="space-y-2.5 w-full">
-        {/* Compact Single-Row Runner HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+        {/* Compact Single-Row Doinu Walnut HUD */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#2B1E14] border border-[#5A3E28] text-[#FDF6E9] tabular-nums shadow-sm">
           <div className="flex items-center gap-4 text-xs sm:text-sm">
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] uppercase tracking-wider text-[#C7AE8D]">
                 {t('arcade.pointsLabel')}
               </span>
               <strong className="text-base font-bold">{hud.score}</strong>
             </span>
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] uppercase tracking-wider text-[#C7AE8D]">
                 {t('arcade.notesCollected')}
               </span>
-              <strong className="text-base font-bold text-amber-400">
+              <strong className="text-base font-bold text-[#F3C46B]">
                 {hud.collected}/{hud.totalGems}
               </strong>
             </span>
-            <span className="inline-flex items-center gap-1 font-bold text-sky-400">
+            <span className="inline-flex items-center gap-1 font-bold text-[#E69F38]">
               <Flame className="w-3.5 h-3.5" />
               <span>{hud.combo}</span>
             </span>
@@ -686,7 +687,7 @@ export const PitchRunnerGame: React.FC<{
               <Heart
                 key={idx}
                 className={`w-4 h-4 ${
-                  idx < hud.hearts ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
+                  idx < hud.hearts ? 'fill-[#E06055] text-[#E06055]' : 'text-[#523B2B]'
                 }`}
               />
             ))}
@@ -694,7 +695,7 @@ export const PitchRunnerGame: React.FC<{
         </div>
 
         {/* Living Staff Canvas */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative rounded-2xl overflow-hidden border-2 border-[#6B4A2E] bg-[#20160E] shadow-[0_8px_24px_rgba(43,30,20,0.22)]">
           <canvas
             ref={canvasRef}
             width={760}
@@ -715,11 +716,11 @@ export const PitchRunnerGame: React.FC<{
           />
 
           {phase === 'title' && !focus.isCountingDown && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/78 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.pitch-runner.title')}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+              <p className="text-xs sm:text-sm text-[#EAD8BC] max-w-md">
                 {t('arcade.runnerHint')}
               </p>
               <button
@@ -729,25 +730,25 @@ export const PitchRunnerGame: React.FC<{
                   void audioEngine.ensureStarted();
                   focus.startFocusWithCountdown();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
               </button>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#C7AE8D]">
                 ↑ / ↓ &nbsp;·&nbsp; W / S &nbsp;|&nbsp; P {t('falling.pause')}
               </p>
             </div>
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/82 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -755,7 +756,7 @@ export const PitchRunnerGame: React.FC<{
                 <button
                   type="button"
                   onClick={() => startGame()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -771,7 +772,7 @@ export const PitchRunnerGame: React.FC<{
             <button
               type="button"
               onPointerDown={() => moveLane(1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white text-xs font-bold cursor-pointer shadow-xs"
             >
               <ArrowUp className="w-4 h-4" />
               <span>{t('arcade.moveUp')}</span>
@@ -779,7 +780,7 @@ export const PitchRunnerGame: React.FC<{
             <button
               type="button"
               onPointerDown={() => moveLane(-1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6E4725] hover:bg-[#58371B] text-white text-xs font-bold cursor-pointer shadow-xs"
             >
               <ArrowDown className="w-4 h-4" />
               <span>{t('arcade.moveDown')}</span>
@@ -794,8 +795,8 @@ export const PitchRunnerGame: React.FC<{
                 onPointerDown={() => setExactLane(laneIdx)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   hud.currentLane === laneIdx
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] border border-[#E6D3B3] dark:border-[#4A3726]'
                 }`}
               >
                 {formatNoteName(n, notation, false)}

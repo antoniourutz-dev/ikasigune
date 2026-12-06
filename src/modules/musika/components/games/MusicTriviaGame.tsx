@@ -123,6 +123,7 @@ export const MusicTriviaGame: React.FC<{
     <GameShell
       title={t('games.catalog.music-trivia.title')}
       subtitle={t('games.catalog.music-trivia.desc')}
+      skill="culture"
       currentStep={idx}
       totalSteps={questions.length}
       score={score}
@@ -131,7 +132,7 @@ export const MusicTriviaGame: React.FC<{
       onRestart={() => restart(category)}
       summary={summary}
       controls={
-        <div className="inline-flex flex-wrap rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+        <div className="inline-flex flex-wrap rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
           {([
             { id: 'all' as const, label: t('trivia.categoryAll') },
             { id: 'instruments' as const, label: t('trivia.categoryInstruments') },
@@ -146,10 +147,10 @@ export const MusicTriviaGame: React.FC<{
                 setCategory(cat.id);
                 restart(cat.id);
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 category === cat.id
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[#B4691E] text-white shadow-xs'
+                  : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
               }`}
             >
               {cat.label}
@@ -161,7 +162,7 @@ export const MusicTriviaGame: React.FC<{
       {current && (
         <div className="space-y-6">
           <div className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
+            <h2 className="text-xl font-bold text-[#2F1E12] dark:text-[#FDF6E9] leading-snug">
               {current.question[language]}
             </h2>
 
@@ -169,7 +170,7 @@ export const MusicTriviaGame: React.FC<{
               <button
                 type="button"
                 onClick={playAudioClue}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
               >
                 <Volume2 className="w-4 h-4" aria-hidden="true" />
                 <span>{t('trivia.playAudioClue')}</span>
@@ -182,7 +183,7 @@ export const MusicTriviaGame: React.FC<{
               const isSel = selectedIdx === optIdx;
               const isRight = optIdx === current.correctIndex;
               let cls =
-                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-sky-500';
+                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E]';
               if (isAnswered) {
                 if (isRight) {
                   cls =
@@ -192,7 +193,7 @@ export const MusicTriviaGame: React.FC<{
                     'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-100';
                 } else {
                   cls =
-                    'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500';
+                    'bg-[#FAF5EB] dark:bg-[#1E1711] border-[#E6D3B3]/60 dark:border-[#3A2B1D] text-[#9A7A58]';
                 }
               }
               return (
@@ -210,7 +211,7 @@ export const MusicTriviaGame: React.FC<{
           </div>
 
           {isAnswered && (
-            <div className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-xl bg-[#FAF1DF]/75 dark:bg-[#2A1F16] border border-[#E6D3B3] dark:border-[#4A3726]">
               <div className="flex items-start gap-3 max-w-xl">
                 {isCorrect ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -218,14 +219,14 @@ export const MusicTriviaGame: React.FC<{
                   <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 )}
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <p className="text-sm font-bold text-[#2F1E12] dark:text-[#FDF6E9]">
                     {isCorrect
                       ? t('games.correctFeedback')
                       : t('games.incorrectFeedback', {
                           answer: current.options[current.correctIndex][language],
                         })}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-[#6B543F] dark:text-[#D9C6AA] leading-relaxed">
                     {current.explanation[language]}
                   </p>
                 </div>
@@ -234,7 +235,7 @@ export const MusicTriviaGame: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
               >
                 <span>{t('games.nextQuestion')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

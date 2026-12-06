@@ -103,7 +103,7 @@ export const IntervalInvadersGame: React.FC<{
       vy: 0,
       life: 0,
       maxLife: 0.45,
-      color: '#38BDF8',
+      color: '#E69F38',
       size: 3.5,
     }))
   );
@@ -244,16 +244,16 @@ export const IntervalInvadersGame: React.FC<{
     ctx.clearRect(0, 0, W, H);
     ctx.translate(sx, sy);
 
-    // Deep space observatory background
+    // Warm Doinu bronze & walnut harmonic chamber backdrop
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#070B19');
-    grad.addColorStop(0.7, '#0F1B38');
-    grad.addColorStop(1, '#152242');
+    grad.addColorStop(0, '#20160E');
+    grad.addColorStop(0.65, '#332216');
+    grad.addColorStop(1, '#3D291A');
     ctx.fillStyle = grad;
     ctx.fillRect(-12, -12, W + 24, H + 24);
 
-    // Subtle 5-line cosmic staff backdrop
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    // Subtle 5-line gilded resonance staff backdrop
+    ctx.strokeStyle = 'rgba(245, 224, 189, 0.16)';
     ctx.lineWidth = 1;
     for (let i = 0; i < 5; i++) {
       const y = 78 + i * 32;
@@ -266,7 +266,7 @@ export const IntervalInvadersGame: React.FC<{
     // Defense perimeter line
     const defY = H * 0.84;
     ctx.setLineDash([8, 6]);
-    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+    ctx.strokeStyle = 'rgba(217, 107, 67, 0.55)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, defY);
@@ -274,7 +274,7 @@ export const IntervalInvadersGame: React.FC<{
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Active enemy ship
+    // Active harmonic resonator entity
     const enemy = activeEnemyRef.current;
     if (enemy) {
       const ex = enemy.x * W;
@@ -288,8 +288,8 @@ export const IntervalInvadersGame: React.FC<{
 
       const flash = enemy.hitFlash > 0;
       if (enemy.archetype === 'boss') {
-        // Armored Dreadnought Boss
-        ctx.fillStyle = flash ? '#FFFFFF' : '#DC2626';
+        // Burnished Copper-Crimson Boss Resonator
+        ctx.fillStyle = flash ? '#FFFDF9' : '#B83B2E';
         ctx.beginPath();
         ctx.moveTo(0, 28);
         ctx.lineTo(44, 4);
@@ -298,18 +298,18 @@ export const IntervalInvadersGame: React.FC<{
         ctx.lineTo(-44, 4);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#FCD34D';
+        ctx.strokeStyle = '#F3C46B';
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
         // Boss shield pips
         for (let p = 0; p < enemy.maxHp; p++) {
-          ctx.fillStyle = p < enemy.hp ? '#FBBF24' : 'rgba(255,255,255,0.2)';
+          ctx.fillStyle = p < enemy.hp ? '#F3C46B' : 'rgba(255,248,235,0.22)';
           ctx.fillRect(-22 + p * 16, -34, 12, 5);
         }
       } else if (enemy.archetype === 'flanker') {
-        // Violet Harmonic Flanker
-        ctx.fillStyle = flash ? '#FFFFFF' : '#8B5CF6';
+        // Warm Plum-Bronze Harmonic Flanker
+        ctx.fillStyle = flash ? '#FFFDF9' : '#9E629A';
         ctx.beginPath();
         ctx.moveTo(0, 22);
         ctx.lineTo(30, -8);
@@ -318,22 +318,22 @@ export const IntervalInvadersGame: React.FC<{
         ctx.lineTo(-30, -8);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#DDD6FE';
+        ctx.strokeStyle = '#F5E4F3';
         ctx.lineWidth = 2;
         ctx.stroke();
       } else {
-        // Cyan Melodic Comet
-        ctx.fillStyle = flash ? '#FFFFFF' : '#0EA5E9';
+        // Acoustic Sage-Teal Melodic Sphere
+        ctx.fillStyle = flash ? '#FFFDF9' : '#3EA88A';
         ctx.beginPath();
         ctx.arc(0, 0, 22, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#BAE6FD';
+        ctx.strokeStyle = '#DFF5EE';
         ctx.lineWidth = 2;
         ctx.stroke();
       }
 
       // Signal emblem on hull
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#241911';
       ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -344,12 +344,12 @@ export const IntervalInvadersGame: React.FC<{
       );
       ctx.restore();
 
-      // Aim starfighter turret smoothly toward enemy
+      // Aim acoustic resonator turret smoothly toward target
       const desired = Math.atan2(ey - (H - 28), ex - W / 2);
       turretAngleRef.current += (desired - turretAngleRef.current) * Math.min(1, dt * 10);
     }
 
-    // Harmonic laser beams
+    // Harmonic resonance beams
     for (let i = lasersRef.current.length - 1; i >= 0; i--) {
       const b = lasersRef.current[i];
       b.life -= dt;
@@ -365,13 +365,13 @@ export const IntervalInvadersGame: React.FC<{
       ctx.moveTo(b.fromX, b.fromY);
       ctx.lineTo(b.toX, b.toY);
       ctx.stroke();
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FFFDF9';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Pooled explosion particles
+    // Pooled resonance spark particles
     for (const p of sparksRef.current) {
       if (!p.active) continue;
       p.life -= dt;
@@ -390,18 +390,18 @@ export const IntervalInvadersGame: React.FC<{
     }
     ctx.globalAlpha = 1;
 
-    // Player harmonic turret at bottom center
+    // Player hammered-copper harmonic resonator at bottom center
     ctx.save();
     ctx.translate(W / 2, H - 24);
     ctx.rotate(turretAngleRef.current + Math.PI / 2);
-    ctx.fillStyle = '#38BDF8';
+    ctx.fillStyle = '#D9822B';
     ctx.beginPath();
     ctx.moveTo(0, -24);
     ctx.lineTo(16, 12);
     ctx.lineTo(-16, 12);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#E0F2FE';
+    ctx.strokeStyle = '#FFF3D6';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
@@ -496,7 +496,7 @@ export const IntervalInvadersGame: React.FC<{
           toX: enemy.x * canvas.width,
           toY: enemy.y * canvas.height,
           life: 0.22,
-          color: res.hit ? '#34D399' : '#FB7185',
+          color: res.hit ? '#3EA88A' : '#E06055',
         });
       }
 
@@ -509,7 +509,7 @@ export const IntervalInvadersGame: React.FC<{
           spawnExplosion(
             enemy.x * canvas.width,
             enemy.y * canvas.height,
-            res.destroyed ? '#FBBF24' : '#38BDF8',
+            res.destroyed ? '#F3C46B' : '#E69F38',
             res.destroyed ? 24 : 12
           );
         }
@@ -610,8 +610,8 @@ export const IntervalInvadersGame: React.FC<{
           onClick={() => setShowVisualHint((v) => !v)}
           className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
             showVisualHint
-              ? 'bg-sky-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+              ? 'bg-[#B4691E] text-white shadow-xs'
+              : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC]'
           }`}
         >
           {showVisualHint ? t('arcade.hintModeOn') : t('arcade.earOnlyMode')}
@@ -621,7 +621,7 @@ export const IntervalInvadersGame: React.FC<{
           aria-label={t('nav.instruments')}
           value={instrument}
           onChange={(e) => setInstrument(e.target.value as AudioInstrumentId)}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#F5E6CE]"
         >
           {INVADER_INSTRUMENTS.map((id) => (
             <option key={id} value={id}>
@@ -644,7 +644,7 @@ export const IntervalInvadersGame: React.FC<{
           <button
             type="button"
             onClick={() => playEnemySignal(activeEnemyRef.current)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#8A4F17] hover:bg-[#734112] text-white cursor-pointer"
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>{t('arcade.replaySignal')}</span>
@@ -652,7 +652,7 @@ export const IntervalInvadersGame: React.FC<{
           <button
             type="button"
             onClick={togglePause}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#5B3C1C] dark:text-[#F5E6CE] bg-[#FFFDF9] dark:bg-[#241A12] cursor-pointer"
           >
             <Pause className="w-3.5 h-3.5" />
             <span>{t('falling.pause')}</span>
@@ -666,6 +666,7 @@ export const IntervalInvadersGame: React.FC<{
     <GameShell
       title={t('games.catalog.interval-invaders.title')}
       subtitle={t('games.catalog.interval-invaders.desc')}
+      skill="ear"
       onExit={onExit}
       onRestart={startGame}
       isDailyChallenge={config.isDailyChallenge}
@@ -678,7 +679,7 @@ export const IntervalInvadersGame: React.FC<{
               xpEarned: summary.xpEarned,
               stars: summary.stars,
               extraDetails: (
-                <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-[#6B543F] dark:text-[#D9C6AA] tabular-nums">
                   {t('arcade.pointsLabel')}: <strong>{hud.score}</strong> · {t('arcade.waveLabel')}{' '}
                   <strong>{hud.wave}/{TOTAL_WAVES}</strong>
                 </p>
@@ -697,24 +698,24 @@ export const IntervalInvadersGame: React.FC<{
         onSkipCountdown={focus.skipCountdown}
       >
       <div className="space-y-2.5 w-full">
-        {/* Compact Single-Row Space Defense HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+        {/* Compact Single-Row Doinu Acoustic Chamber HUD */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#2B1E14] border border-[#5A3E28] text-[#FDF6E9] tabular-nums shadow-sm">
           <div className="flex items-center gap-4 text-xs sm:text-sm">
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] uppercase tracking-wider text-[#C7AE8D]">
                 {t('arcade.waveLabel')}
               </span>
-              <strong className="text-base font-bold text-sky-400">
+              <strong className="text-base font-bold text-[#F3C46B]">
                 {hud.wave}/{TOTAL_WAVES}
               </strong>
             </span>
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] uppercase tracking-wider text-[#C7AE8D]">
                 {t('arcade.pointsLabel')}
               </span>
               <strong className="text-base font-bold">{hud.score}</strong>
             </span>
-            <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+            <span className="inline-flex items-center gap-1 font-bold text-[#E69F38]">
               <Flame className="w-3.5 h-3.5" />
               <span>{hud.combo}</span>
             </span>
@@ -722,7 +723,7 @@ export const IntervalInvadersGame: React.FC<{
 
           <div className="flex items-center gap-2">
             {activeEnemyUi?.archetype === 'boss' && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-400 mr-2">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F3C46B] mr-2">
                 <Shield className="w-4 h-4" />
                 BOSS {activeEnemyUi.hp}/{activeEnemyUi.maxHp}
               </span>
@@ -731,7 +732,7 @@ export const IntervalInvadersGame: React.FC<{
               <Heart
                 key={idx}
                 className={`w-4 h-4 ${
-                  idx < hud.hearts ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
+                  idx < hud.hearts ? 'fill-[#E06055] text-[#E06055]' : 'text-[#523B2B]'
                 }`}
               />
             ))}
@@ -739,7 +740,7 @@ export const IntervalInvadersGame: React.FC<{
         </div>
 
         {/* Canvas Arena */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative rounded-2xl overflow-hidden border-2 border-[#6B4A2E] bg-[#20160E] shadow-[0_8px_24px_rgba(43,30,20,0.22)]">
           <canvas
             ref={canvasRef}
             width={760}
@@ -753,11 +754,11 @@ export const IntervalInvadersGame: React.FC<{
           />
 
           {phase === 'title' && !focus.isCountingDown && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/78 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.interval-invaders.title')}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+              <p className="text-xs sm:text-sm text-[#EAD8BC] max-w-md">
                 {t('arcade.invadersHint')}
               </p>
               <button
@@ -767,25 +768,25 @@ export const IntervalInvadersGame: React.FC<{
                   void audioEngine.ensureStarted();
                   focus.startFocusWithCountdown();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
               </button>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#C7AE8D]">
                 1–4 {t('arcade.fireLabel')} &nbsp;|&nbsp; Space {t('arcade.replaySignal')} &nbsp;|&nbsp; P {t('falling.pause')}
               </p>
             </div>
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/82 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -793,7 +794,7 @@ export const IntervalInvadersGame: React.FC<{
                 <button
                   type="button"
                   onClick={startGame}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -811,9 +812,9 @@ export const IntervalInvadersGame: React.FC<{
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => fireWeapon(opt.id)}
-              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+              className="py-2.5 px-3 rounded-xl border-2 border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] hover:border-[#B4691E] hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-xs sm:text-sm font-bold text-[#3B2616] dark:text-[#FDF6E9] transition-colors cursor-pointer disabled:opacity-50"
             >
-              <span className="text-[11px] font-mono text-slate-400 mr-1.5">[{idx + 1}]</span>
+              <span className="text-[11px] font-mono text-[#9A7A58] mr-1.5">[{idx + 1}]</span>
               {opt.label[language]}
             </button>
           ))}

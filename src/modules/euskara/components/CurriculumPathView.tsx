@@ -62,13 +62,13 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-1">
-          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+          <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
             {t('Ikaskuntza-ibilbidea · A1 → C1 (EGA)', 'Ruta de aprendizaje · A1 → C1 (EGA)', 'Learning pathway · A1 → C1 (EGA)')}
           </p>
-          <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             {t('Euskara Ibilbidea (E01 – E15)', 'Ruta de Euskera (E01 – E15)', 'Basque Curriculum (E01 – E15)')}
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-slate-600">
             {t(
               'Hasiberrietatik C1/EGA mailaraino: gako gramatikalak, adibide entzungarriak eta munduetako jolas-kapitulu lotuak.',
               'Desde los primeros saludos hasta nivel C1/EGA: claves gramaticales, ejemplos con audio y su capítulo jugable.',
@@ -77,13 +77,13 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
           </p>
         </div>
 
-        <div className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-right">
-          <div className="text-xs font-semibold text-emerald-800 tabular-nums">
+        <div className="shrink-0 rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4] px-4 py-2.5 text-right">
+          <div className="text-xs font-bold text-[#0A4F54] tabular-nums">
             {completedCount} / {CURRICULUM_UNITS.length} {t('osatuta', 'completadas', 'completed')}
           </div>
-          <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-emerald-200">
+          <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-[#CFE7E6]">
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all"
+              className="h-full rounded-full bg-[#0F7E86] transition-all"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -106,10 +106,10 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
             key={tab.id}
             type="button"
             onClick={() => setLevelFilter(tab.id)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
               levelFilter === tab.id
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
+                ? 'bg-[#0F7E86] text-white shadow-xs'
+                : 'border border-[#CFE7E6] bg-[#FFFDF9] text-slate-700 hover:border-[#0F7E86] hover:text-[#0B666D]'
             }`}
           >
             {tab.label}
@@ -127,70 +127,70 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
           return (
             <article
               key={unit.id}
-              className={`overflow-hidden rounded-2xl border bg-white transition-all ${
-                isExpanded ? 'border-emerald-300 shadow-xs' : 'border-zinc-200'
+              className={`overflow-hidden rounded-2xl border bg-[#FFFDF9] transition-all ${
+                isExpanded ? 'border-[#7CCFD1] shadow-xs' : 'border-[#CFE7E6]'
               }`}
             >
               <button
                 type="button"
                 onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
-                className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-zinc-50/60"
+                className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-[#F7FBFA] cursor-pointer"
               >
                 <div className="flex items-start gap-3.5">
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold ${
                       isCompleted
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-emerald-50 text-emerald-800'
+                        ? 'bg-[#0F7E86] text-white'
+                        : 'bg-[#E9F5F4] text-[#0B666D]'
                     }`}
                   >
                     {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : unit.code}
                   </span>
                   <div className="space-y-0.5">
-                    <div className="text-xs font-semibold text-zinc-500">
+                    <div className="text-xs font-semibold text-slate-500">
                       {unit.code} · {levelMeta.labelEu} ({levelMeta.code})
                       {isCompleted && (
-                        <span className="ml-2 text-emerald-700">
+                        <span className="ml-2 font-bold text-[#0B666D]">
                           · {t('Osatuta', 'Completada', 'Completed')}
                         </span>
                       )}
                     </div>
-                    <h2 className="font-display text-lg font-bold text-zinc-900">
+                    <h2 className="font-display text-lg font-bold text-slate-900">
                       {unit.titleEu}
                       {lang !== 'eu' && (
-                        <span className="ml-2 font-sans text-sm font-medium text-zinc-500">
+                        <span className="ml-2 font-sans text-sm font-medium text-slate-500">
                           — {lang === 'en' ? unit.titleEn : unit.titleEs}
                         </span>
                       )}
                     </h2>
-                    <p className="text-sm text-zinc-600">
+                    <p className="text-sm text-slate-600">
                       {t(unit.summaryEu, unit.summaryEs, unit.summaryEn)}
                     </p>
                   </div>
                 </div>
 
-                <span className="shrink-0 text-zinc-400">
+                <span className="shrink-0 text-slate-400">
                   {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                 </span>
               </button>
 
               {isExpanded && (
-                <div className="space-y-5 border-t border-zinc-100 bg-zinc-50/40 p-5">
+                <div className="space-y-5 border-t border-[#E6F1F0] bg-[#FAF6EE]/65 p-5">
                   <div className="grid gap-5 md:grid-cols-2">
                     {/* Key grammar points */}
                     <div className="space-y-2.5">
-                      <h3 className="text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                      <h3 className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                         {t('Gako nagusiak', 'Claves de la unidad', 'Key concepts')}
                       </h3>
                       <ul className="space-y-2">
                         {unit.keyPoints.map((kp, idx) => (
                           <li
                             key={idx}
-                            className="rounded-xl border border-zinc-200/80 bg-white p-3 text-sm"
+                            className="rounded-xl border border-[#DCEAE9] bg-[#FFFDF9] p-3 text-sm"
                           >
-                            <div className="font-semibold text-zinc-900">{kp.eu}</div>
+                            <div className="font-semibold text-slate-900">{kp.eu}</div>
                             {lang !== 'eu' && (
-                              <div className="mt-0.5 text-xs text-zinc-600">
+                              <div className="mt-0.5 text-xs text-slate-600">
                                 {lang === 'en' ? kp.en : kp.es}
                               </div>
                             )}
@@ -201,7 +201,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
 
                     {/* Interactive spoken examples */}
                     <div className="space-y-2.5">
-                      <h3 className="text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                      <h3 className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                         {t('Adibide biziak (sakatu entzuteko)', 'Ejemplos vivos (pulsa para oír)', 'Spoken examples (tap to hear)')}
                       </h3>
                       <div className="space-y-2">
@@ -210,17 +210,17 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                             key={idx}
                             type="button"
                             onClick={() => speakBasqueText(ex.eu, progress.soundEnabled)}
-                            className="flex w-full items-start justify-between gap-3 rounded-xl border border-zinc-200/80 bg-white p-3 text-left transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
+                            className="flex w-full items-start justify-between gap-3 rounded-xl border border-[#DCEAE9] bg-[#FFFDF9] p-3 text-left transition-colors hover:border-[#0F7E86] hover:bg-[#E9F5F4]/50 cursor-pointer"
                           >
                             <div>
-                              <div className="text-sm font-semibold text-zinc-900">{ex.eu}</div>
+                              <div className="text-sm font-semibold text-slate-900">{ex.eu}</div>
                               {lang !== 'eu' && (
-                                <div className="mt-0.5 text-xs text-zinc-600">
+                                <div className="mt-0.5 text-xs text-slate-600">
                                   {lang === 'en' ? ex.en : ex.es}
                                 </div>
                               )}
                             </div>
-                            <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F7E86]" />
                           </button>
                         ))}
                       </div>
@@ -228,11 +228,11 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                   </div>
 
                   {/* Unit Actions */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/70 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCEAE9] pt-4">
                     <button
                       type="button"
                       onClick={() => onLaunchChapter(unit.recommendedChapter, unit.category)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] cursor-pointer"
                     >
                       <Gamepad2 className="h-4 w-4" />
                       <span>
@@ -242,7 +242,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                     </button>
 
                     {isCompleted ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B666D]">
                         <CheckCircle2 className="h-4 w-4" />
                         {t('Ikasgaia osatuta (+25 XP)', 'Unidad completada (+25 XP)', 'Unit completed (+25 XP)')}
                       </span>
@@ -250,7 +250,7 @@ export const CurriculumPathView: React.FC<CurriculumPathViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onCompleteUnit(unit)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#7CCFD1] bg-[#FFFDF9] px-3.5 py-2 text-xs font-bold text-[#0B666D] transition-colors hover:bg-[#E9F5F4] cursor-pointer"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>
