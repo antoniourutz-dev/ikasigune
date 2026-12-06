@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { addLocalProfile, createScopedStorage, listLocalProfiles, LOCAL_ACTIVE_KEY, LOCAL_PROFILES_KEY, normalizeProfileRegistry, PRIMARY_PROFILE, readActiveProfile, scopedKey, switchLocalProfile } from './localProfiles';
-import { answerTeam, createTeamGame, defaultTeamSettings, nextTeamRound, teamSummary, TEAM_SUBJECTS, type TeamSettings } from './teamGame';
+import { answerTeam, createTeamGame, defaultTeamSettings, nextTeamRound, teamSummary, TEAM_SUBJECTS, type TeamSettings, type TeamRound, type TeamQuestion } from './teamGame';
 const A='p_'+ 'a'.repeat(32), B='p_'+'b'.repeat(32);
 function mem(){
  const map=new Map<string,string>();
@@ -55,7 +55,7 @@ test('all supported group sizes, stages, languages and Bira levels have twelve u
   assert.equal(game.rounds.length,12);assert.equal(new Set(game.rounds.map(r=>r.question.id)).size,12);
   for(const s of TEAM_SUBJECTS)assert.equal(game.rounds.filter(r=>r.question.subject===s).length,4);
   for(let seat=0;seat<size;seat++){
-   const turns=game.rounds.filter(r=>r.seat===seat);assert.equal(turns.length,12/size);assert.equal(new Set(turns.map(r=>r.question.subject)).size,3);
+   const turns:TeamRound[]=game.rounds.filter(r=>r.seat===seat);assert.equal(turns.length,12/size);assert.equal(new Set(turns.map(r=>r.question.subject)).size,3);
   }
   for(const r of game.rounds)if(r.question.kind==='choice'){
    assert.ok(r.question.options[r.question.correctIndex]);assert.equal(new Set(r.question.options).size,r.question.options.length);
@@ -71,8 +71,8 @@ test('group game counts one answer per turn, handles passes and finishes without
   const first=game.rounds[0].question;assert.equal(first.kind,'number');
   assert.equal(answerTeam(game,'bad input'),game);
   for(let i=0;i<12;i++){
-   const q=game.rounds[game.index].question;
-   const ans=i===1?'pass':q.kind==='number'?q.item.display:q.correctIndex;
+   const q:TeamQuestion=game.rounds[game.index].question;
+   const ans:string|number=i===1?'pass':q.kind==='number'?q.item.display:q.correctIndex;
    game=answerTeam(game,ans);assert.equal(answerTeam(game,ans),game);
    game=nextTeamRound(game);
   }
