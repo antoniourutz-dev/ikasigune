@@ -176,9 +176,14 @@ try{
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
       await page.getByText('100 ejercicios',{exact:true}).waitFor();
+      assert.equal(await page.getByRole('button',{name:/Ver más ejercicios/}).count(),1);
+      await page.getByRole('button',{name:/Acciones y relaciones/}).click();
+      await page.getByText('20 ejercicios',{exact:true}).waitFor();
+      await page.getByRole('button',{name:/Acciones y relaciones/}).click();
+      await page.getByText('100 ejercicios',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-catalog.png',fullPage:true});
       const card=title=>page.getByRole('button').filter({has:page.getByText(title,{exact:true})});
-      const open=async(title)=>{await card(title).click();await check(title);};
+      const open=async(title)=>{await page.getByRole('searchbox',{name:'Buscar ejercicio',exact:true}).fill(title);await card(title).click();await check(title);};
       const backLab=async()=>{
         await button('Volver al laboratorio').click();
         await check('Laboratorio de ejercicios');
@@ -195,6 +200,7 @@ try{
       const field=label=>page.getByRole('textbox',{name:label,exact:true});
       const selectRow=(label,value)=>page.getByRole('combobox',{name:label,exact:true}).selectOption(value);
       const pieces=async(labels)=>{for(const label of labels)await button(label).click();};
+      await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption('nor');
       await button('Comprobar: Preguntas con nor').click();
       await check('Comprueba lo aprendido');
       await page.getByText('Completa primero estas dos actividades de preparación.',{exact:true}).waitFor();
@@ -314,6 +320,7 @@ try{
       // Independent checks, with one intentional wrong first response and resume.
       const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora','izan-plurala':'Izan en plural',non:'Non? — ¿Dónde?',nora:'Nora? — ¿Adónde?',"nondik":"Nondik? — ¿De dónde?","noren":"Nire, zure, haren — Pertenencia","artikulua":"Artículo: -a y -ak","erakusleak":"Hau, hori, hura — Demostrativos","ukan":"Ukan — Tener","zenbakiak":"Números del uno al diez","izenondoak":"Adjetivos — ¿Cómo es?","nor-nork":"Nor-Nork — Acciones","ezezkoa":"Oraciones negativas","zer-nork":"Zer? Nork? — Preguntar por acciones","norekin":"Norekin? — Compañía","nori":"Nori? — Destinatario","orainaldia":"Presente habitual","lehenaldia":"Pasado — Contar acontecimientos","lokailuak":"Eta, baina, edo — Conectar ideas"};
       for(const [topic,label] of Object.entries(topicLabels)){
+        await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption(topic);
         await button('Comprobar: '+label).click();
         await check('Comprueba lo aprendido');
         const items=BIRA_BANK_CHECKS.filter(item=>item.topic===topic);
@@ -328,6 +335,7 @@ try{
             if(topic==='nor'){
               await page.reload();
               await page.getByRole('button').filter({hasText:'Laboratorio de ejercicios'}).click();
+              await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption(topic);
               await button('Comprobar: '+label).click();
               await heading(items[1].title[1]).waitFor();
             }

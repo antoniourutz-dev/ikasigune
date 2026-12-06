@@ -1,3 +1,4 @@
+import { LAB_GROUPS,LAB_TOPICS as catalogTopics,labGroupFor,matchesLabSearch } from '../data/biraLab';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BIRA_GRAMMAR } from '../data/biraCurriculum';
@@ -76,4 +77,15 @@ test('laboratory errors lead to linked topic recommendations, not fictional gram
   assert.equal(recs[0].labErrors,1);
   assert.equal(labSummary(learning.lab,'irakurmena').needsReview,1);
   assert.equal(recs.length,1);
+});
+
+
+test('catalog groups cover each topic exactly once and search ignores accents',()=>{
+ const ids=LAB_GROUPS.flatMap(g=>g.topics);
+ assert.equal(ids.length,catalogTopics.length);assert.equal(new Set(ids).size,catalogTopics.length);
+ for(const t of catalogTopics)assert.ok(labGroupFor(t.id));
+ const item=BIRA_LAB.find(exercise=>exercise.id==='summit-past-discover')!;
+ assert.equal(matchesLabSearch(item,'  VIAJE DE AYER '),true);
+ assert.equal(matchesLabSearch(item,'pasado'),true);
+ assert.equal(matchesLabSearch(item,'zzzz'),false);
 });

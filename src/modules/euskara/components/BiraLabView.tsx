@@ -3,7 +3,7 @@ import { bankCheckStatus, bankTopicCoverage, nextBankPractice, submitBankCheck }
 import React,{useEffect,useRef,useState} from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, FlaskConical, Lightbulb, RotateCcw, X } from 'lucide-react';
 import { copy, type Copy } from '../data/biraCurriculum';
-import { BIRA_LAB, LAB_MECHANICS, LAB_TOPICS, getLabExercise, labMechanicTitle, type LabExercise, type LabTopic } from '../data/biraLab';
+import { BIRA_LAB, LAB_MECHANICS, LAB_TOPICS, LAB_GROUPS, labGroupFor, matchesLabSearch, getLabExercise, labMechanicTitle, type LabExercise, type LabTopic } from '../data/biraLab';
 import { evaluateLabExercise, labEvidence, labSummary, submitLab, type LabAnswer, type LabEvaluation } from '../logic/biraLab';
 import type { BiraLearningState } from '../logic/biraLearning';
 import type { EuskaraProgress,SupportLanguage } from '../types';
@@ -30,18 +30,27 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
   const [mechanic,setMechanic]=useState('all');
   const [purpose,setPurpose]=useState('all');
   const [pending,setPending]=useState(false);
-  const items=BIRA_LAB.filter(exercise=>(topic==='all'||exercise.topic===topic)&&(mechanic==='all'||exercise.mechanic===mechanic)&&(purpose==='all'||bankMeta(exercise).role===purpose)&&(!pending||labEvidence(raw,exercise.id)?.lastCorrect!==true));
+  const [group,setGroup]=useState('all');
+  const [query,setQuery]=useState('');
+  const [limit,setLimit]=useState(12);
+  const groupTopics=LAB_TOPICS.filter(t=>group==='all'||labGroupFor(t.id)?.id===group);
+  const items=BIRA_LAB.filter(exercise=>(group==='all'||labGroupFor(exercise.topic)?.id===group)&&matchesLabSearch(exercise,query)&&(topic==='all'||exercise.topic===topic)&&(mechanic==='all'||exercise.mechanic===mechanic)&&(purpose==='all'||bankMeta(exercise).role===purpose)&&(!pending||labEvidence(raw,exercise.id)?.lastCorrect!==true));
   const stats=labSummary(raw);
+  useEffect(()=>setLimit(12),[group,topic,mechanic,purpose,pending,query]);
+  const chooseGroup=(id:string)=>{setGroup(id);setTopic('all');setQuery('');setLimit(12);};
+  const chooseTopic=(id:string)=>{setTopic(id);setLimit(12);};
   return <div className={layout}>
-    <header className="space-y-2"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B636A]"><FlaskConical className="h-4 w-4" aria-hidden="true"/>Bira · Kaixo, Bira!</p><h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">{tr(lang,'Ariketa-laborategia','Laboratorio de ejercicios','Exercise laboratory')}</h1><p className="text-sm leading-relaxed text-slate-600">{tr(lang,'Aukeratu jarduera bat, erabili ikasitakoa eta berrikusi akatsak.','Elige una actividad, aplica lo aprendido y vuelve a practicar las dificultades.','Choose an activity, apply what you learned and practise difficulties again.')}</p></header>
+    <header className="space-y-2"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B636A]"><FlaskConical className="h-4 w-4" aria-hidden="true"/>Bira</p><h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">{tr(lang,'Ariketa-laborategia','Laboratorio de ejercicios','Exercise laboratory')}</h1><p className="text-sm leading-relaxed text-slate-600">{tr(lang,'Aukeratu jarduera bat, erabili ikasitakoa eta berrikusi akatsak.','Elige una actividad, aplica lo aprendido y vuelve a practicar las dificultades.','Choose an activity, apply what you learned and practise difficulties again.')}</p></header>
     <section className={panel+' space-y-3'}>
       <div className="grid grid-cols-3 gap-2">{[
         [stats.solved+'/'+stats.total,tr(lang,'Eginda','Resueltos','Solved')],
         [stats.firstCorrect+'/'+stats.attempted,tr(lang,'Lehen saiakeran','Al primer intento','First attempt')],
         [String(stats.needsReview),tr(lang,'Berrikusteko','Para reforzar','Needs practice')],
       ].map(([value,label])=><div key={label} className="min-w-0 rounded-xl bg-[#F0F7F6] p-3"><p className="text-lg font-bold tabular-nums text-[#0B636A]">{value}</p><p className="text-xs leading-tight text-slate-600">{label}</p></div>)}</div>
+      <div><h2 className="text-sm font-bold text-slate-800">{tr(lang,'Zer landu nahi duzu?','¿Qué quieres practicar?','What would you like to practise?')}</h2><div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{LAB_GROUPS.map(g=><button type="button" key={g.id} aria-pressed={group===g.id} onClick={()=>chooseGroup(group===g.id?'all':g.id)} className={'min-h-16 rounded-xl border p-3 text-left text-sm font-semibold '+(group===g.id?'border-[#0F7E86] bg-[#E8F4F1] text-[#0B636A]':'border-slate-200 bg-white text-slate-800 hover:border-[#0F7E86]')}><span className="block">{copy(g.title,lang)}</span><span className="mt-1 block text-xs font-normal text-slate-600">{g.topics.length} {tr(lang,'gai','temas','topics')}</span></button>)}</div></div>
+      <label className="block text-sm font-semibold">{tr(lang,'Bilatu ariketa','Buscar ejercicio','Find exercise')}<input type="search" className={inputClass+' mt-1'} value={query} onChange={event=>setQuery(event.target.value)} placeholder={tr(lang,'Idatzi izenburua edo gaia','Escribe un título o tema','Enter a title or topic')}/></label>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-semibold">{tr(lang,'Gaia','Tema','Topic')}<select className={inputClass+' mt-1'} value={topic} onChange={e=>setTopic(e.target.value)}><option value="all">{tr(lang,'Gai guztiak','Todos los temas','All topics')}</option>{LAB_TOPICS.map(t=><option value={t.id} key={t.id}>{copy(t.title,lang)}</option>)}</select></label>
+        <label className="block text-sm font-semibold">{tr(lang,'Gaia','Tema','Topic')}<select className={inputClass+' mt-1'} value={topic} onChange={e=>chooseTopic(e.target.value)}><option value="all">{tr(lang,'Gai guztiak','Todos los temas','All topics')}</option>{groupTopics.map(t=><option value={t.id} key={t.id}>{copy(t.title,lang)}</option>)}</select></label>
         <label className="block text-sm font-semibold">{tr(lang,'Ariketa mota','Tipo de ejercicio','Exercise type')}<select className={inputClass+' mt-1'} value={mechanic} onChange={e=>setMechanic(e.target.value)}><option value="all">{tr(lang,'Mota guztiak','Todos los tipos','All types')}</option>{LAB_MECHANICS.map(m=><option value={m.id} key={m.id}>{copy(m.title,lang)}</option>)}</select></label>
       </div>
       <label className="block text-sm font-semibold">{tr(lang,'Helburua','Objetivo','Purpose')}<select className={inputClass+' mt-1'} value={purpose} onChange={e=>setPurpose(e.target.value)}><option value="all">{tr(lang,'Helburu guztiak','Todos los objetivos','All purposes')}</option>{BANK_ROLE_LABELS.map(role=><option key={role.id} value={role.id}>{copy(role.title,lang)}</option>)}</select></label>
@@ -49,7 +58,8 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
     </section>
     <section className={panel+' space-y-3'}>
       <div><h2 className="text-lg font-bold">{tr(lang,'Ikasteko bidea','Tu camino de aprendizaje','Your learning path')}</h2><p className="mt-1 text-sm text-slate-600">{tr(lang,'Ezagutu, praktikatu, indartu eta egiaztatu.','Descubre, practica, refuerza y comprueba lo aprendido.','Discover, practise, reinforce and check what you learned.')}</p></div>
-      <div className="grid gap-3 sm:grid-cols-2">{LAB_TOPICS.filter(t=>topic==='all'||t.id===topic).map(t=>{
+      {group==='all'&&topic==='all'&&<p className="text-sm text-slate-600">{tr(lang,'Aukeratu talde edo gai bat haren ikasketa-bidea ikusteko.','Elige un grupo o tema para ver su itinerario de aprendizaje.','Choose a group or topic to view its learning path.')}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">{groupTopics.filter(t=>topic==='all'?group!=='all':t.id===topic).map(t=>{
         const coverage=bankTopicCoverage(t.id),check=bankCheckStatus(raw,progress.biraLearning?.checks,t.id),next=nextBankPractice(raw,t.id);
         return <article key={t.id} className="rounded-xl border border-slate-200 p-3 space-y-2"><h3 className="font-bold text-slate-900">{copy(t.title,lang)}</h3>
           <p className="text-xs text-slate-600">{coverage.discover+coverage.practice+coverage.reinforce} {tr(lang,'ikasteko ariketa','actividades de aprendizaje','learning activities')} · {coverage.check} {tr(lang,'egiaztapen','preguntas de comprobación','check questions')}</p>
@@ -62,7 +72,7 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
       })}</div>
     </section>
     <p className="text-xs font-medium text-slate-500">{items.length} {tr(lang,'ariketa','ejercicios','exercises')}</p>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(exercise=>{
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.slice(0,limit).map(exercise=>{
       const record=labEvidence(raw,exercise.id);
       return <button key={exercise.id} type="button" className={panel+' group flex min-h-36 flex-col items-start justify-between gap-3 text-left hover:border-[#0F7E86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86]'} onClick={()=>onNavigate('bira-lab',exercise.id)}>
         <span className="text-xs font-bold text-[#0B636A]">{copy(labMechanicTitle(exercise.mechanic),lang)} · {copy(BANK_ROLE_LABELS.find(role=>role.id===bankMeta(exercise).role)!.title,lang)}</span>
@@ -70,6 +80,7 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
         <span className="flex w-full items-center justify-between gap-2"><span className="text-xs text-slate-600">{statusLabel(lang,record)}</span><ArrowRight className="h-4 w-4 shrink-0 text-[#0F7E86]" aria-hidden="true"/></span>
       </button>;
     })}</div>
+    {items.length>limit&&<button type="button" className={secondary+' w-full'} onClick={()=>setLimit(n=>n+12)}>{tr(lang,'Ariketa gehiago ikusi','Ver más ejercicios','See more exercises')} ({Math.min(12,items.length-limit)})</button>}
     {!items.length&&<p className={panel}>{tr(lang,'Ez dago irizpide horiekin bat datorren ariketarik.','No hay ejercicios con esos filtros.','No exercises match these filters.')}</p>}
     <button className={secondary} type="button" onClick={()=>onNavigate('bira-tutorea')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli Bira tutorera','Volver al tutor de Bira','Back to Bira tutor')}</button>
     <p className="text-xs text-slate-500">{tr(lang,'Laborategiko emaitzak ez dira abenturaren ebaluazioa.','Los resultados del laboratorio son de práctica y no modifican la evaluación de la aventura.','Lab results are practice evidence and do not change the adventure assessment.')}</p>

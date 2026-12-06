@@ -28,6 +28,75 @@ export const LAB_TOPICS:{id:LabTopic;title:Copy}[]=[
   ...PLAZA_TOPICS,
   ...SUMMIT_TOPICS,
 ];
+export const LAB_GROUPS:{id:string;title:Copy;topics:LabTopic[]}[]=[
+  {
+    "id": "first",
+    "title": [
+      "Lehen urratsak",
+      "Primeros pasos",
+      "First steps"
+    ],
+    "topics": [
+      "agurrak",
+      "izan",
+      "nor",
+      "irakurmena"
+    ]
+  },
+  {
+    "id": "places",
+    "title": [
+      "Pertsonak, lekuak eta gauzak",
+      "Personas, lugares y objetos",
+      "People, places and objects"
+    ],
+    "topics": [
+      "izan-plurala",
+      "non",
+      "nora",
+      "nondik",
+      "noren",
+      "artikulua",
+      "erakusleak",
+      "ukan",
+      "zenbakiak",
+      "izenondoak"
+    ]
+  },
+  {
+    "id": "actions",
+    "title": [
+      "Ekintzak eta harremanak",
+      "Acciones y relaciones",
+      "Actions and relationships"
+    ],
+    "topics": [
+      "nor-nork",
+      "ezezkoa",
+      "zer-nork",
+      "norekin",
+      "nori"
+    ]
+  },
+  {
+    "id": "stories",
+    "title": [
+      "Istorioak kontatu",
+      "Contar historias",
+      "Tell stories"
+    ],
+    "topics": [
+      "orainaldia",
+      "lehenaldia",
+      "lokailuak"
+    ]
+  }
+];
+export const labGroupFor=(topic:LabTopic)=>LAB_GROUPS.find(group=>group.topics.includes(topic));
+export const matchesLabSearch=(exercise:LabExercise,query:string)=>{
+ const clean=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const value=clean(query);return !value||[...exercise.title,...(LAB_TOPICS.find(topic=>topic.id===exercise.topic)?.title??[])].some(label=>clean(label).includes(value));
+};
 type Base={id:string;version:number;mechanic:LabMechanic;topic:LabTopic;title:Copy;prompt:Copy;model?:string;passage?:string[];hint:Copy;feedback:Copy;cardId?:string};
 type Token={id:string;label:string};
 type Field={id:string;label:string;accepted:string[]};
