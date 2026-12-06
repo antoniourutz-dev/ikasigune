@@ -1,3 +1,4 @@
+import { GameSocialHudContext } from '../../../../guardians/game-ui/IkasiGameKit';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FastForward, Minimize2, X } from 'lucide-react';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
@@ -56,6 +57,8 @@ export function usePlayFocusCountdown({
 }: UsePlayFocusCountdownOptions) {
   const [state, setState] = useState<CountdownState>(createInitialCountdownState);
   const timerRef = useRef<number | null>(null);
+  const launchRef=useRef<number|null>(null);
+  const mountedRef=useRef(true);
   const onBeginLiveRef = useRef(onBeginLive);
   const onExitFocusRef = useRef(onExitFocus);
 
@@ -74,7 +77,7 @@ export function usePlayFocusCountdown({
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(()=>{mountedRef.current=true;return()=>{mountedRef.current=false;clearTimer();if(launchRef.current!==null)window.clearTimeout(launchRef.current);};},[clearTimer]);
 
   const startFocusWithCountdown = useCallback(() => {
     clearTimer();
@@ -91,8 +94,8 @@ export function usePlayFocusCountdown({
         const advanced = stepCountdownState(prev);
         if (advanced.phase === 'live') {
           clearTimer();
-          window.setTimeout(() => {
-            void onBeginLiveRef.current();
+          launchRef.current=window.setTimeout(() => {
+            if(mountedRef.current)void onBeginLiveRef.current();
           }, 0);
         } else {
           playCountdownTick(advanced.remaining);
@@ -221,6 +224,7 @@ export const PlayFocusFrame: React.FC<PlayFocusFrameProps> = ({
   children,
 }) => {
   const lbl = LABELS[language];
+  const socialHud=React.useContext(GameSocialHudContext);
 
   if (!isFocused) {
     return <>{children}</>;
@@ -263,6 +267,7 @@ export const PlayFocusFrame: React.FC<PlayFocusFrameProps> = ({
         </div>
       </div>
 
+      {socialHud&&<div className="mx-auto w-full max-w-7xl shrink-0 pt-2">{socialHud}</div>}
       {/* Spacious Expanded Stage Container */}
       <div className="relative mx-auto w-full max-w-7xl flex-1 min-h-0 flex flex-col justify-center pt-3">
         <div className="relative w-full h-full flex flex-col justify-center">

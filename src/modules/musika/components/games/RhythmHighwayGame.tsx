@@ -16,7 +16,8 @@ import { formatNoteName } from '../../music/theory';
 import { GameShell } from './GameShell';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena } from '../../games/musicSocial';
 
 const MAX_HEARTS = 5;
 const LANE_KEYS = ['D', 'F', 'J', 'K'] as const;
@@ -45,7 +46,8 @@ export const RhythmHighwayGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, language, notation } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [trackId, setTrackId] = useState<HighwayTrackId>(
     config.level === 3
@@ -173,6 +175,7 @@ export const RhythmHighwayGame: React.FC<{
 
   const finishGame = useCallback(
     (defeated: boolean) => {
+      if (phaseRef.current==='gameover') return;
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -187,6 +190,8 @@ export const RhythmHighwayGame: React.FC<{
         category: 'rhythm',
         score: hits,
         total,
+        arenaPoints:scoreRef.current,
+        arenaVictory:!defeated,
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
         practicedConcepts: [{ conceptKey: 'rhythm:highway', labelKey: 'games.catalog.rhythm-highway.title' }],
@@ -196,7 +201,7 @@ export const RhythmHighwayGame: React.FC<{
             : [],
       });
 
-      if (!defeated) {
+      if (!defeated&&!arena) {
         void audioEngine.playChord(
           [
             { pitchClass: 'C', accidental: '', octave: 4 },
@@ -217,7 +222,7 @@ export const RhythmHighwayGame: React.FC<{
         defeated,
       });
     },
-    [config.isDailyChallenge, config.sourceLessonId, recordActivity]
+    [config.isDailyChallenge, config.sourceLessonId, recordActivity,arena]
   );
 
   const drawFrame = useCallback((dt: number) => {
@@ -471,6 +476,7 @@ export const RhythmHighwayGame: React.FC<{
 
   const startGame = useCallback(
     (selectedTrack: HighwayTrackId = trackIdRef.current) => {
+      if(arena&&phaseRef.current!=='title')return;
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       audioEngine.stopAll();
       void audioEngine.preloadInstrument(instrumentRef.current);
@@ -498,7 +504,7 @@ export const RhythmHighwayGame: React.FC<{
       lastFrameRef.current = performance.now();
       rafRef.current = requestAnimationFrame(loop);
     },
-    [loop, syncHud]
+    [loop, syncHud,arena]
   );
 
   const triggerLane = useCallback(
@@ -506,7 +512,8 @@ export const RhythmHighwayGame: React.FC<{
       if (phaseRef.current !== 'playing') return;
       laneFlashRef.current[lane] = 1;
 
-      const res = evaluateHighwayTap(notesRef.current, lane, songTimeRef.current);
+      const tapTime=songTimeRef.current+(arena?Math.min(0.05,Math.max(0,(performance.now()-lastFrameRef.current)/1000)):0);
+      const res = evaluateHighwayTap(notesRef.current, lane, tapTime);
       const canvas = canvasRef.current;
       const hitX = canvas ? canvas.width * (0.2 + lane * 0.2) : 300;
       const hitY = canvas ? canvas.height - 58 : 300;
@@ -544,7 +551,7 @@ export const RhythmHighwayGame: React.FC<{
         syncHud('miss', 0);
       }
     },
-    [spawnBurst, syncHud]
+    [spawnBurst, syncHud,arena]
   );
 
   const togglePause = useCallback(() => {
@@ -586,7 +593,7 @@ export const RhythmHighwayGame: React.FC<{
         }
         return;
       }
-      if (k === 'r' && (phaseRef.current === 'playing' || phaseRef.current === 'paused')) {
+      if (!arena && k === 'r' && (phaseRef.current === 'playing' || phaseRef.current === 'paused')) {
         e.preventDefault();
         startGame();
         return;
@@ -603,7 +610,7 @@ export const RhythmHighwayGame: React.FC<{
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       audioEngine.stopAll();
     };
-  }, [startGame, togglePause, triggerLane]);
+  }, [startGame, togglePause, triggerLane,arena]);
 
   const pendingTrackRef = useRef<HighwayTrackId | undefined>(undefined);
   const focus = usePlayFocusCountdown({
@@ -803,14 +810,14 @@ export const RhythmHighwayGame: React.FC<{
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
                 </button>
-                <button
+                {!arena&&<button
                   type="button"
                   onClick={() => startGame()}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
-                </button>
+                </button>}
               </div>
             </div>
           )}
