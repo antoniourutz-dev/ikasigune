@@ -3,16 +3,16 @@
   "asOf": "2026-12-06",
   "scope": "Planning only. A1–C1 labels are internal provisional targets, not certification or learner-visible data. Listening and speaking are deferred; no complete CEFR qualification is claimed.",
   "baseline": {
-    "revision": "BIRA-15 development candidate",
-    "grammarCards": 36,
+    "revision": "BIRA-16 development candidate",
+    "grammarCards": 42,
     "labPractice": 100,
     "labChecks": 44,
     "storyChapters": 14,
     "prologues": 1,
     "topics": 22,
-    "guidedMissions": 8,
-    "previousRevision": "BIRA-14 development candidate",
-    "guidedReadingSteps": 21,
+    "guidedMissions": 11,
+    "previousRevision": "BIRA-15 development candidate",
+    "guidedReadingSteps": 30,
     "guidedQuestionStepsAddedBira15": 40,
     "delayedReviewItemsAddedBira15": 12
   },
@@ -456,7 +456,7 @@
       "readingGenre": "Nota escolar",
       "existingTopics": [],
       "existingChapters": [],
-      "coverage": "planned",
+      "coverage": "guided",
       "prerequisites": [
         "a1-08"
       ],
@@ -468,7 +468,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "gorputza-eta-osasuna",
+      "developmentScope": "Initial fictional situations; no clinical advice or personal health data."
     },
     {
       "id": "a1-10",
@@ -485,7 +487,7 @@
       "readingGenre": "Cartel y diálogo",
       "existingTopics": [],
       "existingChapters": [],
-      "coverage": "planned",
+      "coverage": "guided",
       "prerequisites": [
         "a1-09"
       ],
@@ -497,7 +499,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "zaletasunak-eta-aisialdia",
+      "developmentScope": "Initial fictional situations; no clinical advice or personal health data."
     },
     {
       "id": "a2-01",
@@ -2274,5 +2278,85 @@
         "selected": 31
       }
     ]
+  },
+  "bira16": {
+    "state": "implemented-candidate",
+    "publication": "not-approved",
+    "lexicalInventory": {
+      "groupEntries": 100,
+      "selectedCommonLemmas": 38
+    },
+    "units": [
+      {
+        "id": "gorputza-eta-osasuna",
+        "steps": 15,
+        "reading": 3,
+        "questions": 9,
+        "review": 3,
+        "vocab": 19
+      },
+      {
+        "id": "zaletasunak-eta-aisialdia",
+        "steps": 15,
+        "reading": 3,
+        "questions": 9,
+        "review": 3,
+        "vocab": 19
+      },
+      {
+        "id": "gure-herriko-eguna",
+        "steps": 16,
+        "reading": 3,
+        "questions": 15,
+        "review": 3,
+        "vocab": 0
+      }
+    ],
+    "synthesis": {
+      "missionId": "gure-herriko-eguna",
+      "coverage": [
+        {
+          "stepId": "cap-identity",
+          "unitId": "a1-01"
+        },
+        {
+          "stepId": "cap-family",
+          "unitId": "a1-02"
+        },
+        {
+          "stepId": "cap-house",
+          "unitId": "a1-03"
+        },
+        {
+          "stepId": "cap-school",
+          "unitId": "a1-04"
+        },
+        {
+          "stepId": "cap-daily",
+          "unitId": "a1-05"
+        },
+        {
+          "stepId": "cap-food",
+          "unitId": "a1-06"
+        },
+        {
+          "stepId": "cap-town",
+          "unitId": "a1-07"
+        },
+        {
+          "stepId": "cap-date",
+          "unitId": "a1-08"
+        },
+        {
+          "stepId": "cap-health",
+          "unitId": "a1-09"
+        },
+        {
+          "stepId": "cap-leisure",
+          "unitId": "a1-10"
+        }
+      ],
+      "scope": "guided application; no certification"
+    }
   }
 }

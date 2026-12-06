@@ -24,3 +24,6 @@ Three additional guided missions, 6 new notebook cards and 9 guided reading step
 
 ## BIRA-15 development candidate
 Four additional guided missions: routines, food, town/transport and calendar/weather. Read-only selection of common lemmas from 199 reviewed draft entries; original examples, no private definitions copied. Ten new notebook cards. Whole hours and quantities through twenty are the deliberately limited initial scope. The four units remain not approved for publication.
+
+## BIRA-16 development candidate
+All ten foundation units now have guided candidates; an additional synthesis is mapped to ten topics. Its guided transfer questions and first-attempt evidence are not a certification of a level. The two vocabulary groups were queried in read-only mode; original examples, no personal health or family data. Independent review and publication remain pending.

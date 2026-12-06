@@ -1,3 +1,4 @@
+import { FOUNDATION_SYNTHESIS_COVERAGE } from '../data/biraFinalFoundations';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM, BIRA_MISSIONS } from '../data/biraCurriculum';
@@ -156,16 +157,16 @@ test('review notebook visits are recorded separately and survive reload without 
   assert.deepEqual(markBiraReviewHelp(state,m.id,'2026-12-07'),normalizeBiraLearning(state));
 });
 
-test('seven guided missions teach vocabulary, grammar, reading and transfer without new oral/listening steps',()=>{
-  assert.equal(BIRA_MISSIONS.length,8);
+test('foundation missions and synthesis teach reading and transfer without new oral/listening steps',()=>{
+  assert.equal(BIRA_MISSIONS.length,11);
   const known=new Set<string>([m.id]);
   for(const mission of BIRA_MISSIONS.slice(1)){
     assert.ok(mission.prerequisites.every(id=>known.has(id)));
-    const expected=({'eguneroko-bizimodua':16,'janaria-eta-edaria':16,'herria-eta-garraioa':17,'denbora-eta-eguraldia':17} as Record<string,number>)[mission.id]??14;
+    const expected=({'eguneroko-bizimodua':16,'janaria-eta-edaria':16,'herria-eta-garraioa':17,'denbora-eta-eguraldia':17,'gorputza-eta-osasuna':15,'zaletasunak-eta-aisialdia':15,'gure-herriko-eguna':16} as Record<string,number>)[mission.id]??14;
     assert.equal(mission.steps.length,expected);
     assert.equal(new Set(mission.steps.map(step=>step.id)).size,expected);
     assert.ok(mission.steps.filter(step=>step.kind==='learn').length>=1);
-    assert.ok(mission.steps.filter(step=>step.kind==='grammar').length>=4);
+    assert.ok(mission.steps.filter(step=>step.kind==='grammar').length>=(mission.id==='gure-herriko-eguna'?0:4));
     assert.equal(mission.steps.filter(step=>step.kind==='choice'&&step.reading).length,3);
     assert.equal(mission.steps.filter(step=>step.phase==='apply'&&isQuestion(step)).length,2);
     assert.equal(mission.reviewItems.length,3);
@@ -219,7 +220,7 @@ test('new missions preserve completed prefixes, reject locked progress and class
     assert.equal(newMissionRecommendations(state).find(row=>row.mission.id===mission.id)?.errors,3);
   }
   assert.deepEqual(state.missions[m.id],initial);
-  assert.equal(Object.keys(state.missions).length,8);
+  assert.equal(Object.keys(state.missions).length,11);
   const studied=new Set(BIRA_MISSIONS.flatMap(mission=>mission.steps.flatMap(step=>step.kind==='grammar'?[step.cardId]:[])));
   assert.equal(notebookCards(state).filter(card=>card.studied).length,studied.size);
   assert.equal(recommendedBiraAction(state,'2026-12-07').view,'gogoratu');
@@ -230,7 +231,7 @@ test('new missions preserve completed prefixes, reject locked progress and class
 });
 
 test('BIRA-15 lexical discovery and three novel delayed checks per mission remain distinct from lab statistics',()=>{
- const missions=BIRA_MISSIONS.slice(4);
+ const missions=BIRA_MISSIONS.slice(4,8);
  assert.equal(missions.length,4);
  for(const mission of missions){
   const terms=mission.steps.flatMap(step=>step.kind==='learn'?step.vocab.map(v=>v.eu):[]);
@@ -240,4 +241,16 @@ test('BIRA-15 lexical discovery and three novel delayed checks per mission remai
   assert.equal(mission.reviewItems.length,3);
   assert.ok(mission.reviewItems.every(item=>!mission.steps.some(step=>isQuestion(step)&&step.sentence===item.sentence)));
  }
+});
+
+test('BIRA-16 synthesis maps ten distinct questions to the ten foundation units and includes guided application',()=>{
+ const cap=BIRA_MISSIONS.at(-1)!;
+ assert.equal(cap.id,'gure-herriko-eguna');
+ assert.equal(cap.prerequisites[0],'zaletasunak-eta-aisialdia');
+ assert.equal(FOUNDATION_SYNTHESIS_COVERAGE.length,10);
+ assert.equal(new Set(FOUNDATION_SYNTHESIS_COVERAGE.map(([,unit])=>unit)).size,10);
+ for(const [id] of FOUNDATION_SYNTHESIS_COVERAGE)assert.ok(cap.steps.some(s=>s.id===id&&isQuestion(s)));
+ assert.equal(cap.steps.filter(s=>s.kind==='grammar').length,0);
+ assert.equal(cap.steps.filter(s=>s.phase==='apply'&&s.kind==='write').length,2);
+ for(const m of BIRA_MISSIONS.slice(8,10))assert.equal(m.source.terms.length,new Set(m.source.terms).size);
 });

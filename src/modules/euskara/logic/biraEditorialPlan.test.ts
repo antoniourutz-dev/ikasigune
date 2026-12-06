@@ -24,9 +24,9 @@ test('editorial plan covers all five provisional stages without treating planned
     assert.equal(unit.publication,'not-approved');
     known.add(unit.id);
   }
-  assert.deepEqual(plan.units.filter(unit=>unit.coverage==='guided').map(unit=>unit.missionId),BIRA_MISSIONS.map(m=>m.id));
+  assert.deepEqual(plan.units.filter(unit=>unit.coverage==='guided').map(unit=>unit.missionId),BIRA_MISSIONS.filter(m=>m.id!=='gure-herriko-eguna').map(m=>m.id));
   assert.equal(plan.units.filter(unit=>unit.coverage==='practice-only').length,3);
-  assert.equal(plan.units.filter(unit=>unit.coverage==='planned').length,49);
+  assert.equal(plan.units.filter(unit=>unit.coverage==='planned').length,47);
   for(const unit of plan.units.filter(unit=>unit.coverage==='planned'))assert.equal(unit.existingTopics.length,0);
 });
 test('editorial baseline and links reflect the actual guided catalog, not inflated counts',()=>{
@@ -55,4 +55,9 @@ test('every editorial candidate references a known source and remains outside pu
   assert.equal(new Set(plan.nextBatch.selectedLexemes).size,12);
   assert.ok(plan.releaseGate.mandatory.includes('separate-release-decision'));
   assert.doesNotMatch(raw,/docs\.google\.com|drive\.google\.com|service_role|awdajwrzxceqazmaorxc/i);
+});
+
+test('synthesis is additional to the 60 curricular units and all ten initial units have a guided candidate',()=>{
+ assert.equal(plan.units.filter(unit=>unit.internalStage==='A1'&&unit.coverage==='guided').length,10);
+ assert.equal(BIRA_MISSIONS.at(-1)?.id,'gure-herriko-eguna');
 });
