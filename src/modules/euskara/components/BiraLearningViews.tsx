@@ -63,11 +63,11 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}
       </div>
     </div>
     <MissionCard progress={progress} onNavigate={onNavigate}/>
-    <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
-    <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
     <div className="grid gap-3 sm:grid-cols-2">{links.map(({id,title,description,icon:Icon})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={panel+' flex items-start gap-3 text-left hover:border-[#0F7E86]'}>
       <Icon className="h-5 w-5 shrink-0 text-[#0F7E86]" aria-hidden="true"/><span><span className="block font-bold text-slate-900">{copy(title,lang)}</span><span className="mt-1 block text-sm text-slate-600">{copy(description,lang)}</span></span>
     </button>)}</div>
+    <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
+    <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3"><h2 className="font-display text-xl font-bold text-slate-900">{tr(lang,'Esploratu munduak','Explora los mundos','Explore the worlds')}</h2><button className={secondary} type="button" onClick={()=>onNavigate('munduak')}><Map className="h-4 w-4"/>{tr(lang,'Mapa','Mapa','Map')}</button></div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{EUSKARA_WORLDS.map(w=><button key={w.id} type="button" className="overflow-hidden rounded-2xl border border-[#CCE6E7] bg-white text-left shadow-sm hover:border-[#0F7E86]" onClick={()=>onOpenWorld(w.id)}><img className="aspect-[16/10] w-full object-cover" src={w.mapImage} alt=""/><span className="block p-3 text-sm font-bold text-slate-800">{tr(lang,w.nameEu,w.nameEs,w.nameEn)}</span></button>)}</div>

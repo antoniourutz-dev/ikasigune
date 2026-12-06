@@ -26,16 +26,16 @@ export const TOPIC_BY_STEP:Record<string,BiraTopicId>={
 export const BIRA_READING={
   id:'portuko-mezua',
   version:1,
-  title:['Portuko mezua','Un mensaje del puerto','A message from the harbour'] as Copy,
-  intro:['Irakurri mezua. Ondoren, erantzun hiru galderei.','Lee el mensaje. Después responde a tres preguntas; puedes volver al texto.','Read the message. Then answer three questions; you can return to the text.'] as Copy,
+  title:['Portuko mezuak','Mensajes del puerto','Messages from the harbour'] as Copy,
+  intro:['Irakurri hiru mezuak. Ondoren, erantzun galderei.','Lee los tres mensajes. Después responde a las preguntas; puedes volver al texto.','Read the three messages. Then answer the questions; you can return to the text.'] as Copy,
   paragraphs:['Egun on! Ni Lide naiz. Bera Peru da.','Kaixo! Ni Peru naiz. Bira, nor zara?','Bira naiz. Pozten naiz!'],
   glosses:[
     {eu:'Egun on!',meaning:['Goizeko agurra','¡Buenos días!','Good morning!'] as Copy},
     {eu:'Pozten naiz!',meaning:['Norbait ezagutzean esateko','¡Encantado/a! (al conocer a alguien)','Nice to meet you!'] as Copy},
   ],
   questions:[
-    {id:'reading-lide',prompt:['Nor da lehenengo mezua idatzi duena?','¿Quién escribe el primer mensaje?','Who writes the first message?'],sentence:'',options:['Peru','Bira','Lide'],correct:'Lide',feedback:['Lehenengo mezuan: Ni Lide naiz.','El primer mensaje dice: Ni Lide naiz.','The first message says: Ni Lide naiz.']},
-    {id:'reading-peru',prompt:['Nori galdetzen dio Peruk nor den?','¿A quién pregunta Peru quién es?','Who does Peru ask about their identity?'],sentence:'',options:['Bira','Lide','Peru'],correct:'Bira',feedback:['Peruk hau idatzi du: Bira, nor zara?','Peru escribe: Bira, nor zara?','Peru writes: Bira, nor zara?']},
+    {id:'reading-lide',prompt:['Nork idatzi du lehenengo mezua?','¿Quién escribe el primer mensaje?','Who writes the first message?'],sentence:'',options:['Peru','Bira','Lide'],correct:'Lide',feedback:['Lehenengo mezuan: Ni Lide naiz.','El primer mensaje dice: Ni Lide naiz.','The first message says: Ni Lide naiz.']},
+    {id:'reading-peru',prompt:['Nori egin dio Peruk galdera?','¿A quién hace Peru la pregunta?','Who does Peru ask the question?'],sentence:'',options:['Bira','Lide','Peru'],correct:'Bira',feedback:['Peruk hau idatzi du: Bira, nor zara?','Peru escribe: Bira, nor zara?','Peru writes: Bira, nor zara?']},
     {id:'reading-answer',prompt:['Zer erantzuten du Birak?','¿Qué responde Bira a Peru?','What does Bira answer Peru?'],sentence:'',options:['Ni Peru naiz.','Bira naiz.','Ni Lide naiz.'],correct:'Bira naiz.',feedback:['Biraren mezua: Bira naiz. Pozten naiz!','El mensaje de Bira: Bira naiz. Pozten naiz!','Bira’s message: Bira naiz. Pozten naiz!']},
   ] as BiraExercise[],
 };
