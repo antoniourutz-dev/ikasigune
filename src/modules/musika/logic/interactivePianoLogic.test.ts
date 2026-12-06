@@ -23,7 +23,7 @@ describe('interactivePianoLogic', () => {
           n.midi >= PIANO_RANGE_START_MIDI && n.midi <= PIANO_RANGE_END_MIDI,
           `Note ${n.id} midi ${n.midi} out of keyboard range`
         );
-        assert.ok(n.finger >= 1 && n.finger <= 5);
+        assert.ok(n.finger !== undefined && n.finger >= 1 && n.finger <= 5);
         assert.ok(n.durationBeats > 0);
       }
     }

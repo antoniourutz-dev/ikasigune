@@ -177,7 +177,7 @@ export function parseMusicXmlRepertoire(xml: string, fallbackTitle: string): Rep
           const staff=value(node,'staff')||'1',voice=value(node,'voice')||'1';
           const chord=!!child(node,'chord');
           if(chord&&(lastStart===null||voice!==previousVoice||staff!==previousStaff))fail('orphan_chord_note');
-          const start=chord?lastStart!:cursor;
+          const start: number = chord ? lastStart! : cursor;
           if(!chord){lastStart=start;previousVoice=voice;previousStaff=staff;cursor+=duration;}
           maxEnd=Math.max(maxEnd,start+duration,cursor);
           if(child(node,'rest')){if(chord)fail('chord_rest');continue;}
@@ -195,7 +195,7 @@ export function parseMusicXmlRepertoire(xml: string, fallbackTitle: string): Rep
           const tieTypes=kids(node,'tie').map(t=>t.getAttribute('type'));
           const previous=ties.get(tieKey);
           if(tieTypes.includes('stop')){
-            if(!previous||Math.abs(previous.beat+previous.duration-note.beat)>EPS)fail('unresolved_tie');
+            if(!previous||Math.abs(previous.beat+previous.duration-note.beat)>EPS)throw new Error('unresolved_tie');
             previous.duration+=duration;
             if(!tieTypes.includes('start'))ties.delete(tieKey);
           }else{
