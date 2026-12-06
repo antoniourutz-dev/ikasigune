@@ -13,3 +13,12 @@ El estado usa el progreso local por perfil, no registra voz ni datos identificat
 
 ## Validación
 `npm run test`, `npm run lint`, `npm run build` y comprobación visual en móvil y escritorio. Los tests del motor incluyen bloqueo de salto, reintento, evidencia y restauración del recorrido, y acumulación de gramática. No se debe fusionar ni desplegar a producción hasta revisar las pruebas y la UX.
+
+## Contrato de consolidación
+- Fase de descubrimiento, explicación, reconocimiento, recuperación, uso comunicativo, comprobación y recuperación posterior.
+- Las dos últimas preguntas ya no consisten en elegir o completar una única forma: se pide producir una pregunta y una presentación completas. Se admiten las variantes explícitamente incluidas; no se pretende evaluar texto libre general.
+- Una visita al cuaderno durante una pregunta pendiente se registra como ayuda observada. No se afirma que la ausencia de esa visita garantice autonomía absoluta.
+- La escucha conserva la clasificación más conservadora si se usa la alternativa escrita en cualquier intento. La práctica oral permanece autodeclarada.
+- El repaso de tres situaciones nuevas se abre el siguiente día local; registra una respuesta inicial por ítem y su corrección, no el texto. Es una primera comprobación de recuperación, no retención consolidada.
+- El mismo almacenamiento por perfil conserva la aventura, sus ayudas y el repaso. El contenido tiene versión 3, de una rama de desarrollo no publicada; estados de versiones anteriores de este piloto se reinician, sin migrar ni alterar las sesiones históricas del módulo.
+- Se añade una comprobación Chromium sobre la compilación real, en 1440×900 y 390×844: navegación, error/reintento, recarga, alternativa de lectura, cuaderno, variantes, cambio de día y resultados. El workflow conserva capturas. No equivale a una revisión visual humana ni a validar audio en un dispositivo real.
