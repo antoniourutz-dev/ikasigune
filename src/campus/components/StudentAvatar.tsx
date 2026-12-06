@@ -9,7 +9,7 @@ const descriptions={
 } satisfies Record<CampusLanguage,string[]>;
 
 export function StudentAvatar({id,className=''}:{id?:number|null;className?:string}){
- const base='inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#F0F6E9] text-[#4B6E2A] dark:bg-[#243023] dark:text-[#A9CE7A]';
+ const base='grid aspect-square shrink-0 place-items-center overflow-hidden rounded-full bg-[#F0F6E9] text-[#4B6E2A] dark:bg-[#243023] dark:text-[#A9CE7A]';
  return validAvatarId(id)
   ?<span aria-hidden="true" className={base+' '+className} style={{backgroundImage:"url('/avatars/ikasigune-avatars-v1.webp')",backgroundSize:'400% 400%',backgroundPosition:avatarPosition(id),backgroundRepeat:'no-repeat'}}/>
   :<span aria-hidden="true" className={base+' '+className}><UserRound className="h-1/2 w-1/2"/></span>;
@@ -28,7 +28,7 @@ export function StudentAvatarPicker({language,selected,busy,onChoose}:{language:
     const active=selected===id;
     const label=t('Avatar','Avatarra','Avatar')+' '+id+' · '+descriptions[language][id-1];
     return <button key={id} type="button" aria-label={label} aria-pressed={active} title={label} disabled={busy} onClick={()=>onChoose(id)}
-     className={'relative aspect-square min-h-[44px] rounded-full border-2 p-0.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A] disabled:opacity-70 '+(active?'border-[#4B6E2A] ring-2 ring-[#A9CE7A]':'border-transparent hover:border-[#A9CE7A]')}>
+     className={'relative grid aspect-square w-full min-w-0 min-h-[44px] place-items-center rounded-full border-2 p-0.5 leading-none transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A] disabled:opacity-70 '+(active?'border-[#4B6E2A] ring-2 ring-[#A9CE7A]':'border-transparent hover:border-[#A9CE7A]')}>
      <StudentAvatar id={id} className="h-full w-full"/>
      {active&&<span className="absolute bottom-0 right-0 grid h-5 w-5 place-items-center rounded-full bg-[#4B6E2A] text-white ring-2 ring-white dark:ring-[#202C21]"><Check size={13} aria-hidden="true"/></span>}
     </button>;
