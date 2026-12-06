@@ -184,6 +184,7 @@ export interface CampusCopy {
     math: string;
     music: string;
     euskara: string;
+    arena: string;
     studentPanel: string;
     openPanelCta: string;
     resumePrefix: string;
@@ -192,6 +193,7 @@ export interface CampusCopy {
   titles: {
     home: string;
     panel: string;
+    arena: string;
     matematicas: string;
     musica: string;
     euskara: string;
@@ -333,6 +335,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       math: 'Matemáticas',
       music: 'Música',
       euskara: 'Euskara',
+      arena: 'Arena',
       studentPanel: 'Mi panel',
       openPanelCta: 'Mi panel',
       resumePrefix: 'Volver a',
@@ -341,6 +344,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     titles: {
       home: 'IkasiGune | Campus de aprendizaje',
       panel: 'Mi panel | IkasiGune',
+      arena: 'IkasiGune Arena | IkasiGune',
       matematicas: 'Ábaco Vivo · Matemáticas | IkasiGune',
       musica: 'MusikaLab · Música | IkasiGune',
       euskara: 'Euskara Gunea · Euskara | IkasiGune',
@@ -486,6 +490,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       math: 'Matematika',
       music: 'Musika',
       euskara: 'Euskara',
+      arena: 'Arena',
       studentPanel: 'Nire panela',
       openPanelCta: 'Nire panela',
       resumePrefix: 'Itzuli hona:',
@@ -494,6 +499,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     titles: {
       home: 'IkasiGune | Ikaskuntza-kanpusa',
       panel: 'Nire panela | IkasiGune',
+      arena: 'IkasiGune Arena | IkasiGune',
       matematicas: 'Ábaco Vivo · Matematika | IkasiGune',
       musica: 'MusikaLab · Musika | IkasiGune',
       euskara: 'Euskara Gunea · Euskara | IkasiGune',
@@ -639,6 +645,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       math: 'Mathematics',
       music: 'Music',
       euskara: 'Basque',
+      arena: 'Arena',
       studentPanel: 'My panel',
       openPanelCta: 'My panel',
       resumePrefix: 'Back to',
@@ -647,6 +654,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     titles: {
       home: 'IkasiGune | Learning Campus',
       panel: 'Student Panel | IkasiGune',
+      arena: 'IkasiGune Arena | IkasiGune',
       matematicas: 'Ábaco Vivo · Mathematics | IkasiGune',
       musica: 'MusikaLab · Music | IkasiGune',
       euskara: 'Euskara Gunea · Basque | IkasiGune',
