@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
+import React, { useRef,useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -66,13 +67,14 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const [bertsos, setBertsos] = useState<BertsoChallenge[]>(() =>
-    variant === 'bertso-errima' ? buildBertsoRounds(5) : []
+    variant === 'bertso-errima' ? buildBertsoRounds(5,arena?biraRng(arena.seed,'rhyme'):Math.random,arena?progress.selectedLevel:undefined) : []
   );
   const [connectors, setConnectors] = useState<ConnectorChallenge[]>(() =>
     variant === 'plaza-konektoreak' ? buildConnectorRounds(6) : []
@@ -94,6 +96,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
     variant === 'aditz-gailurra' ? buildSummit() : []
   );
 
+  const answeredRef=useRef(false),advancedRef=useRef(-1);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
@@ -117,6 +120,8 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
             : c1Verbs.length;
 
   const restart = () => {
+    if(arena)return;
+    answeredRef.current=false;advancedRef.current=-1;
     euskaraSfx.tap(soundOn);
     if (variant === 'bertso-errima') setBertsos(buildBertsoRounds(5));
     if (variant === 'plaza-konektoreak') setConnectors(buildConnectorRounds(6));
@@ -138,39 +143,39 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
       eu: 'Bertso-Errima Tailerra',
       es: 'Taller de Bertsolaritza (Oinak)',
       en: 'Bertsolaritza Rhyme Stage',
-      badge: 'B1 – B2 · Oholtza',
+      badge: 'Oholtza',
       region: 'Hiriko Plaza eta Kultura · Oholtza',
       sceneSrc: UNIFIED_WORLD_SCENES.biraPlazaMap,
     },
     'plaza-konektoreak': {
       eu: 'Konektoreen Labirintoa',
-      es: 'Laberinto de Conectores (B2–C1)',
-      en: 'Connectors Labyrinth (B2–C1)',
-      badge: 'B2 – C1 · Lokailuak',
+      es: 'Laberinto de Conectores',
+      en: 'Connectors Labyrinth',
+      badge: 'Lokailuak',
       region: 'Hiriko Plaza eta Kultura · Plaza',
       sceneSrc: UNIFIED_WORLD_SCENES.biraPlazaMap,
     },
     'ega-berridazketa': {
-      eu: 'EGA Berridazketa Forja',
-      es: 'Forja de Berridazketak (C1 · EGA)',
-      en: 'EGA Sentence Rewrite Forge (C1)',
-      badge: 'C1 · EGA Ofiziala',
-      region: 'Gailur Akademikoa · EGA Forja',
+      eu: 'Berridazketa Forja',
+      es: 'Forja de Berridazketak',
+      en: 'Sentence Rewrite Forge',
+      badge: 'Berridazketak',
+      region: 'Gailur Akademikoa · Forja',
       sceneSrc: UNIFIED_WORLD_SCENES.biraSummitMap,
     },
     'esapide-dorrea': {
       eu: 'Esapideen eta Sinonimoen Dorrea',
-      es: 'Torre de Modismos y Sinónimos (C1)',
-      en: 'C1 Idioms & Synonyms Tower',
-      badge: 'C1 · 8 Solairu',
+      es: 'Torre de Modismos y Sinónimos',
+      en: 'Idioms & Synonyms Tower',
+      badge: '8 Solairu',
       region: 'Gailur Akademikoa · Dorrea',
       sceneSrc: UNIFIED_WORLD_SCENES.biraSummitMap,
     },
     'aditz-gailurra': {
       eu: 'Aditz-Gailurra (Baldintza · Ahalera · Subjuntiboa)',
-      es: 'Cumbre Verbal C1 (Hipotético · Potencial · Subjuntivo)',
-      en: 'C1 Verb Summit (Conditional · Potential · Subjunctive)',
-      badge: 'C1 · Aditz Sistemak',
+      es: 'Cumbre Verbal (Hipotético · Potencial · Subjuntivo)',
+      en: 'Verb Summit (Conditional · Potential · Subjunctive)',
+      badge: 'Aditz Sistemak',
       region: 'Gailur Akademikoa · Aditzak',
       sceneSrc: UNIFIED_WORLD_SCENES.biraSummitMap,
     },
@@ -179,12 +184,12 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   const activeMeta = titles[variant];
 
   const handleChoose = (choice: string, expected: string, speakText?: string) => {
-    if (selected !== null) return;
-    setSelected(choice);
+    if (selected !== null || answeredRef.current) return;
+    answeredRef.current=true;setSelected(choice);
     const verb=variant==='aditz-gailurra'?c1Verbs[idx]:undefined;
     const item=verb&&'catalogItem' in verb?(verb as PilotVerbDrill).catalogItem:undefined;
     const hit=item?checkCatalogAnswer(item,choice):choice===expected;
-    if(item)recordReviewAttempt(item,hit,'gailurra');
+    if(!arena&&item)recordReviewAttempt(item,hit,'gailurra');
     if (hit) {
       euskaraSfx.correct(soundOn);
       if (speakText) speakBasqueText(speakText, soundOn);
@@ -196,6 +201,8 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   };
 
   const handleNext = () => {
+    if(selected===null||summary||advancedRef.current===idx)return;
+    advancedRef.current=idx;
     euskaraSfx.tap(soundOn);
     if (idx + 1 >= total) {
       const isC1Mode =
@@ -221,6 +228,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
       });
       return;
     }
+    answeredRef.current=false;
     setIdx((i) => i + 1);
     setSelected(null);
   };
@@ -491,7 +499,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                     <div className="lg:col-span-4 rounded-2xl border border-[#CFE7E6] bg-gradient-to-b from-[#E9F5F4] to-[#F7F3EA] p-5 shadow-2xs">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B666D]">
-                          {t('C1 Dorrea', 'Torre C1', 'C1 Tower')}
+                          {t('Dorrea', 'Torre', 'Tower')}
                         </span>
                         <span className="text-xs font-bold tabular-nums text-[#9A5B25]">
                           {towerFloor}/{idioms.length} ★
@@ -528,8 +536,8 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                         <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0B666D]">
                           <Award className="h-4 w-4" />
                           {item.kind === 'esapidea'
-                            ? t('Esapidea · C1', 'Modismo vasco · C1', 'Basque idiom · C1')
-                            : t('Sinonimo jasoa · C1', 'Sinónimo culto · C1', 'Formal synonym · C1')}
+                            ? t('Esapidea', 'Modismo vasco', 'Basque idiom')
+                            : t('Sinonimo jasoa', 'Sinónimo culto', 'Formal synonym')}
                         </span>
                         <button
                           type="button"
@@ -574,7 +582,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                   <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 sm:p-7 shadow-2xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B666D]">
-                        {v.verbGroup} · {v.subjectPronoun}
+                        {v.verbGroup.replace(/\s*\(C1\)$/,'')} · {v.subjectPronoun}
                       </span>
                       <button
                         type="button"
@@ -612,7 +620,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
 
           <GameResults
             guardian="bira"
-            open={Boolean(summary)}
+            open={!arena&&Boolean(summary)}
             eyebrow={activeMeta.region}
             title={
               (summary?.stars ?? 0) >= 2

@@ -23,7 +23,8 @@ import { ORCHESTRA_SEATS } from '../../logic/orkestraLogic';
 import { StaffScore } from '../notation/StaffScore';
 import { GameShell } from './GameShell';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena,musicRng } from '../../games/musicSocial';
 
 type EarMode =
   | 'pitch-compare'
@@ -164,19 +165,19 @@ const EAR_INSTRUMENT_SEATS = ORCHESTRA_SEATS.filter((s) =>
   )
 );
 
-function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion {
+function generateEarQuestion(mode: EarMode, prevSignature?: string,rng:()=>number=Math.random): EarQuestion {
   for (let attempt = 0; attempt < 8; attempt++) {
     let q: EarQuestion;
 
     if (mode === 'pitch-compare') {
       const safePool = NATURAL_SCALE_C4.slice(2);
-      const n1 = safePool[Math.floor(Math.random() * safePool.length)];
-      const roll = Math.random();
+      const n1 = safePool[Math.floor(rng() * safePool.length)];
+      const roll = rng();
       let n2 = n1;
       if (roll < 0.42) {
-        n2 = transposeNoteBySemitones(n1, 2 + Math.floor(Math.random() * 6));
+        n2 = transposeNoteBySemitones(n1, 2 + Math.floor(rng() * 6));
       } else if (roll < 0.84) {
-        const drop = 2 + Math.floor(Math.random() * Math.min(5, Math.max(2, noteToMidi(n1) - 60)));
+        const drop = 2 + Math.floor(rng() * Math.min(5, Math.max(2, noteToMidi(n1) - 60)));
         n2 = transposeNoteBySemitones(n1, -drop);
       }
       const m1 = noteToMidi(n1);
@@ -189,7 +190,7 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
         conceptKey: `ear:pitch-compare:${answerKey}`,
       };
     } else if (mode === 'note-id') {
-      const target = NATURAL_SCALE_C4[Math.floor(Math.random() * NATURAL_SCALE_C4.length)];
+      const target = NATURAL_SCALE_C4[Math.floor(rng() * NATURAL_SCALE_C4.length)];
       q = {
         mode,
         notes: [C4, target],
@@ -204,8 +205,8 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
         { pitchClass: 'F', accidental: '', octave: 4 },
         { pitchClass: 'G', accidental: '', octave: 4 },
       ];
-      const root = roots[Math.floor(Math.random() * roots.length)];
-      const iv = INTERVALS[Math.floor(Math.random() * INTERVALS.length)];
+      const root = roots[Math.floor(rng() * roots.length)];
+      const iv = INTERVALS[Math.floor(rng() * INTERVALS.length)];
       const top = spellIntervalNote(root, iv.diatonicSteps, iv.semitones);
       q = {
         mode,
@@ -216,12 +217,12 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
       };
     } else if (mode === 'instrument') {
       const target =
-        EAR_INSTRUMENT_SEATS[Math.floor(Math.random() * EAR_INSTRUMENT_SEATS.length)];
+        EAR_INSTRUMENT_SEATS[Math.floor(rng() * EAR_INSTRUMENT_SEATS.length)];
       const distractors = EAR_INSTRUMENT_SEATS.filter((s) => s.id !== target.id)
-        .sort(() => Math.random() - 0.5)
+        .sort(() => rng() - 0.5)
         .slice(0, 3)
         .map((s) => s.id);
-      const opts = [target.id, ...distractors].sort(() => Math.random() - 0.5);
+      const opts = [target.id, ...distractors].sort(() => rng() - 0.5);
       q = {
         mode: 'instrument',
         notes: [
@@ -236,7 +237,7 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
         meta: { seatId: target.id },
       };
     } else if (mode === 'melody') {
-      const pick = MELODY_PATTERNS[Math.floor(Math.random() * MELODY_PATTERNS.length)];
+      const pick = MELODY_PATTERNS[Math.floor(rng() * MELODY_PATTERNS.length)];
       q = {
         mode: 'melody',
         notes: pick.notes,
@@ -253,8 +254,8 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
         { pitchClass: 'G', accidental: '', octave: 4 },
         { pitchClass: 'A', accidental: '', octave: 4 },
       ];
-      const root = roots[Math.floor(Math.random() * roots.length)];
-      const quality: 'major' | 'minor' = Math.random() < 0.5 ? 'major' : 'minor';
+      const root = roots[Math.floor(rng() * roots.length)];
+      const quality: 'major' | 'minor' = rng() < 0.5 ? 'major' : 'minor';
       const triad = buildTriad(root, quality);
       q = {
         mode: 'chord',
@@ -270,7 +271,7 @@ function generateEarQuestion(mode: EarMode, prevSignature?: string): EarQuestion
     if (sig !== prevSignature) return q;
   }
 
-  return generateEarQuestion(mode);
+  return generateEarQuestion(mode,undefined,rng);
 }
 
 export const EarTrainingGame: React.FC<{
@@ -278,13 +279,14 @@ export const EarTrainingGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, language, notation } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
   const extra = EXTRA_LABELS[language];
 
   const [mode, setMode] = useState<EarMode>(config.earMode ?? 'pitch-compare');
   const [idx, setIdx] = useState(0);
   const [question, setQuestion] = useState<EarQuestion>(() =>
-    generateEarQuestion(config.earMode ?? 'pitch-compare')
+    generateEarQuestion(config.earMode??'pitch-compare',undefined,arena?musicRng(arena.seed,0):Math.random)
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<boolean>(false);
@@ -301,8 +303,10 @@ export const EarTrainingGame: React.FC<{
   const audibleCount=useRef(0);
   const audioEvidence=useRef<{question:EarQuestion;readyAt:number}|null>(null);
   const audioTicket=useRef(0);
+  const [arenaAudioReady,setArenaAudioReady]=useState(false);
+  const readyTimer=useRef<number|null>(null),answeredRef=useRef(false),advancedRef=useRef(-1);
 
-  useEffect(() => () => audioEngine.stopAll(), []);
+  useEffect(() => () => {audioTicket.current++;if(readyTimer.current!==null)window.clearTimeout(readyTimer.current);audioEngine.stopAll();}, []);
 
   const restart = useCallback((nextMode: EarMode) => {
     audioEngine.stopAll();
@@ -314,19 +318,21 @@ export const EarTrainingGame: React.FC<{
     mistakesRef.current = [];
     practicedRef.current = [];
     audibleCount.current=0;audioEvidence.current=null;audioTicket.current++;
+    answeredRef.current=false;advancedRef.current=-1;setArenaAudioReady(false);
     setQuestion(generateEarQuestion(nextMode));
   }, []);
 
   const playQuestionAudio = useCallback(async () => {
     const ticket=++audioTicket.current;
     audioEvidence.current=null;
+    if(arena){setArenaAudioReady(false);if(readyTimer.current!==null)window.clearTimeout(readyTimer.current);audioEngine.stopAll();}
     if(audioEngine.getMuted())return;
     try{
       let ok=false,wait=1200;
       if (question.mode === 'chord') {
-        ok=await audioEngine.playChord(question.notes,'2n','piano');wait=350;
+        ok=await audioEngine.playChord(question.notes,'2n','piano');wait=arena?1600:350;
       } else if (question.mode === 'interval') {
-        ok=await audioEngine.playInterval(question.notes[0],question.notes[1],true);
+        ok=await audioEngine.playInterval(question.notes[0],question.notes[1],true);if(arena)wait=2300;
       } else if (question.mode === 'instrument' && question.instrumentId) {
         const seat=EAR_INSTRUMENT_SEATS.find(s=>s.id===question.meta?.seatId);
         const seq=seat?seat.previewNotes:['C4','E4','G4'];
@@ -337,9 +343,12 @@ export const EarTrainingGame: React.FC<{
         ok=await audioEngine.playInterval(question.notes[0],question.notes[1],false);
       }
       const snap=audioEngine.getSnapshot();
-      if(ok&&ticket===audioTicket.current&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running')audioEvidence.current={question,readyAt:performance.now()+wait};
+      if(ok&&ticket===audioTicket.current&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running'){
+       audioEvidence.current={question,readyAt:performance.now()+wait};
+       if(arena)readyTimer.current=window.setTimeout(()=>{if(ticket===audioTicket.current)setArenaAudioReady(true);},wait);
+      }
     }catch{/* Playback failure leaves the question unqualified for tutor evidence. */}
-  }, [question]);
+  }, [question,arena]);
 
   const isAnswered = selected !== null;
   const isCorrect = selected === question.answerKey;
@@ -366,8 +375,9 @@ export const EarTrainingGame: React.FC<{
   };
 
   const handleSelect = (key: string) => {
-    if (isAnswered || summary) return;
-    setSelected(key);
+    if (isAnswered || summary || answeredRef.current) return;
+    if(arena){const ev=audioEvidence.current,snap=audioEngine.getSnapshot();if(!arenaAudioReady||ev?.question!==question||performance.now()<ev.readyAt||snap.muted||snap.masterVolume<=0||snap.contextState!=='running'){setArenaAudioReady(false);return;}}
+    answeredRef.current=true;setSelected(key);
     setRevealed(true);
     const playback=audioEvidence.current,snap=audioEngine.getSnapshot();
     if(playback?.question===question&&performance.now()>=playback.readyAt&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running')audibleCount.current++;
@@ -387,7 +397,7 @@ export const EarTrainingGame: React.FC<{
   };
 
   const handleShuffle = () => {
-    if(isAnswered||summary)return;
+    if(arena||isAnswered||summary)return;
     audioEngine.stopAll();
     setSelected(null);
     setRevealed(false);
@@ -399,6 +409,9 @@ export const EarTrainingGame: React.FC<{
   };
 
   const handleNext = () => {
+    if(!isAnswered||summary||advancedRef.current===idx)return;
+    advancedRef.current=idx;answeredRef.current=false;
+    setArenaAudioReady(false);if(readyTimer.current!==null)window.clearTimeout(readyTimer.current);
     audioEngine.stopAll();
     if (idx + 1 >= TOTAL_QUESTIONS) {
       const res = recordActivity({
@@ -409,6 +422,7 @@ export const EarTrainingGame: React.FC<{
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
         doinuCapture:{audioQuestions:audibleCount.current},
+        arenaAudioQuestions:audibleCount.current,
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });
@@ -426,7 +440,7 @@ export const EarTrainingGame: React.FC<{
         .map((n) => `${n.pitchClass}${n.accidental}${n.octave}`)
         .join('-')}`;
       audioEvidence.current=null;audioTicket.current++;
-    setQuestion(generateEarQuestion(mode, prevSig));
+    setQuestion(generateEarQuestion(mode,prevSig,arena?musicRng(arena.seed,idx+1):Math.random));
     }
   };
 
@@ -596,7 +610,7 @@ export const EarTrainingGame: React.FC<{
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
-              disabled={isAnswered}
+              disabled={isAnswered||!!arena}
               onClick={handleShuffle}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-slate-800 dark:text-slate-100 hover:border-[#B4691E] cursor-pointer"
             >
@@ -616,7 +630,8 @@ export const EarTrainingGame: React.FC<{
 
             <button
               type="button"
-              onClick={() => setRevealed(true)}
+              disabled={!!arena}
+              onClick={() => {if(!arena)setRevealed(true);}}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-emerald-600/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -635,6 +650,7 @@ export const EarTrainingGame: React.FC<{
           </div>
         </div>
 
+        {arena&&!arenaAudioReady&&!isAnswered&&<p role="status" className="text-center text-xs text-amber-700 dark:text-amber-300">{t('ear.playPrompt')} · Escuchad el audio antes de responder.</p>}
         {/* Options */}
         <div
           className={`grid gap-2 ${
@@ -668,7 +684,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 key={opt.key}
                 type="button"
-                disabled={isAnswered}
+                disabled={isAnswered||!!arena&&!arenaAudioReady}
                 onClick={() => handleSelect(opt.key)}
                 className={`py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:cursor-default ${cls}`}
               >

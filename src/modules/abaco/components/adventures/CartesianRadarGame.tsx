@@ -39,7 +39,10 @@ import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
 import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
+import { useAdventureLifetime, type AdventureSocialRun } from './adventureSocial';
+
 interface CartesianRadarGameProps {
+  arena?: AdventureSocialRun;
   onBackToMap: () => void;
   onComplete: (
     stars: 1 | 2 | 3,
@@ -62,7 +65,10 @@ export function CartesianRadarGame({
   onComplete,
   soundEnabled,
   onToggleSound,
+  arena,
 }: CartesianRadarGameProps) {
+  const {later}=useAdventureLifetime();
+  const transitionRef=useRef(false);
   const meta = getCanonicalAdventureMeta('radar-coordenadas');
   const chapter = meta.chapter;
   const [missionIndex, setMissionIndex] = useState(0);
@@ -109,18 +115,20 @@ export function CartesianRadarGame({
 
   const fireSonarAt = useCallback(
     (gx: number, gy: number) => {
-      if (finished) return;
+      if (finished || transitionRef.current) return;
       const { px, py } = toCanvas(gx, gy);
       pingWaveRef.current = { x: px, y: py, r: 6, alpha: 1 };
       const res = checkRadarPing(currentMission, gx, gy);
 
       if (res.hit) {
+        transitionRef.current=true;
         gameSfx.beacon(muted);
         moodRef.current = 'cheer';
         spawnBurst(particlesRef.current, px, py, ['#34D399', '#38BDF8', '#FDE047', '#FFFFFF'], 24);
         spawnFloatingText(popupsRef.current, px, py - 18, `(${gx}, ${gy}) ✓`, '#4ADE80');
 
         if (missionIndex + 1 >= RADAR_MISSIONS.length) {
+          arena?.onStep(missionIndex+1);
           gameSfx.victory(muted);
           setFinished(true);
           setFeedback({
@@ -142,7 +150,9 @@ export function CartesianRadarGame({
           }
         } else {
           setFeedback({ kind: 'ok', text: `${res.feedback} Cargando siguiente señal...` });
-          window.setTimeout(() => {
+          later(() => {
+            arena?.onStep(missionIndex+1);
+            transitionRef.current=false;
             setMissionIndex((i) => i + 1);
             setShowHint(false);
             moodRef.current = 'idle';
@@ -156,7 +166,7 @@ export function CartesianRadarGame({
         setFeedback({ kind: 'hint', text: res.feedback });
       }
     },
-    [finished, currentMission, muted, missionIndex, completedReported, mistakes, hintsUsed, onComplete, chapter.xpReward]
+    [finished, currentMission, muted, missionIndex, completedReported, mistakes, hintsUsed, onComplete, chapter.xpReward,arena,later]
   );
 
   // Keyboard navigation + Enter to ping
@@ -419,6 +429,7 @@ export function CartesianRadarGame({
   );
 
   const handleRestart = () => {
+    transitionRef.current=false;
     setMissionIndex(0);
     setCursor({ x: 0, y: 0 });
     setMistakes(0);
@@ -618,7 +629,7 @@ export function CartesianRadarGame({
 
           <GameVictoryModal
             chapterId="radar-coordenadas"
-            open={finished}
+            open={!arena && finished}
             eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title={`¡${chapter.rewardTitle}!`}
             stars={earnedStars}

@@ -15,8 +15,8 @@ const MOBILE_ITEMS: {
   { id: 'hasiera', label: 'Hasiera', icon: Home },
   { id: 'munduak', label: 'Munduak', icon: MapIcon },
   { id: 'ibilbidea', label: 'Ibilbidea', icon: Compass },
-  { id: 'tailerra', label: 'Tailerra', icon: Sliders },
-  { id: 'irakurmena', label: 'Irakurri', icon: BookOpen },
+  { id: 'gramatika', label: 'Gramatika', icon: Sliders },
+  { id: 'bira-liburutegia', label: 'Liburutegia', icon: BookOpen },
 ];
 
 export const EuskaraMobileNav: React.FC<EuskaraMobileNavProps> = ({

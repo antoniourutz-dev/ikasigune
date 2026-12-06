@@ -6,7 +6,8 @@ import { audioEngine } from '../../audio/audioEngine';
 import { StaffScore } from '../notation/StaffScore';
 import { GameShell } from './GameShell';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena,musicRng,shuffleMusic } from '../../games/musicSocial';
 
 interface MemoryCard {
   uid: string;
@@ -15,9 +16,9 @@ interface MemoryCard {
   note: MusicalNote;
 }
 
-function createDeck(clef: ClefType, pairCount: number): MemoryCard[] {
+export function createDeck(clef: ClefType, pairCount: number,rng:()=>number=Math.random): MemoryCard[] {
   const pool = getNotePoolForClef(clef, 2).filter((n) => n.accidental === '');
-  const shuffledPool = [...pool].sort(() => Math.random() - 0.5).slice(0, pairCount);
+  const shuffledPool = shuffleMusic(pool,rng).slice(0, pairCount);
   const cards: MemoryCard[] = [];
 
   shuffledPool.forEach((note) => {
@@ -26,7 +27,7 @@ function createDeck(clef: ClefType, pairCount: number): MemoryCard[] {
     cards.push({ uid: `${pid}-label`, pairId: pid, kind: 'label', note });
   });
 
-  return cards.sort(() => Math.random() - 0.5);
+  return shuffleMusic(cards,rng);
 }
 
 export const MusicalMemoryGame: React.FC<{
@@ -34,11 +35,12 @@ export const MusicalMemoryGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, notation } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [clef, setClef] = useState<ClefType>(config.clef ?? 'treble');
-  const [pairCount, setPairCount] = useState<3 | 4 | 6>(4);
-  const [deck, setDeck] = useState<MemoryCard[]>(() => createDeck(config.clef ?? 'treble', 4));
+  const [pairCount, setPairCount] = useState<3 | 4 | 6>(arena?.pairCount??4);
+  const [deck, setDeck] = useState<MemoryCard[]>(() => createDeck(config.clef ?? 'treble',arena?.pairCount??4,arena?musicRng(arena.seed):Math.random));
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
@@ -50,6 +52,8 @@ export const MusicalMemoryGame: React.FC<{
   } | null>(null);
 
   const lockRef = useRef(false);
+  const attemptRef=useRef(0);
+  const flippedRef=useRef<string[]>([]),matchedRef=useRef<string[]>([]);
   const mismatchTimerRef = useRef<number | null>(null);
 
   const clearMismatchTimer = useCallback(() => {
@@ -71,6 +75,7 @@ export const MusicalMemoryGame: React.FC<{
       clearMismatchTimer();
       audioEngine.stopAll();
       lockRef.current = false;
+      attemptRef.current=0;flippedRef.current=[];matchedRef.current=[];
       setDeck(createDeck(nextClef, nextPairs));
       setFlippedUids([]);
       setMatchedPairs([]);
@@ -82,24 +87,27 @@ export const MusicalMemoryGame: React.FC<{
 
   const handleCardClick = (card: MemoryCard) => {
     if (lockRef.current || summary) return;
-    if (flippedUids.includes(card.uid) || matchedPairs.includes(card.pairId)) return;
+    if (flippedRef.current.includes(card.uid) || matchedRef.current.includes(card.pairId)) return;
 
     audioEngine.playNote(card.note, '4n', 'xylophone');
-    const nextFlipped = [...flippedUids, card.uid];
-    setFlippedUids(nextFlipped);
+    const nextFlipped = [...flippedRef.current, card.uid];
+    flippedRef.current=nextFlipped;setFlippedUids(nextFlipped);
 
     if (nextFlipped.length === 2) {
-      setMoves((m) => m + 1);
+      attemptRef.current+=1;setMoves(attemptRef.current);
       const first = deck.find((c) => c.uid === nextFlipped[0]);
       const second = card;
       if (first && first.pairId === second.pairId) {
-        const nextMatched = [...matchedPairs, second.pairId];
+        arena?.event({kind:'pair',index:attemptRef.current,success:true});
+        const nextMatched = [...matchedRef.current, second.pairId];
+        matchedRef.current=nextMatched;flippedRef.current=[];
         setMatchedPairs(nextMatched);
         setFlippedUids([]);
         audioEngine.playFeedback(true);
 
         if (nextMatched.length === pairCount) {
-          const finalMoves = moves + 1;
+          lockRef.current=true;
+          const finalMoves = attemptRef.current;
           const idealMoves = pairCount;
           const scoreOutOfTen = Math.max(
             4,
@@ -124,7 +132,8 @@ export const MusicalMemoryGame: React.FC<{
         lockRef.current = true;
         clearMismatchTimer();
         mismatchTimerRef.current = window.setTimeout(() => {
-          setFlippedUids([]);
+          flippedRef.current=[];setFlippedUids([]);
+          arena?.event({kind:'pair',index:attemptRef.current,success:false});
           lockRef.current = false;
           mismatchTimerRef.current = null;
         }, 780);
