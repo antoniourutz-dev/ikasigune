@@ -257,11 +257,20 @@ export const OrkestraStudio: React.FC = () => {
       timerRef.current = null;
     }
     setIsPlaying(false);
+    setIsLoadingAudio(false);
     beatRef.current = 0;
     setCurrentBeat(0);
     clearFlashes();
     audioEngine.stopAll();
   }, [clearFlashes]);
+
+  useEffect(() => audioEngine.onPlaybackCancelled(() => {
+    if (timerRef.current !== null) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+    setIsPlaying(false);
+    setIsLoadingAudio(false);
+    clearFlashes();
+  }), [clearFlashes]);
 
   const startEnsembleRef = useRef<() => Promise<void>>(async () => {});
   const focus = usePlayFocusCountdown({
@@ -292,7 +301,6 @@ export const OrkestraStudio: React.FC = () => {
 
   const auditionSeat = useCallback(
     async (seat: OrchestraSeat) => {
-      await audioEngine.ensureStarted();
       flashSeat(seat.id, 1300);
       await audioEngine.playSequence(seat.previewNotes, 280, seat.instrumentId, {
         velocity: 92,
@@ -302,12 +310,15 @@ export const OrkestraStudio: React.FC = () => {
   );
 
   const startEnsemble = async () => {
+    audioEngine.stopAll();
+    const epoch = audioEngine.getPlaybackEpoch();
     if (activeSeatIds.length === 0) {
       setActiveSeatIds(ORCHESTRA_SEATS.map((s) => s.id));
     }
     setIsLoadingAudio(true);
     try {
       await audioEngine.ensureStarted();
+      if (!audioEngine.isPlaybackCurrent(epoch)) return;
       const seatsToPreload = ORCHESTRA_SEATS.filter((s) =>
         (activeSeatIds.length > 0 ? activeSeatIds : ORCHESTRA_SEATS.map((x) => x.id)).includes(s.id)
       );
@@ -315,9 +326,10 @@ export const OrkestraStudio: React.FC = () => {
         seatsToPreload.map((seat) => audioEngine.preloadInstrument(seat.instrumentId))
       );
     } finally {
-      setIsLoadingAudio(false);
+      if (audioEngine.isPlaybackCurrent(epoch)) setIsLoadingAudio(false);
     }
 
+    if (!audioEngine.isPlaybackCurrent(epoch)) return;
     beatRef.current = 0;
     setCurrentBeat(0);
     setIsPlaying(true);
@@ -373,7 +385,10 @@ export const OrkestraStudio: React.FC = () => {
     setPieceId(next.id);
     setBpm(next.bpm);
     if (wasPlaying) {
-      window.setTimeout(() => void startEnsemble(), 50);
+      const epoch = audioEngine.getPlaybackEpoch();
+      window.setTimeout(() => {
+        if (audioEngine.isPlaybackCurrent(epoch)) void startEnsemble();
+      }, 50);
     }
   };
 
@@ -390,7 +405,6 @@ export const OrkestraStudio: React.FC = () => {
 
   // Quiz handlers
   const playQuizAudio = useCallback(async () => {
-    await audioEngine.ensureStarted();
     await audioEngine.playSequence(
       quizQuestion.previewNotes,
       300,

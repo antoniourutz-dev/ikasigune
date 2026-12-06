@@ -211,6 +211,7 @@ export const RhythmLabStudio: React.FC = () => {
       window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
+    audioEngine.stopAll();
     setIsPlaying(false);
     isPlayingRef.current = false;
     setCurrentStep(-1);
@@ -223,6 +224,14 @@ export const RhythmLabStudio: React.FC = () => {
       audioEngine.stopAll();
     };
   }, []);
+
+  useEffect(() => audioEngine.onPlaybackCancelled(() => {
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    timeoutRef.current = null;
+    isPlayingRef.current = false;
+    setIsPlaying(false);
+    setCurrentStep(-1);
+  }), []);
 
   const scheduleNextStep = useCallback(() => {
     if (!isPlayingRef.current) return;
@@ -242,12 +251,16 @@ export const RhythmLabStudio: React.FC = () => {
   }, []);
 
   const startMachineLive = useCallback(async () => {
+    audioEngine.stopAll();
+    const epoch = audioEngine.getPlaybackEpoch();
     await audioEngine.ensureStarted();
+    if (!audioEngine.isPlaybackCurrent(epoch)) return;
     await Promise.all([
       audioEngine.preloadInstrument('drums'),
       audioEngine.preloadInstrument('woodblock'),
       audioEngine.preloadInstrument('taiko_drum'),
     ]);
+    if (!audioEngine.isPlaybackCurrent(epoch)) return;
     stepRef.current = 0;
     isPlayingRef.current = true;
     setIsPlaying(true);
@@ -329,7 +342,6 @@ export const RhythmLabStudio: React.FC = () => {
   };
 
   const handlePlayChallengeBar = async () => {
-    await audioEngine.ensureStarted();
     await audioEngine.playRhythmPattern(evalState.combinedEvents, 96, {
       countInBeats: 0,
       onEventIndex: (idx) => setActiveRhythmHighlight(idx),

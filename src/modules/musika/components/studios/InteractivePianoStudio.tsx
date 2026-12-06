@@ -337,9 +337,19 @@ export const InteractivePianoStudio: React.FC = () => {
     language,
   ]);
 
+  useEffect(() => audioEngine.onPlaybackCancelled(() => {
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    setIsPlaying(false);
+  }), []);
+
   const beginLivePlayback = useCallback(async () => {
+    audioEngine.stopAll();
+    const epoch = audioEngine.getPlaybackEpoch();
     await audioEngine.ensureStarted();
-    void audioEngine.preloadInstrument('piano');
+    if (!audioEngine.isPlaybackCurrent(epoch)) return;
+    const piano = await audioEngine.preloadInstrument('piano');
+    if (!piano || !audioEngine.isPlaybackCurrent(epoch)) return;
     if (currentBeatRef.current >= song.totalBeats - 0.05) {
       resetPlayback(true);
       return;
@@ -359,6 +369,7 @@ export const InteractivePianoStudio: React.FC = () => {
   const handleTogglePlay = async () => {
     if (isPlaying) {
       setIsPlaying(false);
+      audioEngine.stopAll();
       return;
     }
     void audioEngine.ensureStarted();

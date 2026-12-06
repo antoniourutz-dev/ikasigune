@@ -94,6 +94,9 @@ export class MusikaMidiEngine {
   private totalMeasures = 4;
   private durationSec = 0;
 
+  private cancelSubscription: (() => void) | null = null;
+  private audioContext: AudioContext | null = null;
+  private requestId = 0;
   private isPlaying = false;
   private isPreloading = false;
   private currentTimeSec = 0;
@@ -297,93 +300,103 @@ export class MusikaMidiEngine {
   /**
    * Preloads all real sampled instruments used by the active tracks before playback begins.
    */
-  async preloadActiveTracks(): Promise<void> {
-    const activeIds = new Set<AudioInstrumentId>();
+  private async preloadActiveTracks(): Promise<boolean> {
     const hasSolo = this.tracks.some((tr) => tr.solo);
-    for (const tr of this.tracks) {
-      const enabled = hasSolo ? tr.solo : !tr.muted;
-      if (enabled) activeIds.add(tr.instrumentId);
-    }
-
-    this.isPreloading = true;
-    this.emit();
-    try {
-      await Promise.all(
-        Array.from(activeIds).map((id) => musikaAudioEngine.preloadInstrument(id))
-      );
-    } finally {
-      this.isPreloading = false;
-      this.emit();
-    }
+    const activeIds = new Set(this.tracks
+      .filter((tr) => hasSolo ? tr.solo : !tr.muted)
+      .map((tr) => tr.instrumentId));
+    const instruments = await Promise.all(Array.from(activeIds)
+      .map((id) => musikaAudioEngine.preloadInstrument(id)));
+    return instruments.every(Boolean);
   }
 
   async play(): Promise<void> {
-    if (this.tracks.length === 0) return;
-    if (this.isPlaying) return;
+    if (this.tracks.length === 0 || musikaAudioEngine.getMuted()) return;
+    if (this.isPlaying || this.isPreloading) return;
 
-    await this.preloadActiveTracks();
-    const ctx = await musikaAudioEngine.ensureStarted();
-
-    const scale = this.getTempoScale();
-    const measureOrigSec = this.getMeasureDurationOriginalSec();
-    const startOrigSec = this.loopEnabled
-      ? Math.max(
-          (this.loopStartMeasure - 1) * measureOrigSec,
-          Math.min(
-            this.currentTimeSec / scale,
-            this.loopEndMeasure * measureOrigSec - 0.05
-          )
-        )
-      : this.currentTimeSec >= this.getScaledDurationSec() - 0.05
-        ? 0
-        : this.currentTimeSec / scale;
-
-    this.playOriginSongSec = startOrigSec;
-    this.playOriginAudioTime = ctx.currentTime + 0.05;
-    this.lastScheduledSongSec = startOrigSec - 0.001;
-    this.scheduledVoiceCount = 0;
-    this.isPlaying = true;
+    musikaAudioEngine.stopAll();
+    const requestId = ++this.requestId;
+    const epoch = musikaAudioEngine.getPlaybackEpoch();
+    this.cancelSubscription = musikaAudioEngine.onPlaybackCancelled(() => this.cancelPlayback());
+    this.isPreloading = true;
     this.emit();
-
-    this.schedulerTimer = window.setInterval(() => {
-      this.scheduleLookahead(ctx);
-    }, 35);
-
-    const tickVisual = () => {
-      if (!this.isPlaying) return;
-      const elapsedScaled = Math.max(0, ctx.currentTime - this.playOriginAudioTime);
-      const scaleNow = this.getTempoScale();
-      const songOrig = this.playOriginSongSec + elapsedScaled / scaleNow;
-      const mSec = this.getMeasureDurationOriginalSec();
-      const endOrig = this.loopEnabled
-        ? this.loopEndMeasure * mSec
-        : this.durationSec;
-
-      if (songOrig >= endOrig) {
-        if (this.loopEnabled) {
-          const loopStartOrig = (this.loopStartMeasure - 1) * mSec;
-          this.playOriginSongSec = loopStartOrig;
-          this.playOriginAudioTime = ctx.currentTime + 0.03;
-          this.lastScheduledSongSec = loopStartOrig - 0.001;
-          this.currentTimeSec = loopStartOrig * scaleNow;
-          this.currentMeasure = this.loopStartMeasure;
-        } else {
-          this.stop();
-          return;
-        }
-      } else {
-        this.currentTimeSec = songOrig * scaleNow;
-        this.currentMeasure = Math.max(
-          1,
-          Math.min(this.totalMeasures, Math.floor(songOrig / mSec) + 1)
-        );
+    try {
+      const ready = await this.preloadActiveTracks();
+      if (!ready) {
+        if (requestId === this.requestId) this.pause();
+        return;
       }
+      if (requestId !== this.requestId || !musikaAudioEngine.isPlaybackCurrent(epoch)) return;
+      const ctx = await musikaAudioEngine.ensureStarted();
+      if (requestId !== this.requestId || !musikaAudioEngine.isPlaybackCurrent(epoch)) return;
+      this.audioContext = ctx;
 
-      this.updateSyncScoreForMeasure(this.currentMeasure, songOrig);
+      const scale = this.getTempoScale();
+      const measureOrigSec = this.getMeasureDurationOriginalSec();
+      const startOrigSec = this.loopEnabled
+        ? Math.max(
+            (this.loopStartMeasure - 1) * measureOrigSec,
+            Math.min(
+              this.currentTimeSec / scale,
+              this.loopEndMeasure * measureOrigSec - 0.05
+            )
+          )
+        : this.currentTimeSec >= this.getScaledDurationSec() - 0.05
+          ? 0
+          : this.currentTimeSec / scale;
+
+      this.playOriginSongSec = startOrigSec;
+      this.playOriginAudioTime = ctx.currentTime + 0.05;
+      this.lastScheduledSongSec = startOrigSec - 0.001;
+      this.scheduledVoiceCount = 0;
+      this.isPreloading = false;
+      this.isPlaying = true;
       this.emit();
+
+      this.scheduleLookahead(ctx);
+      this.schedulerTimer = window.setInterval(() => {
+        this.scheduleLookahead(ctx);
+      }, 35);
+
+      const tickVisual = () => {
+        if (!this.isPlaying) return;
+        const elapsedScaled = Math.max(0, ctx.currentTime - this.playOriginAudioTime);
+        const scaleNow = this.getTempoScale();
+        const songOrig = this.playOriginSongSec + elapsedScaled / scaleNow;
+        const mSec = this.getMeasureDurationOriginalSec();
+        const endOrig = this.loopEnabled
+          ? this.loopEndMeasure * mSec
+          : this.durationSec;
+
+        if (songOrig >= endOrig) {
+          if (this.loopEnabled) {
+            const loopStartOrig = (this.loopStartMeasure - 1) * mSec;
+            this.playOriginSongSec = loopStartOrig;
+            this.playOriginAudioTime = ctx.currentTime + 0.03;
+            this.lastScheduledSongSec = loopStartOrig - 0.001;
+            this.currentTimeSec = loopStartOrig * scaleNow;
+            this.currentMeasure = this.loopStartMeasure;
+          } else {
+            this.stop();
+            return;
+          }
+        } else {
+          this.currentTimeSec = songOrig * scaleNow;
+          this.currentMeasure = Math.max(
+            1,
+            Math.min(this.totalMeasures, Math.floor(songOrig / mSec) + 1)
+          );
+        }
+
+        this.updateSyncScoreForMeasure(this.currentMeasure, songOrig);
+        this.emit();
+        this.rafId = window.requestAnimationFrame(tickVisual);
+      };
       this.rafId = window.requestAnimationFrame(tickVisual);
-    };
-    this.rafId = window.requestAnimationFrame(tickVisual);
+    } catch (error) {
+      if (requestId === this.requestId) this.pause();
+      throw error;
+    }
   }
 
   private scheduleLookahead(ctx: AudioContext): void {
@@ -448,31 +461,32 @@ export class MusikaMidiEngine {
     this.lastScheduledSongSec = Math.max(this.lastScheduledSongSec, windowEndOrig);
   }
 
-  pause(): void {
-    if (!this.isPlaying) return;
+  private cancelPlayback(): void {
+    // Capture position from the audio clock even if rendering was delayed.
+    if (this.isPlaying && this.audioContext) {
+      this.currentTimeSec = Math.min(this.getScaledDurationSec(),
+        this.playOriginSongSec * this.getTempoScale() +
+        Math.max(0, this.audioContext.currentTime - this.playOriginAudioTime));
+    }
+    this.requestId++;
     this.isPlaying = false;
-    if (this.schedulerTimer !== null) {
-      window.clearInterval(this.schedulerTimer);
-      this.schedulerTimer = null;
-    }
-    if (this.rafId !== null) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-    musikaAudioEngine.stopAll();
+    this.isPreloading = false;
+    this.cancelSubscription?.();
+    this.cancelSubscription = null;
+    if (this.schedulerTimer !== null) window.clearInterval(this.schedulerTimer);
+    if (this.rafId !== null) window.cancelAnimationFrame(this.rafId);
+    this.schedulerTimer = null;
+    this.rafId = null;
     this.emit();
   }
 
+  pause(): void {
+    this.cancelPlayback();
+    musikaAudioEngine.stopAll();
+  }
+
   stop(): void {
-    this.isPlaying = false;
-    if (this.schedulerTimer !== null) {
-      window.clearInterval(this.schedulerTimer);
-      this.schedulerTimer = null;
-    }
-    if (this.rafId !== null) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.cancelPlayback();
     musikaAudioEngine.stopAll();
     const startMeasure = this.loopEnabled ? this.loopStartMeasure : 1;
     this.currentMeasure = startMeasure;
@@ -485,7 +499,7 @@ export class MusikaMidiEngine {
   seekToMeasure(measure: number): void {
     const clamped = Math.max(1, Math.min(this.totalMeasures, Math.round(measure)));
     const wasPlaying = this.isPlaying;
-    if (wasPlaying) this.pause();
+    if (wasPlaying || this.isPreloading) this.pause();
     this.currentMeasure = clamped;
     this.currentTimeSec =
       (clamped - 1) * this.getMeasureDurationOriginalSec() * this.getTempoScale();
@@ -497,8 +511,8 @@ export class MusikaMidiEngine {
   setBpm(nextBpm: number): void {
     const wasPlaying = this.isPlaying;
     const prevScale = this.getTempoScale();
+    if (wasPlaying || this.isPreloading) this.pause();
     const origPos = this.currentTimeSec / prevScale;
-    if (wasPlaying) this.pause();
 
     this.bpm = Math.max(40, Math.min(208, Math.round(nextBpm)));
     this.currentTimeSec = origPos * this.getTempoScale();
@@ -507,9 +521,12 @@ export class MusikaMidiEngine {
   }
 
   setTranspose(semitones: number): void {
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     this.transposeSemitones = Math.max(-12, Math.min(12, Math.round(semitones)));
     this.updateSyncScoreForMeasure(this.currentMeasure, -1);
     this.emit();
+    if (wasPlaying) void this.play();
   }
 
   setLoopRange(startMeasure: number, endMeasure: number, enabled = true): void {
@@ -533,24 +550,33 @@ export class MusikaMidiEngine {
   toggleTrackMute(trackIndex: number): void {
     const tr = this.tracks[trackIndex];
     if (!tr) return;
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     tr.muted = !tr.muted;
     this.updateSyncScoreForMeasure(this.currentMeasure, -1);
     this.emit();
+    if (wasPlaying) void this.play();
   }
 
   toggleTrackSolo(trackIndex: number): void {
     const tr = this.tracks[trackIndex];
     if (!tr) return;
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     tr.solo = !tr.solo;
     this.updateSyncScoreForMeasure(this.currentMeasure, -1);
     this.emit();
+    if (wasPlaying) void this.play();
   }
 
   setTrackVolume(trackIndex: number, vol01: number): void {
     const tr = this.tracks[trackIndex];
     if (!tr) return;
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     tr.volume = Math.max(0, Math.min(1, vol01));
     this.emit();
+    if (wasPlaying) void this.play();
   }
 
   async setTrackInstrument(
@@ -559,9 +585,12 @@ export class MusikaMidiEngine {
   ): Promise<void> {
     const tr = this.tracks[trackIndex];
     if (!tr) return;
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     tr.instrumentId = instrumentId;
     this.emit();
-    await musikaAudioEngine.preloadInstrument(instrumentId);
+    if (wasPlaying) await this.play();
+    else await musikaAudioEngine.preloadInstrument(instrumentId);
   }
 }
 

@@ -120,6 +120,7 @@ export const GridSequencer: React.FC = () => {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    audioEngine.stopAll();
     setIsPlaying(false);
     setCurrentStep(-1);
   }, []);
@@ -130,6 +131,13 @@ export const GridSequencer: React.FC = () => {
       audioEngine.stopAll();
     };
   }, [stop]);
+
+  useEffect(() => audioEngine.onPlaybackCancelled(() => {
+    if (timerRef.current !== null) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+    setIsPlaying(false);
+    setCurrentStep(-1);
+  }), []);
 
   const playStep = useCallback(() => {
     const s = stepRef.current;
@@ -157,7 +165,10 @@ export const GridSequencer: React.FC = () => {
   }, []);
 
   const start = async () => {
+    audioEngine.stopAll();
+    const epoch = audioEngine.getPlaybackEpoch();
     await audioEngine.ensureStarted();
+    if (!audioEngine.isPlaybackCurrent(epoch)) return;
     stepRef.current = 0;
     setIsPlaying(true);
   };
