@@ -34,7 +34,7 @@ export function createInitialEuskaraProgress(): EuskaraProgress {
   return {
     studentName: 'Ikaslea',
     selectedLevel: 'hasiberriak',
-    supportLanguage: 'es',
+    supportLanguage: 'eu',
     soundEnabled: true,
     selectedCompanion: 'lur',
     equippedAccessory: 'ninguno',
@@ -609,14 +609,8 @@ export function loadEuskaraProgress(): EuskaraProgress {
   if (typeof window === 'undefined') return createInitialEuskaraProgress();
   try {
     const raw = profileStorage.getItem(EUSKARA_STORAGE_KEY);
-    if (!raw) {
-      const campusLang = profileStorage.getItem('ikasigune_lang_v1');
-      const base = createInitialEuskaraProgress();
-      if (campusLang === 'eu' || campusLang === 'es' || campusLang === 'en') {
-        base.supportLanguage = campusLang;
-      }
-      return base;
-    }
+    // Euskara Gunea always starts in Basque; the learner changes it with its own selector.
+    if (!raw) return createInitialEuskaraProgress();
     return normalizeEuskaraProgress(JSON.parse(raw));
   } catch {
     return createInitialEuskaraProgress();

@@ -143,6 +143,14 @@ export function CampusHeader({
 
         {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
         <div className="flex min-w-0 items-center gap-2 shrink-0">
+          {/* Euskara Gunea has its own language selector, so the campus one steps aside there. */}
+          <div className={route === 'euskara' ? 'hidden' : 'hidden lg:block'}>
+            <LanguageSwitcher
+              language={language}
+              onChange={onChangeLanguage}
+              ariaLabel={copy.footer.languageLabel}
+            />
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -221,6 +229,7 @@ export function CampusHeader({
             })}
           </nav>
 
+          {route !== 'euskara' && (
           <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.footer.languageLabel}
@@ -231,6 +240,7 @@ export function CampusHeader({
               ariaLabel={copy.footer.languageLabel}
             />
           </div>
+          )}
         </div>
       )}
     </header>

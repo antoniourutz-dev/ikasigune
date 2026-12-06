@@ -49,8 +49,17 @@ export function loadCampusLanguage(): CampusLanguage {
   return 'es';
 }
 
+/** Fired on window whenever the campus language changes, so mounted subjects follow it. */
+export const CAMPUS_LANGUAGE_EVENT = 'ikasigune:language';
+
 export function saveCampusLanguage(lang: CampusLanguage): void {
   if (typeof window === 'undefined') return;
+  let previous: string | null = null;
+  try {
+    previous = profileStorage.getItem(CAMPUS_LANG_KEY);
+  } catch {
+    // Storage unavailable
+  }
   try {
     profileStorage.setItem(CAMPUS_LANG_KEY, lang);
     // Keep MusikaLab's language preference in sync without overwriting notation or theme
@@ -65,6 +74,10 @@ export function saveCampusLanguage(lang: CampusLanguage): void {
     profileStorage.setItem(MUSIKA_PREFS_KEY, JSON.stringify(nextPrefs));
   } catch {
     // Ignore quota / privacy mode failures
+  }
+  document.documentElement.lang = lang;
+  if (previous !== lang) {
+    window.dispatchEvent(new CustomEvent<CampusLanguage>(CAMPUS_LANGUAGE_EVENT, { detail: lang }));
   }
 }
 

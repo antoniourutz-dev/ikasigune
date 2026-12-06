@@ -369,6 +369,7 @@ export default function EuskaraApp() {
         onNavigate={handleNavigate}
         onStartDaily={() => handleLaunchChapter('eguneko-erronka')}
         onToggleSound={handleToggleSound}
+        onSelectSupportLang={handleSelectSupportLang}
       />
 
       <main>

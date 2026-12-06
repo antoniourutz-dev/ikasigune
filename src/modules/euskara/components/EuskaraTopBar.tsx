@@ -16,7 +16,7 @@ import {
   getEuskaraLevelInfo,
   getTotalEuskaraChapterStars,
 } from '../logic/progressStore';
-import type { EuskaraProgress, EuskaraViewId } from '../types';
+import type { EuskaraProgress, EuskaraViewId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 
 interface EuskaraTopBarProps {
@@ -25,6 +25,7 @@ interface EuskaraTopBarProps {
   onNavigate: (view: EuskaraViewId) => void;
   onStartDaily: () => void;
   onToggleSound: () => void;
+  onSelectSupportLang: (lang: SupportLanguage) => void;
 }
 
 const NAV_ITEMS: {
@@ -48,6 +49,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
   onNavigate,
   onStartDaily,
   onToggleSound,
+  onSelectSupportLang,
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const worldStars = getTotalEuskaraChapterStars(progress);
@@ -147,6 +149,26 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             <Trophy className="h-3.5 w-3.5 shrink-0" />
             <span>{progress.xp}</span>
           </button>
+
+          <div
+            role="group"
+            aria-label={lang === 'eu' ? 'Laguntza hizkuntza' : lang === 'en' ? 'Help language' : 'Idioma de ayuda'}
+            className="inline-flex shrink-0 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold"
+          >
+            {(['eu', 'es', 'en'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={lang === id}
+                onClick={() => onSelectSupportLang(id)}
+                className={`rounded-md px-2 py-1 uppercase transition-colors ${
+                  lang === id ? 'bg-emerald-700 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
 
           <button
             type="button"

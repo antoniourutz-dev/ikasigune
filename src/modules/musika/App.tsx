@@ -306,29 +306,7 @@ function AppContent() {
 
   const SidebarControls = () => (
     <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-      {/* Language Selector */}
-      <div className="space-y-1">
-        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          {t('app.languageLabel')}
-        </span>
-        <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-          {(['es', 'eu', 'en'] as Language[]).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => setLanguage(lang)}
-              className={`py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                language === lang
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              {lang.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </div>
-
+      {/* Language is chosen once in the campus header. */}
       {/* Notation Selector */}
       <div className="space-y-1">
         <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
