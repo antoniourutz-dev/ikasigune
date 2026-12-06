@@ -3,7 +3,7 @@ import { BIRA_MISSIONS, BIRA_GRAMMAR, type BiraStep } from '../data/biraCurricul
 export type EvidenceMode = 'instruction'|'grammar'|'recognition'|'recall'|'listening'|'reading'|'oral-self-practice';
 export type StepEvidence = { stepId: string; attempts: number; firstCorrect: boolean|null; passed: boolean; confirmed: boolean; mode: EvidenceMode };
 export type ReviewEvidence = { day: string; records: { itemId: string; correct: boolean }[] };
-export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; transcriptStepIds?: string[]; review?: ReviewEvidence };
+export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; transcriptStepIds?: string[]; reviewHelpItemIds?: string[]; review?: ReviewEvidence };
 export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence> };
 export function localBiraDay(now=new Date()):string {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -81,6 +81,11 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
           attempts.push({itemId:item.itemId,correct:item.correct});
         }
         if(attempts.length)row.review={day:review.day,records:attempts};
+      }
+      if(Array.isArray(previous.reviewHelpItemIds)){
+        const allowed=new Set(mission.reviewItems.slice(0,(row.review?.records.length??0)+1).map(item=>item.id));
+        const ids=[...new Set(previous.reviewHelpItemIds.filter(id=>typeof id==='string'&&allowed.has(id)))];
+        if(ids.length)row.reviewHelpItemIds=ids;
       }
     }
     clean.missions[mission.id]=row;
@@ -192,4 +197,16 @@ export function markBiraTranscript(raw:unknown,missionId:string):BiraLearningSta
 }
 export function biraTranscriptRevealed(raw:unknown,missionId:string,stepId:string):boolean {
   return normalizeBiraLearning(raw).missions[missionId]?.transcriptStepIds?.includes(stepId)??false;
+}
+
+/** Review assistance is separate from the first-answer result. */
+export function markBiraReviewHelp(raw:unknown,missionId:string,today=localBiraDay()):BiraLearningState {
+  const clean=normalizeBiraLearning(raw),status=biraReviewStatus(clean,missionId,today);
+  const item=status.current,row=clean.missions[missionId];
+  if(!item||!row)return clean;
+  row.reviewHelpItemIds=[...new Set([...(row.reviewHelpItemIds??[]),item.id])];
+  return clean;
+}
+export function biraReviewHelpIds(raw:unknown,missionId:string):string[] {
+  return normalizeBiraLearning(raw).missions[missionId]?.reviewHelpItemIds??[];
 }

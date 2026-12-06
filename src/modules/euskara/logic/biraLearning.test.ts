@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM } from '../data/biraCurriculum';
-import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, type EvidenceMode } from './biraLearning';
+import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, markBiraReviewHelp, biraReviewHelpIds, type EvidenceMode } from './biraLearning';
 const m=FIRST_BIRA_MISSION;
 test('curriculum retains internal metadata and first mission has grammar and all core activity modes',()=>{
   assert.equal(BIRA_CURRICULUM.length,5);
@@ -131,4 +131,27 @@ test('opening transcript before any answer and reloading permanently prevents li
   state=submitBiraAnswer(state,m.id,'listen','Unai','listening');
   assert.equal(missionStatus(state,m.id).currentEvidence?.mode,'reading');
   assert.equal(missionSummary(state,m.id).listeningFirstAttempt,false);
+});
+
+test('mission teaching phases follow a contiguous discover-practise-use path and each assessed step has a hint',()=>{
+  const rank={discover:0,practice:1,apply:2};
+  assert.deepEqual([...new Set(m.steps.map(s=>s.phase))],['discover','practice','apply']);
+  assert.ok(m.steps.every((s,i)=>i===0||rank[s.phase]>=rank[m.steps[i-1].phase]));
+  for(const step of m.steps)if(isQuestion(step))assert.equal(step.hint.filter(Boolean).length,3);
+  const first=m.steps[0];
+  assert.equal(first.kind,'learn');
+  if(first.kind==='learn')assert.ok(first.story.every(line=>line.speaker&&line.eu&&line.translation.every(Boolean)));
+});
+test('review notebook visits are recorded separately and survive reload without changing first answers',()=>{
+  let state=completeMission('2026-12-06');
+  assert.deepEqual(markBiraReviewHelp(state,m.id,'2026-12-06'),normalizeBiraLearning(state));
+  state=markBiraReviewHelp(state,m.id,'2026-12-07');
+  state=normalizeBiraLearning(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(biraReviewHelpIds(state,m.id),['review-self']);
+  state=submitBiraReview(state,m.id,'review-self','June naiz.','2026-12-07');
+  state=submitBiraReview(state,m.id,'review-question','Nor da?','2026-12-07');
+  state=submitBiraReview(state,m.id,'review-other','Xabier da.','2026-12-07');
+  assert.deepEqual(biraReviewHelpIds(state,m.id),['review-self']);
+  assert.deepEqual(biraReviewStatus(state,m.id,'2026-12-07').records.map(x=>x.correct),[true,false,true]);
+  assert.deepEqual(markBiraReviewHelp(state,m.id,'2026-12-07'),normalizeBiraLearning(state));
 });

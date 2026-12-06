@@ -27,3 +27,10 @@ El estado usa el progreso local por perfil, no registra voz ni datos identificat
 Autorrevisión no ciega; no equivale a aprobación independiente del conjunto.
 - ZUZENDU: «agur» no debe considerarse una respuesta incorrecta por el mero hecho de ser un encuentro. Euskaltzaindia, *Euskararen Gramatika*, 2.17, lo incluye entre las interjecciones de saludo; el EHHE documenta su empleo al encontrarse en la tradición septentrional y al despedirse en la meridional. Se retira el distractor y se contextualiza la traducción «adiós» en la escena. Fuentes consultadas: https://www.euskaltzaindia.eus/index.php?Itemid=1675&kodea=0217&lang=eu-ES&option=com_liburuak&task=gramatika ; https://www.euskaltzaindia.eus/index.php?Itemid=&lang=eu-ES&mark=009-02&option=com_ehhe&task=hiztegia .
 - ZAIN: calibración por edad, revisión independiente de todas las actividades, pruebas con alumnos y validación de una voz vasca en un dispositivo real.
+
+## Refinamiento de la experiencia
+- Portada y escena de llegada reutilizan la ilustración oficial del pueblo costero del repositorio. El diálogo se representa como conversación con traducción de consulta voluntaria.
+- Las actividades declaran tres fases consecutivas (descubrir, practicar, utilizar), independientes de la clasificación académica.
+- Tras el primer fallo se ofrece una pista contextual; el modelo o explicación completa aparece tras resolver o a partir del segundo error.
+- El repaso aplaza las correcciones hasta terminar sus tres ítems, para evitar que una respuesta anterior revele la siguiente. Su informe muestra correcciones por ítem y separa una consulta al cuaderno registrada del resultado de la primera respuesta. No garantiza ausencia de ayuda externa.
+- No se añaden aventuras ni se alteran respuestas válidas, IDs, estados históricos o versión 4. Las mejoras de presentación no reinician el progreso.

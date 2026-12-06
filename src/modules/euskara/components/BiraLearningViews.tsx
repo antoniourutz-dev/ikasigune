@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Headphones, Map, Mic, Play, Search, Sparkles } from 'lucide-react';
-import { BIRA_CURRICULUM, BIRA_GRAMMAR, FIRST_BIRA_MISSION, copy, type BiraStep, type Copy, type GrammarCard } from '../data/biraCurriculum';
+import { BIRA_CURRICULUM, BIRA_GRAMMAR, FIRST_BIRA_MISSION, BIRA_PHASES, copy, type DialogueLine, type BiraStep, type Copy, type GrammarCard } from '../data/biraCurriculum';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
-import { advanceBiraStep, isQuestion, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
+import { advanceBiraStep, isQuestion, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, biraReviewHelpIds, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
 import { stopBasqueSpeech } from '../logic/soundFx';
 import type { EuskaraProgress, EuskaraViewId, EuskaraWorldId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 
 type Navigation = (view:EuskaraViewId)=>void;
 const m=FIRST_BIRA_MISSION;
+const coast=EUSKARA_WORLDS.find(w=>w.id===m.world);
 const primary='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-3 text-sm font-bold text-white hover:bg-[#0B636A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F7E86]';
 const secondary='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#CCE6E7] bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:border-[#0F7E86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F7E86]';
 const panel='rounded-2xl border border-[#CCE6E7] bg-white p-5 shadow-sm sm:p-6';
@@ -26,7 +27,7 @@ function MissionAction({progress,onNavigate}:{progress:EuskaraProgress;onNavigat
 function MissionCard({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:Navigation}){
   const lang=progress.supportLanguage,s=missionStatus(stateOf(progress),m.id);
   return <section className={panel+' relative overflow-hidden'}>
-    <div className="grid items-center gap-5 sm:grid-cols-[1fr_auto]">
+    <div className="grid items-center gap-5 md:grid-cols-[1.3fr_1fr]">
       <div className="space-y-3">
         <p className="text-xs font-bold uppercase tracking-wider text-[#0B636A]">{tr(lang,'Itsasaldeko herria · Gaurko saioa','Pueblo costero · Sesión guiada','Coastal village · Guided session')}</p>
         <h1 className="font-display text-3xl font-bold text-slate-900">{copy(m.title,lang)}</h1>
@@ -37,8 +38,9 @@ function MissionCard({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:
         </div>
         <MissionAction progress={progress} onNavigate={onNavigate}/>
       </div>
-      <div className="hidden rounded-2xl bg-[#E8F4F1] p-5 sm:block">
-        <EuskaraCompanionAvatar companionId="lur" accessory="ninguno" size="xl"/>
+      <div className="relative overflow-hidden rounded-xl bg-[#E8F4F1] aspect-[16/9] md:aspect-[4/3]">
+        {coast&&<img src={coast.mapImage} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        <div className="absolute bottom-3 left-3 rounded-xl shadow-md"><EuskaraCompanionAvatar companionId="lur" accessory="ninguno" size="lg"/></div>
       </div>
     </div>
   </section>;
@@ -107,6 +109,32 @@ export function BiraGrammarNotebook({progress,onNavigate}:{progress:EuskaraProgr
     <button className={secondary} type="button" onClick={()=>onNavigate('abentura')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli abenturara','Volver a la aventura','Return to adventure')}</button>
   </div>;
 }
+function AdventurePhases({step,lang}:{step:BiraStep;lang:SupportLanguage}){
+  const active=BIRA_PHASES.findIndex(p=>p.id===step.phase);
+  return <ol aria-label={tr(lang,'Abenturaren atalak','Fases de la aventura','Adventure phases')} className="grid grid-cols-3 gap-1.5">
+    {BIRA_PHASES.map((phase,i)=><li key={phase.id} aria-current={i===active?'step':undefined} className={'min-w-0 rounded-lg border px-2 py-2 text-center text-xs font-semibold '+(i===active?'border-[#0F7E86] bg-[#0F7E86] text-white':i<active?'border-[#B8DAD0] bg-[#E8F4F1] text-[#0B636A]':'border-slate-200 bg-white text-slate-500')}>
+      <span className="flex items-center justify-center gap-1">{i<active?<CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true"/>:null}{copy(phase.title,lang)}</span>
+    </li>)}
+  </ol>;
+}
+function StoryDialogue({story,lang}:{story:DialogueLine[];lang:SupportLanguage}){
+  const [translated,setTranslated]=useState(false);
+  return <div className="space-y-3">
+    {coast&&<img src={coast.mapImage} alt="" className="aspect-[16/7] w-full rounded-xl object-cover" />}
+    <div className="space-y-3 rounded-xl bg-[#F0F7F6] p-3 sm:p-4">
+      {story.map((line,i)=><div key={i} className={'flex items-start gap-2 '+(line.speaker==='Bira'?'':'justify-end')}>
+        {line.speaker==='Bira'&&<EuskaraCompanionAvatar companionId="lur" size="xs"/>}
+        <div className={'max-w-[85%] rounded-2xl border px-3 py-2.5 '+(line.speaker==='Bira'?'border-[#CCE6E7] bg-white':'border-[#D1E8E2] bg-[#DFEFE9]')}>
+          <p className="mb-1 text-[11px] font-bold text-[#0B636A]">{line.speaker}</p>
+          <p lang="eu" className="text-sm font-semibold leading-relaxed text-slate-900 sm:text-base">{line.eu}</p>
+          {translated&&lang!=='eu'&&<p lang={lang} className="mt-1 text-xs leading-relaxed text-slate-600">{copy(line.translation,lang)}</p>}
+        </div>
+      </div>)}
+      {lang!=='eu'&&<button type="button" className={secondary+' w-full sm:w-auto'} aria-expanded={translated} onClick={()=>setTranslated(v=>!v)}>{translated?tr(lang,'Ezkutatu itzulpena','Ocultar traducción','Hide translation'):tr(lang,'Ikusi itzulpena','Ver traducción','Show translation')}</button>}
+    </div>
+  </div>;
+}
+
 type QuestionStep=Extract<BiraStep,{kind:'choice'|'write'|'listen'}>;
 function QuestionActivity({step,evidence,lang,onSubmit,onContinue,transcriptRevealed,onRevealTranscript}:{step:QuestionStep;evidence?:StepEvidence;lang:SupportLanguage;onSubmit:(value:string,mode:EvidenceMode)=>void;onContinue:()=>void;transcriptRevealed:boolean;onRevealTranscript:()=>void}){
   const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(transcriptRevealed||evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
@@ -142,19 +170,20 @@ function QuestionActivity({step,evidence,lang,onSubmit,onContinue,transcriptReve
       {step.kind==='write'?<label className="block text-sm font-semibold text-slate-700">{tr(lang,'Zure erantzuna','Tu respuesta','Your answer')}<input lang="eu" autoComplete="off" maxLength={120} className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-lg focus:border-[#0F7E86]" value={answer} onChange={e=>setAnswer(e.target.value)} autoCorrect="off" spellCheck={false} autoCapitalize="none" /></label>:<fieldset disabled={!canAnswer} className="grid gap-2"><legend className="sr-only">{tr(lang,'Aukeratu erantzuna','Elige la respuesta','Choose an answer')}</legend>{step.options.map(option=><label key={option} className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-semibold '+(answer===option?'border-[#0F7E86] bg-[#E8F4F1]':'border-slate-200 bg-white')}><input name={step.id} type="radio" checked={answer===option} onChange={()=>setAnswer(option)} value={option}/><span lang="eu">{option}</span></label>)}</fieldset>}
       <button type="submit" className={primary} disabled={!answer.trim()||!canAnswer}>{tr(lang,'Egiaztatu','Comprobar','Check')}</button>
     </form>}
-    {feedback&&<div role="status" className={'rounded-xl border p-3 text-sm '+(passed?'border-[#A8D4C1] bg-[#EFF9F2]':'border-amber-200 bg-amber-50')}><p className="font-bold">{feedback}</p><p className="mt-1">{copy(step.feedback,lang)}</p></div>}
+    {feedback&&<div role="status" className={'rounded-xl border p-3 text-sm '+(passed?'border-[#A8D4C1] bg-[#EFF9F2]':'border-amber-200 bg-amber-50')}><p className="font-bold">{feedback}</p><p className="mt-1">{copy(!passed&&(evidence?.attempts??0)===1?step.hint:step.feedback,lang)}</p></div>}
     {passed&&<button type="button" className={primary} onClick={onContinue}>{tr(lang,'Jarraitu','Continuar','Continue')} <ArrowRight className="h-4 w-4"/></button>}
   </div>;
 }
 export function BiraAdventureView({progress,onNavigate,onChange}:{progress:EuskaraProgress;onNavigate:Navigation;onChange:(state:BiraLearningState)=>void}){
   const lang=progress.supportLanguage, raw=stateOf(progress),status=missionStatus(raw,m.id),step=status.current;
-  useEffect(()=>{window.scrollTo({top:0,behavior:'auto'});return ()=>stopBasqueSpeech();},[status.index]);
+  const headingRef=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{window.scrollTo({top:0,behavior:'auto'});headingRef.current?.focus({preventScroll:true});return ()=>stopBasqueSpeech();},[status.index]);
   const next=()=>{if(step)onChange(advanceBiraStep(raw,m.id,step.id));};
   if(status.complete){
     const summary=missionSummary(raw,m.id), recall=guidedRecallEvidence(raw,m.id), review=biraReviewStatus(raw,m.id);
     return <div className={layout}><section className={panel+' space-y-4'}>
       <CheckCircle2 className="h-10 w-10 text-[#0F7E86]"/>
-      <h1 className="font-display text-2xl font-bold">{tr(lang,'Zorionak!','¡Misión realizada!','Mission completed!')}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tr(lang,'Zorionak!','¡Misión realizada!','Mission completed!')}</h1>
       <p className="text-slate-700">{tr(lang,'Agurrak eta aurkezpenak landu dituzu.','Has practicado los saludos, las presentaciones y las preguntas sobre otras personas.','You practised greetings, introductions and questions about other people.')}</p>
       <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#E8F4F1] p-3"><p className="text-2xl font-bold text-[#0B636A]">{summary.correct}/{summary.questions}</p><p className="text-xs">{tr(lang,'Ariketa zuzenduta','Ejercicios resueltos','Exercises solved')}</p></div><div className="rounded-xl bg-[#E8F4F1] p-3"><p className="text-2xl font-bold text-[#0B636A]">{summary.firstCorrect}/{summary.questions}</p><p className="text-xs">{tr(lang,'Lehen saiakeran','Al primer intento','First attempt')}</p></div></div>
       <p className="text-sm text-slate-600">{tr(lang,'Idatzizko lehen saiakerak, koadernoa erabili dela erregistratu gabe:','Respuestas escritas correctas al primer intento, sin consulta del cuaderno registrada:','Written first-attempt successes without a recorded notebook visit:')} {recall.firstTryWithoutNotebook}/{recall.total}.</p>
@@ -173,8 +202,9 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
   return <div className={layout+' max-w-3xl'}>
     <div className="flex items-center justify-between gap-3"><button type="button" className={secondary} onClick={()=>onNavigate('ibilbidea')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Ibilbidea','Recorrido','Path')}</button><span className="text-sm font-bold text-[#0B636A]">{status.index+1} / {m.steps.length}</span></div>
     <div role="progressbar" aria-label={tr(lang,'Abenturaren aurrerapena','Avance de la aventura','Adventure progress')} aria-valuenow={status.index} aria-valuemax={m.steps.length} className="h-2 overflow-hidden rounded-full bg-[#DDEDEC]"><div className="h-full rounded-full bg-[#0F7E86]" style={{width:(100*status.index/m.steps.length)+'%'}}/></div>
-    <section className={panel+' space-y-4'}><div className="flex items-center gap-3"><EuskaraCompanionAvatar companionId="lur" accessory="ninguno" size="sm"/><div><p className="text-xs font-bold uppercase text-[#0B636A]">{copy(m.title,lang)}</p><h1 className="font-display text-xl font-bold text-slate-900">{copy(step.title,lang)}</h1></div></div>
-      {step.kind==='learn'&&<><p className="text-sm text-slate-700">{copy(step.help,lang)}</p><div className="space-y-2 rounded-xl bg-[#E8F4F1] p-4">{step.story.map(line=><p lang="eu" className="font-semibold text-[#0B636A]" key={line}>{line}</p>)}</div><div className="grid gap-2 sm:grid-cols-2">{step.vocab.map(v=><div key={v.eu} className="rounded-xl border border-slate-200 p-3"><p lang="eu" className="font-bold">{v.eu}</p><p className="text-sm text-slate-600">{copy(v.gloss,lang)}</p></div>)}</div></>}
+    <AdventurePhases step={step} lang={lang}/>
+    <section className={panel+' space-y-4'}><div className="flex items-center gap-3"><EuskaraCompanionAvatar companionId="lur" accessory="ninguno" size="sm"/><div><p className="text-xs font-bold uppercase text-[#0B636A]">{copy(m.title,lang)}</p><h1 ref={headingRef} tabIndex={-1} className="font-display text-xl font-bold text-slate-900 outline-none">{copy(step.title,lang)}</h1></div></div>
+      {step.kind==='learn'&&<><p className="text-sm text-slate-700">{copy(step.help,lang)}</p><StoryDialogue story={step.story} lang={lang}/><div className="grid gap-2 sm:grid-cols-2">{step.vocab.map(v=><div key={v.eu} className="rounded-xl border border-slate-200 p-3"><p lang="eu" className="font-bold">{v.eu}</p><p className="text-sm text-slate-600">{copy(v.gloss,lang)}</p></div>)}</div></>}
       {step.kind==='grammar'&&card&&<><GrammarCardContent card={card} lang={lang}/><p className="text-xs text-[#0B636A]">{tr(lang,'Gako hau zure koadernoan gordeko da.','Esta regla quedará guardada en tu cuaderno.','This rule will be saved in your notebook.')}</p></>}
       {step.kind==='speak'&&<><p className="flex items-center gap-2 text-sm text-slate-700"><Mic className="h-5 w-5 shrink-0 text-[#0B636A]"/>{copy(step.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.model}</p></>}
       {isQuestion(step)?<QuestionActivity key={step.id} step={step} evidence={status.currentEvidence} lang={lang} onSubmit={(value,mode)=>onChange(submitBiraAnswer(raw,m.id,step.id,value,mode))} onContinue={next} transcriptRevealed={biraTranscriptRevealed(raw,m.id,step.id)} onRevealTranscript={()=>onChange(markBiraTranscript(raw,m.id))}/>:<button className={primary} type="button" onClick={next}>{step.kind==='speak'?tr(lang,'Amaitu ahozko praktika','Terminar práctica oral','Finish speaking practice'):tr(lang,'Jarraitu','Continuar','Continue')}<ArrowRight className="h-4 w-4"/></button>}
@@ -188,18 +218,26 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
 export function BiraReviewView({progress,onNavigate,onChange}:{progress:EuskaraProgress;onNavigate:Navigation;onChange:(state:BiraLearningState)=>void}){
   const lang=progress.supportLanguage, raw=stateOf(progress), review=biraReviewStatus(raw,m.id);
   const [answer,setAnswer]=useState('');
-  const item=review.current,last=review.records.at(-1),lastItem=review.items.find(x=>x.id===last?.itemId);
+  const item=review.current,helpIds=biraReviewHelpIds(raw,m.id);
   return <div className={layout}>
     <button className={secondary} type="button" onClick={()=>onNavigate('abentura')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli','Volver','Back')}</button>
     <section className={panel+' space-y-4'}>
       <h1 className="font-display text-2xl font-bold">{tr(lang,'Gogoratu Birarekin','Repasa con Bira','Review with Bira')}</h1>
       <p className="text-sm text-slate-600">{tr(lang,'Egoera berriak: saiatu gogoratzen. Lehen erantzuna gordeko da.','Situaciones nuevas: intenta recordar. Se conserva solo la primera respuesta de cada reto, no el texto escrito.','New situations: try to remember. Only the first result of each task is kept, not your written text.')}</p>
-      {last&&lastItem&&<div role="status" className="rounded-xl bg-[#E8F4F1] p-3 text-sm"><p className="font-bold">{last.correct?tr(lang,'Oso ondo!','¡Muy bien!','Well done!'):tr(lang,'Gogoratu eredua','Recuerda el modelo','Remember the model')}</p><p>{copy(lastItem.feedback,lang)}</p></div>}
-      {review.complete?<div className="space-y-2"><p className="text-xl font-bold">{review.records.filter(x=>x.correct).length}/{review.items.length} {tr(lang,'zuzen','aciertos','correct')}</p><p className="text-sm text-slate-600">{tr(lang,'Errepaso bakarra da, ez mailaren egiaztagiria.','Es una comprobación puntual de recuerdo, no una acreditación de nivel.','This is a single recall check, not a proficiency certificate.')}</p><button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}>{tr(lang,'Nire gramatika','Mi gramática','My grammar')}</button></div>:item?<form className="space-y-3" onSubmit={e=>{e.preventDefault();if(answer.trim()){onChange(submitBiraReview(raw,m.id,item.id,answer));setAnswer('');}}}>
+      {item&&<p role="status" className="text-sm text-[#0B636A]">{tr(lang,'Erantzunak amaieran ikusiko dituzu.','Verás las correcciones al terminar los tres retos.','You will see corrections after finishing the three tasks.')}</p>}
+      {review.complete?<div className="space-y-4">
+        <p className="text-xl font-bold">{review.records.filter(x=>x.correct).length}/{review.items.length} {tr(lang,'zuzen','aciertos','correct')}</p>
+        <p className="text-sm text-slate-600">{tr(lang,'Errepaso bakarra da, ez mailaren egiaztagiria.','Es una comprobación puntual de recuerdo, no una acreditación de nivel.','This is a single recall check, not a proficiency certificate.')}</p>
+        <div className="space-y-2">{review.items.map((task,i)=>{const correct=review.records[i]?.correct;return <article key={task.id} className={'rounded-xl border p-3 '+(correct?'border-[#B8DAD0] bg-[#F0F7F6]':'border-amber-200 bg-amber-50')}>
+          <p className="text-xs font-bold">{correct?tr(lang,'Ongi','Correcto','Correct'):tr(lang,'Berrikusi','Para repasar','Review this')}{helpIds.includes(task.id)?' · '+tr(lang,'Laguntza erregistratuta','Consulta registrada','Help recorded'):''}</p>
+          <p className="mt-1 text-sm font-semibold">{copy(task.prompt,lang)}</p><p lang="eu" className="mt-2 text-lg font-bold text-[#0B636A]">{task.correct}</p><p className="text-sm text-slate-600">{copy(task.feedback,lang)}</p>
+        </article>;})}</div>
+        <button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}>{tr(lang,'Nire gramatika','Mi gramática','My grammar')}</button>
+      </div>:item?<form className="space-y-3" onSubmit={e=>{e.preventDefault();if(answer.trim()){onChange(submitBiraReview(raw,m.id,item.id,answer));setAnswer('');}}}>
         <p className="text-xs font-bold text-[#0B636A]">{review.records.length+1}/{review.items.length}</p>
         <p className="text-sm">{copy(item.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#F0F7F6] p-4 text-xl font-bold">{item.sentence}</p>
         <label className="block text-sm font-semibold">{tr(lang,'Zure erantzuna','Tu respuesta','Your answer')}<input lang="eu" className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-lg" maxLength={120} autoComplete="off" autoCorrect="off" spellCheck={false} autoCapitalize="none" value={answer} onChange={e=>setAnswer(e.target.value)}/></label>
-        <button className={primary} type="submit" disabled={!answer.trim()}>{tr(lang,'Egiaztatu','Comprobar','Check')}</button>
+        <button className={primary} type="submit" disabled={!answer.trim()}>{tr(lang,'Gorde erantzuna','Comprobar','Check')}</button>
       </form>:<p>{tr(lang,'Errepasoa hurrengo egunean irekitzen da, abentura amaitu ondoren.','El repaso se abre al día siguiente de finalizar la aventura.','The review opens on the day after completing the adventure.')}</p>}
     </section>
   </div>;

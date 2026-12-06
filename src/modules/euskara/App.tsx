@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook, BiraReviewView } from './components/BiraLearningViews';
-import { markBiraHelp, biraReviewStatus, type BiraLearningState } from './logic/biraLearning';
+import { markBiraHelp, markBiraReviewHelp, biraReviewStatus, type BiraLearningState } from './logic/biraLearning';
 import { FIRST_BIRA_MISSION } from './data/biraCurriculum';
 import type { EuskaraSessionResultPayload } from './components/EuskaraGamesHub';
 import {
@@ -223,6 +223,9 @@ export default function EuskaraApp() {
   );
 
   const handleNavigate = (view: EuskaraViewId) => {
+    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra')) {
+      setProgress(prev=>({...prev,biraLearning:markBiraReviewHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
+    }
     if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra')) {
       setProgress(prev=>({...prev,biraLearning:markBiraHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
     }
