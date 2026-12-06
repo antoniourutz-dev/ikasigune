@@ -1,0 +1,118 @@
+import type { SupportLanguage, EuskaraWorldId } from '../types';
+
+export type Copy = readonly [eu: string, es: string, en: string];
+export const copy = (value: Copy, lang: SupportLanguage) => value[lang === 'eu' ? 0 : lang === 'es' ? 1 : 2];
+export type GrammarCard = {
+  id: string; category: Copy; title: Copy; rule: Copy;
+  examples: { eu: string; translation: Copy }[]; contrast: Copy;
+};
+export const BIRA_GRAMMAR: GrammarCard[] = [
+  {
+    id: 'izan-singular', category: ['Aditzak', 'Verbos', 'Verbs'],
+    title: ['Izan: ni, zu, bera', 'Izan: yo, tú, él/ella', 'Izan: I, you, he/she'],
+    rule: ['Nor garen esateko, izan aditza erabil dezakegu: ni naiz, zu zara, bera da.', 'Para decir quiénes somos usamos izan: ni naiz, zu zara, bera da.', 'Use izan to say who someone is: ni naiz, zu zara, bera da.'],
+    examples: [
+      { eu: 'Ni Ane naiz.', translation: ['Ane naiz.', 'Yo soy Ane.', 'I am Ane.'] },
+      { eu: 'Zu Iker zara.', translation: ['Iker zara.', 'Tú eres Iker.', 'You are Iker.'] },
+      { eu: 'Bera Leire da.', translation: ['Leire da.', 'Ella es Leire.', 'She is Leire.'] },
+    ],
+    contrast: ['Ni naiz; zu zara. Pertsona aldatzen denean, adizkia ere aldatzen da.', 'Ni va con naiz; zu con zara. La forma cambia con la persona.', 'Ni takes naiz; zu takes zara. The form changes with the person.'],
+  },
+  {
+    id: 'nor-galdera', category: ['Galderak', 'Preguntas', 'Questions'],
+    title: ['Nor zara?', 'Preguntar quién es alguien', 'Asking who someone is'],
+    rule: ['Nor galde-hitza pertsona baten nortasuna galdetzeko erabiltzen dugu. Nor zara? — Ane naiz.', 'Nor pregunta por una persona. Nor zara? significa «¿Quién eres?». Puedes responder «Ane naiz».', 'Nor asks about a person. Nor zara? means “Who are you?”. You can reply “Ane naiz”.'],
+    examples: [
+      { eu: 'Nor zara? — Iker naiz.', translation: ['Nor zara? — Iker naiz.', '¿Quién eres? — Soy Iker.', 'Who are you? — I am Iker.'] },
+      { eu: 'Nor da? — Bera Ane da.', translation: ['Nor da? — Ane da.', '¿Quién es? — Es Ane.', 'Who is it? — It is Ane.'] },
+    ],
+    contrast: ['Nor zara? zuri galdetzeko; nor da? beste pertsona bati buruz galdetzeko.', 'Nor zara? para hablar con alguien; nor da? para preguntar por otra persona.', 'Nor zara? when addressing someone; nor da? when asking about another person.'],
+  },
+];
+type BaseStep = { id: string; title: Copy };
+type QuestionBase = BaseStep & { prompt: Copy; sentence: string; correct: string; feedback: Copy };
+export type BiraStep =
+  | (BaseStep & { kind: 'learn'; story: string[]; help: Copy; vocab: { eu: string; gloss: Copy }[] })
+  | (BaseStep & { kind: 'grammar'; cardId: string })
+  | (QuestionBase & { kind: 'choice'; options: string[] })
+  | (QuestionBase & { kind: 'write' })
+  | (QuestionBase & { kind: 'listen'; audioText: string; options: string[] })
+  | (BaseStep & { kind: 'speak'; prompt: Copy; model: string });
+export type BiraMission = {
+  id: string; version: number; level: 'A1'|'A2'|'B1'|'B2'|'C1'; world: EuskaraWorldId;
+  title: Copy; goal: Copy; prerequisites: string[];
+  source: { catalog: string; state: string; terms: string[] };
+  steps: BiraStep[];
+};
+// Source alignment only: common lexical items selected from a reviewed but unpublished
+// group. All explanations, fictional dialogues and activities below are newly authored.
+// No private draft definitions, account data, keys or records are exposed.
+export const BIRA_MISSIONS: BiraMission[] = [{
+  id: 'kaixo-bira', version: 1, level: 'A1', world: 'kostaldea',
+  title: ['Kaixo, Bira!', 'Kaixo, Bira!', 'Kaixo, Bira!'],
+  goal: ['Agurtu, aurkeztu eta nor den galdetu.', 'Saludar, presentarte y preguntar quién es alguien.', 'Greet someone, introduce yourself and ask who they are.'],
+  prerequisites: [],
+  source: {
+    catalog: 'editorial_lexical_groups/ez-a1a2-a1-nor-naiz',
+    state: 'reviewed-draft-source-selection-only',
+    terms: ['kaixo','agur','egun on','eskerrik asko','ni','zu','bera','izan','nor','izen'],
+  },
+  steps: [
+    { id: 'arrival', kind: 'learn', title: ['Ongi etorri!', '¡Bienvenido al puerto!', 'Welcome to the harbour!'],
+      story: ['Bira: Kaixo! Bira naiz.','Ane: Egun on! Ane naiz.','Bira: Nor zara?'],
+      help: ['Irakurri elkarrizketa eta begiratu hitz berriei.','Lee el diálogo. Hoy conoceremos a los personajes del puerto.','Read the dialogue. Today we will meet the harbour characters.'],
+      vocab: [
+        {eu:'Kaixo!',gloss:['Agurra','¡Hola!','Hello!']},
+        {eu:'Egun on!',gloss:['Goizeko agurra','¡Buenos días!','Good morning!']},
+        {eu:'Agur!',gloss:['Agurra','¡Adiós!','Goodbye!']},
+        {eu:'Eskerrik asko!',gloss:['Eskerrak emateko','¡Gracias!','Thank you!']},
+        {eu:'ni / zu',gloss:['Izenordainak','yo / tú','I / you']},
+      ] },
+    {id:'izan',kind:'grammar',title:['Hizkuntzaren giltza','La clave de las frases','The key to the sentences'],cardId:'izan-singular'},
+    {id:'hello',kind:'choice',title:['Agurtu Bira','Saluda a Bira','Greet Bira'],
+      prompt:['Zein da agurra?','¿Qué puedes decir al encontrarte con Bira?','What can you say when you meet Bira?'],sentence:'Bira: …',
+      options:['Kaixo!','Nor?','Ni'],correct:'Kaixo!',
+      feedback:['Kaixo! agurtzeko erabiltzen dugu.','Kaixo! se usa para saludar.','Kaixo! is used to greet someone.']},
+    {id:'first-recall',kind:'write',title:['Osatu esaldia','Completa la frase','Complete the sentence'],
+      prompt:['Idatzi falta den adizkia.','Escribe la forma verbal que falta.','Write the missing verb form.'],sentence:'Ni Leire ___.',correct:'naiz',
+      feedback:['Ni izenordainarekin naiz erabiltzen dugu.','Con ni utilizamos naiz.','With ni we use naiz.']},
+    {id:'who',kind:'grammar',title:['Beste norbait ezagutu','Conoce a otra persona','Meet someone else'],cardId:'nor-galdera'},
+    {id:'listen',kind:'listen',title:['Portuko ahotsa','Una voz en el puerto','A voice in the harbour'],
+      prompt:['Zein da pertsonaiaren izena?','¿Cómo se llama el personaje?','What is the character called?'],sentence:'Nor da?',
+      audioText:'Kaixo! Unai naiz.',options:['Ane','Unai','Miren'],correct:'Unai',
+      feedback:['Unai da: «Unai naiz» esan du.','Es Unai: ha dicho «Unai naiz».','It is Unai: the character said “Unai naiz”.']},
+    {id:'dialogue',kind:'choice',title:['Elkarrizketa','Habla con Bira','Talk with Bira'],
+      prompt:['Miren zara istorioan. Aukeratu erantzuna.','Imagina que eres Miren. Elige cómo responder.','Imagine you are Miren. Choose your reply.'],sentence:'Bira: Nor zara?',
+      options:['Zu Miren zara.','Ni Miren naiz.','Bera Miren da.'],correct:'Ni Miren naiz.',
+      feedback:['Zeure burua aurkezteko naiz erabiltzen dugu.','Para presentarte a ti mismo, usa naiz.','To introduce yourself, use naiz.']},
+    {id:'oral-practice',kind:'speak',title:['Zure txanda','Tu turno de hablar','Your turn to speak'],
+      prompt:['Irakurri eredua ozen. Aukeratu fikziozko beste izen bat eta esan berriro.','Di el modelo en voz alta. Elige otro nombre ficticio y repítelo. No hace falta grabar ni introducir tus datos.','Say the model out loud. Pick another fictional name and repeat it. No recording or personal details are needed.'],
+      model:'Kaixo! Ni Ane naiz. Eta zu, nor zara?'},
+    {id:'transfer-you',kind:'write',title:['Beste pertsona bat','Un nuevo personaje','A new character'],
+      prompt:['Osatu adizkia laguntzarik gabe, ahal baduzu.','Completa la forma verbal sin ayuda, si puedes.','Complete the verb form without help if you can.'],sentence:'Zu Iker ___.',correct:'zara',
+      feedback:['Zu izenordainarekin zara erabiltzen dugu.','Con zu usamos zara.','With zu we use zara.']},
+    {id:'transfer-other',kind:'write',title:['Azken erronka','Último reto','Final challenge'],
+      prompt:['Idatzi falta den adizkia.','Escribe la forma que falta para presentar a otra persona.','Write the missing form to introduce someone else.'],sentence:'Bera Maialen ___.',correct:'da',
+      feedback:['Bera izenordainarekin da erabiltzen dugu.','Con bera usamos da.','With bera we use da.']},
+  ],
+}];
+export const FIRST_BIRA_MISSION = BIRA_MISSIONS[0];
+// Internal curricular metadata. Only titles and availability are rendered.
+export const BIRA_CURRICULUM = [
+  {level:'A1',themes:[
+    {title:['Nor naiz?', 'Quién soy', 'Who I am'] as Copy, missionId:'kaixo-bira'},
+    {title:['Familia eta lagunak','Familia y amigos','Family and friends'] as Copy},
+    {title:['Etxea','La casa','Home'] as Copy},
+    {title:['Eskola','La escuela','School'] as Copy},
+    {title:['Eguneroko bizimodua','Vida cotidiana','Everyday life'] as Copy},
+    {title:['Janaria eta edaria','Comida y bebida','Food and drink'] as Copy},
+    {title:['Herria eta garraioa','Pueblo y transporte','Town and transport'] as Copy},
+    {title:['Denbora eta eguraldia','Tiempo y clima','Time and weather'] as Copy},
+    {title:['Gorputza eta osasuna','Cuerpo y salud','Body and health'] as Copy},
+    {title:['Zaletasunak eta aisialdia','Aficiones y ocio','Hobbies and leisure'] as Copy},
+  ]},
+  {level:'A2',themes:[]},
+  {level:'B1',themes:[]},
+  {level:'B2',themes:[]},
+  {level:'C1',themes:[]},
+] as const;
