@@ -209,7 +209,7 @@ export function CampusHomeView({
         </div>
 
         <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language}/>
-        <TeamPlayLauncher language={language}/>
+        <TeamPlayLauncher language={language} initialName={summary.displayName}/>
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}

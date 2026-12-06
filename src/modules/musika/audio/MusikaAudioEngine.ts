@@ -174,6 +174,8 @@ export class MusikaAudioEngine {
   private drumSampleMap: Partial<Record<'kick' | 'snare' | 'hihat' | 'clave', string>> = {};
 
   private activeTimeouts: number[] = [];
+  // Invalidate audio requests awaiting a sample/context when a game is closed or handed over.
+  private playbackEpoch=0;
   private listeners = new Set<SnapshotListener>();
 
   private activeInstrument: AudioInstrumentId = 'piano';
@@ -586,7 +588,9 @@ export class MusikaAudioEngine {
         };
 
     const targetInstId = opts.instrument ?? this.activeInstrument;
+    const epoch=this.playbackEpoch;
     const inst = await this.preloadInstrument(targetInstId);
+    if(epoch!==this.playbackEpoch||this.isMuted)return false;
     if (!inst) return false;
 
     const entry = getCatalogEntry(targetInstId);
@@ -634,7 +638,9 @@ export class MusikaAudioEngine {
         };
 
     const targetInstId = opts.instrument ?? this.activeInstrument;
+    const epoch=this.playbackEpoch;
     const inst = await this.preloadInstrument(targetInstId);
+    if(epoch!==this.playbackEpoch||this.isMuted)return false;
     if (!inst || !this.ctx) return false;
 
     const entry = getCatalogEntry(targetInstId);
@@ -682,7 +688,9 @@ export class MusikaAudioEngine {
     if (notes.length === 0) return false;
     this.clearScheduledTimeouts();
 
+    const epoch=this.playbackEpoch;
     const inst = await this.preloadInstrument(instrument);
+    if(epoch!==this.playbackEpoch)return false;
     if (!inst || !this.ctx) {
       options?.onDone?.();
       return false;
@@ -946,7 +954,9 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (this.isMuted) return false;
     this.clearScheduledTimeouts();
+    const epoch=this.playbackEpoch;
     const inst = await this.preloadInstrument(instrument);
+    if(epoch!==this.playbackEpoch||this.isMuted)return false;
     if (!inst || !this.ctx) return false;
 
     const now = this.ctx.currentTime + 0.02;
@@ -997,7 +1007,9 @@ export class MusikaAudioEngine {
     time?: number
   ): Promise<void> {
     if (this.isMuted) return;
+    const epoch=this.playbackEpoch;
     const ctx = await this.ensureStarted();
+    if(epoch!==this.playbackEpoch||this.isMuted)return;
     const t = time ?? ctx.currentTime;
 
     const osc = ctx.createOscillator();
@@ -1079,7 +1091,9 @@ export class MusikaAudioEngine {
     const preferred: AudioInstrumentId = this.loadedInstances.has('xylophone')
       ? 'xylophone'
       : 'piano';
+    const epoch=this.playbackEpoch;
     const inst = await this.preloadInstrument(preferred);
+    if(epoch!==this.playbackEpoch||this.isMuted)return;
     if (!inst || !this.ctx) return;
 
     const now = this.ctx.currentTime + 0.01;
@@ -1271,6 +1285,7 @@ export class MusikaAudioEngine {
   }
 
   stopAll(): void {
+    this.playbackEpoch++;
     this.clearScheduledTimeouts();
     this.loadedInstances.forEach((inst) => {
       try {

@@ -15,7 +15,8 @@ import { formatNoteName } from '../../music/theory';
 import { GameShell } from './GameShell';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena } from '../../games/musicSocial';
 
 const MAX_HEARTS = 3;
 const PLAYER_X = 0.18;
@@ -43,7 +44,8 @@ export const PitchRunnerGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, language, notation } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [stageId, setStageId] = useState<RunnerStageId>(
     config.level === 3
@@ -154,6 +156,7 @@ export const PitchRunnerGame: React.FC<{
 
   const finishGame = useCallback(
     (defeated: boolean) => {
+      if (phaseRef.current==='gameover') return;
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -167,6 +170,8 @@ export const PitchRunnerGame: React.FC<{
         category: 'theory',
         score: collectedRef.current,
         total,
+        arenaPoints:scoreRef.current,
+        arenaVictory:!defeated,
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
         practicedConcepts: [
@@ -441,6 +446,7 @@ export const PitchRunnerGame: React.FC<{
 
   const startGame = useCallback(
     (selectedStage: RunnerStageId = stageIdRef.current) => {
+      if(arena&&phaseRef.current!=='title')return;
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       audioEngine.stopAll();
       void audioEngine.preloadInstrument(instrumentRef.current);
@@ -466,7 +472,7 @@ export const PitchRunnerGame: React.FC<{
       lastFrameRef.current = performance.now();
       rafRef.current = requestAnimationFrame(loop);
     },
-    [loop, syncHud]
+    [loop, syncHud,arena]
   );
 
   const moveLane = useCallback(
@@ -753,14 +759,14 @@ export const PitchRunnerGame: React.FC<{
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
                 </button>
-                <button
+                {!arena&&<button
                   type="button"
                   onClick={() => startGame()}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
-                </button>
+                </button>}
               </div>
             </div>
           )}

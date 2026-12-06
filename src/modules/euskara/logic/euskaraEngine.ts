@@ -99,42 +99,62 @@ export function evaluateSentenceOrder(
   return expected.every((tok, idx) => selected[idx] === tok);
 }
 
+/** Social sessions may include review at lower levels, never content above the chosen ceiling. */
+export function atOrBelowBiraLevel<T extends {level:EuskaraLevelId}>(items:readonly T[],level:EuskaraLevelId|'all'):T[]{
+ const order:EuskaraLevelId[]=['hasiberriak','esploratzaileak','bidelariak','adituak','maisuak'];
+ return level==='all'?[...items]:items.filter(item=>order.indexOf(item.level)<=order.indexOf(level));
+}
+
+/** Seeded shuffle within each level, prioritizing the requested level before review. */
+export function prioritizedBiraPool<T extends {level:EuskaraLevelId}>(items:readonly T[],level:EuskaraLevelId|'all',rng:()=>number=Math.random):T[]{
+ const order:EuskaraLevelId[]=['maisuak','adituak','bidelariak','esploratzaileak','hasiberriak'];
+ const eligible=atOrBelowBiraLevel(items,level);
+ return level==='all'?shuffleArray(eligible,rng):order.flatMap(l=>shuffleArray(eligible.filter(item=>item.level===l),rng));
+}
+
 export function buildVocabQuizRounds(params: {
   category?: VocabCategoryId | 'all';
   level?: EuskaraLevelId | 'all';
   count?: number;
   rng?: () => number;
+  strictLevel?: boolean;
 }): VocabQuizRound[] {
-  const { category = 'all', level = 'all', count = 6, rng = Math.random } = params;
+  const { category = 'all', level = 'all', count = 6, rng = Math.random,strictLevel=false } = params;
 
   let pool = VOCABULARY_BANK.filter((item) => {
     if (category !== 'all' && item.category !== category) return false;
-    if (level !== 'all' && item.level !== level) return false;
+    if (level !== 'all' && (strictLevel?atOrBelowBiraLevel([item],level).length===0:item.level !== level)) return false;
     return true;
   });
 
-  if (pool.length < 4) {
+  if (!strictLevel&&pool.length < 4) {
     pool = VOCABULARY_BANK.filter((item) =>
       category !== 'all' ? item.category === category : true
     );
   }
-  if (pool.length < 4) {
+  if (!strictLevel&&pool.length < 4) {
     pool = [...VOCABULARY_BANK];
   }
 
-  const chosen = shuffleArray(pool, rng).slice(0, Math.min(count, pool.length));
+  const eligible=strictLevel?atOrBelowBiraLevel(VOCABULARY_BANK,level):VOCABULARY_BANK;
+  const chosen = (strictLevel?prioritizedBiraPool(pool,level,rng):shuffleArray(pool,rng)).slice(0,Math.min(count,pool.length));
   return chosen.map((entry, idx) => {
-    const sameCategoryDistractors = VOCABULARY_BANK.filter(
+    const sameCategoryDistractors = eligible.filter(
       (candidate) => candidate.id !== entry.id && candidate.category === entry.category
     );
-    const otherDistractors = VOCABULARY_BANK.filter(
+    const otherDistractors = eligible.filter(
       (candidate) => candidate.id !== entry.id && candidate.category !== entry.category
     );
     const distractorPool = [
-      ...shuffleArray(sameCategoryDistractors, rng).slice(0, 3),
+      ...shuffleArray(sameCategoryDistractors, rng).slice(0, strictLevel?undefined:3),
       ...shuffleArray(otherDistractors, rng),
     ];
-    const distractors = distractorPool.slice(0, 3);
+    const distinct=[entry];
+    if(strictLevel)for(const candidate of distractorPool){
+      if(distinct.length===4)break;
+      if(distinct.every(v=>v.id!==candidate.id&&v.eu!==candidate.eu&&v.es!==candidate.es&&v.en!==candidate.en))distinct.push(candidate);
+    }
+    const distractors = strictLevel?distinct.slice(1):distractorPool.slice(0, 3);
     const options = shuffleArray([entry, ...distractors], rng);
     const direction: 'eu-to-target' | 'target-to-eu' =
       idx % 2 === 0 ? 'eu-to-target' : 'target-to-eu';
@@ -146,27 +166,29 @@ export function buildVocabQuizRounds(params: {
 export function buildSentenceRounds(
   level: EuskaraLevelId | 'all',
   count = 5,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  strictLevel=false
 ): SentencePuzzle[] {
   const pool =
     level === 'all'
       ? SENTENCE_PUZZLES
       : SENTENCE_PUZZLES.filter((p) => p.level === level);
-  const effective = pool.length > 0 ? pool : SENTENCE_PUZZLES;
-  return shuffleArray(effective, rng).slice(0, Math.min(count, effective.length));
+  const effective = strictLevel?atOrBelowBiraLevel(SENTENCE_PUZZLES,level):pool.length > 0 ? pool : SENTENCE_PUZZLES;
+  return (strictLevel?prioritizedBiraPool(effective,level,rng):shuffleArray(effective,rng)).slice(0, Math.min(count, effective.length));
 }
 
 export function buildDeclensionRounds(
   level: EuskaraLevelId | 'all',
   count = 6,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  strictLevel=false
 ): DeclensionChallenge[] {
   const pool =
     level === 'all'
       ? DECLENSION_CHALLENGES
       : DECLENSION_CHALLENGES.filter((c) => c.level === level);
-  const effective = pool.length >= 4 ? pool : DECLENSION_CHALLENGES;
-  return shuffleArray(effective, rng)
+  const effective = strictLevel?atOrBelowBiraLevel(DECLENSION_CHALLENGES,level):pool.length >= 4 ? pool : DECLENSION_CHALLENGES;
+  return (strictLevel?prioritizedBiraPool(effective,level,rng):shuffleArray(effective,rng))
     .slice(0, Math.min(count, effective.length))
     .map((item) => ({
       ...item,
@@ -177,12 +199,13 @@ export function buildDeclensionRounds(
 export function buildVerbRounds(
   level: EuskaraLevelId | 'all',
   count = 6,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  strictLevel=false
 ): VerbDrill[] {
   const pool =
     level === 'all' ? VERB_DRILLS : VERB_DRILLS.filter((v) => v.level === level);
-  const effective = pool.length >= 4 ? pool : VERB_DRILLS;
-  return shuffleArray(effective, rng)
+  const effective = strictLevel?atOrBelowBiraLevel(VERB_DRILLS,level):pool.length >= 4 ? pool : VERB_DRILLS;
+  return (strictLevel?prioritizedBiraPool(effective,level,rng):shuffleArray(effective,rng))
     .slice(0, Math.min(count, effective.length))
     .map((item) => ({
       ...item,
