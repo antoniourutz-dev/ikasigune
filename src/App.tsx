@@ -1,3 +1,4 @@
+import { profileStorage } from './campus/localProfiles';
 import {
   Component,
   lazy,
@@ -38,6 +39,7 @@ import { CampusHomeView } from './campus/components/CampusHomeView';
 import { StudentPanelView } from './campus/components/StudentPanelView';
 import { CampusFooter } from './campus/components/CampusFooter';
 import { CampusCommandSearch } from './campus/components/CampusCommandSearch';
+import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
 
 const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
 
@@ -254,7 +256,7 @@ export default function App() {
   useEffect(() => {
     if (route !== 'inicio' && route !== 'panel') {
       try {
-        window.localStorage.setItem(CAMPUS_LAST_SUBJECT_KEY, route);
+        profileStorage.setItem(CAMPUS_LAST_SUBJECT_KEY, route);
       } catch {
         // Storage unavailable
       }
@@ -319,6 +321,8 @@ export default function App() {
         lastVisitedSubject={lastVisitedSubject}
         onOpenSearch={() => setSearchOpen(true)}
       />
+
+      <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
 
       {route === 'inicio' && (
         <>

@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { appendLearningObservation, normalizeLearningTrace, BIRA_MODES, type LearningTrace } from '../../../campus/learningTrace';
 import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import { CATALOG_PROVENANCE, findAuxiliary, getDeclension, auxiliaryPractice, isHika, SYNTHETIC_FORMS, syntheticPractice } from './hitzbiraCatalog';
@@ -161,17 +162,17 @@ export function buildTutorPlan(state:TutorState,today:string):TutorPlan {
 }
 export function readTutor(today=getTodayDateKey()):TutorState{
   try{
-    const raw=window.localStorage.getItem(BIRA_TUTOR_KEY);
+    const raw=profileStorage.getItem(BIRA_TUTOR_KEY);
     if(raw!==null)return normalizeTutor(JSON.parse(raw));
-    return migrateTutor(JSON.parse(window.localStorage.getItem(LEGACY_KEY)??'null'),today);
+    return migrateTutor(JSON.parse(profileStorage.getItem(LEGACY_KEY)??'null'),today);
   }catch{return emptyTutor();}
 }
 export function recordTutorAttempt(item:CatalogPracticeItem,correct:boolean,mode:TutorMode,today=getTodayDateKey()):TutorState{
   const next=applyTutorAttempt(readTutor(today),item,correct,mode,today);
-  try{window.localStorage.setItem(BIRA_TUTOR_KEY,JSON.stringify(next));window.dispatchEvent(new Event(BIRA_TUTOR_EVENT));}catch{/* optional local storage */}
+  try{profileStorage.setItem(BIRA_TUTOR_KEY,JSON.stringify(next));window.dispatchEvent(new Event(BIRA_TUTOR_EVENT));}catch{/* optional local storage */}
   return next;
 }
 export function clearTutor():TutorState{
-  try{window.localStorage.removeItem(BIRA_TUTOR_KEY);window.dispatchEvent(new Event(BIRA_TUTOR_EVENT));}catch{/* optional local storage */}
+  try{profileStorage.removeItem(BIRA_TUTOR_KEY);window.dispatchEvent(new Event(BIRA_TUTOR_EVENT));}catch{/* optional local storage */}
   return emptyTutor();
 }

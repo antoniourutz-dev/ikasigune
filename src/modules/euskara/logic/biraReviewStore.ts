@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { recordTutorAttempt, clearTutor } from './biraTutor';
 import { CATALOG_PROVENANCE } from './hitzbiraCatalog';
 import { resolveCatalogItem } from './catalogContexts';
@@ -35,16 +36,16 @@ export function applyReviewAttempt(state:ReviewState,item:CatalogPracticeItem,co
   return {...clean,entries:[next,...rest].slice(0,LIMIT)};
 }
 export function readReview():ReviewState{
-  try{return normalizeReview(JSON.parse(window.localStorage.getItem(BIRA_REVIEW_KEY)??'null'));}catch{return emptyReview();}
+  try{return normalizeReview(JSON.parse(profileStorage.getItem(BIRA_REVIEW_KEY)??'null'));}catch{return emptyReview();}
 }
 export function recordReviewAttempt(item:CatalogPracticeItem,correct:boolean,origin:AttemptOrigin):ReviewState{
   recordTutorAttempt(item,correct,origin==='laboratory'?'recall':'choice');
   const next=applyReviewAttempt(readReview(),item,correct,origin);
-  try{window.localStorage.setItem(BIRA_REVIEW_KEY,JSON.stringify(next));}catch{/* local storage optional */}
+  try{profileStorage.setItem(BIRA_REVIEW_KEY,JSON.stringify(next));}catch{/* local storage optional */}
   return next;
 }
 export function clearReview():ReviewState{
-  try{window.localStorage.removeItem(BIRA_REVIEW_KEY);}catch{/* local storage optional */}
+  try{profileStorage.removeItem(BIRA_REVIEW_KEY);}catch{/* local storage optional */}
   clearTutor();
   return emptyReview();
 }

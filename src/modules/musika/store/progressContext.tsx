@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { normalizeDoinu } from '../logic/doinuTutor';
 import type { DoinuCapture } from '../logic/doinuCompetencies';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -17,7 +18,7 @@ const STORAGE_KEY = 'musikalab_progress_v1';
 
 function loadProgress(): UserProgress {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = profileStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UserProgress>;
       return { ...createInitialProgress(), ...parsed, doinuTutor: normalizeDoinu(parsed.doinuTutor) };
@@ -59,7 +60,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     progressRef.current = progress;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      profileStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
       // Ignore quota errors
     }

@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import type {
   EuskaraAccessoryId,
@@ -607,9 +608,9 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
 export function loadEuskaraProgress(): EuskaraProgress {
   if (typeof window === 'undefined') return createInitialEuskaraProgress();
   try {
-    const raw = window.localStorage.getItem(EUSKARA_STORAGE_KEY);
+    const raw = profileStorage.getItem(EUSKARA_STORAGE_KEY);
     if (!raw) {
-      const campusLang = window.localStorage.getItem('ikasigune_lang_v1');
+      const campusLang = profileStorage.getItem('ikasigune_lang_v1');
       const base = createInitialEuskaraProgress();
       if (campusLang === 'eu' || campusLang === 'es' || campusLang === 'en') {
         base.supportLanguage = campusLang;
@@ -625,7 +626,7 @@ export function loadEuskaraProgress(): EuskaraProgress {
 export function saveEuskaraProgress(progress: EuskaraProgress): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(EUSKARA_STORAGE_KEY, JSON.stringify(progress));
+    profileStorage.setItem(EUSKARA_STORAGE_KEY, JSON.stringify(progress));
     window.dispatchEvent(new Event('ikasigune:prefs-changed'));
   } catch {
     // Ignore storage quota issues safely

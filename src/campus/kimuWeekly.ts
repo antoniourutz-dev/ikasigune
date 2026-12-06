@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /** Weekly planning is a forecast, not an alternative mastery system.
  * Only observed daily blocks count. Guardian calendars are never changed here. */
 import { TOPICS } from '../modules/abaco/math/curriculum';
@@ -39,10 +40,10 @@ export function normalizeWeek(raw:unknown,today:string):WeeklyState{
  return {version:1,settings,records:[...map.values()].sort((a,b)=>a.day.localeCompare(b.day))};
 }
 export function readWeeklyState(today:string):WeeklyState{
- try{return normalizeWeek(JSON.parse(window.localStorage.getItem(KIMU_WEEK_KEY)??'null'),today);}catch{return defaultWeek();}
+ try{return normalizeWeek(JSON.parse(profileStorage.getItem(KIMU_WEEK_KEY)??'null'),today);}catch{return defaultWeek();}
 }
 export function saveWeeklyState(state:WeeklyState):boolean{
- try{window.localStorage.setItem(KIMU_WEEK_KEY,JSON.stringify(state));return true;}catch{return false;}
+ try{profileStorage.setItem(KIMU_WEEK_KEY,JSON.stringify(state));return true;}catch{return false;}
 }
 export function recordWeeklySession(raw:unknown,session:DirectorSession,ctx:DirectorContext):WeeklyState{
  const state=normalizeWeek(raw,ctx.today);

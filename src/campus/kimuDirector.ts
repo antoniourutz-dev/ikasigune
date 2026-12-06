@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /** Kimu coordinates practice; guardians remain owners of their learning evidence.
  * Durations are planning estimates, never measured time or mastery claims. */
 import { TOPICS } from '../modules/abaco/math/curriculum';
@@ -239,16 +240,16 @@ export function describeBlock(b:DirectorBlock,ctx:DirectorContext,lang:CampusLan
   return {title,detail,href,reason,evidenceLabel};
 }
 export function readDirectorSession(ctx:DirectorContext):DirectorSession|null{
-  try{return normalizeDirectorSession(JSON.parse(window.localStorage.getItem(KIMU_DIRECTOR_KEY)??'null'),ctx);}catch{return null;}
+  try{return normalizeDirectorSession(JSON.parse(profileStorage.getItem(KIMU_DIRECTOR_KEY)??'null'),ctx);}catch{return null;}
 }
 export function saveDirectorSession(session:DirectorSession):boolean{
-  try{window.localStorage.setItem(KIMU_DIRECTOR_KEY,JSON.stringify(session));return true;}catch{return false;}
+  try{profileStorage.setItem(KIMU_DIRECTOR_KEY,JSON.stringify(session));return true;}catch{return false;}
 }
 
 /** Navigation affordance only. No stored URL is ever followed. */
 export function hasDirectorRouteToday(subject:ActiveSubjectId,today=getTodayDateKey()):boolean{
   try{
-    const s=JSON.parse(window.localStorage.getItem(KIMU_DIRECTOR_KEY)??'null') as Partial<DirectorSession>|null;
+    const s=JSON.parse(profileStorage.getItem(KIMU_DIRECTOR_KEY)??'null') as Partial<DirectorSession>|null;
     return s?.version===1&&s.day===today&&Array.isArray(s.blocks)&&s.blocks.some(b=>b?.subject===subject);
   }catch{return false;}
 }

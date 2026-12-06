@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { AgeTrackId, TOPICS, TopicId } from './curriculum';
 import { emptyKu, normalizeKu, type KuState } from './kuTutor';
 import {
@@ -934,7 +935,7 @@ export function loadProgress(): StudentProgress {
   const fallback = createInitialProgress();
   if (typeof window === 'undefined') return fallback;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = profileStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     return migrateAbacoProgress(parsed);
@@ -946,7 +947,7 @@ export function loadProgress(): StudentProgress {
 export function saveProgress(progress: StudentProgress): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    profileStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Ignore storage quota issues safely
   }

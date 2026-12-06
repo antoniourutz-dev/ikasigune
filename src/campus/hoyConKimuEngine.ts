@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /**
  * «Hoy con Kimu» Pedagogical Recommendation & Mastery-vs-XP Engine
  *
@@ -187,7 +188,7 @@ export function loadTodayGuidedSession(todayKey: string = getTodayDateKey()): Ho
     return { dateKey: todayKey, completedSteps: [] };
   }
   try {
-    const raw = window.localStorage.getItem(HOY_SESSION_STORAGE_KEY);
+    const raw = profileStorage.getItem(HOY_SESSION_STORAGE_KEY);
     return normalizeHoySessionStorage(raw ? JSON.parse(raw) : null, todayKey);
   } catch {
     return { dateKey: todayKey, completedSteps: [] };
@@ -197,7 +198,7 @@ export function loadTodayGuidedSession(todayKey: string = getTodayDateKey()): Ho
 export function saveTodayGuidedSession(state: HoySessionStorage): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(HOY_SESSION_STORAGE_KEY, JSON.stringify(state));
+    profileStorage.setItem(HOY_SESSION_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }
@@ -219,7 +220,7 @@ export function toggleGuidedSessionStep(
 function safeReadLocalJson(storageKey: string): unknown {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = profileStorage.getItem(storageKey);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

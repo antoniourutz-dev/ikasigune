@@ -1,3 +1,4 @@
+import { profileStorageKey } from '../localProfiles';
 import { useMemo, useState, useEffect } from 'react';
 import { ArrowRight, CheckCircle2, Clock, ListChecks } from 'lucide-react';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
@@ -17,8 +18,8 @@ export function KimuDirectorPanel({context,language}:{context:DirectorContext;la
   const [weekError,setWeekError]=useState(false);
   useEffect(()=>{
     const sync=(e:StorageEvent)=>{
-      if(e.key===KIMU_DIRECTOR_KEY||e.key===null)setStored(readDirectorSession(context));
-      if(e.key===KIMU_WEEK_KEY||e.key===null)setWeekly(readWeeklyState(context.today));
+      if(e.key===profileStorageKey(KIMU_DIRECTOR_KEY)||e.key===null)setStored(readDirectorSession(context));
+      if(e.key===profileStorageKey(KIMU_WEEK_KEY)||e.key===null)setWeekly(readWeeklyState(context.today));
     };
     const restored=()=>{setStored(readDirectorSession(context));setWeekly(readWeeklyState(context.today));};
     window.addEventListener('storage',sync);window.addEventListener('ikasigune:backup-restored',restored);

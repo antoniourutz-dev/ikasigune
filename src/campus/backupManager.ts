@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /**
  * IkasiGune Local Progress Backup & Restore Engine
  *
@@ -249,7 +250,7 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
   if (typeof window === 'undefined') {
     return createCampusBackupPayload({});
   }
-  const ls = window.localStorage;
+  const ls = profileStorage;
   return createCampusBackupPayload({
     language: ls.getItem(STORAGE_KEYS.campusLang),
     profile: safeParseJson(ls.getItem(STORAGE_KEYS.campusProfile)),
@@ -267,7 +268,7 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
  */
 export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
   if (typeof window === 'undefined') return;
-  const ls = window.localStorage;
+  const ls = profileStorage;
 
   try {
     ls.setItem(STORAGE_KEYS.campusLang, backup.language);
