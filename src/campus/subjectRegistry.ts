@@ -180,7 +180,14 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
     icon: BookOpen,
     image: CAMPUS_MEDIA.euskaraWorld,
     theme: SUBJECT_CHROMATIC_THEMES.euskara,
-    loader: () => import('../modules/euskara/App'),
+    loader: async () => {
+      if(import.meta.env.VITE_BIRA_CATALOG_MODE==='remote'){
+        const {prepareBiraCatalog}=await import('../modules/euskara/logic/biraCatalogRelease');
+        try{await prepareBiraCatalog();}
+        catch{return import('../modules/euskara/components/BiraCatalogUnavailable');}
+      }
+      return import('../modules/euskara/App');
+    },
     readProgress: (todayKey, language) =>
       buildEuskaraSnapshot(safeReadLocalJson('euskara_gunea_progress_v1'), todayKey, language),
   },

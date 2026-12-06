@@ -104,3 +104,6 @@ Four guided missions; 66 steps, 40 assessed guided questions (including 12 readi
 
 ## BIRA-16 — Gorputza eta osasuna, zaletasunak eta aisialdia, gure herriko eguna
 Two thematic units plus one synthesis; 46 steps, 33 assessed questions including 9 readings, 9 delayed review items, 38 common lexical entries, six new cards. Ten foundational units plus synthesis, 42 notebook cards. First-attempt corrections and evidence by item; synthesis combines ten distinct topics and two constrained written application tasks, not unrestricted writing evaluation or certification. All fictional contexts, no collection of health/family data. No changes to original mission IDs, no new audio/speaking, independent review pending.
+
+## BIRA-17 — Editorial industrialization
+The 217-row curated snapshot is stored in Lexikoa, with per-item review gates and a separate read-only approved release. See `docs/bira-editorial/BIRA-17.md`. Runtime v1 is opt-in and supports additive optional reinforcement and grammar. No candidate published; audio and speaking remain deferred.
