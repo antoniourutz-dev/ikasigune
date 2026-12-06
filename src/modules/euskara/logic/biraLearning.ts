@@ -1,3 +1,4 @@
+import { normalizeLab, type LabState } from './biraLab';
 import { normalizeBiraReading, normalizeBiraPractice, type BiraReadingEvidence, type BiraPracticeEvidence } from './biraEnrichment';
 import { BIRA_MISSIONS, BIRA_GRAMMAR, type BiraStep } from '../data/biraCurriculum';
 
@@ -5,7 +6,7 @@ export type EvidenceMode = 'instruction'|'grammar'|'recognition'|'recall'|'liste
 export type StepEvidence = { stepId: string; attempts: number; firstCorrect: boolean|null; passed: boolean; confirmed: boolean; mode: EvidenceMode };
 export type ReviewEvidence = { day: string; records: { itemId: string; correct: boolean }[] };
 export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; transcriptStepIds?: string[]; reviewHelpItemIds?: string[]; review?: ReviewEvidence };
-export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence>; reading?:BiraReadingEvidence; practice?:BiraPracticeEvidence };
+export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence>; reading?:BiraReadingEvidence; practice?:BiraPracticeEvidence; lab?:LabState };
 export function localBiraDay(now=new Date()):string {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 }
@@ -91,6 +92,8 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
     }
     clean.missions[mission.id]=row;
   }
+  const lab=normalizeLab(value.lab);
+  if(lab)clean.lab=lab;
   const practice=normalizeBiraPractice(value.practice);
   if(practice)clean.practice=practice;
   // Reading is an extension of the completed first adventure, not another mission.

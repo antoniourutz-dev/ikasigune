@@ -1,3 +1,4 @@
+import { labSummary } from './biraLab';
 import { BIRA_READING, BIRA_TOPICS, TOPIC_BY_STEP, getBiraTopic, matchesExerciseAnswer, type BiraTopicId, type BiraExercise } from '../data/biraEnrichment';
 import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
 import { normalizeBiraLearning, missionStatus, type BiraLearningState } from './biraLearning';
@@ -84,7 +85,10 @@ export function biraRecommendations(raw:unknown){
   for(const key of [...(row?.helpStepIds??[]),...(row?.reviewHelpItemIds??[])]){
     const id=TOPIC_BY_STEP[key];if(id)counts[id].help++;
   }
-  return BIRA_TOPICS.map(topic=>({topic,...counts[topic.id],practiceComplete:practiceStatus(state,topic.id).complete}))
-    .filter(r=>r.missionErrors+r.reviewErrors+r.help>0)
-    .sort((a,b)=>Number(a.practiceComplete)-Number(b.practiceComplete)||(b.reviewErrors-a.reviewErrors)||(b.missionErrors-a.missionErrors)||(b.help-a.help));
+  return BIRA_TOPICS.map(topic=>{
+    const lab=labSummary(state.lab,topic.id);
+    return {topic,...counts[topic.id],labErrors:lab.errors,labNeedsReview:lab.needsReview,labHelp:lab.help,practiceComplete:practiceStatus(state,topic.id).complete};
+  })
+    .filter(r=>r.missionErrors+r.reviewErrors+r.help+r.labErrors+r.labHelp>0)
+    .sort((a,b)=>Number(b.labNeedsReview>0)-Number(a.labNeedsReview>0)||Number(a.practiceComplete)-Number(b.practiceComplete)||(b.reviewErrors-a.reviewErrors)||(b.missionErrors-a.missionErrors)||(b.labErrors-a.labErrors)||(b.help+b.labHelp-a.help-a.labHelp));
 }
