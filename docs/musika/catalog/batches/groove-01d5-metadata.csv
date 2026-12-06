@@ -1,0 +1,14 @@
+drummer,session,id,style,bpm,beat_type,time_signature,midi_filename,audio_filename,duration,split
+drummer9,drummer9/session1,drummer9/session1/4,rock,100,beat,4-4,drummer9/session1/4_rock_100_beat_4-4.mid,drummer9/session1/4_rock_100_beat_4-4.wav,9.663750,train
+drummer3,drummer3/session1,drummer3/session1/14,rock,120,beat,4-4,drummer3/session1/14_rock_120_beat_4-4.mid,drummer3/session1/14_rock_120_beat_4-4.wav,24.012500,test
+drummer3,drummer3/session2,drummer3/session2/2,rock,100,beat,4-4,drummer3/session2/2_rock_100_beat_4-4.mid,drummer3/session2/2_rock_100_beat_4-4.wav,21.098750,train
+drummer7,drummer7/session2,drummer7/session2/105,pop,132,beat,4-4,drummer7/session2/105_pop_132_beat_4-4.mid,drummer7/session2/105_pop_132_beat_4-4.wav,18.890133,train
+drummer7,drummer7/session1,drummer7/session1/40,hiphop,100,beat,4-4,drummer7/session1/40_hiphop_100_beat_4-4.mid,drummer7/session1/40_hiphop_100_beat_4-4.wav,16.915000,train
+drummer7,drummer7/session3,drummer7/session3/48,funk,112,beat,4-4,drummer7/session3/48_funk_112_beat_4-4.mid,drummer7/session3/48_funk_112_beat_4-4.wav,12.674100,train
+drummer7,drummer7/session2,drummer7/session2/79,funk,100,beat,4-4,drummer7/session2/79_funk_100_beat_4-4.mid,drummer7/session2/79_funk_100_beat_4-4.wav,23.635000,train
+drummer1,drummer1/session1,drummer1/session1/79,latin/reggaeton,90,beat,4-4,drummer1/session1/79_latin-reggaeton_90_beat_4-4.mid,drummer1/session1/79_latin-reggaeton_90_beat_4-4.wav,87.784634,train
+drummer1,drummer1/session1,drummer1/session1/184,reggae,78,beat,4-4,drummer1/session1/184_reggae_78_beat_4-4.mid,drummer1/session1/184_reggae_78_beat_4-4.wav,114.703411,train
+drummer1,drummer1/session3,drummer1/session3/7,dance/disco,120,beat,4-4,drummer1/session3/7_dance-disco_120_beat_4-4.mid,drummer1/session3/7_dance-disco_120_beat_4-4.wav,58.050000,train
+drummer4,drummer4/session1,drummer4/session1/4,latin/brazilian,92,beat,4-4,drummer4/session1/4_latin-brazilian_92_beat_4-4.mid,drummer4/session1/4_latin-brazilian_92_beat_4-4.wav,23.461960,train
+drummer7,drummer7/session3,drummer7/session3/159,soul,98,beat,4-4,drummer7/session3/159_soul_98_beat_4-4.mid,drummer7/session3/159_soul_98_beat_4-4.wav,29.353321,train
+drummer8,drummer8/session2,drummer8/session2/18,afrobeat,85,beat,4-4,drummer8/session2/18_afrobeat_85_beat_4-4.mid,,134.223462,validation

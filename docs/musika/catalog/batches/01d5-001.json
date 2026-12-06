@@ -1,0 +1,63 @@
+{
+  "id": "musika-01d5-001",
+  "date": "2026-12-06",
+  "catalogVersion": "1.1.0",
+  "sources": [
+    {
+      "repository": "KunalGehlot/OpenTiles",
+      "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+      "license": "CC0-1.0",
+      "count": 15
+    },
+    {
+      "repository": "florento/MEI-GMD",
+      "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+      "source": "Google Groove MIDI Dataset v1.0.0",
+      "license": "CC-BY-4.0",
+      "count": 13,
+      "metadataExtract": "groove-01d5-metadata.csv",
+      "verification": "Exact mirror bytes; official archive not compared"
+    }
+  ],
+  "resourceIds": [
+    "opentiles-alle-meine-entchen",
+    "opentiles-hot-cross-buns",
+    "opentiles-haenschen-klein",
+    "opentiles-old-macdonald",
+    "opentiles-row-row-row-your-boat",
+    "opentiles-auld-lang-syne-melody",
+    "opentiles-amazing-grace-melody",
+    "opentiles-when-the-saints-melody",
+    "opentiles-hall-of-the-mountain-king-melody",
+    "opentiles-prelude-in-c-melody",
+    "opentiles-hark-the-herald-angels-sing-melody",
+    "opentiles-silent-night-melody",
+    "opentiles-yankee-doodle",
+    "opentiles-good-king-wenceslas-melody",
+    "opentiles-deck-the-halls-melody",
+    "groove-d9s1-004",
+    "groove-d3s1-014",
+    "groove-d3s2-002",
+    "groove-d7s2-105",
+    "groove-d7s1-040",
+    "groove-d7s3-048",
+    "groove-d7s2-079",
+    "groove-d1s1-079",
+    "groove-d1s1-184",
+    "groove-d1s3-007",
+    "groove-d4s1-004",
+    "groove-d7s3-159",
+    "groove-d8s2-018"
+  ],
+  "rejected": [
+    {
+      "path": "D7S3_023/23_pop-soft_83_beat_4-4.mid",
+      "reason": "1 zero-duration note; current parser rejects"
+    },
+    {
+      "path": "D7S2_092/92_hiphop_75_beat_4-4.mid",
+      "reason": "2 zero-duration notes; current parser rejects"
+    }
+  ],
+  "status": "candidate"
+}

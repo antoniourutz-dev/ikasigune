@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.0",
+  "catalogVersion": "1.1.0",
   "collections": [
     {
       "id": "piano",
@@ -812,6 +812,1602 @@
         "license": "CC-BY-4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
         "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer1/eval_session/1. Gillick et al., ICML 2019. MIDI source; educational grid adaptation, not the original recording.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-alle-meine-entchen",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Alle meine Entchen",
+        "eu": "Alle meine Entchen",
+        "en": "Alle meine Entchen"
+      },
+      "creator": "Traditional (German children's song, 19th century)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 10,
+      "notes": 37,
+      "assetPath": "docs/musika/catalog/assets/opentiles/alle-meine-entchen/score.musicxml",
+      "assetBlob": "2f0b0b73c3c7e72195f37d30b2aa8176853b3669",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/alle-meine-entchen",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/alle-meine-entchen/score.musicxml",
+        "originalBlob": "2f0b0b73c3c7e72195f37d30b2aa8176853b3669",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/alle-meine-entchen/provenance.json",
+        "provenanceBlob": "db8da4ef81070ec46f10418a6fd3b7a47d9a60df",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (German children's song, 19th century); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-hot-cross-buns",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Hot Cross Buns",
+        "eu": "Hot Cross Buns",
+        "en": "Hot Cross Buns"
+      },
+      "creator": "Traditional (English street cry, 18th century)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 44,
+      "assetPath": "docs/musika/catalog/assets/opentiles/hot-cross-buns/score.musicxml",
+      "assetBlob": "237e0b8010ab642d53c21b427571cfacb68be08e",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/hot-cross-buns",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/hot-cross-buns/score.musicxml",
+        "originalBlob": "237e0b8010ab642d53c21b427571cfacb68be08e",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/hot-cross-buns/provenance.json",
+        "provenanceBlob": "e2c76f1a27d338daa4d7ba6c924d56b6a46e390a",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (English street cry, 18th century); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-haenschen-klein",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Hänschen klein (Lightly Row)",
+        "eu": "Hänschen klein (Lightly Row)",
+        "en": "Hänschen klein (Lightly Row)"
+      },
+      "creator": "Traditional (German folk song, 19th century)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 16,
+      "notes": 67,
+      "assetPath": "docs/musika/catalog/assets/opentiles/haenschen-klein/score.musicxml",
+      "assetBlob": "d5bd7c7c07e41c9896a30fa93e6424156d08ff32",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/haenschen-klein",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/haenschen-klein/score.musicxml",
+        "originalBlob": "d5bd7c7c07e41c9896a30fa93e6424156d08ff32",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/haenschen-klein/provenance.json",
+        "provenanceBlob": "31c8709ba10241faec03db42a65709c5dc74173a",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (German folk song, 19th century); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-old-macdonald",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Old MacDonald Had a Farm",
+        "eu": "Old MacDonald Had a Farm",
+        "en": "Old MacDonald Had a Farm"
+      },
+      "creator": "Traditional (folk song)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 37,
+      "assetPath": "docs/musika/catalog/assets/opentiles/old-macdonald/score.musicxml",
+      "assetBlob": "edcba56df54d948ec7125b16ff3408e1dadd1d06",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/old-macdonald",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/old-macdonald/score.musicxml",
+        "originalBlob": "edcba56df54d948ec7125b16ff3408e1dadd1d06",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/old-macdonald/provenance.json",
+        "provenanceBlob": "317d899916e7d4a59a2a82c63d54674d1d899730",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (folk song); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-row-row-row-your-boat",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Row, Row, Row Your Boat",
+        "eu": "Row, Row, Row Your Boat",
+        "en": "Row, Row, Row Your Boat"
+      },
+      "creator": "Traditional (nursery rhyme, 19th century)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 35,
+      "assetPath": "docs/musika/catalog/assets/opentiles/row-row-row-your-boat/score.musicxml",
+      "assetBlob": "2a849f0e4b71f8d23b534030224d3e10cdaaf07e",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/row-row-row-your-boat",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/row-row-row-your-boat/score.musicxml",
+        "originalBlob": "2a849f0e4b71f8d23b534030224d3e10cdaaf07e",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/row-row-row-your-boat/provenance.json",
+        "provenanceBlob": "62d86184c8208596f73be9e83e6797fce0b64f2e",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (nursery rhyme, 19th century); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-auld-lang-syne-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Auld Lang Syne (melodía)",
+        "eu": "Auld Lang Syne (melodia)",
+        "en": "Auld Lang Syne (melody)"
+      },
+      "creator": "Traditional (Scottish)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 9,
+      "notes": 28,
+      "assetPath": "docs/musika/catalog/assets/opentiles/auld-lang-syne-melody/score.musicxml",
+      "assetBlob": "f5cc3edd69e44b15101405127dd0f068498109b0",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/auld-lang-syne-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/auld-lang-syne-melody/score.musicxml",
+        "originalBlob": "f5cc3edd69e44b15101405127dd0f068498109b0",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/auld-lang-syne-melody/provenance.json",
+        "provenanceBlob": "06a38d04d346b0e67c66cf5f490ed4bca4a61547",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (Scottish); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-amazing-grace-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Amazing Grace (melodía)",
+        "eu": "Amazing Grace (melodia)",
+        "en": "Amazing Grace (melody)"
+      },
+      "creator": "Traditional (American hymn tune 'New Britain', 1829)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 15,
+      "notes": 35,
+      "assetPath": "docs/musika/catalog/assets/opentiles/amazing-grace-melody/score.musicxml",
+      "assetBlob": "72c0fa1a9155e49613dc66e50598065c2a6d2fa6",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/amazing-grace-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/amazing-grace-melody/score.musicxml",
+        "originalBlob": "72c0fa1a9155e49613dc66e50598065c2a6d2fa6",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/amazing-grace-melody/provenance.json",
+        "provenanceBlob": "e00b087b3bd8e21ad57f237598cc5c5f44b85601",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (American hymn tune 'New Britain', 1829); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-when-the-saints-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "When the Saints Go Marching In (melodía)",
+        "eu": "When the Saints Go Marching In (melodia)",
+        "en": "When the Saints Go Marching In (melody)"
+      },
+      "creator": "Traditional (African-American spiritual)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 16,
+      "notes": 32,
+      "assetPath": "docs/musika/catalog/assets/opentiles/when-the-saints-melody/score.musicxml",
+      "assetBlob": "9ebc320f719a3f5187e0acbfeb5d9c90fbc248fb",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/when-the-saints-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/when-the-saints-melody/score.musicxml",
+        "originalBlob": "9ebc320f719a3f5187e0acbfeb5d9c90fbc248fb",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/when-the-saints-melody/provenance.json",
+        "provenanceBlob": "4dc1bc646eeabd32711d0075b3d6b65f34a75261",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (African-American spiritual); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-hall-of-the-mountain-king-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "En la gruta del rey de la montaña (inicio, melodía)",
+        "eu": "Mendiko erregearen kobazuloan (hasiera, melodia)",
+        "en": "In the Hall of the Mountain King (opening, melody)"
+      },
+      "creator": "Edvard Grieg",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 9,
+      "notes": 55,
+      "assetPath": "docs/musika/catalog/assets/opentiles/hall-of-the-mountain-king-melody/score.musicxml",
+      "assetBlob": "e41126a62dda26f3acae1b7bc24b49f73bc6ac25",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/hall-of-the-mountain-king-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/hall-of-the-mountain-king-melody/score.musicxml",
+        "originalBlob": "e41126a62dda26f3acae1b7bc24b49f73bc6ac25",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/hall-of-the-mountain-king-melody/provenance.json",
+        "provenanceBlob": "f5830e8d3707270d28c844450e9a59ed0d042448",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Edvard Grieg; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-prelude-in-c-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Preludio en do mayor (inicio, mano derecha)",
+        "eu": "Do maiorreko preludioa (hasiera, eskuineko eskua)",
+        "en": "Prelude in C (opening, right hand)"
+      },
+      "creator": "Johann Sebastian Bach",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 4,
+      "notes": 48,
+      "assetPath": "docs/musika/catalog/assets/opentiles/prelude-in-c-melody/score.musicxml",
+      "assetBlob": "dc08a8a323705e8e0283f358263eaadf6e4c0404",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/prelude-in-c-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/prelude-in-c-melody/score.musicxml",
+        "originalBlob": "dc08a8a323705e8e0283f358263eaadf6e4c0404",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/prelude-in-c-melody/provenance.json",
+        "provenanceBlob": "67c7ecd9f551b362207e25de7c83c11d0d2ca208",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Johann Sebastian Bach; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-hark-the-herald-angels-sing-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Hark! The Herald Angels Sing (inicio, melodía)",
+        "eu": "Hark! The Herald Angels Sing (hasiera, melodia)",
+        "en": "Hark! The Herald Angels Sing (opening, melody)"
+      },
+      "creator": "Felix Mendelssohn",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 30,
+      "assetPath": "docs/musika/catalog/assets/opentiles/hark-the-herald-angels-sing-melody/score.musicxml",
+      "assetBlob": "3fb17145258537725c83efec6474def9cf96b644",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/hark-the-herald-angels-sing-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/hark-the-herald-angels-sing-melody/score.musicxml",
+        "originalBlob": "3fb17145258537725c83efec6474def9cf96b644",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/hark-the-herald-angels-sing-melody/provenance.json",
+        "provenanceBlob": "91c7a123d12a7dcf53f80215e0758a6ecd7b2977",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Felix Mendelssohn; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-silent-night-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Noche de paz (melodía)",
+        "eu": "Gabon-gaua (melodia)",
+        "en": "Silent Night (melody)"
+      },
+      "creator": "Franz Xaver Gruber",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 23,
+      "notes": 46,
+      "assetPath": "docs/musika/catalog/assets/opentiles/silent-night-melody/score.musicxml",
+      "assetBlob": "2d6dc57c3b7ac5f853993ed0fd49377251d8c967",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/silent-night-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/silent-night-melody/score.musicxml",
+        "originalBlob": "2d6dc57c3b7ac5f853993ed0fd49377251d8c967",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/silent-night-melody/provenance.json",
+        "provenanceBlob": "490fa7cb3300c1f9fdd82844c42f9ab7bd390cbf",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Franz Xaver Gruber; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-yankee-doodle",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Yankee Doodle",
+        "eu": "Yankee Doodle",
+        "en": "Yankee Doodle"
+      },
+      "creator": "Traditional (American, 18th century)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 39,
+      "assetPath": "docs/musika/catalog/assets/opentiles/yankee-doodle/score.musicxml",
+      "assetBlob": "bd44a3902299c455a57a4b211ae96c4a566f0dc4",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/yankee-doodle",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/yankee-doodle/score.musicxml",
+        "originalBlob": "bd44a3902299c455a57a4b211ae96c4a566f0dc4",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/yankee-doodle/provenance.json",
+        "provenanceBlob": "dc9869f7c659cf290c99e576268da0cd4bb030a6",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (American, 18th century); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-good-king-wenceslas-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Good King Wenceslas (melodía)",
+        "eu": "Good King Wenceslas (melodia)",
+        "en": "Good King Wenceslas (melody)"
+      },
+      "creator": "Traditional (spring carol 'Tempus adest floridum', 1582)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 17,
+      "notes": 53,
+      "assetPath": "docs/musika/catalog/assets/opentiles/good-king-wenceslas-melody/score.musicxml",
+      "assetBlob": "1969dc4e14b378e3b64ecb4a545c326dbbbe310c",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/good-king-wenceslas-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/good-king-wenceslas-melody/score.musicxml",
+        "originalBlob": "1969dc4e14b378e3b64ecb4a545c326dbbbe310c",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/good-king-wenceslas-melody/provenance.json",
+        "provenanceBlob": "db958da3fdf49ec64d8739144f3d9f6e2ec07050",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (spring carol 'Tempus adest floridum', 1582); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-deck-the-halls-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Deck the Halls (melodía)",
+        "eu": "Deck the Halls (melodia)",
+        "en": "Deck the Halls (melody)"
+      },
+      "creator": "Traditional (Welsh carol 'Nos Galan')",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 16,
+      "notes": 68,
+      "assetPath": "docs/musika/catalog/assets/opentiles/deck-the-halls-melody/score.musicxml",
+      "assetBlob": "cf575c2a5074997d71f9d5648c9597d0cc7fbd20",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/deck-the-halls-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/deck-the-halls-melody/score.musicxml",
+        "originalBlob": "cf575c2a5074997d71f9d5648c9597d0cc7fbd20",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/deck-the-halls-melody/provenance.json",
+        "provenanceBlob": "fd7dee41db38cdf0ab2015f848e305fb80986361",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (Welsh carol 'Nos Galan'); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d9s1-004",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Rock · 100 BPM · D9S1-004",
+        "eu": "Rock · 100 BPM · D9S1-004",
+        "en": "Rock · 100 BPM · D9S1-004"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 5,
+      "notes": 89,
+      "style": "rock",
+      "bpm": 100,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d9s1-004.mid",
+      "assetBlob": "7157bf0370b031687ed180cec0bc753ef1abd459",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D9S1_004/4_rock_100_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d9s1-004.mid",
+        "originalBlob": "7157bf0370b031687ed180cec0bc753ef1abd459",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer9/session1/4_rock_100_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer9/session1/4_rock_100_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d3s1-014",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Rock · 120 BPM · D3S1-014",
+        "eu": "Rock · 120 BPM · D3S1-014",
+        "en": "Rock · 120 BPM · D3S1-014"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 13,
+      "notes": 50,
+      "style": "rock",
+      "bpm": 120,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d3s1-014.mid",
+      "assetBlob": "8f68f0f77644184098221a73849f0e9c2169d2b3",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D3S1_014/14_rock_120_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d3s1-014.mid",
+        "originalBlob": "8f68f0f77644184098221a73849f0e9c2169d2b3",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer3/session1/14_rock_120_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer3/session1/14_rock_120_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d3s2-002",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Rock · 100 BPM · D3S2-002",
+        "eu": "Rock · 100 BPM · D3S2-002",
+        "en": "Rock · 100 BPM · D3S2-002"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 9,
+      "notes": 143,
+      "style": "rock",
+      "bpm": 100,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d3s2-002.mid",
+      "assetBlob": "dc2a526b7d5d04530df1abdec5ae5cd302ea3eb0",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D3S2_002/2_rock_100_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d3s2-002.mid",
+        "originalBlob": "dc2a526b7d5d04530df1abdec5ae5cd302ea3eb0",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer3/session2/2_rock_100_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer3/session2/2_rock_100_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d7s2-105",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Pop · 132 BPM · D7S2-105",
+        "eu": "Pop · 132 BPM · D7S2-105",
+        "en": "Pop · 132 BPM · D7S2-105"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 3,
+      "measures": 11,
+      "notes": 141,
+      "style": "pop",
+      "bpm": 132,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d7s2-105.mid",
+      "assetBlob": "ad2ec2498332e0a729893b53f48d49e92cdee006",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D7S2_105/105_pop_132_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d7s2-105.mid",
+        "originalBlob": "ad2ec2498332e0a729893b53f48d49e92cdee006",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer7/session2/105_pop_132_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer7/session2/105_pop_132_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d7s1-040",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Hip-hop · 100 BPM · D7S1-040",
+        "eu": "Hip-hop · 100 BPM · D7S1-040",
+        "en": "Hip-hop · 100 BPM · D7S1-040"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 7,
+      "notes": 111,
+      "style": "hiphop",
+      "bpm": 100,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d7s1-040.mid",
+      "assetBlob": "7081af531958b54c96e565818adb98ff024b8b70",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D7S1_040/40_hiphop_100_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d7s1-040.mid",
+        "originalBlob": "7081af531958b54c96e565818adb98ff024b8b70",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer7/session1/40_hiphop_100_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer7/session1/40_hiphop_100_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d7s3-048",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Funk · 112 BPM · D7S3-048",
+        "eu": "Funk · 112 BPM · D7S3-048",
+        "en": "Funk · 112 BPM · D7S3-048"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 6,
+      "notes": 92,
+      "style": "funk",
+      "bpm": 112,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d7s3-048.mid",
+      "assetBlob": "b6d970218e8ca45c5a4e62c0f3cad36df6766990",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D7S3_048/48_funk_112_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d7s3-048.mid",
+        "originalBlob": "b6d970218e8ca45c5a4e62c0f3cad36df6766990",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer7/session3/48_funk_112_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer7/session3/48_funk_112_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d7s2-079",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Funk · 100 BPM · D7S2-079",
+        "eu": "Funk · 100 BPM · D7S2-079",
+        "en": "Funk · 100 BPM · D7S2-079"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 10,
+      "notes": 229,
+      "style": "funk",
+      "bpm": 100,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d7s2-079.mid",
+      "assetBlob": "96bd7b78cc8a4ff6e79b66c76575c279ec1b2f51",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D7S2_079/79_funk_100_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d7s2-079.mid",
+        "originalBlob": "96bd7b78cc8a4ff6e79b66c76575c279ec1b2f51",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer7/session2/79_funk_100_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer7/session2/79_funk_100_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d1s1-079",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Reguetón · 90 BPM · D1S1-079",
+        "eu": "Reguetón · 90 BPM · D1S1-079",
+        "en": "Reguetón · 90 BPM · D1S1-079"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 33,
+      "notes": 562,
+      "style": "latin/reggaeton",
+      "bpm": 90,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d1s1-079.mid",
+      "assetBlob": "038866d03322eba2af9b1363aa5502da6d88121b",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D1S1_079/79_latin-reggaeton_90_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d1s1-079.mid",
+        "originalBlob": "038866d03322eba2af9b1363aa5502da6d88121b",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer1/session1/79_latin-reggaeton_90_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer1/session1/79_latin-reggaeton_90_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d1s1-184",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Reggae · 78 BPM · D1S1-184",
+        "eu": "Reggae · 78 BPM · D1S1-184",
+        "en": "Reggae · 78 BPM · D1S1-184"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 38,
+      "notes": 598,
+      "style": "reggae",
+      "bpm": 78,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d1s1-184.mid",
+      "assetBlob": "52c3b1a236634baea6fab3cdb9f715b001c27ec1",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D1S1_184/184_reggae_78_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d1s1-184.mid",
+        "originalBlob": "52c3b1a236634baea6fab3cdb9f715b001c27ec1",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer1/session1/184_reggae_78_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer1/session1/184_reggae_78_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d1s3-007",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Disco · 120 BPM · D1S3-007",
+        "eu": "Disco · 120 BPM · D1S3-007",
+        "en": "Disco · 120 BPM · D1S3-007"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 30,
+      "notes": 644,
+      "style": "dance/disco",
+      "bpm": 120,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d1s3-007.mid",
+      "assetBlob": "b9d32e208f06b3a25cc3085443e8b2bde08b41a4",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D1S3_007/7_dance-disco_120_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d1s3-007.mid",
+        "originalBlob": "b9d32e208f06b3a25cc3085443e8b2bde08b41a4",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer1/session3/7_dance-disco_120_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer1/session3/7_dance-disco_120_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d4s1-004",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Brazilian Latin · 92 BPM · D4S1-004",
+        "eu": "Brazilian Latin · 92 BPM · D4S1-004",
+        "en": "Brazilian Latin · 92 BPM · D4S1-004"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 9,
+      "notes": 215,
+      "style": "latin/brazilian",
+      "bpm": 92,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d4s1-004.mid",
+      "assetBlob": "1834bfb79ff2a0d6a8f39c4de45668560de1c12f",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D4S1_004/4_latin-brazilian_92_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d4s1-004.mid",
+        "originalBlob": "1834bfb79ff2a0d6a8f39c4de45668560de1c12f",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer4/session1/4_latin-brazilian_92_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer4/session1/4_latin-brazilian_92_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d7s3-159",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Soul · 98 BPM · D7S3-159",
+        "eu": "Soul · 98 BPM · D7S3-159",
+        "en": "Soul · 98 BPM · D7S3-159"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 12,
+      "notes": 209,
+      "style": "soul",
+      "bpm": 98,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d7s3-159.mid",
+      "assetBlob": "90024c76118987b825979b0f6eff61912403b1cf",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D7S3_159/159_soul_98_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d7s3-159.mid",
+        "originalBlob": "90024c76118987b825979b0f6eff61912403b1cf",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer7/session3/159_soul_98_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer7/session3/159_soul_98_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-d8s2-018",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Afrobeat · 85 BPM · D8S2-018",
+        "eu": "Afrobeat · 85 BPM · D8S2-018",
+        "en": "Afrobeat · 85 BPM · D8S2-018"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 48,
+      "notes": 887,
+      "style": "afrobeat",
+      "bpm": 85,
+      "assetPath": "docs/musika/catalog/assets/groove/groove-d8s2-018.mid",
+      "assetBlob": "35faf8efe544f484601240fff0f168c13a93532d",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset (MEI-GMD mirror)",
+        "url": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/D8S2_018/18_afrobeat_85_beat_4-4.mid",
+        "revision": "dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885",
+        "originalPath": "docs/musika/catalog/assets/groove/groove-d8s2-018.mid",
+        "originalBlob": "35faf8efe544f484601240fff0f168c13a93532d",
+        "upstreamReview": "declared",
+        "datasetPath": "drummer8/session2/18_afrobeat_85_beat_4-4.mid",
+        "metadataUrl": "https://github.com/florento/MEI-GMD/blob/dc3dbb1585888e71a8c0d6ae5f0811b8f1e34885/info.csv"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer8/session2/18_afrobeat_85_beat_4-4.mid; Gillick et al., ICML 2019. Source via MEI-GMD mirror. MIDI event data; grid adaptation may omit or shift hits.",
         "composition": "Rhythmic performance dataset",
         "edition": "MIDI dataset CC BY 4.0 declaration",
         "recording": "MIDI event data; no audio recording",
