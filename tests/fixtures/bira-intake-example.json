@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "lab_practice",
+    "payload": {
+      "id": "example-intake-izan",
+      "version": 1,
+      "mechanic": "cloze",
+      "topic": "izan",
+      "title": [
+        "Osatu esaldia",
+        "Completa la frase",
+        "Complete the sentence"
+      ],
+      "prompt": [
+        "Osatu adizkia",
+        "Completa el verbo",
+        "Complete the verb"
+      ],
+      "hint": [
+        "Ni izenordaina",
+        "Pronombre ni",
+        "Pronoun ni"
+      ],
+      "feedback": [
+        "Ni naiz",
+        "Ni naiz",
+        "Ni naiz"
+      ],
+      "cardId": "izan-singular",
+      "format": "fill",
+      "fields": [
+        {
+          "id": "answer",
+          "label": "Ni Ane ___.",
+          "accepted": [
+            "naiz"
+          ]
+        }
+      ],
+      "bank": {
+        "level": "A1",
+        "missionId": "kaixo-bira",
+        "role": "reinforce",
+        "difficulty": 1,
+        "competency": "gramatika",
+        "concept": "izan",
+        "source": [
+          "bira:original-example"
+        ]
+      }
+    },
+    "source": {
+      "type": "original",
+      "locator": "Synthetic test fixture; not a publishable teaching resource",
+      "rights": "Original fixture only"
+    }
+  }
+]
