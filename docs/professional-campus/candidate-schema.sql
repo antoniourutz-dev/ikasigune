@@ -1,5 +1,7 @@
 -- CANDIDATE ONLY. Not a migration and not deployed.
--- Apply only to a disposable database / dedicated IkasiGune staging project.
+-- CI: disposable database only. Selected future backend: shared Lexikoa project.
+-- Do NOT apply live until the shared-project security and cost gates in README pass.
+-- Do not expose schemas, provision accounts, or import real pupil data yet.
 -- The provisioning service must be authenticated and verify adult relationships
 -- before inserting or revoking a membership. No self-service role assignment.
 begin;
