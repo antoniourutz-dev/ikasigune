@@ -113,3 +113,6 @@ Independent library for grammar, articles and stories; reading is free, does not
 
 ## BIRA-19 — Biraren entziklopedia
 115 Sustrai source entries have a private concept mapping (52 candidate-associated, 36 related/partial, 27 deferred). Supabase candidate db50658f429e2ee02f4292b5e583ca96c5be3401 preserves the BIRA-18 revision and adds 27 grammar cards and seven reading resources (five new original thematic texts and two external article references). The library groups grammar into eight canonical sections, searches multilingual titles/rules/examples/contrasts, and paginates results. No content published or CEFR labels added. See `docs/bira-editorial/BIRA-19.md`.
+
+## BIRA-20 — Gramatika sakondu
+Supabase candidate 4a60769732968f084389a44d39bfe45f245d1e5b contains 287 rows, 83 grammar cards and 18 detail records, preserving 261 BIRA-19 rows. Rich focused notebook has comparison table, model map, contextual usage contrasts, a local non-scored practice, and exact related readings/lab links. Ten original starter details are mirrored from the private candidate in embedded mode. Remote mode continues to require a separately approved release; it never exposes drafts. See `docs/bira-editorial/BIRA-20.md`.

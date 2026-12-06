@@ -61,6 +61,7 @@ try{
       await page.getByRole('textbox',{name:'Buscar en la biblioteca'}).fill('Nor zara');
       await page.getByRole('button',{name:/Nor zara\?/i}).click();
       await check('Mi cuaderno de gramática');
+      await page.getByRole('heading',{name:'Ejemplos comparados'}).waitFor();
       await button('Volver').click();
       await check('Biblioteca de Bira');
       await libraryNav.getByRole('button',{name:'Historias',exact:true}).click();
@@ -128,6 +129,16 @@ try{
       await page.getByRole('checkbox',{name:'Solo las trabajadas'}).check();
       await heading('Preguntar quién es alguien').waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-grammar.png',fullPage:true});
+      const focusCard=page.locator('article').filter({has:page.getByRole('heading',{name:'Izan: ni, zu, bera',exact:false})}).first();
+      // The focused card may already be open, depending on entry path.
+      const deepen=focusCard.getByRole('button',{name:'Profundizar',exact:true});
+      if(await deepen.count())await deepen.click();
+      const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Pruébalo tú',exact:true})}).last();
+      if(await practice.count()){
+        await practice.getByRole('radio',{name:'zara',exact:true}).check();
+        await practice.getByRole('button',{name:'Comprobar respuesta',exact:true}).click();
+        await practice.getByText('¡Correcto!',{exact:true}).waitFor();
+      }
       await button('Volver a la aventura').click();
       await check('Último reto');
       await write('Bera Maialen da!');

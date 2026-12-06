@@ -40,3 +40,13 @@ test('approved library articles can extend the foundation release without a new 
  }
  const ext=make();ext.items.push({...item,payload:{...payload,kind:'external',paragraphs:[],sourceUrl:'https://www.berria.eus/iritzia/bira/example_1_102.html',sourceLabel:'Berria'}});assert.equal(validateRelease(ext).items.length,217);
 });
+
+test('grammar detail extends the immutable catalog with a checked model and self-practice',()=>{
+ const r=make();const payload={id:'izan-singular',version:1,model:[{form:'Ni → naiz',meaning:['Ni naiz','Yo soy','I am']}],contrastPairs:[{avoid:'Ni da.',use:'Ni naiz.',reason:['Ni naiz','Yo soy','I am']}],practice:{prompt:['Osatu','Completa','Complete'],options:['naiz','da'],correct:0,feedback:['Ni naiz','Yo soy','I am']}};
+ const item:CatalogRow={kind:'grammar_detail',id:'izan-singular',ordinal:0,payload};
+ r.items.push(item);assert.equal(validateRelease(r).items.length,217);
+ for(const invalid of [{...payload,practice:{...payload.practice,correct:9}},{...payload,practice:{...payload.practice,options:['naiz','naiz']}},{...payload,model:[{form:'B2',meaning:['Ni','Yo','I']}]},{...payload,private:'private-source'}]){
+ const other=make();other.items.push({...item,payload:invalid});assert.throws(()=>validateRelease(other),/Unsupported/);
+ }
+ const orphan=make();orphan.items.push({...item,id:'unknown-card',payload:{...payload,id:'unknown-card'}});assert.throws(()=>validateRelease(orphan),/Unsupported/);
+});
