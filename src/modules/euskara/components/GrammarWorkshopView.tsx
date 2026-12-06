@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { BiraCatalogLab } from './BiraCatalogLab';
 import { Award, BookMarked, CheckCircle2, Search, Sliders, Table2, Volume2 } from 'lucide-react';
 import { C1_MOODS_REFERENCE_TABLE, NOR_NORI_NORK_TABLE } from '../data/c1AndWorldsContent';
 import { VERB_REFERENCE_TABLE } from '../data/grammarAndReadings';
@@ -28,7 +29,7 @@ const CASES: { id: BasqueCaseId; label: string; question: string }[] = [
   { id: 'norekin', label: 'NOREKIN', question: 'Norekin?' },
 ];
 
-type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia';
+type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia' | 'hitzbira-pilot';
 
 export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   progress,
@@ -82,6 +83,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
     if (tab === 'aditzak') onExploreWorkshop('aditz-taula');
     if (tab === 'c1-taulak') onExploreWorkshop('c1-taulak');
     if (tab === 'hiztegia') onExploreWorkshop('hiztegi-bisuala');
+    if (tab === 'hitzbira-pilot') onExploreWorkshop('aditz-taula');
   };
 
   const activeVerbRow = VERB_REFERENCE_TABLE[activeVerbRowIdx];
@@ -127,6 +129,11 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     icon: Award,
                   },
                   {
+                    id: 'hitzbira-pilot',
+                    label: t('HitzBira · Proba', 'HitzBira · Piloto', 'HitzBira · Pilot'),
+                    icon: Table2,
+                  },
+                  {
                     id: 'hiztegia',
                     label: t(`Hiztegia (${VOCABULARY_BANK.length})`, `Diccionario (${VOCABULARY_BANK.length})`, `Dictionary (${VOCABULARY_BANK.length})`),
                     icon: BookMarked,
@@ -167,6 +174,8 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           </div>
         </div>
       </section>
+
+      {activeTab === 'hitzbira-pilot' && <BiraCatalogLab lang={lang} soundOn={soundOn} />}
 
       {/* TAB 1: Interactive Declension Machine */}
       {activeTab === 'deklinabidea' && (
