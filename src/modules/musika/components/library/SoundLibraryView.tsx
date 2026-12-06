@@ -21,12 +21,14 @@ import { ClassicalLibraryPanel } from './ClassicalLibraryPanel';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import { EnvironmentalSoundBankPanel } from './EnvironmentalSoundBankPanel';
 import { MediaManagerPanel } from './MediaManagerPanel';
+import { HeritageListeningPanel } from './HeritageListeningPanel';
+import { heritageText } from '../../library/heritageCatalog';
 import { useI18n } from '../../i18n';
 
-type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager';
+type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'heritage' | 'environmental' | 'manager';
 
 export const SoundLibraryView: React.FC = () => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [activeTab, setActiveTab] = useState<LibraryTabId>('instruments');
   const [selectedWorkId, setSelectedWorkId] = useState<string>(CLASSICAL_WORKS[0].id);
   const [mediaAssets, setMediaAssets] = useState<StoredMediaAsset[]>([]);
@@ -63,6 +65,7 @@ export const SoundLibraryView: React.FC = () => {
     { id: 'instruments', label: t('soundLibrary.tabs.instruments'), icon: Piano },
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
+    { id: 'heritage', label: heritageText.tab[language], icon: Music },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
     { id: 'manager', label: t('soundLibrary.tabs.manager'), icon: FolderCog },
   ];
@@ -143,6 +146,8 @@ export const SoundLibraryView: React.FC = () => {
             onSelectWorkId={setSelectedWorkId}
           />
         )}
+
+        {activeTab === 'heritage' && <HeritageListeningPanel />}
 
         {activeTab === 'environmental' && (
           <EnvironmentalSoundBankPanel
