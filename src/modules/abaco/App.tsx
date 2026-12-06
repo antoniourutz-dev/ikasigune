@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AgeTrackId, LabId, TopicId, getTopicsForTrack } from './math/curriculum';
+import { AgeTrackId, LabId, TopicId, TOPICS, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
 import {
   AdventureCompletionMetrics,
@@ -36,6 +36,10 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { CurriculumView } from './components/CurriculumView';
 import { KnowledgeMapView } from './components/KnowledgeMapView';
 import { PracticeView } from './components/PracticeView';
+import { KuTutorView } from './components/KuTutorView';
+import { applyKuObservation, kuDueTopics, type KuObservation } from './math/kuTutor';
+import { hasKuDiagnostic } from './math/kuCompetencies';
+import { getTodayDateKey } from './math/dailyChallenge';
 import { LabsView } from './components/labs/LabsView';
 import { AdventureHubView } from './components/adventures/AdventureHubView';
 import { ProgressView } from './components/ProgressView';
@@ -85,6 +89,7 @@ function readAbacoHashParams(): URLSearchParams {
 const VALID_ABACO_VIEWS: AppView[] = [
   'ruta',
   'mapa',
+  'tutor',
   'practica',
   'laboratorios',
   'desafio',
@@ -115,12 +120,13 @@ function resolveInitialView(): AppView {
 export default function App() {
   const [progress, setProgress] = useState<StudentProgress>(() => loadProgressWithCampusProfile());
   const [view, setView] = useState<AppView>(() => resolveInitialView());
+  const [kuTopic,setKuTopic]=useState<TopicId|undefined>(()=>{const id=readAbacoHashParams().get('topic') as TopicId|null;return id&&hasKuDiagnostic(id)?id:undefined;});
   const [autoStartDaily, setAutoStartDaily] = useState<boolean>(
     () => readAbacoHashParams().get('daily') === '1'
   );
   const [activeTopicId, setActiveTopicId] = useState<TopicId>(() => {
     const paramTopic = readAbacoHashParams().get('topic') as TopicId | null;
-    if (paramTopic) return paramTopic;
+    if (paramTopic && TOPICS.some(t=>t.id===paramTopic)) return paramTopic;
     const initial = loadProgressWithCampusProfile();
     const trackTopics = getTopicsForTrack(initial.selectedTrack);
     return trackTopics[0]?.id ?? 'tablas-multiplicar';
@@ -160,7 +166,8 @@ export default function App() {
       const isDaily = params.get('daily') === '1';
 
       if (labParam) setActiveLabId(labParam);
-      if (topicParam) setActiveTopicId(topicParam);
+      if (topicParam && TOPICS.some(t=>t.id===topicParam)) setActiveTopicId(topicParam);
+      if(viewParam==='tutor')setKuTopic(topicParam&&hasKuDiagnostic(topicParam)?topicParam:undefined);
       if (worldParam || chapterParam) {
         setAdventureLaunch({
           world: worldParam ?? undefined,
@@ -341,14 +348,21 @@ export default function App() {
     []
   );
 
+  const openKuTutor=useCallback((topic?:TopicId)=>{
+    setKuTopic(topic);setView('tutor');window.scrollTo({top:0,behavior: scrollBehavior()});
+  },[]);
+  const observeKu=useCallback((observation:KuObservation)=>{
+    setProgress(prev=>({...prev,kuTutor:applyKuObservation(prev.kuTutor,observation)}));
+  },[]);
   const handleQuickPractice = useCallback(() => {
+    const due=kuDueTopics(progress,getTodayDateKey())[0];if(due){openKuTutor(due.topicId);return;}
     const trackTopics = getTopicsForTrack(progress.selectedTrack);
     const recommended =
       trackTopics.find((t) => (progress.topics[t.id]?.mastery ?? 0) < 80) ?? trackTopics[0];
     if (recommended) {
       handleStartTopic(recommended.id);
     }
-  }, [progress.selectedTrack, progress.topics, handleStartTopic]);
+  }, [progress, handleStartTopic, openKuTutor]);
 
   const handleAnswerSubmitted = useCallback(
     (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => {
@@ -526,6 +540,8 @@ export default function App() {
       />
 
       <main className={`flex-1 ${inActiveGameView ? '' : 'pb-[72px] md:pb-0'}`}>
+        {view === 'ruta' && progress.onboardingCompleted && <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6"><section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCD9EA] bg-white p-4"><div><p className="text-xs font-bold uppercase text-[#58527A]">Ku · Tutor matemático</p><p className="mt-1 text-sm font-bold text-slate-900">{kuDueTopics(progress,getTodayDateKey()).length?kuDueTopics(progress,getTodayDateKey()).length+' temas con repaso pendiente':'Tu mapa de aprendizaje y práctica sin opciones'}</p></div><button type="button" className="min-h-[42px] rounded-xl bg-[#58527A] px-4 py-2 text-sm font-bold text-white" onClick={()=>openKuTutor()}>Abrir tutor de Ku</button></section></div>}
+        {view === 'tutor' && <KuTutorView key={progress.selectedTrack+':'+(kuTopic??'auto')} progress={progress} initialTopicId={kuTopic} onObserve={observeKu} onPractice={handleStartTopic} onBack={()=>setView('ruta')}/>}
         {view === 'ruta' && (
           <CurriculumView
             progress={progress}
@@ -570,6 +586,7 @@ export default function App() {
             selectedInterest={progress.selectedInterest}
             onSelectInterest={handleSelectInterest}
             onToggleSound={handleToggleSound}
+            onFirstAttempt={observeKu}
             onAnswerSubmitted={handleAnswerSubmitted}
             onSessionComplete={handleSessionComplete}
             onOpenLab={handleOpenLab}

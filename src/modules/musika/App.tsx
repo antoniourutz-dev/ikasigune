@@ -45,12 +45,17 @@ import { SoundLibraryView } from './components/library/SoundLibraryView';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
 import { scrollBehavior } from '../../campus/motion';
+import { DoinuTutorView } from './components/views/DoinuTutorView';
+import { getDoinuSkill } from './logic/doinuCompetencies';
+import { doinuDueSkills } from './logic/doinuTutor';
+import { PERFORMANCE_PATTERNS } from './music/theory';
 
 const VALID_INSTRUMENTS_TABS: InstrumentsTabId[] = ['orkestra', 'piano', 'catalog'];
 const VALID_LAB_TABS: LabTabId[] = ['rhythmLab', 'sequencer', 'metronome', 'audioLab'];
 
 const VALID_MUSIKA_SECTIONS: AppSection[] = [
   'home',
+  'tutor',
   'games',
   'courses',
   'instruments',
@@ -79,6 +84,10 @@ function parseGameLaunchFromParams(params: URLSearchParams): GameLaunchConfig | 
     return null;
   }
   const config: GameLaunchConfig = { gameId: rawGame };
+  const meter=params.get('timeSignature');
+  if(rawGame==='rhythm-dictation'&&(meter==='2/4'||meter==='3/4'||meter==='4/4'))config.timeSignature=meter;
+  const pattern=params.get('performancePatternId');
+  if(rawGame==='rhythm-performance'&&pattern&&PERFORMANCE_PATTERNS.some(p=>p.id===pattern))config.performancePatternId=pattern;
   const lvl = Number(params.get('level'));
   if (lvl === 1 || lvl === 2 || lvl === 3) {
     config.level = lvl;
@@ -122,6 +131,8 @@ function parseGameLaunchFromParams(params: URLSearchParams): GameLaunchConfig | 
 function AppContent() {
   const { t, language, setLanguage, notation, setNotation, theme, toggleTheme } = useI18n();
   const { progress } = useProgress();
+  const tutorLabel=language==='eu'?'Doinuren tutorea':language==='en'?'Doinu’s tutor':'Tutor de Doinu';
+  const [tutorSkill,setTutorSkill]=useState<string|undefined>(()=>getDoinuSkill(readMusikaHashParams().get('skill'))?.id);
 
   const [section, setSection] = useState<AppSection>(() => {
     const params = readMusikaHashParams();
@@ -186,6 +197,7 @@ function AppContent() {
         if (sec === 'lab' && tab && VALID_LAB_TABS.includes(tab as LabTabId)) {
           setLabTab(tab as LabTabId);
         }
+        if(sec==='tutor')setTutorSkill(getDoinuSkill(params.get('skill'))?.id);
         setSection(sec);
       } else if (!sec) {
         musikaMidiEngine.stop();
@@ -215,6 +227,7 @@ function AppContent() {
     audioEngine.stopAll();
     setActiveGame(null);
     setGamesFilter(filter);
+    if(nextSection==='tutor')setTutorSkill(undefined);
     setSection(nextSection);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -258,6 +271,10 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
+  const launchTutorGame=(config:GameLaunchConfig,skillId:string)=>{
+    musikaMidiEngine.stop();audioEngine.stopAll();setTutorSkill(skillId);setSection('tutor');setActiveGame(config);setMobileMenuOpen(false);window.scrollTo({top:0,behavior:scrollBehavior()});
+  };
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -278,6 +295,7 @@ function AppContent() {
 
   const navItems: { id: AppSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'home', label: t('nav.home'), icon: Home },
+    { id: 'tutor', label:tutorLabel, icon: BookOpen },
     { id: 'games', label: t('nav.games'), icon: Gamepad2 },
     { id: 'courses', label: t('nav.courses'), icon: BookOpen },
     { id: 'instruments', label: t('nav.instruments'), icon: Piano },
@@ -529,12 +547,13 @@ function AppContent() {
                 setActiveGame(null);
               }}
             />
+          ) : section === 'tutor' ? (
+            <DoinuTutorView key={tutorSkill??'auto'} progress={progress} initialSkill={tutorSkill} onLaunch={launchTutorGame} onBack={()=>navigate('home')}/>
           ) : section === 'home' ? (
-            <HomeView
-              onNavigate={navigate}
-              onLaunchGame={launchGame}
-              onOpenStudio={openStudio}
-            />
+            <>
+              <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBDCB8] bg-white p-4 dark:border-[#3B2E1E] dark:bg-[#181410]"><div><p className="text-xs font-bold uppercase text-[#965414] dark:text-[#F0B469]">{tutorLabel}</p><p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">{doinuDueSkills(progress,getTodayDateString()).length?doinuDueSkills(progress,getTodayDateString()).length+' '+(language==='eu'?'gaurko errepasoak':language==='en'?'reviews due today':'repasos pendientes hoy'):(language==='eu'?'Zure musika-gaitasunak landu':language==='en'?'Practise your musical skills':'Practica tus competencias musicales')}</p></div><button type="button" className="min-h-[42px] rounded-xl bg-[#965414] px-4 py-2 text-sm font-bold text-white" onClick={()=>navigate('tutor')}>{tutorLabel}</button></section>
+              <HomeView onNavigate={navigate} onLaunchGame={launchGame} onOpenStudio={openStudio}/>
+            </>
           ) : section === 'games' ? (
             <GamesCatalogView
               initialFilter={gamesFilter}

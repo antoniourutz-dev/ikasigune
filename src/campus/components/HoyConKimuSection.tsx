@@ -29,6 +29,7 @@ import {
   type HoyConKimuPlan,
 } from '../hoyConKimuEngine';
 import { CampusProgressBar } from '../ui/Primitives';
+import { KimuDirectorPanel } from './KimuDirectorPanel';
 
 interface HoyConKimuSectionProps {
   plan: HoyConKimuPlan;
@@ -241,6 +242,9 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
         </div>
       </div>
 
+      <KimuDirectorPanel key={plan.todayKey} context={plan.director} language={language}/>
+      <details className="space-y-4 rounded-xl border border-stone-200 p-3 dark:border-slate-800">
+        <summary className="cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200">{language==='eu'?'Baliabide eta gomendio gehiago':language==='en'?'More resources and recommendations':'Más recursos y recomendaciones'}</summary>
       {/* Core Today Grid: One clear primary recommendation + Reinforcement & Game */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Card 1: Primary Focus Recommendation (prominent 5 cols) */}
@@ -505,6 +509,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
           </div>
         )}
       </div>
+      </details>
     </section>
   );
 }

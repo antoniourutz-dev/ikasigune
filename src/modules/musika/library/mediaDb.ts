@@ -1,3 +1,4 @@
+import { profileDbName } from '../../../campus/localProfiles';
 import type { InstrumentManifestSchema, UploadedMediaKind } from './mediaValidators';
 
 export type MediaCategory =
@@ -63,7 +64,7 @@ function openMediaDb(): Promise<IDBDatabase> {
       reject(new Error('IndexedDB no disponible en este navegador.'));
       return;
     }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(profileDbName(DB_NAME), DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(ASSETS_STORE)) {
