@@ -1,3 +1,4 @@
+import { STORY_CHAPTERS } from '../src/modules/euskara/data/biraStory.ts';
 import { BIRA_BANK_PRACTICE, BIRA_BANK_CHECKS } from '../src/modules/euskara/data/biraBank.ts';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -174,7 +175,7 @@ try{
       // invalid, assisted and corrected responses, over both viewport sizes.
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('28 ejercicios',{exact:true}).waitFor();
+      await page.getByText('40 ejercicios',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-catalog.png',fullPage:true});
       const card=title=>page.getByRole('button').filter({hasText:title});
       const open=async(title)=>{await card(title).click();await check(title);};
@@ -200,7 +201,7 @@ try{
       assert.equal(await button('Guardar respuesta').count(),0);
       await backLab();
       await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('discover');
-      await page.getByText('4 ejercicios',{exact:true}).waitFor();
+      await page.getByText('7 ejercicios',{exact:true}).waitFor();
       await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('all');
       await page.getByRole('combobox',{name:'Tipo de ejercicio',exact:true}).selectOption('order');
       await page.getByText('1 ejercicios',{exact:true}).waitFor();
@@ -283,9 +284,9 @@ try{
       await field('Tu respuesta').fill('Nor da?');
       await correct();
       await backLab();
-      await page.getByText('12/28',{exact:true}).waitFor();
+      await page.getByText('12/40',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
-      await page.getByText('16 ejercicios',{exact:true}).waitFor();
+      await page.getByText('28 ejercicios',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
       const solveBank=async(item,wrong=false)=>{
         switch(item.format){
@@ -306,12 +307,12 @@ try{
         await correct();
         await backLab();
       }
-      await page.getByText('28/28',{exact:true}).waitFor();
+      await page.getByText('40/40',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
       await page.getByText('No hay ejercicios con esos filtros.',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
       // Independent checks, with one intentional wrong first response and resume.
-      const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora'};
+      const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora','izan-plurala':'Izan en plural',non:'Non? — ¿Dónde?',nora:'Nora? — ¿Adónde?'};
       for(const [topic,label] of Object.entries(topicLabels)){
         await button('Comprobar: '+label).click();
         await check('Comprueba lo aprendido');
@@ -350,11 +351,11 @@ try{
       await page.locator('article').filter({has:heading('Preguntar quién es alguien')}).getByText(/1 errores en comprobación/).waitFor();
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('28/28',{exact:true}).waitFor();
+      await page.getByText('40/40',{exact:true}).waitFor();
       const labLearning=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
-      assert.equal(Object.keys(labLearning.lab.items).length,28);
+      assert.equal(Object.keys(labLearning.lab.items).length,40);
       assert.deepEqual(labLearning.checks.topics.nor.map(row=>row.correct),[false,true]);
-      assert.equal(Object.keys(labLearning.checks.topics).length,4);
+      assert.equal(Object.keys(labLearning.checks.topics).length,7);
       assert.deepEqual(labLearning.missions,extension.missions);
       assert.deepEqual(labLearning.reading,extension.reading);
       assert.deepEqual(labLearning.practice,extension.practice);
@@ -365,7 +366,7 @@ try{
       await page.reload();
       await page.getByRole('button').filter({hasText:'Laboratorio de ejercicios'}).click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('28/28',{exact:true}).waitFor();
+      await page.getByText('40/40',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-completed.png',fullPage:true});
       // Serialized story: sequential chapters, support, incomplete reload,
       // text-based explanations, grammar return and preservation of old evidence.
@@ -417,17 +418,31 @@ try{
       await page.getByRole('radio',{name:'Basora',exact:true}).check();
       await button('Guardar respuesta').click();
       await page.getByText('3/3 aciertos de comprensión',{exact:true}).waitFor();
+      for(const chapter of STORY_CHAPTERS.slice(3)){
+        await button('Siguiente capítulo').click();
+        await check(chapter.title[1]);
+        for(const question of chapter.questions){
+          await solveBank(question.exercise);
+          await button('Guardar respuesta').click();
+        }
+        await page.getByText('3/3 aciertos de comprensión',{exact:true}).waitFor();
+      }
+      await button('Nora? — ¿Adónde?').click();
+      await check('Mi cuaderno de gramática');
+      await heading('Nora? — ¿Adónde?').waitFor();
+      await button('Volver').click();
+      await check('La segunda pista');
       await page.getByText('La continuación está en preparación.',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-story-end.png',fullPage:true});
       const storyLearning=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
       assert.deepEqual(storyLearning.story.chapters.gutuna.records.map(row=>row.correct),[false,true,true]);
       assert.equal(storyLearning.story.chapters.gutuna.records[0].helpBeforeAnswer,true);
-      assert.equal(Object.keys(storyLearning.story.chapters).length,3);
+      assert.equal(Object.keys(storyLearning.story.chapters).length,6);
       const {story:storyEvidence,...oldEvidence}=storyLearning;
       assert.deepEqual(oldEvidence,labLearning);
       await button('Volver a la historia').click();
       await check('La carta misteriosa del puerto');
-      assert.equal(await button('Releer').count(),3);
+      assert.equal(await button('Releer').count(),6);
       await page.reload();
       await button('Abrir tutor de Bira').click();
       await check('Refuerza con Bira');
@@ -436,7 +451,7 @@ try{
       const review=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning.missions['kaixo-bira'].review);
       assert.deepEqual(review.records.map(x=>x.correct),[true,false,true]);
       assert.equal(errors.length,0,errors.join('\n'));
-      console.log(name+': guided mission, grammar, reading, tutor, all 28 learning activities, four independent checks, story chapters, persistence and layout checks passed');
+      console.log(name+': guided mission, grammar, reading, tutor, all 40 learning activities, seven independent checks, story chapters, persistence and layout checks passed');
     }catch(error){
       await page.screenshot({path:screenshots+'/'+name+'-failure.png',fullPage:true}).catch(()=>{});
       throw error;

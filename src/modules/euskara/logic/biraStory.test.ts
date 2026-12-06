@@ -17,8 +17,8 @@ function solution(item:typeof STORY_CHAPTERS[number]['questions'][number]['exerc
   }
 }
 test('story has unique chapter and question ids, linked source evidence, valid model solutions and grammar',()=>{
-  assert.equal(STORY_CHAPTERS.length,3);
-  assert.equal(new Set(STORY_CHAPTERS.flatMap(c=>c.questions.map(q=>q.exercise.id))).size,9);
+  assert.equal(STORY_CHAPTERS.length,6);
+  assert.equal(new Set(STORY_CHAPTERS.flatMap(c=>c.questions.map(q=>q.exercise.id))).size,18);
   for(const chapter of STORY_CHAPTERS){
     assert.ok(chapter.grammarIds.every(id=>BIRA_GRAMMAR.some(card=>card.id===id)));
     for(const q of chapter.questions){

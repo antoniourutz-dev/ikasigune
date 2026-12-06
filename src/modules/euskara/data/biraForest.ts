@@ -825,7 +825,7 @@ export const FOREST_BANK:BankExercise[]=[
       "At the library"
     ],
     "prompt": [
-      "Ane liburutegian dago. Aukeratu esaldi zuzena.",
+      "Liburutegia da Aneren kokalekua. Aukeratu esaldi zuzena.",
       "Ane está en la biblioteca. Elige la frase correcta.",
       "Ane is at the library. Choose the correct sentence."
     ],

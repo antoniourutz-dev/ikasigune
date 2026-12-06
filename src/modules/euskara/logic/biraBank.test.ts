@@ -21,11 +21,11 @@ function prepared(topic:typeof LAB_TOPICS[number]['id']){
   return lab!;
 }
 test('bank covers four concepts with source-linked discovery, practice, reinforcement and separate checks',()=>{
-  assert.equal(BIRA_BANK.length,24);
-  assert.equal(BIRA_BANK_PRACTICE.length,16);
-  assert.equal(BIRA_BANK_CHECKS.length,8);
-  assert.equal(BIRA_LAB.length,28);
-  assert.equal(new Set([...BIRA_LAB,...BIRA_BANK_CHECKS].map(e=>e.id)).size,36);
+  assert.equal(BIRA_BANK.length,42);
+  assert.equal(BIRA_BANK_PRACTICE.length,28);
+  assert.equal(BIRA_BANK_CHECKS.length,14);
+  assert.equal(BIRA_LAB.length,40);
+  assert.equal(new Set([...BIRA_LAB,...BIRA_BANK_CHECKS].map(e=>e.id)).size,54);
   for(const item of BIRA_BANK){
     const meta=bankMeta(item);
     assert.equal(meta.concept,item.topic);
@@ -76,7 +76,7 @@ test('all four checks finish using versioned records; invalid and stale records 
     assert.equal(bankCheckStatus(lab,checks,id).complete,true);
     assert.equal(bankCheckErrors(checks,id),0);
   }
-  assert.equal(Object.keys(checks!.topics).length,4);
+  assert.equal(Object.keys(checks!.topics).length,7);
   const malformed=normalizeBankChecks({version:1,topics:{nor:[{itemId:'bank-nor-check-context',itemVersion:0,correct:true}]}});
   assert.deepEqual(malformed?.topics,{});
   assert.deepEqual(normalizeBankChecks({version:0,topics:{}}),undefined);
