@@ -18,10 +18,13 @@ import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { getWorldName } from '../../guardians/worldThemes';
 import type {
   AppSection,
+  ClefType,
+  GameId,
   GameLaunchConfig,
   Language,
   LearningCategory,
 } from './types/music';
+import { VALID_MUSIKA_GAME_IDS } from './logic/conceptCatalog';
 import { I18nProvider, useI18n } from './i18n';
 import { ProgressProvider, useProgress } from './store/progressContext';
 import { audioEngine } from './audio/audioEngine';
@@ -76,13 +79,59 @@ function readMusikaHashParams(): URLSearchParams {
   return qIdx === -1 ? new URLSearchParams() : new URLSearchParams(hash.slice(qIdx + 1));
 }
 
+function parseGameLaunchFromParams(params: URLSearchParams): GameLaunchConfig | null {
+  const rawGame = params.get('game') as GameId | null;
+  if (!rawGame || !(VALID_MUSIKA_GAME_IDS as readonly string[]).includes(rawGame)) {
+    return null;
+  }
+  const config: GameLaunchConfig = { gameId: rawGame };
+  const lvl = Number(params.get('level'));
+  if (lvl === 1 || lvl === 2 || lvl === 3) {
+    config.level = lvl;
+  }
+  const clef = params.get('clef') as ClefType | null;
+  if (clef === 'treble' || clef === 'bass' || clef === 'alto') {
+    config.clef = clef;
+  }
+  const earMode = params.get('earMode');
+  if (
+    earMode === 'pitch-compare' ||
+    earMode === 'note-id' ||
+    earMode === 'interval' ||
+    earMode === 'chord' ||
+    earMode === 'instrument' ||
+    earMode === 'melody'
+  ) {
+    config.earMode = earMode;
+  }
+  const architectMode = params.get('architectMode');
+  if (architectMode === 'chord' || architectMode === 'scale' || architectMode === 'key-signature') {
+    config.architectMode = architectMode;
+  }
+  const surgeonMode = params.get('surgeonMode');
+  if (surgeonMode === 'complete-bar' || surgeonMode === 'identify-meter') {
+    config.surgeonMode = surgeonMode;
+  }
+  const triviaCategory = params.get('triviaCategory');
+  if (
+    triviaCategory === 'all' ||
+    triviaCategory === 'instruments' ||
+    triviaCategory === 'history' ||
+    triviaCategory === 'basque' ||
+    triviaCategory === 'sound'
+  ) {
+    config.triviaCategory = triviaCategory;
+  }
+  return config;
+}
+
 function AppContent() {
   const { t, language, setLanguage, notation, setNotation, theme, toggleTheme } = useI18n();
   const { progress } = useProgress();
 
   const [section, setSection] = useState<AppSection>(() => {
     const params = readMusikaHashParams();
-    if (params.get('daily') === '1') return 'games';
+    if (params.get('daily') === '1' || parseGameLaunchFromParams(params)) return 'games';
     const sec = params.get('section') as AppSection | null;
     return sec && VALID_MUSIKA_SECTIONS.includes(sec) ? sec : 'home';
   });
@@ -95,7 +144,7 @@ function AppContent() {
     if (params.get('daily') === '1') {
       return getDailyChallengeForDate(getTodayDateString()).config;
     }
-    return null;
+    return parseGameLaunchFromParams(params);
   });
   const [instrumentsTab, setInstrumentsTab] = useState<InstrumentsTabId>(() => {
     const tab = readMusikaHashParams().get('tab') as InstrumentsTabId | null;
@@ -117,6 +166,14 @@ function AppContent() {
         musikaMidiEngine.stop();
         audioEngine.stopAll();
         setActiveGame(getDailyChallengeForDate(getTodayDateString()).config);
+        setSection('games');
+        return;
+      }
+      const deepGame = parseGameLaunchFromParams(params);
+      if (deepGame) {
+        musikaMidiEngine.stop();
+        audioEngine.stopAll();
+        setActiveGame(deepGame);
         setSection('games');
         return;
       }

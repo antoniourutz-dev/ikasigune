@@ -31,12 +31,24 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
 interface IntegerElevatorGameProps {
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
 }
@@ -50,13 +62,15 @@ export function IntegerElevatorGame({
   soundEnabled,
   onToggleSound,
 }: IntegerElevatorGameProps) {
-  const chapter = getAdventureChapterById('ascensor-enteros');
+  const meta = getCanonicalAdventureMeta('ascensor-enteros');
+  const chapter = meta.chapter;
   const [missionIndex, setMissionIndex] = useState(0);
   const [floor, setFloor] = useState(START_FLOOR);
   const [mission, setMission] = useState<ElevatorMission>(() =>
     generateElevatorMission(0, START_FLOOR)
   );
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -107,6 +121,7 @@ export function IntegerElevatorGame({
     setFloor(START_FLOOR);
     setMission(m0);
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setStatus('PLAYING');
     setFeedback({
@@ -177,13 +192,21 @@ export function IntegerElevatorGame({
       setShowHint(false);
       if (nextIdx >= TOTAL_MISSIONS) {
         const stars = calculateAdventureStars(mistakes);
+        const summary = buildAdventureMetricsSummary({
+          chapterId: 'ascensor-enteros',
+          challengesCompleted: TOTAL_MISSIONS,
+          totalChallenges: TOTAL_MISSIONS,
+          mistakes,
+          hintsUsed,
+          stars,
+        });
         setStatus('VICTORY');
         gameSfx.victory(muted);
         setFeedback({
           kind: 'ok',
           text: '¡Ruta completa! Dominas los números enteros desde el mirador hasta las cavernas.',
         });
-        onComplete(stars, chapter.xpReward, TOTAL_MISSIONS);
+        onComplete(stars, chapter.xpReward, TOTAL_MISSIONS, summary.metrics);
       } else {
         gameSfx.success(muted);
         const nextM = generateElevatorMission(nextIdx, floor);
@@ -206,7 +229,7 @@ export function IntegerElevatorGame({
         text: `Ahora estás en ${formatFloor(floor)}, pero el destino queda ${dir}. ${mission.hint}`,
       });
     }
-  }, [status, floor, mission, missionIndex, mistakes, muted, onComplete, chapter.xpReward]);
+  }, [status, floor, mission, missionIndex, mistakes, hintsUsed, muted, onComplete, chapter.xpReward]);
 
   // Keyboard ↑ / ↓ / Enter
   useEffect(() => {
@@ -370,13 +393,12 @@ export function IntegerElevatorGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Ciudadela"
-            eyebrow="Capítulo 1 (11–13 años) · Simulador vertical 2D"
-            eyebrowColorClass="text-[#0F766E]"
+            chapterId="ascensor-enteros"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
@@ -384,16 +406,28 @@ export function IntegerElevatorGame({
                 <span className="text-slate-700">
                   Misión {Math.min(missionIndex + 1, TOTAL_MISSIONS)}/{TOTAL_MISSIONS}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-[#0F766E]">Planta {formatFloor(floor)}</span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-[#4B456B]">Planta {formatFloor(floor)}</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
                 <span className="text-slate-700">Ajustes: {mistakes}</span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={status === 'VICTORY' ? TOTAL_MISSIONS : missionIndex}
+            total={TOTAL_MISSIONS}
+            label="Rutas completadas"
+            rightText={`${Math.min(missionIndex + 1, TOTAL_MISSIONS)}/${TOTAL_MISSIONS}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            <div className="lg:col-span-6 relative bg-slate-950 border border-slate-300 rounded-2xl overflow-hidden flex items-center justify-center">
+            <div className="lg:col-span-6 relative bg-[#28233C] border border-[#DCD9EA] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={460}
@@ -404,116 +438,119 @@ export function IntegerElevatorGame({
               />
             </div>
 
-        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="text-xs font-semibold text-[#0F766E]">
-                  {mission.tag} · Misión {mission.missionNumber} de {TOTAL_MISSIONS}
+            <div className="lg:col-span-6 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="text-xs font-bold text-[#58527A]">
+                      {mission.tag} · Misión {mission.missionNumber} de {TOTAL_MISSIONS}
+                    </div>
+                    <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                      {mission.operationLabel}
+                    </div>
+                    <p className="text-sm text-slate-600 leading-relaxed">{mission.storyPrompt}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowHint((v) => {
+                        if (!v) setHintsUsed((h) => h + 1);
+                        return !v;
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+                  >
+                    <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
+                    {showHint ? 'Ocultar pista' : 'Pista de Ku'}
+                  </button>
                 </div>
-                <div className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
-                  {mission.operationLabel}
+
+                {/* Mineral Cabin Readout */}
+                <div className="bg-[#373250] text-white rounded-xl px-4 py-3 flex items-center justify-between border border-[#58527A]">
+                  <div>
+                    <div className="text-[11px] text-[#DCD9EA]">Planta actual de la cabina</div>
+                    <div className="text-xs font-semibold text-amber-200">{getFloorZoneName(floor)}</div>
+                  </div>
+                  <div className="font-mono text-3xl font-extrabold text-amber-300 tabular-nums">
+                    {formatFloor(floor)}
+                  </div>
                 </div>
-                <p className="text-sm text-slate-600 leading-relaxed">{mission.storyPrompt}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowHint((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors shrink-0 whitespace-nowrap"
-              >
-                <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                {showHint ? 'Ocultar pista' : 'Pista de Ku'}
-              </button>
-            </div>
 
-            {/* Digital Cabin Readout */}
-            <div className="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between">
-              <div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Planta actual de la cabina</div>
-                <div className="text-xs font-medium text-teal-300">{getFloorZoneName(floor)}</div>
-              </div>
-              <div className="font-mono text-3xl font-extrabold text-amber-300 tabular-nums">
-                {formatFloor(floor)}
-              </div>
-            </div>
+                {/* Tactile Elevator Controls */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => moveCabin(1)}
+                    aria-label="Subir 1 planta"
+                    className="min-h-[46px] py-3 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white font-mono text-sm font-bold border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                    Subir +1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveCabin(-1)}
+                    aria-label="Bajar 1 planta"
+                    className="min-h-[46px] py-3 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white font-mono text-sm font-bold border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                    Bajar −1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveCabin(5)}
+                    aria-label="Subir 5 plantas"
+                    className="min-h-[46px] py-3 px-3 rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] font-mono text-sm font-bold border border-[#DCD9EA] border-b-[3px] border-b-[#C4BEDB] active:border-b active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ChevronsUp className="w-4 h-4" aria-hidden="true" />
+                    +5 pisos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveCabin(-5)}
+                    aria-label="Bajar 5 plantas"
+                    className="min-h-[46px] py-3 px-3 rounded-xl bg-[#F5F4FA] hover:bg-[#EAE7F5] text-[#373250] font-mono text-sm font-bold border border-[#DCD9EA] border-b-[3px] border-b-[#C4BEDB] active:border-b active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <ChevronsDown className="w-4 h-4" aria-hidden="true" />
+                    −5 pisos
+                  </button>
+                </div>
 
-            {/* Tactile Elevator Controls */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button
-                type="button"
-                onClick={() => moveCabin(1)}
-                aria-label="Subir 1 planta"
-                className="min-h-[46px] py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-mono text-sm font-bold border-b-[3px] border-teal-800 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
-              >
-                <ArrowUp className="w-4 h-4" aria-hidden="true" />
-                Subir +1
-              </button>
-              <button
-                type="button"
-                onClick={() => moveCabin(-1)}
-                aria-label="Bajar 1 planta"
-                className="min-h-[46px] py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-mono text-sm font-bold border-b-[3px] border-teal-800 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
-              >
-                <ArrowDown className="w-4 h-4" aria-hidden="true" />
-                Bajar −1
-              </button>
-              <button
-                type="button"
-                onClick={() => moveCabin(5)}
-                aria-label="Subir 5 plantas"
-                className="min-h-[46px] py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-sm font-bold border-b-[3px] border-slate-300 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
-              >
-                <ChevronsUp className="w-4 h-4" aria-hidden="true" />
-                +5 pisos
-              </button>
-              <button
-                type="button"
-                onClick={() => moveCabin(-5)}
-                aria-label="Bajar 5 plantas"
-                className="min-h-[46px] py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-sm font-bold border-b-[3px] border-slate-300 active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-1 transition-all whitespace-nowrap"
-              >
-                <ChevronsDown className="w-4 h-4" aria-hidden="true" />
-                −5 pisos
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleConfirm}
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#433E5F] hover:bg-[#373250] text-white text-sm font-bold border-b-[3px] border-[#262238] active:border-b-0 active:translate-y-[2px] transition-all cursor-pointer"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    Confirmar planta {formatFloor(floor)}{' '}
+                    <span className="hidden sm:inline">(Enter)</span>
+                  </span>
+                </button>
 
-            <button
-              type="button"
-              onClick={handleConfirm}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold border-b-[3px] border-[#064E3B] active:border-b-0 active:translate-y-[2px] transition-all"
-            >
-              <Check className="w-4 h-4" aria-hidden="true" />
-              <span>
-                Confirmar planta {formatFloor(floor)}{' '}
-                <span className="hidden sm:inline">(Enter)</span>
-              </span>
-            </button>
+                <HintPanel guardian="ku" open={showHint} hint={mission.hint} />
+              </div>
+
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'retry' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
+            </div>
           </div>
-
-          <div
-            className={`rounded-xl px-4 py-3 text-sm font-medium ${
-              feedback.kind === 'ok'
-                ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                : feedback.kind === 'retry'
-                ? 'bg-amber-50 text-amber-950 border border-amber-200'
-                : 'bg-slate-50 text-slate-700 border border-slate-200'
-            }`}
-          >
-            <strong className="font-bold">Ku:</strong>{' '}
-            {showHint && feedback.kind === 'idle' ? mission.hint : feedback.text}
-          </div>
-        </div>
-      </div>
 
           <GameVictoryModal
+            chapterId="ascensor-enteros"
             open={status === 'VICTORY'}
-            eyebrow="¡6 rutas exactas!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Piloto de Números Enteros!"
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#0F766E"
-            borderClass="border-teal-400"
+            challengesCompleted={TOTAL_MISSIONS}
+            totalChallenges={TOTAL_MISSIONS}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

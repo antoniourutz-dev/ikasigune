@@ -31,6 +31,8 @@ import {
   updateAndDrawParticles,
   updateAndDrawShockwaves,
 } from './kiboCanvasSprite';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import {
   GameHudHeader,
   GameStageFrame,
@@ -38,7 +40,11 @@ import {
 } from './GameResponsiveShell';
 
 interface SystemsReactorGameProps {
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -80,6 +86,7 @@ export function SystemsReactorGame({
   const [streak, setStreak] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
   const [feedback, setFeedback] = useState<{
     kind: 'info' | 'success' | 'retry';
@@ -170,11 +177,19 @@ export function SystemsReactorGame({
           if (missionIdx + 1 >= SYSTEM_REACTOR_MISSIONS.length) {
             const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
             const xp = 120 + stars * 20;
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'reactor-sistemas',
+              challengesCompleted: SYSTEM_REACTOR_MISSIONS.length,
+              totalChallenges: SYSTEM_REACTOR_MISSIONS.length,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
             setEarnedStars(stars);
             setXpAwarded(xp);
             setFinished(true);
             gameSfx.victory(!soundEnabled);
-            onComplete(stars, xp);
+            onComplete(stars, xp, summary.metrics);
           } else {
             loadMission(missionIdx + 1);
           }
@@ -191,6 +206,7 @@ export function SystemsReactorGame({
     },
     [
       finished,
+      hintsUsed,
       loadMission,
       mission,
       missionIdx,
@@ -283,7 +299,7 @@ export function SystemsReactorGame({
         shakeRef.current = 0;
       }
 
-      // Deep indigo reactor backdrop
+      // Ku mineral violet-slate reactor backdrop
       const bg = ctx.createRadialGradient(
         CANVAS_W / 2,
         CANVAS_H / 2,
@@ -292,8 +308,8 @@ export function SystemsReactorGame({
         CANVAS_H / 2,
         320
       );
-      bg.addColorStop(0, '#0F1D3D');
-      bg.addColorStop(1, '#050A18');
+      bg.addColorStop(0, '#2A2442');
+      bg.addColorStop(1, '#191529');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -447,6 +463,7 @@ export function SystemsReactorGame({
     setScore(0);
     setStreak(0);
     setMistakes(0);
+    setHintsUsed(0);
     loadMission(0);
   };
 
@@ -459,12 +476,8 @@ export function SystemsReactorGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            compactBackLabel="Mapa"
-            eyebrow={`Estación Orbital · Núcleo ${mission.sectorNumber} de ${SYSTEM_REACTOR_MISSIONS.length}`}
-            eyebrowColorClass="text-indigo-600"
+            chapterId="reactor-sistemas"
             title="El Reactor de Sistemas"
-            borderClass="border-indigo-200"
             muted={!soundEnabled}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -472,7 +485,10 @@ export function SystemsReactorGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">Pts {score}</span>
+                <span className="text-[#232033]">
+                  Núcleo {mission.sectorNumber}/{SYSTEM_REACTOR_MISSIONS.length}
+                </span>
+                <span className="text-[#58527A]">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
@@ -485,12 +501,12 @@ export function SystemsReactorGame({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Reactor Coordinate Canvas */}
-            <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-lg">
+            <div className="lg:col-span-7 bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-xs">
-                <span className="font-semibold text-indigo-300">
+                <span className="font-semibold text-[#E2DCF8]">
                   {mission.title}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-[#C5BEDF]">
                   Toca o haz clic en el plano para mover la mira
                 </span>
               </div>
@@ -500,23 +516,28 @@ export function SystemsReactorGame({
                 width={CANVAS_W}
                 height={CANVAS_H}
                 onPointerDown={handleCanvasPointerDown}
-                className="w-full h-auto aspect-[520/420] rounded-xl cursor-crosshair touch-none select-none border border-slate-800"
+                className="w-full h-auto aspect-[520/420] rounded-xl cursor-crosshair touch-none select-none border border-[#3E375B]"
                 aria-label="Plano cartesiano del Reactor de Sistemas 2 por 2"
               />
             </div>
 
             {/* Right Control Panel */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
               {/* System equations card */}
-              <div className="bg-slate-900 rounded-xl p-3.5 space-y-2.5 text-white">
+              <div className="bg-[#28233C] border border-[#463F66] rounded-xl p-3.5 space-y-2.5 text-white">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#B9B2D6]">
                     Sistema lineal 2×2
                   </span>
                   <button
                     type="button"
-                    onClick={() => setShowHint((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200"
+                    onClick={() =>
+                      setShowHint((prev) => {
+                        if (!prev) setHintsUsed((hCount) => hCount + 1);
+                        return !prev;
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#F6C453] hover:text-amber-200"
                   >
                     <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     {showHint ? 'Ocultar' : 'Pista'}
@@ -524,13 +545,13 @@ export function SystemsReactorGame({
                 </div>
 
                 <div className="space-y-1.5 font-mono text-sm">
-                  <div className="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-lg border-l-4 border-sky-400">
+                  <div className="flex items-center justify-between bg-[#342E4E] px-3 py-2 rounded-lg border-l-4 border-sky-400">
                     <span className="text-sky-300 text-xs font-sans font-semibold">
                       Haz Cian
                     </span>
                     <span className="font-bold text-white">{mission.eq1Label}</span>
                   </div>
-                  <div className="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-lg border-l-4 border-amber-400">
+                  <div className="flex items-center justify-between bg-[#342E4E] px-3 py-2 rounded-lg border-l-4 border-amber-400">
                     <span className="text-amber-300 text-xs font-sans font-semibold">
                       Haz Ámbar {mission.mode === 'align-and-locate' ? '(meta)' : ''}
                     </span>
@@ -574,7 +595,7 @@ export function SystemsReactorGame({
                             setUserM2((v) => Math.max(-3, v - 1));
                             gameSfx.step(!soundEnabled);
                           }}
-                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800"
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-[#F5F4FA] hover:bg-[#EBE8F7] text-[#232033]"
                           aria-label="Disminuir pendiente m"
                         >
                           <Minus className="w-4 h-4" />
@@ -585,7 +606,7 @@ export function SystemsReactorGame({
                             setUserM2((v) => Math.min(3, v + 1));
                             gameSfx.step(!soundEnabled);
                           }}
-                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800"
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-[#F5F4FA] hover:bg-[#EBE8F7] text-[#232033]"
                           aria-label="Aumentar pendiente m"
                         >
                           <Plus className="w-4 h-4" />
@@ -605,7 +626,7 @@ export function SystemsReactorGame({
                             setUserB2((v) => Math.max(-5, v - 1));
                             gameSfx.step(!soundEnabled);
                           }}
-                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800"
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-[#F5F4FA] hover:bg-[#EBE8F7] text-[#232033]"
                           aria-label="Disminuir corte b"
                         >
                           <Minus className="w-4 h-4" />
@@ -616,7 +637,7 @@ export function SystemsReactorGame({
                             setUserB2((v) => Math.min(5, v + 1));
                             gameSfx.step(!soundEnabled);
                           }}
-                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800"
+                          className="flex-1 min-h-[38px] inline-flex items-center justify-center rounded-lg bg-[#F5F4FA] hover:bg-[#EBE8F7] text-[#232033]"
                           aria-label="Aumentar corte b"
                         >
                           <Plus className="w-4 h-4" />
@@ -628,9 +649,9 @@ export function SystemsReactorGame({
               )}
 
               {/* Tactile D-Pad + Lock Button */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+              <div className="bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl p-3 space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700">Mira del núcleo</span>
+                  <span className="font-semibold text-[#433E61]">Mira del núcleo</span>
                   <span className="font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">
                     ({cursorX}, {cursorY})
                   </span>
@@ -643,7 +664,7 @@ export function SystemsReactorGame({
                       setCursorX((x) => clampGrid(x - 1));
                       gameSfx.step(!soundEnabled);
                     }}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#FFFDF9] border border-[#DCD9EA] hover:bg-[#EBE8F7] text-[#232033] text-xs font-bold"
                     aria-label="Mover mira a la izquierda"
                   >
                     <ArrowLeft className="w-4 h-4" /> x−1
@@ -654,7 +675,7 @@ export function SystemsReactorGame({
                       setCursorY((y) => clampGrid(y + 1));
                       gameSfx.step(!soundEnabled);
                     }}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#FFFDF9] border border-[#DCD9EA] hover:bg-[#EBE8F7] text-[#232033] text-xs font-bold"
                     aria-label="Mover mira hacia arriba"
                   >
                     <ArrowUp className="w-4 h-4" /> y+1
@@ -665,7 +686,7 @@ export function SystemsReactorGame({
                       setCursorY((y) => clampGrid(y - 1));
                       gameSfx.step(!soundEnabled);
                     }}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#FFFDF9] border border-[#DCD9EA] hover:bg-[#EBE8F7] text-[#232033] text-xs font-bold"
                     aria-label="Mover mira hacia abajo"
                   >
                     <ArrowDown className="w-4 h-4" /> y−1
@@ -676,7 +697,7 @@ export function SystemsReactorGame({
                       setCursorX((x) => clampGrid(x + 1));
                       gameSfx.step(!soundEnabled);
                     }}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl bg-[#FFFDF9] border border-[#DCD9EA] hover:bg-[#EBE8F7] text-[#232033] text-xs font-bold"
                     aria-label="Mover mira a la derecha"
                   >
                     <ArrowRight className="w-4 h-4" /> x+1
@@ -687,7 +708,7 @@ export function SystemsReactorGame({
                   type="button"
                   disabled={transitioning || finished}
                   onClick={() => attemptLock(cursorX, cursorY)}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 border-b-[3px] border-indigo-800 active:border-b-0 active:translate-y-[2px] disabled:opacity-50 rounded-xl transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484366] border-b-[3px] border-[#312D48] active:border-b-0 active:translate-y-[2px] disabled:opacity-50 rounded-xl transition-all"
                 >
                   <Zap className="w-4 h-4" aria-hidden="true" />
                   Estabilizar núcleo en ({cursorX}, {cursorY})
@@ -701,7 +722,7 @@ export function SystemsReactorGame({
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                     : feedback.kind === 'retry'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                    : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
                 }`}
               >
                 {feedback.text}
@@ -711,13 +732,16 @@ export function SystemsReactorGame({
 
           <GameVictoryModal
             open={finished}
+            chapterId="reactor-sistemas"
+            challengesCompleted={SYSTEM_REACTOR_MISSIONS.length}
+            totalChallenges={SYSTEM_REACTOR_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             eyebrow="¡Fusión lineal sincronizada!"
             title="Reactor de Sistemas dominado"
             stars={earnedStars}
             xpEarned={xpAwarded}
             rewardTitle="Arquitecto de Sistemas"
-            accentHex="#4F46E5"
-            borderClass="border-indigo-300"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

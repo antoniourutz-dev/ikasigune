@@ -155,6 +155,7 @@ export const RhythmDictationGame: React.FC<{
     <GameShell
       title={t('games.catalog.rhythm-dictation.title')}
       subtitle={t('rhythm.addBlocksHint')}
+      skill="rhythm"
       currentStep={round}
       totalSteps={TOTAL_ROUNDS}
       score={score}
@@ -165,10 +166,10 @@ export const RhythmDictationGame: React.FC<{
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('rhythm.timeSig')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {(['2/4', '3/4', '4/4'] as const).map((sig) => (
                 <button
                   key={sig}
@@ -177,10 +178,10 @@ export const RhythmDictationGame: React.FC<{
                     setTimeSig(sig);
                     restart(sig, level);
                   }}
-                  className={`px-3 py-1.5 text-xs font-mono font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer ${
                     timeSig === sig
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {sig}
@@ -190,10 +191,10 @@ export const RhythmDictationGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.levelLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -202,10 +203,10 @@ export const RhythmDictationGame: React.FC<{
                     setLevel(lvl);
                     restart(timeSig, lvl);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(`games.level${lvl}`)}
@@ -218,13 +219,13 @@ export const RhythmDictationGame: React.FC<{
     >
       <div className="space-y-6">
         {/* Listen CTA */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#FAF1DF]/75 dark:bg-[#2A1F16] border border-[#E6D3B3] dark:border-[#4A3726]">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={playTarget}
               disabled={isPlaying}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.listenPattern')}</span>
@@ -234,20 +235,20 @@ export const RhythmDictationGame: React.FC<{
               type="button"
               onClick={playAttempt}
               disabled={isPlaying || userEvents.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.listenAttempt')}</span>
             </button>
           </div>
 
-          <span className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#5B3C1C] dark:text-[#EAD8BC] tabular-nums">
             {t('rhythm.beatsFilled', { filled: filledBeats, expected: capacity })}
           </span>
         </div>
 
         {/* Constructed VexFlow Score */}
-        <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] space-y-4">
           <div className="max-w-lg mx-auto">
             <StaffScore
               rhythmEvents={userEvents}
@@ -321,7 +322,7 @@ export const RhythmDictationGame: React.FC<{
                 type="button"
                 disabled={!isFull}
                 onClick={handleCheck}
-                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-40 transition-colors cursor-pointer"
+                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white disabled:opacity-40 transition-colors cursor-pointer"
               >
                 {t('games.checkAnswer')}
               </button>
@@ -352,7 +353,7 @@ export const RhythmDictationGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

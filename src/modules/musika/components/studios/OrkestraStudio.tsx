@@ -607,12 +607,12 @@ export const OrkestraStudio: React.FC = () => {
           )}
 
           {/* Concert Hall Semi-Circular SVG Stage */}
-          <div className="relative bg-gradient-to-b from-[#1A1E3A] via-[#22284D] to-[#161931] px-3.5 py-2.5 sm:px-4 sm:py-3">
-            <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+          <div className="relative bg-gradient-to-b from-[#2A1C12] via-[#3A2719] to-[#20140C] px-3.5 py-2.5 sm:px-4 sm:py-3">
+            <div className="flex items-center justify-between text-xs text-amber-100/90 mb-1.5">
               <span className="font-semibold truncate">
-                {piece.title[language]} · <span className="text-slate-400">{piece.composer}</span>
+                {piece.title[language]} · <span className="text-amber-200/70">{piece.composer}</span>
               </span>
-              <span className="font-mono tabular-nums text-amber-300 shrink-0">
+              <span className="font-mono tabular-nums text-[#F3C46B] shrink-0">
                 {studioMode === 'stage'
                   ? `${activeSeatIds.length}/${ORCHESTRA_SEATS.length} ${c.activeInstruments}`
                   : `${c.quizQuestion} ${Math.min(quizIndex + 1, QUIZ_LENGTH)}/${QUIZ_LENGTH}`}
@@ -632,20 +632,20 @@ export const OrkestraStudio: React.FC = () => {
               {/* Concentric Acoustic Seating Tiers */}
               <path
                 d="M 32 322 A 288 288 0 0 1 608 322"
-                fill="rgba(255,255,255,0.03)"
-                stroke="rgba(255,255,255,0.14)"
+                fill="rgba(243,196,107,0.035)"
+                stroke="rgba(243,196,107,0.22)"
                 strokeWidth="1.5"
               />
               <path
                 d="M 100 322 A 220 220 0 0 1 540 322"
-                fill="rgba(255,255,255,0.035)"
-                stroke="rgba(255,255,255,0.14)"
+                fill="rgba(243,196,107,0.045)"
+                stroke="rgba(243,196,107,0.24)"
                 strokeWidth="1.5"
               />
               <path
                 d="M 176 322 A 144 144 0 0 1 464 322"
-                fill="rgba(255,255,255,0.045)"
-                stroke="rgba(255,255,255,0.16)"
+                fill="rgba(243,196,107,0.06)"
+                stroke="rgba(243,196,107,0.28)"
                 strokeWidth="1.5"
               />
 
@@ -654,7 +654,7 @@ export const OrkestraStudio: React.FC = () => {
                 x="320"
                 y="34"
                 textAnchor="middle"
-                fill="rgba(255,255,255,0.42)"
+                fill="rgba(246,216,166,0.58)"
                 fontSize="10"
                 fontWeight="600"
                 letterSpacing="1.2"
@@ -665,8 +665,8 @@ export const OrkestraStudio: React.FC = () => {
               {/* Conductor Podium */}
               <path
                 d="M 272 322 A 48 48 0 0 1 368 322 Z"
-                fill="rgba(240,180,105,0.16)"
-                stroke="rgba(240,180,105,0.55)"
+                fill="rgba(240,180,105,0.18)"
+                stroke="rgba(240,180,105,0.6)"
                 strokeWidth="1.5"
               />
               <line
@@ -674,16 +674,16 @@ export const OrkestraStudio: React.FC = () => {
                 y1="292"
                 x2="338"
                 y2="274"
-                stroke="#F0B469"
+                stroke="#F3C46B"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
-              <circle cx="320" cy="301" r="6" fill="#F0B469" />
+              <circle cx="320" cy="301" r="6" fill="#F3C46B" />
               <text
                 x="320"
                 y="340"
                 textAnchor="middle"
-                fill="#E2E8F0"
+                fill="#FBF3E4"
                 fontSize="11"
                 fontWeight="600"
               >
@@ -705,12 +705,12 @@ export const OrkestraStudio: React.FC = () => {
                   quizQuestion.seatId === seat.id;
 
                 const fillColor = isQuizHidden
-                  ? '#334155'
+                  ? '#5C422E'
                   : isQuizReveal
                     ? '#10B981'
                     : isActive
                       ? familyColor
-                      : '#2B324B';
+                      : '#422F21';
 
                 return (
                   <g
@@ -1095,7 +1095,7 @@ export const OrkestraStudio: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleNextQuizQuestion}
-                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
                     >
                       {c.quizNext}
                     </button>
