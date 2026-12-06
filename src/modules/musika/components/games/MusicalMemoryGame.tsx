@@ -136,16 +136,17 @@ export const MusicalMemoryGame: React.FC<{
     <GameShell
       title={t('games.catalog.musical-memory.title')}
       subtitle={t('memory.instruction')}
+      skill="theory"
       onExit={onExit}
       onRestart={() => restart(clef, pairCount)}
       summary={summary}
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.clefLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {(['treble', 'bass'] as ClefType[]).map((c) => (
                 <button
                   key={c}
@@ -154,10 +155,10 @@ export const MusicalMemoryGame: React.FC<{
                     setClef(c);
                     restart(c, pairCount);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(c === 'treble' ? 'games.clefTreble' : 'games.clefBass')}
@@ -166,7 +167,7 @@ export const MusicalMemoryGame: React.FC<{
             </div>
           </div>
 
-          <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+          <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
             {([
               { n: 3 as const, label: t('memory.sizeSmall') },
               { n: 4 as const, label: t('memory.sizeMedium') },
@@ -179,10 +180,10 @@ export const MusicalMemoryGame: React.FC<{
                   setPairCount(opt.n);
                   restart(clef, opt.n);
                 }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   pairCount === opt.n
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
                 {opt.label}
@@ -190,12 +191,12 @@ export const MusicalMemoryGame: React.FC<{
             ))}
           </div>
 
-          <div className="ml-auto flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
+          <div className="ml-auto flex items-center gap-4 text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D] tabular-nums">
             <span>
-              {t('memory.pairsFound')}: <strong className="text-slate-900 dark:text-slate-100">{matchedPairs.length}/{pairCount}</strong>
+              {t('memory.pairsFound')}: <strong className="text-[#2F1E12] dark:text-[#FDF6E9]">{matchedPairs.length}/{pairCount}</strong>
             </span>
             <span>
-              {t('memory.moves')}: <strong className="text-slate-900 dark:text-slate-100">{moves}</strong>
+              {t('memory.moves')}: <strong className="text-[#2F1E12] dark:text-[#FDF6E9]">{moves}</strong>
             </span>
           </div>
         </>
@@ -228,8 +229,8 @@ export const MusicalMemoryGame: React.FC<{
                 isMatched
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700'
                   : isOpen
-                    ? 'bg-white dark:bg-slate-900 border-sky-500 shadow-sm'
-                    : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                    ? 'bg-[#FFFDF9] dark:bg-[#241A12] border-[#B4691E] shadow-sm'
+                    : 'bg-[#FAF1DF] dark:bg-[#2F2319] border-[#E6D3B3] dark:border-[#4A3726] hover:border-[#B4691E]'
               }`}
             >
               {isOpen ? (
@@ -244,12 +245,12 @@ export const MusicalMemoryGame: React.FC<{
                     />
                   </div>
                 ) : (
-                  <span className="text-2xl font-display font-bold text-slate-900 dark:text-slate-100">
+                  <span className="text-2xl font-display font-bold text-[#2F1E12] dark:text-[#FDF6E9]">
                     {formatNoteName(card.note, notation, true)}
                   </span>
                 )
               ) : (
-                <div className="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+                <div className="flex flex-col items-center gap-1 text-[#9A7A58] dark:text-[#C7AE8D]">
                   <Music2 className="w-7 h-7" aria-hidden="true" />
                   <span className="text-xs font-mono">#{index + 1}</span>
                 </div>

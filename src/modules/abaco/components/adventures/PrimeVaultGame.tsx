@@ -26,11 +26,23 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
 interface PrimeVaultGameProps {
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
 }
@@ -44,11 +56,13 @@ export function PrimeVaultGame({
   soundEnabled,
   onToggleSound,
 }: PrimeVaultGameProps) {
-  const chapter = getAdventureChapterById('boveda-primos');
+  const meta = getCanonicalAdventureMeta('boveda-primos');
+  const chapter = meta.chapter;
   const [lockIndex, setLockIndex] = useState(0);
   const [currentValue, setCurrentValue] = useState(VAULT_LOCKS[0].startValue);
   const [collectedFactors, setCollectedFactors] = useState<number[]>([]);
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -275,7 +289,16 @@ export function PrimeVaultGame({
           });
           if (!completedReported) {
             setCompletedReported(true);
-            onComplete(calculateAdventureStars(mistakes), chapter.xpReward, VAULT_LOCKS.length);
+            const stars = calculateAdventureStars(mistakes);
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'boveda-primos',
+              challengesCompleted: VAULT_LOCKS.length,
+              totalChallenges: VAULT_LOCKS.length,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
+            onComplete(stars, chapter.xpReward, VAULT_LOCKS.length, summary.metrics);
           }
         } else {
           setFeedback({
@@ -308,6 +331,7 @@ export function PrimeVaultGame({
     setCurrentValue(VAULT_LOCKS[0].startValue);
     setCollectedFactors([]);
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setFinished(false);
     setCompletedReported(false);
@@ -327,32 +351,48 @@ export function PrimeVaultGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Ciudadela"
-            eyebrow="Capítulo 5 (11–13 años) · Cerradura de engranajes 2D"
-            eyebrowColorClass="text-[#B45309]"
+            chapterId="boveda-primos"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
                 <span className="text-slate-700">
-                  Bóveda <strong>{Math.min(lockIndex + 1, VAULT_LOCKS.length)}/{VAULT_LOCKS.length}</strong>
+                  Bóveda{' '}
+                  <strong>
+                    {Math.min(lockIndex + 1, VAULT_LOCKS.length)}/{VAULT_LOCKS.length}
+                  </strong>
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
                 <span className="text-slate-700">
-                  Actual: <strong className="text-[#B45309]">{currentValue}</strong>
+                  Actual: <strong className="text-[#4B456B]">{currentValue}</strong>
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-slate-700">Ajustes: <strong>{mistakes}</strong></span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-slate-700">
+                  Ajustes: <strong>{mistakes}</strong>
+                </span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={finished ? VAULT_LOCKS.length : lockIndex}
+            total={VAULT_LOCKS.length}
+            label="Cámaras desbloqueadas"
+            rightText={`${Math.min(lockIndex + 1, VAULT_LOCKS.length)}/${VAULT_LOCKS.length}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-            <div className="lg:col-span-7 bg-slate-950 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="lg:col-span-7 bg-[#27223B] rounded-2xl overflow-hidden border border-[#DCD9EA] shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
@@ -362,10 +402,10 @@ export function PrimeVaultGame({
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-[#B45309] inline-flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-[#58527A] inline-flex items-center gap-1.5">
                     <Cog className="w-3.5 h-3.5" aria-hidden="true" />
                     {currentLock.title} · Descomposición factorial
                   </div>
@@ -375,8 +415,13 @@ export function PrimeVaultGame({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => {
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((c) => c + 1);
+                      return !h;
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
                   Criterio
@@ -394,7 +439,7 @@ export function PrimeVaultGame({
                       type="button"
                       onClick={() => handleTryPrime(prime)}
                       disabled={finished || currentValue <= 1}
-                      className="min-h-[50px] py-3 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 font-mono text-sm sm:text-base font-extrabold text-slate-900 border-b-[3px] border-b-amber-600 active:border-b active:translate-y-[2px] disabled:opacity-40 transition-all"
+                      className="min-h-[50px] py-3 rounded-xl border border-[#DCD9EA] bg-[#F5F4FA] hover:bg-[#EAE7F5] font-mono text-sm sm:text-base font-extrabold text-[#373250] border-b-[3px] border-b-[#58527A] active:border-b active:translate-y-[2px] disabled:opacity-40 transition-all cursor-pointer"
                     >
                       ÷{prime}
                     </button>
@@ -402,8 +447,8 @@ export function PrimeVaultGame({
                 </div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
-                <div className="text-[11px] font-semibold text-slate-500">
+              <div className="bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl p-3.5 space-y-1">
+                <div className="text-[11px] font-semibold text-[#58527A]">
                   Factorización acumulada
                 </div>
                 <div className="font-mono text-sm font-bold text-slate-900 tabular-nums">
@@ -413,35 +458,28 @@ export function PrimeVaultGame({
                 </div>
               </div>
 
-              {showHint && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
-                  <strong>Pista de Ku:</strong> {currentLock.hint}
-                </div>
-              )}
+              <HintPanel guardian="ku" open={showHint} hint={currentLock.hint} />
 
-              <div
-                className={`rounded-xl p-3 text-xs leading-relaxed border ${
-                  feedback.kind === 'ok'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : feedback.kind === 'hint'
-                    ? 'bg-amber-50 border-amber-200 text-amber-950'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-              >
-                <strong>Ku:</strong> {feedback.text}
-              </div>
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'hint' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
             </div>
           </div>
 
           <GameVictoryModal
+            chapterId="boveda-primos"
             open={finished}
-            eyebrow="¡6 cámaras desbloqueadas!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title={`¡${chapter.rewardTitle}!`}
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#B45309"
-            borderClass="border-amber-300"
+            challengesCompleted={VAULT_LOCKS.length}
+            totalChallenges={VAULT_LOCKS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

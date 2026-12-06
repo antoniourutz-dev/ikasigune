@@ -130,6 +130,7 @@ export const MelodyDetectiveGame: React.FC<{
     <GameShell
       title={t('games.catalog.melody-detective.title')}
       subtitle={t('detective.subtitle')}
+      skill="ear"
       currentStep={roundIdx}
       totalSteps={TOTAL_ROUNDS}
       score={score}
@@ -140,10 +141,10 @@ export const MelodyDetectiveGame: React.FC<{
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.clefLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {(['treble', 'bass'] as ClefType[]).map((c) => (
                 <button
                   key={c}
@@ -152,10 +153,10 @@ export const MelodyDetectiveGame: React.FC<{
                     setClef(c);
                     restart(c, level);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(c === 'treble' ? 'games.clefTreble' : 'games.clefBass')}
@@ -165,10 +166,10 @@ export const MelodyDetectiveGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.levelLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -177,10 +178,10 @@ export const MelodyDetectiveGame: React.FC<{
                     setLevel(lvl);
                     restart(clef, lvl);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(`games.level${lvl}`)}
@@ -193,8 +194,8 @@ export const MelodyDetectiveGame: React.FC<{
     >
       <div className="space-y-6">
         {/* Written Score + Audio Playback Controls */}
-        <div className="p-6 rounded-xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/60 flex flex-col items-center gap-4">
-          <div className="w-full max-w-md">
+        <div className="p-6 rounded-xl bg-[#FAF1DF]/65 dark:bg-[#261B12] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center gap-4">
+          <div className="w-full max-w-md rounded-xl bg-[#FFFDF9] dark:bg-[#1A130D] p-2 border border-[#E6D3B3]/70 dark:border-[#3A2B1D]">
             <StaffScore
               clef={clef}
               timeSignature="4/4"
@@ -211,7 +212,7 @@ export const MelodyDetectiveGame: React.FC<{
               type="button"
               disabled={isPlaying}
               onClick={() => playMelody('sabotaged')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('detective.playSabotaged')}</span>
@@ -222,7 +223,7 @@ export const MelodyDetectiveGame: React.FC<{
                 type="button"
                 disabled={isPlaying}
                 onClick={() => playMelody('written')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-60 cursor-pointer"
               >
                 <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>{t('detective.playWritten')}</span>
@@ -233,7 +234,7 @@ export const MelodyDetectiveGame: React.FC<{
 
         {/* 4 Clickable Suspect Note Slots */}
         <div className="space-y-2.5">
-          <p className="text-center text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <p className="text-center text-sm font-semibold text-[#5B3C1C] dark:text-[#EAD8BC]">
             {t('detective.pickPrompt')}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -243,10 +244,10 @@ export const MelodyDetectiveGame: React.FC<{
               const isCulprit = idx === puzzle.sabotagedIndex;
 
               let cls =
-                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-teal-500';
+                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E]';
               if (isPlayingNow && !isAnswered) {
                 cls =
-                  'bg-sky-50 dark:bg-sky-950/60 border-sky-500 text-sky-900 dark:text-sky-100 scale-[1.02]';
+                  'bg-[#FAF1DF] dark:bg-[#3A281A] border-[#B4691E] text-[#8A4F17] dark:text-[#F3C46B] scale-[1.02]';
               }
               if (isAnswered) {
                 if (isCulprit) {
@@ -321,7 +322,7 @@ export const MelodyDetectiveGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

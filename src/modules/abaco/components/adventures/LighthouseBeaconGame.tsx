@@ -8,11 +8,19 @@ import {
   getAdventureChapterById,
 } from '../../game/adventureEngine';
 import { gameSfx } from '../../game/soundFx';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  AnswerOption,
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import {
   GameHudHeader,
   GameStageFrame,
   GameVictoryModal,
 } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 import {
   FloatingPopup,
   SparkParticle,
@@ -27,7 +35,12 @@ interface LighthouseBeaconGameProps {
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
 }
 
 const TOTAL_WAVES = 6;
@@ -38,10 +51,12 @@ export function LighthouseBeaconGame({
   onBackToMap,
   onComplete,
 }: LighthouseBeaconGameProps) {
-  const chapter = getAdventureChapterById('faro-isla');
+  const meta = getCanonicalAdventureMeta('faro-isla');
+  const chapter = meta.chapter;
   const [waveIndex, setWaveIndex] = useState(0);
   const [wave, setWave] = useState<LighthouseWave>(() => generateLighthouseWave(0));
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
@@ -110,6 +125,7 @@ export function LighthouseBeaconGame({
     setWaveIndex(0);
     setWave(w0);
     setMistakes(0);
+    setHintsUsed(0);
     setStreak(0);
     setShowHint(false);
     setLocked(false);
@@ -172,9 +188,17 @@ export function LighthouseBeaconGame({
         window.setTimeout(() => {
           if (nextIdx >= TOTAL_WAVES) {
             const stars = calculateAdventureStars(mistakes);
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'faro-isla',
+              challengesCompleted: TOTAL_WAVES,
+              totalChallenges: TOTAL_WAVES,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
             setStatus('VICTORY');
             gameSfx.victory(muted);
-            onComplete(stars, chapter.xpReward, TOTAL_WAVES);
+            onComplete(stars, chapter.xpReward, TOTAL_WAVES, summary.metrics);
           } else {
             gameSfx.success(muted);
             setWaveIndex(nextIdx);
@@ -196,7 +220,7 @@ export function LighthouseBeaconGame({
         });
       }
     },
-    [locked, status, wave, streak, muted, waveIndex, mistakes, onComplete, chapter.xpReward]
+    [locked, status, wave, streak, muted, waveIndex, mistakes, hintsUsed, onComplete, chapter.xpReward]
   );
 
   useEffect(() => {
@@ -406,48 +430,54 @@ export function LighthouseBeaconGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la isla"
-            eyebrow="Capítulo 4 · Gran reto del faro 2D"
-            eyebrowColorClass="text-[#2563EB]"
+            chapterId="faro-isla"
             title={chapter.title}
-            borderClass="border-2 border-[#EEDFC8]"
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-blue-900">
+                <span className="text-[#4B456B]">
                   Ola {Math.min(waveIndex + 1, TOTAL_WAVES)}/{TOTAL_WAVES}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="inline-flex items-center gap-1 text-[#2563EB]">
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#58527A]">
                   <Flame className="w-3.5 h-3.5" aria-hidden="true" />
                   x{Math.max(1, streak)}
                 </span>
-                <span className="hidden sm:inline text-slate-500">
-                  Extra: {mistakes}
-                </span>
+                <span className="hidden sm:inline text-slate-500">Ajustes: {mistakes}</span>
               </>
             }
           />
 
-          <div className="bg-white border-2 border-[#EEDFC8] rounded-2xl overflow-hidden shadow-xs">
-            <div className="relative bg-slate-950">
+          <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl overflow-hidden shadow-xs">
+            <div className="relative bg-[#28233C]">
               <canvas
                 ref={canvasRef}
                 width={880}
                 height={340}
-                aria-label="Escenario 2D de El Guardián del Faro al atardecer con Ku y nubes matemáticas"
+                aria-label="Escenario 2.5D de El Guardián del Faro en el valle de Ku"
                 className="w-full h-auto block select-none touch-none"
               />
             </div>
 
-            <div className="p-4 sm:p-6 bg-[#FFFDF8] border-t border-[#EEDFC8] space-y-3.5 sm:space-y-4">
+            <div className="p-4 sm:p-6 bg-[#FFFDF9] border-t border-[#DCD9EA] space-y-3.5 sm:space-y-4">
+              <GameProgress
+                guardian="ku"
+                current={status === 'VICTORY' ? TOTAL_WAVES : waveIndex}
+                total={TOTAL_WAVES}
+                label="Nubes iluminadas"
+                rightText={`${Math.min(waveIndex + 1, TOTAL_WAVES)}/${TOTAL_WAVES}`}
+              />
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <div className="text-xs font-semibold text-indigo-700">
+                  <div className="text-xs font-bold text-[#58527A]">
                     {wave.cloudTag} · {wave.prompt}
                   </div>
                   <div className="font-mono text-2xl font-extrabold text-slate-900 mt-0.5 tabular-nums">
@@ -457,62 +487,64 @@ export function LighthouseBeaconGame({
 
                 <button
                   type="button"
-                  onClick={() => setShowHint((v) => !v)}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start sm:self-center whitespace-nowrap"
+                  onClick={() => {
+                    setShowHint((v) => {
+                      if (!v) setHintsUsed((h) => h + 1);
+                      return !v;
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors self-start sm:self-center whitespace-nowrap cursor-pointer"
                 >
-                  <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                  {showHint ? 'Ocultar truco' : 'Truco de Ku'}
+                  <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
+                  {showHint ? 'Ocultar pista' : 'Pista de Ku'}
                 </button>
               </div>
+
+              <HintPanel guardian="ku" open={showHint} hint={wave.hint} />
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 {wave.choices.map((choice, idx) => {
                   const isWrong = wrongChoice === choice;
+                  const isHit = locked && choice === wave.answer;
                   return (
-                    <button
+                    <AnswerOption
                       key={`${wave.id}-${choice}`}
-                      type="button"
+                      guardian="ku"
+                      label={
+                        <span className="font-mono text-lg sm:text-xl font-extrabold tabular-nums">
+                          {choice}
+                        </span>
+                      }
+                      shortcut={String(idx + 1)}
+                      state={isHit ? 'correct' : isWrong ? 'wrong' : 'idle'}
                       disabled={locked || status !== 'PLAYING'}
                       onClick={() => handleAnswer(choice)}
-                      className={`min-h-[54px] py-3 px-3 rounded-xl font-mono text-lg sm:text-xl font-extrabold transition-all border-b-[3px] active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-2 tabular-nums ${
-                        isWrong
-                          ? 'bg-rose-50 text-rose-700 border-rose-300 ring-1 ring-rose-300'
-                          : 'bg-white hover:bg-blue-50 text-slate-900 border-blue-400 ring-1 ring-blue-200'
-                      }`}
-                    >
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-400">
-                        [{idx + 1}]
-                      </span>
-                      <span>{choice}</span>
-                    </button>
+                      className="justify-center"
+                    />
                   );
                 })}
               </div>
 
-              <div
-                className={`rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium ${
-                  feedback.kind === 'ok'
-                    ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                    : feedback.kind === 'retry'
-                    ? 'bg-amber-50 text-amber-950 border border-amber-200'
-                    : 'bg-indigo-50 text-indigo-950 border border-indigo-200'
-                }`}
-              >
-                <strong className="font-bold">Ku:</strong>{' '}
-                {showHint && feedback.kind === 'idle' ? wave.hint : feedback.text}
-              </div>
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'retry' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
             </div>
           </div>
 
           <GameVictoryModal
+            chapterId="faro-isla"
             open={status === 'VICTORY'}
-            eyebrow="¡Isla iluminada!"
-            title="¡Eres el Héroe del Faro de la Isla!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
+            title="¡Faro del Valle Iluminado!"
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#2563EB"
-            borderClass="border-blue-300"
+            challengesCompleted={TOTAL_WAVES}
+            totalChallenges={TOTAL_WAVES}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

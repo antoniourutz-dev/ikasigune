@@ -14,6 +14,8 @@ import {
   updateAndDrawParticles,
   updateAndDrawShockwaves,
 } from './kiboCanvasSprite';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import {
   GameHudHeader,
   GameStageFrame,
@@ -21,7 +23,11 @@ import {
 } from './GameResponsiveShell';
 
 interface ProbabilityOrbitGameProps {
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -45,6 +51,7 @@ export function ProbabilityOrbitGame({
   const [locked, setLocked] = useState(false);
   const [pickedLabel, setPickedLabel] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [simTotal, setSimTotal] = useState(0);
   const [simLastOutcome, setSimLastOutcome] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -176,11 +183,19 @@ export function ProbabilityOrbitGame({
           if (missionIdx + 1 >= PROBABILITY_MISSIONS.length) {
             const stars: 1 | 2 | 3 = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
             const xp = 115 + stars * 20;
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'orbita-probabilidad',
+              challengesCompleted: PROBABILITY_MISSIONS.length,
+              totalChallenges: PROBABILITY_MISSIONS.length,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
             setEarnedStars(stars);
             setXpAwarded(xp);
             setFinished(true);
             gameSfx.victory(!soundEnabled);
-            onComplete(stars, xp);
+            onComplete(stars, xp, summary.metrics);
           } else {
             setMissionIdx((prev) => prev + 1);
             setPickedLabel(null);
@@ -209,7 +224,7 @@ export function ProbabilityOrbitGame({
         }, 550);
       }
     },
-    [finished, locked, mission, missionIdx, mistakes, onComplete, soundEnabled, streak]
+    [finished, hintsUsed, locked, mission, missionIdx, mistakes, onComplete, soundEnabled, streak]
   );
 
   // Keyboard 1-4 shortcuts on desktop
@@ -247,10 +262,10 @@ export function ProbabilityOrbitGame({
         w.angle += 0.0055; // calm orbital drift
       }
 
-      // Deep cosmos gradient
+      // Ku mineral violet-slate observatory gradient
       const bg = ctx.createRadialGradient(240, 192, 24, 240, 192, 290);
-      bg.addColorStop(0, '#172554');
-      bg.addColorStop(1, '#050A18');
+      bg.addColorStop(0, '#312A4E');
+      bg.addColorStop(1, '#181427');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -374,6 +389,7 @@ export function ProbabilityOrbitGame({
     setScore(0);
     setStreak(0);
     setMistakes(0);
+    setHintsUsed(0);
     setLocked(false);
     setPickedLabel(null);
     setShowHint(false);
@@ -391,12 +407,8 @@ export function ProbabilityOrbitGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            compactBackLabel="Mapa"
-            eyebrow={`Estación Orbital · Experimento ${mission.sectorNumber} de ${PROBABILITY_MISSIONS.length}`}
-            eyebrowColorClass="text-amber-600"
+            chapterId="orbita-probabilidad"
             title="Órbita de Probabilidad"
-            borderClass="border-amber-200"
             muted={!soundEnabled}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -404,7 +416,10 @@ export function ProbabilityOrbitGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">Pts {score}</span>
+                <span className="text-[#232033]">
+                  Experimento {mission.sectorNumber}/{PROBABILITY_MISSIONS.length}
+                </span>
+                <span className="text-[#58527A]">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     <Flame className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
@@ -417,12 +432,12 @@ export function ProbabilityOrbitGame({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Quantum Wheel Canvas */}
-            <div className="lg:col-span-6 bg-slate-950 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-lg space-y-2.5">
+            <div className="lg:col-span-6 bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg space-y-2.5">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
                 height={CANVAS_H}
-                className="w-full h-auto aspect-[520/380] rounded-xl border border-slate-800"
+                className="w-full h-auto aspect-[520/380] rounded-xl border border-[#3E375B]"
                 aria-label={`Ruleta cuántica del experimento ${mission.title}`}
               />
 
@@ -432,7 +447,7 @@ export function ProbabilityOrbitGame({
                   {mission.sectors.map((sec) => (
                     <span
                       key={sec.label}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E2DCF8] bg-[#1B172A] border border-[#463F66] px-2 py-1 rounded-lg"
                     >
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -446,7 +461,7 @@ export function ProbabilityOrbitGame({
                 <button
                   type="button"
                   onClick={triggerTestSpin}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#C88A2E] hover:bg-[#B27722] text-white text-xs font-bold transition-colors"
                 >
                   <Dices className="w-4 h-4" aria-hidden="true" />
                   Simular giro
@@ -454,27 +469,32 @@ export function ProbabilityOrbitGame({
               </div>
 
               {simTotal > 0 && simLastOutcome && (
-                <div className="px-2 pb-0.5 text-[11px] text-sky-300 font-mono">
+                <div className="px-2 pb-0.5 text-[11px] text-[#F6C453] font-mono">
                   Pruebas lanzadas: {simTotal} · Último resultado: <strong>{simLastOutcome}</strong>
                 </div>
               )}
             </div>
 
             {/* Right Strategy Console */}
-            <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-6 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1">
-                  <span className="inline-block text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md">
+                  <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#433E61] bg-[#F1EFF9] border border-[#DCD9EA] px-2.5 py-0.5 rounded-md">
                     {mission.category} · {mission.title}
                   </span>
-                  <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+                  <p className="text-sm sm:text-base font-medium text-[#232033] leading-relaxed">
                     {mission.prompt}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowHint((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-amber-700 shrink-0"
+                  onClick={() =>
+                    setShowHint((prev) => {
+                      if (!prev) setHintsUsed((hCount) => hCount + 1);
+                      return !prev;
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#58527A] hover:text-[#2E2A45] shrink-0"
                 >
                   <HelpCircle className="w-4 h-4" aria-hidden="true" />
                   {showHint ? 'Ocultar' : 'Pista'}
@@ -488,7 +508,7 @@ export function ProbabilityOrbitGame({
               )}
 
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-600">
+                <div className="text-xs font-semibold text-[#6E6A85]">
                   Elige la probabilidad exacta:
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -496,7 +516,7 @@ export function ProbabilityOrbitGame({
                     const isPicked = pickedLabel === label;
                     const isRight = label === mission.correctLabel;
                     let cls =
-                      'bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-400 text-slate-900';
+                      'bg-[#F5F4FA] hover:bg-[#ECE8F8] border-[#DCD9EA] hover:border-[#58527A] text-[#232033]';
                     if (isPicked && isRight) {
                       cls = 'bg-emerald-600 border-emerald-700 text-white';
                     } else if (isPicked && !isRight) {
@@ -527,7 +547,7 @@ export function ProbabilityOrbitGame({
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                     : feedback.kind === 'retry'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                    : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
                 }`}
               >
                 <Sparkles className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -538,13 +558,16 @@ export function ProbabilityOrbitGame({
 
           <GameVictoryModal
             open={finished}
-            eyebrow="¡Probabilidad cuántica calibrada!"
+            chapterId="orbita-probabilidad"
+            challengesCompleted={PROBABILITY_MISSIONS.length}
+            totalChallenges={PROBABILITY_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
+            eyebrow="¡Probabilidad calibrada!"
             title="Órbita de Probabilidad dominada"
             stars={earnedStars}
             xpEarned={xpAwarded}
             rewardTitle="Estratega del Azar"
-            accentHex="#D97706"
-            borderClass="border-amber-300"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

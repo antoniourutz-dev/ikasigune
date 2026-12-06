@@ -181,6 +181,7 @@ export const NoteReadingGame: React.FC<{
     <GameShell
       title={t('games.catalog.note-reading.title')}
       subtitle={t('noteReading.prompt')}
+      skill="theory"
       currentStep={questionIndex}
       totalSteps={TOTAL_QUESTIONS}
       score={score}
@@ -191,10 +192,10 @@ export const NoteReadingGame: React.FC<{
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.clefLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
                 <button
                   key={c}
@@ -203,10 +204,10 @@ export const NoteReadingGame: React.FC<{
                     setClef(c);
                     startFresh(c, level);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(
@@ -222,10 +223,10 @@ export const NoteReadingGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.levelLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -234,10 +235,10 @@ export const NoteReadingGame: React.FC<{
                     setLevel(lvl);
                     startFresh(clef, lvl);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(`games.level${lvl}`)}
@@ -250,7 +251,7 @@ export const NoteReadingGame: React.FC<{
     >
       <div className="space-y-6">
         {/* Real VexFlow Staff */}
-        <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]">
           <div className="w-full max-w-sm">
             <StaffScore
               clef={clef}
@@ -263,9 +264,9 @@ export const NoteReadingGame: React.FC<{
           <button
             type="button"
             onClick={() => audioEngine.playNote(currentNote, '2n', 'piano')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] transition-colors cursor-pointer"
           >
-            <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
             <span>{t('noteReading.listenNote')}</span>
           </button>
         </div>
@@ -280,7 +281,7 @@ export const NoteReadingGame: React.FC<{
             const isSelected = selectedAnswer === opt.key;
             const isRight = opt.key === expectedKey;
             let stateClasses =
-              'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-sky-500 hover:bg-sky-50/50 dark:hover:bg-sky-950/40';
+              'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E] hover:bg-[#FAF1DF]/60 dark:hover:bg-[#35261A]';
             if (isAnswered) {
               if (isRight) {
                 stateClasses =
@@ -341,7 +342,7 @@ export const NoteReadingGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
