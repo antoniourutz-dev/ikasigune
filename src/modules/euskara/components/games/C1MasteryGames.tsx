@@ -182,7 +182,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
     if (selected !== null) return;
     setSelected(choice);
     const verb=variant==='aditz-gailurra'?c1Verbs[idx]:undefined;
-    const item=verb&&'catalogItem' in verb?verb.catalogItem:undefined;
+    const item=verb&&'catalogItem' in verb?(verb as PilotVerbDrill).catalogItem:undefined;
     const hit=item?checkCatalogAnswer(item,choice):choice===expected;
     if(item)recordReviewAttempt(item,hit,'gailurra');
     if (hit) {
