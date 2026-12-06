@@ -1,3 +1,5 @@
+import { normalizeStory, type StoryState } from './biraStory';
+import { BIRA_READING } from '../data/biraEnrichment';
 import { normalizeBankChecks, type BankCheckState } from './biraBank';
 import { normalizeLab, type LabState } from './biraLab';
 import { normalizeBiraReading, normalizeBiraPractice, type BiraReadingEvidence, type BiraPracticeEvidence } from './biraEnrichment';
@@ -7,7 +9,7 @@ export type EvidenceMode = 'instruction'|'grammar'|'recognition'|'recall'|'liste
 export type StepEvidence = { stepId: string; attempts: number; firstCorrect: boolean|null; passed: boolean; confirmed: boolean; mode: EvidenceMode };
 export type ReviewEvidence = { day: string; records: { itemId: string; correct: boolean }[] };
 export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; transcriptStepIds?: string[]; reviewHelpItemIds?: string[]; review?: ReviewEvidence };
-export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence>; reading?:BiraReadingEvidence; practice?:BiraPracticeEvidence; lab?:LabState; checks?:BankCheckState };
+export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence>; reading?:BiraReadingEvidence; practice?:BiraPracticeEvidence; lab?:LabState; checks?:BankCheckState; story?:StoryState };
 export function localBiraDay(now=new Date()):string {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 }
@@ -103,6 +105,8 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
   if(BIRA_MISSIONS[0]&&clean.missions[BIRA_MISSIONS[0].id]?.records.filter(row=>row.confirmed).length===BIRA_MISSIONS[0].steps.length){
     const reading=normalizeBiraReading(value.reading);
     if(reading)clean.reading=reading;
+    const story=normalizeStory(value.story,reading?.records.length===BIRA_READING.questions.length);
+    if(story)clean.story=story;
   }
   return clean;
 }
