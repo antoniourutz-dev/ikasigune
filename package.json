@@ -4,13 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build-musika-catalog.mjs --preview && vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/build-musika-catalog.mjs && vite build",
+    "dev": "node scripts/build-musika-catalog.mjs --preview && node scripts/build-musika-audio.mjs --preview && vite --port=3000 --host=0.0.0.0",
+    "build": "node scripts/build-musika-catalog.mjs && node scripts/build-musika-audio.mjs && vite build",
     "preview": "vite preview",
     "musika:editorial": "node scripts/musika-editorial.mjs",
+    "musika:audio:export": "node scripts/build-musika-audio.mjs --export",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "node --test scripts/musika-catalog.test.mjs scripts/musika-editorial.test.mjs && tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
+    "test": "node --test scripts/musika-catalog.test.mjs scripts/musika-editorial.test.mjs scripts/musika-audio.test.mjs && tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

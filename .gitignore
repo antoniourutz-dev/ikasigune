@@ -9,3 +9,5 @@ coverage/
 # Generated shared music catalogue and preview-only pilot aliases
 public/musika/catalog/v1/
 public/musika/pilot/
+public/musika/audio/v1/
+dist-musika-audio/

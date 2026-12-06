@@ -24,11 +24,12 @@ import { MediaManagerPanel } from './MediaManagerPanel';
 import { useI18n } from '../../i18n';
 import { RepertoireImportPanel } from './RepertoireImportPanel';
 import { SharedCatalogPanel } from './SharedCatalogPanel';
+import { SharedAudioPanel } from './SharedAudioPanel';
 import type { ReadingPractice } from '../../library/repertoirePractice';
 import type { InteractivePianoSong } from '../../logic/interactivePianoLogic';
 import type { RhythmLabPreset } from '../../logic/rhythmLabLogic';
 
-type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager' | 'repertoire' | 'shared';
+type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager' | 'repertoire' | 'shared' | 'real-audio';
 interface Props {
   onPiano: (song: InteractivePianoSong)=>void;
   onReading: (practice: ReadingPractice)=>void;
@@ -72,6 +73,7 @@ export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) 
   }[] = [
     { id: 'shared', label: language === 'eu' ? 'Liburutegi komuna' : language === 'en' ? 'Shared library' : 'Biblioteca común', icon: Library },
     { id: 'instruments', label: t('soundLibrary.tabs.instruments'), icon: Piano },
+    { id: 'real-audio', label: language === 'eu' ? 'Benetako soinuak' : language === 'en' ? 'Real sounds' : 'Sonidos reales', icon: Headphones },
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
@@ -130,6 +132,7 @@ export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) 
       {/* Active Panel */}
       <div>
         {activeTab === 'shared' && <SharedCatalogPanel onPiano={onPiano} onReading={onReading} onRhythm={onRhythm} />}
+        {activeTab === 'real-audio' && <SharedAudioPanel />}
         {activeTab === 'instruments' && (
           <InstrumentBankPanel
             customManifests={customManifests}

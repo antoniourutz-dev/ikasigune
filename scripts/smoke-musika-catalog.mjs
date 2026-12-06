@@ -10,6 +10,7 @@ const packageRoot=process.env.MUSIKA_PLAYWRIGHT_ROOT;
 if(!packageRoot)throw new Error('Set MUSIKA_PLAYWRIGHT_ROOT to an isolated Playwright installation');
 const {chromium}=createRequire(join(packageRoot,'package.json'))('playwright');
 execFileSync(process.execPath,['scripts/build-musika-catalog.mjs','--preview'],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,['scripts/build-musika-audio.mjs','--preview'],{cwd:root,stdio:'inherit'});
 const html=join(root,'public/musika/catalog/v1/smoke.html');
 writeFileSync(html,'<!doctype html><meta charset="utf-8"><title>Musika catalogue smoke</title>');
 const origin='http://127.0.0.1:4179';
@@ -55,6 +56,19 @@ try{
   assert.ok(results.resources.some(r=>r.piano));
   assert.ok(results.resources.filter(r=>r.format==='musicxml').every(r=>r.reading||r.piano),'Every score must support at least one teaching activity');
   assert.ok(results.resources.filter(r=>r.format==='midi').every(r=>r.rhythms>0),'Every drum MIDI must project to a rhythm activity');
+  const audio=await page.evaluate(async()=>{
+    const {loadSharedAudioCatalog,loadSharedAudioBytes}=await import('/src/modules/musika/library/sharedAudio.ts');
+    const requests=[];const request=(input,init)=>{requests.push(String(input));return fetch(input,init);};
+    const index=await loadSharedAudioCatalog(true,undefined,request),indexRequests=[...requests],ctx=new AudioContext(),resources=[];
+    try{for(const r of index.resources){try{const bytes=await loadSharedAudioBytes(r,true,undefined,request);const buffer=await ctx.decodeAudioData(bytes);resources.push({id:r.id,format:r.format,duration:buffer.duration,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate});}catch(e){resources.push({id:r.id,error:String(e)});}}}finally{await ctx.close();}
+    return {indexRequests,requests,resources};
+  });
+  console.log('Musika audio smoke:',JSON.stringify(audio,null,2));
+  if(process.env.MUSIKA_AUDIO_REPORT)writeFileSync(process.env.MUSIKA_AUDIO_REPORT,JSON.stringify(audio,null,2)+'\n');
+  assert.deepEqual(audio.indexRequests,['/musika/audio/v1/preview.json']);
+  assert.equal(audio.resources.length,31);
+  assert.equal(audio.requests.length,32);
+  assert.ok(audio.resources.every(r=>!r.error&&r.duration>0&&r.duration<=90&&r.channels<=2),audio.resources.filter(r=>r.error||r.duration>90||r.channels>2).map(r=>r.id+': '+(r.error||r.duration)).join('; '));
 }finally{
   if(browser)await browser.close();
   server.kill();
