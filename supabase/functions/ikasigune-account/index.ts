@@ -31,7 +31,7 @@ function cookie(req:Request){
  const token=matches[0].slice(COOKIE.length+1);
  return /^[a-f0-9]{64}$/.test(token)?token:null;
 }
-async function rpc(name:'prepare'|'finish'|'session'|'hitzbira',body:Record<string,unknown>){
+async function rpc(name:'prepare'|'finish'|'session'|'hitzbira'|'avatar',body:Record<string,unknown>){
  if(!BASE||(!SECRET&&!LEGACY))throw Error('config');
  const headers:Record<string,string>={apikey:SECRET||LEGACY,'Content-Type':'application/json',Accept:'application/json'};
  if(!SECRET)headers.Authorization='Bearer '+LEGACY;
@@ -43,6 +43,24 @@ async function rpc(name:'prepare'|'finish'|'session'|'hitzbira',body:Record<stri
 }
 function sharedRpc(action:'lookup'|'open'|'session',username:string|null=null,userId:string|null=null,tokenHash:string|null=null,currentHash:string|null=null){
  return rpc('hitzbira',{p_action:action,p_username:username,p_user_id:userId,p_token_hash:tokenHash,p_current_hash:currentHash});
+}
+function validAvatarId(value:unknown):value is number|null{
+ return value===null||(typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=16);
+}
+async function resolveAccount(tokenHash:string):Promise<Record<string,unknown>|null>{
+ const own=await rpc('session',{p_action:'session',p_token_hash:tokenHash});
+ if(own.ok)return own.account;
+ const linked=await sharedRpc('session',null,null,tokenHash);
+ if(linked.ok&&await shared.current(linked.account.id,linked.account.username))return linked.account;
+ return null;
+}
+async function withAvatar(account:Record<string,unknown>,tokenHash:string){
+ // Avatar preferences must not prevent an otherwise valid login.
+ try{
+  const result=await rpc('avatar',{p_action:'read',p_token_hash:tokenHash,p_avatar_id:null});
+  if(result.ok&&validAvatarId(result.avatarId))return {...account,avatarId:result.avatarId};
+ }catch{/* Leave the original account response intact during an avatar service outage. */}
+ return account;
 }
 async function readBody(req:Request):Promise<Record<string,unknown>|null>{
  if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return null;
@@ -62,16 +80,22 @@ Deno.serve(async(req:Request)=>{
  try{
   const b=await readBody(req);if(!b)return reply(400,{ok:false,code:'invalid'});
   const action=b.action,old=cookie(req),currentHash=old?await sha(old):null;
-  if(action==='session'||action==='logout'){
+  if(action==='session'||action==='logout'||action==='avatar'){
+   if(action==='avatar'&&!validAvatarId(b.avatarId))return reply(400,{ok:false,code:'invalid'});
    if(!currentHash)return reply(200,{ok:true,account:null},null);
-   const result=await rpc('session',{p_action:action,p_token_hash:currentHash});
-   if(action==='logout')return reply(200,{ok:true,account:null},null);
-   if(result.ok)return reply(200,{ok:true,account:result.account});
-   const linked=await sharedRpc('session',null,null,currentHash);
-   if(linked.ok&&await shared.current(linked.account.id,linked.account.username))return reply(200,{ok:true,account:linked.account});
-   // No linked identity or it was revoked: clear only the campus session.
-   await rpc('session',{p_action:'logout',p_token_hash:currentHash});
-   return reply(200,{ok:true,account:null},null);
+   if(action==='logout'){
+    await rpc('session',{p_action:'logout',p_token_hash:currentHash});
+    return reply(200,{ok:true,account:null},null);
+   }
+   const account=await resolveAccount(currentHash);
+   if(!account){
+    await rpc('session',{p_action:'logout',p_token_hash:currentHash});
+    return reply(200,{ok:true,account:null},null);
+   }
+   if(action==='session')return reply(200,{ok:true,account:await withAvatar(account,currentHash)});
+   const saved=await rpc('avatar',{p_action:'write',p_token_hash:currentHash,p_avatar_id:b.avatarId});
+   if(!saved.ok||!validAvatarId(saved.avatarId)||saved.avatarId!==b.avatarId)return reply(409,{ok:false,code:'unavailable'});
+   return reply(200,{ok:true,account:{...account,avatarId:saved.avatarId}});
   }
   if(action!=='register'&&action!=='login'&&action!=='recover'&&action!=='delete')return reply(400,{ok:false,code:'invalid'});
   const username=typeof b.username==='string'?b.username.trim().toLowerCase():'';
@@ -92,7 +116,7 @@ Deno.serve(async(req:Request)=>{
     if(!identity)return reply(400,{ok:false,code:'credentials'});
     const token=randomHex(32);
     const opened=await sharedRpc('open',username,identity.id,await sha(token),currentHash);
-    return opened.ok?reply(200,{ok:true,account:opened.account},token):reply(400,{ok:false,code:'credentials'});
+    return opened.ok?reply(200,{ok:true,account:await withAvatar(opened.account,await sha(token))},token):reply(400,{ok:false,code:'credentials'});
    }
   }
   if(password.length<12)return reply(400,{ok:false,code:'credentials'});
@@ -110,6 +134,6 @@ Deno.serve(async(req:Request)=>{
   if(action==='delete')return reply(200,{ok:true,account:null},null);
   // Revoke the prior browser session on account changes. Never send tokens
   // or password verifiers in JSON. Recovery code is shown only once.
-  return reply(200,{ok:true,account:result.account,...(recovery?{recovery}: {})},token);
+  return reply(200,{ok:true,account:token?await withAvatar(result.account,await sha(token)):result.account,...(recovery?{recovery}: {})},token);
  }catch{return reply(503,{ok:false,code:'unavailable'});}
 });

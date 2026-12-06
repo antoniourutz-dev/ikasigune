@@ -1,13 +1,14 @@
 import { campusLoginEmail } from './campusLogin';
-export type AccountAction='register'|'login'|'recover'|'delete'|'session'|'logout';
-export type CampusAccount={id:string;username:string;provider?:'hitzbira'};
+import { validAvatarId } from './studentAvatars';
+export type AccountAction='register'|'login'|'recover'|'delete'|'session'|'logout'|'avatar';
+export type CampusAccount={id:string;username:string;provider?:'hitzbira';avatarId?:number|null};
 export type AccountResult={ok:true;account:CampusAccount|null;recovery?:string}|{ok:false;code:'invalid'|'credentials'|'limited'|'unavailable'};
-export type AccountRequest={action:AccountAction;username?:string;password?:string;adult?:boolean;recovery?:string;provider?:'campus'};
+export type AccountRequest={action:AccountAction;username?:string;password?:string;adult?:boolean;recovery?:string;provider?:'campus';avatarId?:number|null};
 export function validAccountPassword(value:string){return value.length>=12&&new TextEncoder().encode(value).length<=128&&!value.includes('\u0000');}
 export type AccountFormFields={username:string;password:string;confirm:string;recovery:string;adult:boolean};
 export type AccountFormIssue='username-required'|'username-format'|'password-required'|'password-format'|'password-confirm'|'adult-required'|'recovery-format';
 export function validateAccountForm(action:AccountAction,fields:AccountFormFields):AccountFormIssue|null{
- if(action==='logout'||action==='session')return null;
+ if(action==='logout'||action==='session'||action==='avatar')return null;
  if(!fields.username.trim())return 'username-required';
  if(!campusLoginEmail(fields.username))return 'username-format';
  if(!fields.password)return 'password-required';
@@ -31,7 +32,7 @@ export function normalizeAccountResponse(raw:unknown):AccountResult{
  if(obj.provider!==undefined&&obj.provider!=='hitzbira')return invalid;
  if(obj.provider==='hitzbira'&&r.recovery!==undefined)return invalid;
  if(r.recovery!==undefined&&(typeof r.recovery!=='string'||!/^[a-f0-9]{64}$/.test(r.recovery)))return invalid;
- return {ok:true,account:{id:obj.id,username:obj.username,...(obj.provider==='hitzbira'?{provider:'hitzbira' as const}:{})},...(typeof r.recovery==='string'?{recovery:r.recovery}:{})};
+ return {ok:true,account:{id:obj.id,username:obj.username,...(obj.provider==='hitzbira'?{provider:'hitzbira' as const}:{}),...(obj.avatarId===null||validAvatarId(obj.avatarId)?{avatarId:obj.avatarId}:{})},...(typeof r.recovery==='string'?{recovery:r.recovery}:{})};
 }
 export async function accountRequest(body:AccountRequest,request:typeof fetch=fetch):Promise<AccountResult>{
  try{

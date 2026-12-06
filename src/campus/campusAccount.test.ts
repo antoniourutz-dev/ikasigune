@@ -49,3 +49,22 @@ test('shared account responses keep the provider and never accept a recovery cod
  assert.equal(validateAccountForm('login',fields),null);
  assert.equal(validateAccountForm('register',fields),'password-format');
 });
+
+test('avatar preferences are allowlisted and remain optional for existing accounts',()=>{
+ for(const avatarId of [1,16,null]){
+  assert.deepEqual(normalizeAccountResponse({ok:true,account:{...account,avatarId}}),{ok:true,account:{...account,avatarId}});
+  assert.deepEqual(normalizeAccountResponse({ok:true,account:{...account,provider:'hitzbira',avatarId}}),{ok:true,account:{...account,provider:'hitzbira',avatarId}});
+ }
+ for(const avatarId of [0,17,1.5,'1',{},true]){
+  assert.deepEqual(normalizeAccountResponse({ok:true,account:{...account,avatarId}}),{ok:true,account});
+ }
+});
+test('avatar writes use only a session and a catalog ID, not a user ID or password',async()=>{
+ const req:typeof fetch=async(url,init)=>{
+  assert.equal(url,'/api/ikasigune-account');
+  assert.equal(init?.credentials,'same-origin');
+  assert.deepEqual(JSON.parse(String(init?.body)),{action:'avatar',avatarId:16});
+  return new Response(JSON.stringify({ok:true,account:{...account,avatarId:16}}));
+ };
+ assert.deepEqual(await accountRequest({action:'avatar',avatarId:16},req),{ok:true,account:{...account,avatarId:16}});
+});

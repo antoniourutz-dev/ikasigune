@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, KeyRound, UserRound, X } from 'lucide-react';
 import type { CampusLanguage } from '../i18n';
+import { StudentAvatar, StudentAvatarPicker } from './StudentAvatar';
 import { accountHint, accountRequest, setAccountHint, validateAccountForm, type AccountFormIssue, type AccountAction, type CampusAccount } from '../campusAccount';
 const primary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#4B6E2A] px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
 const secondary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 py-2 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200 disabled:opacity-50';
@@ -22,13 +23,15 @@ export function CampusAccountPanel({language}:{language:CampusLanguage}){
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
  const lock=useRef(false);
+ const revision=useRef(0);
  useEffect(()=>{
   let active=true;
   const refresh=async()=>{
    if(lock.current)return;
    if(!accountHint()){if(active)setAccount(null);return;}
+   const before=revision.current;
    const r=await accountRequest({action:'session'});
-   if(active&&!lock.current&&r.ok){setAccount(r.account);setAccountHint(!!r.account);}
+   if(active&&!lock.current&&before===revision.current&&r.ok){setAccount(r.account);setAccountHint(!!r.account);if(!r.account)setView(v=>v==='account'||v==='delete'?null:v);}
   };
   void refresh();
   window.addEventListener('focus',refresh);
@@ -52,7 +55,7 @@ export function CampusAccountPanel({language}:{language:CampusLanguage}){
   if(lock.current)return;
   const issue=validateAccountForm(action,{username,password,confirm,recovery,adult});
   if(issue){setError(formError(issue));return;}
-  lock.current=true;setBusy(true);setError('');setNotice('');
+  lock.current=true;revision.current++;setBusy(true);setError('');setNotice('');
   try{
    const r=await accountRequest(action==='logout'?{action}:{action,username,password,...(action==='register'?{adult}:{}),...(action==='recover'?{recovery}: {}),...(action==='login'&&campusOnly?{provider:'campus' as const}:{})});
    if(!r.ok){setError(err(r.code));return;}
@@ -62,10 +65,24 @@ export function CampusAccountPanel({language}:{language:CampusLanguage}){
    else{setView(null);setNotice(action==='delete'?t('Cuenta eliminada.','Kontua ezabatu da.','Account deleted.'):t('Sesión cerrada.','Saioa itxi da.','Signed out.'));}
   }finally{setPassword('');setConfirm('');setRecovery('');lock.current=false;setBusy(false);}
  };
+ const saveAvatar=async(avatarId:number|null)=>{
+  if(lock.current||!account||account.avatarId===avatarId)return;
+  lock.current=true;revision.current++;setBusy(true);setError('');setNotice('');
+  try{
+   const r=await accountRequest({action:'avatar',avatarId});
+   if(!r.ok){setError(t('No se pudo guardar el avatar. Inténtalo de nuevo.','Ezin izan da avatarra gorde. Saiatu berriro.','Could not save your avatar. Try again.'));return;}
+   if(!r.account){setAccount(null);setAccountHint(false);setView('login');setError(t('La sesión ha caducado. Inicia sesión de nuevo.','Saioa iraungi da. Hasi saioa berriro.','Your session expired. Sign in again.'));return;}
+   if(r.account.id!==account.id||r.account.provider!==account.provider||r.account.avatarId!==avatarId){
+    setError(t('No se pudo confirmar el cambio.','Ezin izan da aldaketa baieztatu.','Could not confirm the change.'));return;
+   }
+   setAccount(r.account);
+   setNotice(t('Avatar guardado correctamente.','Avatarra ongi gorde da.','Avatar saved successfully.'));
+  }finally{lock.current=false;setBusy(false);}
+ };
  return <section className="no-print border-b border-[#DCE4CE] bg-white dark:border-[#354B34] dark:bg-[#151F16]">
   <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
    <div className="flex flex-wrap items-center justify-between gap-2">
-    <div className="flex min-w-0 items-center gap-2"><UserRound size={18} className="shrink-0 text-[#4B6E2A]"/><div><p className="text-sm font-bold text-slate-900 dark:text-white">{account?account.username:t('Mi cuenta · acceso opcional','Nire kontua · aukerako sarbidea','My account · optional access')}</p><p className="text-xs text-slate-600 dark:text-slate-300">{account?t('Sesión de cuenta activa; el progreso sigue siendo local.','Kontu-saioa aktibo; aurrerapena tokikoa da.','Account session active; progress is still local.'):t('Puedes estudiar y jugar sin registrarte.','Erregistratu gabe ikasi eta jolastu dezakezu.','Study and play without registering.')}</p></div></div>
+    <div className="flex min-w-0 items-center gap-2">{account?<button type="button" onClick={()=>open('account')} disabled={busy||!!issued} aria-label={t('Cambiar avatar','Avatarra aldatu','Change avatar')} title={t('Cambiar avatar','Avatarra aldatu','Change avatar')} aria-expanded={view==='account'} className="shrink-0 rounded-full p-0.5 ring-1 ring-[#C7D8B7] transition hover:ring-2 hover:ring-[#4B6E2A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A]"><StudentAvatar id={account.avatarId} className="h-12 w-12 sm:h-14 sm:w-14"/></button>:<UserRound size={18} className="shrink-0 text-[#4B6E2A]"/>}<div><p className="text-sm font-bold text-slate-900 dark:text-white">{account?account.username:t('Mi cuenta · acceso opcional','Nire kontua · aukerako sarbidea','My account · optional access')}</p><p className="text-xs text-slate-600 dark:text-slate-300">{account?t('Sesión de cuenta activa; el progreso sigue siendo local.','Kontu-saioa aktibo; aurrerapena tokikoa da.','Account session active; progress is still local.'):t('Puedes estudiar y jugar sin registrarte.','Erregistratu gabe ikasi eta jolastu dezakezu.','Study and play without registering.')}</p></div></div>
     <div className="flex flex-wrap gap-2">{account?<button type="button" className={secondary} disabled={busy} onClick={()=>open('account')}>{t('Mi cuenta','Nire kontua','My account')}</button>:<><button type="button" className={secondary} disabled={busy} onClick={()=>open('login')}>{t('Iniciar sesión','Saioa hasi','Sign in')}</button><button type="button" className={primary} disabled={busy} onClick={()=>open('register')}>{t('Registrarse','Erregistratu','Register')}</button></>}</div>
    </div>
    {notice&&<p role="status" className="mt-2 rounded-lg border border-[#C7D8B7] bg-[#F0F6E9] p-3 text-sm font-bold text-[#3F5F22] dark:bg-[#243023] dark:text-[#A9CE7A]">{notice}</p>}
@@ -74,6 +91,7 @@ export function CampusAccountPanel({language}:{language:CampusLanguage}){
     {view==='account'?<div className="space-y-3">
      {issued&&<div className="rounded-xl border border-[#C7D8B7] bg-[#F0F6E9] p-3 dark:bg-[#243023]"><p className="flex items-center gap-2 text-sm font-bold"><KeyRound size={16}/>{t('Guarda tu código de recuperación','Gorde berreskuratze-kodea','Save your recovery code')}</p><p className="mt-1 text-xs">{t('Solo se muestra ahora. Guárdalo de forma privada; permite cambiar la contraseña.','Orain bakarrik erakusten da. Gorde modu pribatuan; pasahitza aldatzeko balio du.','Shown only now. Keep it private; it allows a password reset.')}</p><p className="mt-2 select-all break-all font-mono text-sm">{issued}</p><button type="button" className={primary+' mt-3'} onClick={()=>setIssued('')}>{t('Ya lo he guardado','Gorde dut','I have saved it')}</button></div>}
      <p className="text-sm">{account?.provider==='hitzbira'?t('Has entrado con tu cuenta de HitzBira. Tu contraseña se gestiona allí; el aprendizaje sigue guardándose localmente.','HitzBirako kontuarekin sartu zara. Pasahitza han kudeatzen da; ikaskuntza tokian gordetzen da.','Signed in with your HitzBira account. Manage its password there; learning stays local.'):t('La cuenta identifica al usuario en IkasiGune. Todavía no sincroniza el aprendizaje ni concede acceso a HitzBira.','Kontuak IkasiGuneko erabiltzailea identifikatzen du. Oraindik ez du ikaskuntza sinkronizatzen, ezta HitzBirarako sarbiderik ematen ere.','The account identifies the IkasiGune user. It does not yet sync learning or grant access to HitzBira.')}</p>
+     {!issued&&account&&<StudentAvatarPicker language={language} selected={account.avatarId} busy={busy} onChoose={id=>void saveAvatar(id)}/>}
      {!issued&&<div className="flex flex-wrap gap-2"><button type="button" className={secondary} disabled={busy} onClick={()=>void run('logout')}>{t('Cerrar sesión','Saioa itxi','Sign out')}</button>{account?.provider!=='hitzbira'&&<button type="button" className={secondary} disabled={busy} onClick={()=>open('delete')}>{t('Eliminar cuenta','Kontua ezabatu','Delete account')}</button>}</div>}
     </div>:<form noValidate className="space-y-3" onSubmit={e=>{e.preventDefault();void run(view);}}>
      <label className="block text-sm font-semibold">{t('Usuario','Erabiltzailea','Username')}<input className={field+' mt-1'} name="username" placeholder={t("Ej. izar01","Adib. izar01","E.g. izar01")} value={username} disabled={busy||view==='delete'} maxLength={24} autoComplete="username" autoCapitalize="none" spellCheck={false} onChange={e=>{setUsername(e.target.value);setError("");}} required/></label>
