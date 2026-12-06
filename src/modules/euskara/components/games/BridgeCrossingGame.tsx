@@ -164,7 +164,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
     answeredRef.current=false;advancedRef.current=-1;
     if(animationRef.current!==null)window.clearTimeout(animationRef.current);
     euskaraSfx.tap(soundOn);
-    setQuestions(buildCrossingQuestions(variant, progress, catalogPilot,arena?.seed));
+    setQuestions(buildCrossingQuestions(variant, progress, catalogPilot));
     setStepIdx(0);
     setHearts(MAX_HEARTS);
     setCorrectCount(0);
