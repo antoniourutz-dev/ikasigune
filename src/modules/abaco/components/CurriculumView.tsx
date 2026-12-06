@@ -375,10 +375,10 @@ export function CurriculumView({
                 >
                   <Gamepad2 className="w-4 h-4" aria-hidden="true" />
                   {progress.selectedTrack === 'exploradores'
-                    ? 'Jugar en La Isla con Ku'
+                    ? 'Jugar en El valle de los números'
                     : progress.selectedTrack === 'constructores'
-                    ? 'Jugar en La Ciudadela con Ku'
-                    : 'Jugar en La Estación Orbital'}
+                    ? 'Jugar en La ciudadela geométrica'
+                    : 'Jugar en Los dominios de la lógica'}
                 </button>
                 <button
                   type="button"
@@ -529,25 +529,11 @@ export function CurriculumView({
           {/* 4. Direct 2D Videogames Strip (8-10, 11-13 & 14-16) */}
           <section
             aria-label="Videojuegos 2D con Ku para esta etapa"
-            className={`rounded-2xl p-5 sm:p-6 space-y-4 ${
-              progress.selectedTrack === 'estrategas'
-                ? 'bg-blue-50/60 border border-blue-200'
-                : progress.selectedTrack === 'constructores'
-                ? 'bg-teal-50/60 border border-teal-200'
-                : 'bg-[#FFF9F0] border-2 border-[#EEDFC8]'
-            }`}
+            className="rounded-2xl p-5 sm:p-6 space-y-4 bg-[#F5F4FA] border border-[#DCD9EA]"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="space-y-1">
-                <div
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-                    progress.selectedTrack === 'estrategas'
-                      ? 'text-[#2563EB]'
-                      : progress.selectedTrack === 'constructores'
-                      ? 'text-[#0F766E]'
-                      : 'text-[#C2410C]'
-                  }`}
-                >
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B456B]">
                   <Gamepad2 className="w-4 h-4" aria-hidden="true" />
                   <span>
                     {progress.selectedTrack === 'estrategas'
@@ -559,10 +545,10 @@ export function CurriculumView({
                 </div>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
                   {progress.selectedTrack === 'estrategas'
-                    ? 'Aventuras de La Estación Orbital'
+                    ? 'Aventuras de Los dominios de la lógica'
                     : progress.selectedTrack === 'constructores'
-                    ? 'Aventuras de La Ciudadela del Taller'
-                    : 'Aventuras de La Isla de los Números'}
+                    ? 'Aventuras de La ciudadela geométrica'
+                    : 'Aventuras de El valle de los números'}
                 </h2>
               </div>
 
@@ -573,11 +559,9 @@ export function CurriculumView({
                     ? onLaunchAdventure(progress.selectedTrack as AdventureWorldId)
                     : onStartArcade()
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-xl transition-colors self-start whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#4B456B] bg-white border border-[#DCD9EA] hover:border-[#58527A] rounded-xl transition-colors self-start whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {progress.selectedTrack === 'exploradores'
-                  ? 'Ver mapa de la Isla'
-                  : 'Ver mapa completo'}
+                Ver mapa de Ku
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>

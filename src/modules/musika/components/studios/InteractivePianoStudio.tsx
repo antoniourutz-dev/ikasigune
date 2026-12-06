@@ -675,7 +675,7 @@ export const InteractivePianoStudio: React.FC = () => {
 
         {/* Band 2: Synthesia-style Falling Notes Roll */}
         <div
-          className={`relative bg-[#181B22] overflow-hidden select-none transition-all duration-300 ${
+          className={`relative bg-gradient-to-b from-[#231810] to-[#1A120C] overflow-hidden select-none transition-all duration-300 ${
             focus.isFocused
               ? 'h-[clamp(200px,40dvh,380px)]'
               : 'h-[clamp(140px,26dvh,224px)]'
@@ -686,9 +686,9 @@ export const InteractivePianoStudio: React.FC = () => {
           {whiteKeys.map((wk, idx) => (
             <div
               key={wk.midi}
-              className={`absolute top-0 bottom-0 border-r border-white/5 ${
-                wk.note.pitchClass === 'C' ? 'border-l border-l-white/15' : ''
-              } ${idx % 2 === 0 ? 'bg-white/[0.015]' : ''}`}
+              className={`absolute top-0 bottom-0 border-r border-amber-100/8 ${
+                wk.note.pitchClass === 'C' ? 'border-l border-l-amber-200/20' : ''
+              } ${idx % 2 === 0 ? 'bg-amber-100/[0.02]' : ''}`}
               style={{
                 left: `${wk.xPercent}%`,
                 width: `${wk.widthPercent}%`,
@@ -700,7 +700,7 @@ export const InteractivePianoStudio: React.FC = () => {
           {[25, 50, 75].map((pct) => (
             <div
               key={pct}
-              className="absolute inset-x-0 border-t border-white/10"
+              className="absolute inset-x-0 border-t border-amber-100/12"
               style={{ top: `${pct}%` }}
             />
           ))}
@@ -714,7 +714,7 @@ export const InteractivePianoStudio: React.FC = () => {
                 ? 'bg-emerald-400 border-emerald-200 text-slate-950 shadow-md shadow-emerald-500/40'
                 : 'bg-[#2E8B57] border-emerald-300/60 text-white'
               : block.isCurrentlyActive || isWaiting
-                ? 'bg-sky-400 border-sky-200 text-slate-950 shadow-md shadow-sky-500/40'
+                ? 'bg-amber-400 border-amber-200 text-slate-950 shadow-md shadow-amber-500/40'
                 : 'bg-[#3B7CC4] border-sky-300/60 text-white';
 
             return (
@@ -737,13 +737,13 @@ export const InteractivePianoStudio: React.FC = () => {
           })}
 
           {/* Hit line at the base of the roll */}
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-[#F0B469]/80" />
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-[#F0B469]/90 shadow-[0_0_8px_rgba(240,180,105,0.5)]" />
         </div>
 
         {/* Band 3: Interactive 29-Key Playable Piano Keyboard (C3..E5) */}
         <div
           data-testid="piano-keyboard"
-          className="bg-[#12141A] px-2 pb-2 pt-1 overflow-x-auto"
+          className="bg-[#1B130C] border-t border-[#5A3E28] px-2 pb-2 pt-1.5 overflow-x-auto"
         >
           <div
             className={`relative min-w-[640px] w-full select-none transition-all duration-300 ${
@@ -759,7 +759,7 @@ export const InteractivePianoStudio: React.FC = () => {
               const isC = wk.note.pitchClass === 'C';
 
               let keyStyle =
-                'bg-[#FFFEFB] hover:bg-[#FAF3E6] text-slate-600 border-slate-300';
+                'bg-[#FFFDF7] hover:bg-[#FAF1DF] text-[#5B4533] border-[#D8C7AE]';
               if (pressed) {
                 keyStyle = 'bg-amber-300 text-slate-950 border-amber-500';
               } else if (guidedHand === 'right') {
@@ -802,7 +802,7 @@ export const InteractivePianoStudio: React.FC = () => {
               const pressed = Boolean(pressedMidis[bk.midi]);
               const guidedHand = activeMidiHandMap.get(bk.midi);
 
-              let keyStyle = 'bg-[#1D2028] hover:bg-[#2C313D] text-slate-300 border-slate-900';
+              let keyStyle = 'bg-[#2B1F16] hover:bg-[#3C2B1E] text-[#E6D3B3] border-[#160F0A]';
               if (pressed) {
                 keyStyle = 'bg-amber-400 text-slate-950 border-amber-600';
               } else if (guidedHand === 'right') {

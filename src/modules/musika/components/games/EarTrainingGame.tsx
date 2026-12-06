@@ -503,6 +503,7 @@ export const EarTrainingGame: React.FC<{
     <GameShell
       title={t('games.catalog.ear-training.title')}
       subtitle={promptText}
+      skill="ear"
       currentStep={idx}
       totalSteps={TOTAL_QUESTIONS}
       score={score}
@@ -662,7 +663,7 @@ export const EarTrainingGame: React.FC<{
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {extra.pianoHint}
           </p>
-          <div className="grid grid-cols-7 gap-1 p-1.5 rounded-xl bg-[#181B22]">
+          <div className="grid grid-cols-7 gap-1 p-1.5 rounded-xl bg-[#2B1E14] border border-[#5A3E28]">
             {NATURAL_SCALE_C4.map((n) => {
               const isHighlighted = revealedNotePitchClasses.has(n.pitchClass);
               return (
@@ -713,7 +714,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
               >
                 <span>{t('games.nextQuestion')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

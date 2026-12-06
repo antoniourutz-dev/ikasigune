@@ -16,6 +16,10 @@ import {
   GameShell,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import {
+  getContextualGuardianFeedback,
+  type EuskaraFeedbackSkill,
+} from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import {
   buildBerridazketaRounds,
@@ -601,6 +605,29 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
             subtitle={summary ? `${summary.correct}/${summary.total}` : undefined}
             stars={summary?.stars ?? 0}
             xpEarned={summary?.xpEarned ?? 0}
+            guardianMessage={
+              summary
+                ? getContextualGuardianFeedback({
+                    guardian: 'bira',
+                    skill: (
+                      {
+                        'bertso-errima': 'idioms',
+                        'plaza-konektoreak': 'connectors',
+                        'ega-berridazketa': 'rewrites',
+                        'esapide-dorrea': 'idioms',
+                        'aditz-gailurra': 'verbs',
+                      } satisfies Record<C1GameVariant, EuskaraFeedbackSkill>
+                    )[variant],
+                    outcome:
+                      summary.stars >= 3
+                        ? 'success'
+                        : summary.stars >= 2
+                          ? 'partial'
+                          : 'retry',
+                    language: lang,
+                  })
+                : undefined
+            }
             onRestart={restart}
             onBack={onExit}
             restartLabel={t('Berriro jokatu', 'Repetir reto', 'Play again')}

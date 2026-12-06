@@ -11,6 +11,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getTodayDateKey } from '../../abaco/math/dailyBasics';
+import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
+import {
+  getContextualGuardianFeedback,
+  type EuskaraFeedbackSkill,
+} from '../../../guardians/guardianFeedback';
 import { LEVEL_METADATA, VOCAB_CATEGORIES } from '../data/vocabulary';
 import {
   buildDeclensionRounds,
@@ -378,13 +383,13 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-6 md:pb-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1">
-            <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#0B666D] uppercase">
               {t('Praktika aktiboa', 'Práctica gamificada', 'Interactive games')}
             </p>
-            <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
               {t('Euskara Jolasak', 'Juegos de Euskara Gunea', 'Euskara Gunea Games')}
             </h1>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-slate-600">
               {t(
                 'Aukeratu maila eta gaia, eta lortu XP eta izarrak jolas bakoitzean.',
                 'Ajusta tu nivel o categoría y gana XP y estrellas completando rondas reales.',
@@ -407,10 +412,10 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setLevelScope(opt.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   levelScope === opt.id
-                    ? 'bg-emerald-700 text-white'
-                    : 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300'
+                    ? 'bg-[#0F7E86] text-white shadow-xs'
+                    : 'border border-[#CFE7E6] bg-[#FFFDF9] text-slate-700 hover:border-[#0F7E86] hover:text-[#0B666D]'
                 }`}
               >
                 {opt.label}
@@ -420,18 +425,18 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
         </div>
 
         {/* Vocabulary category selector for Hitz-Ehiza */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-          <div className="mb-2.5 text-xs font-semibold text-zinc-500">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-4 shadow-2xs">
+          <div className="mb-2.5 text-xs font-bold text-[#0B666D]">
             {t('Hitz-Ehizarako gaia:', 'Tema para Hitz-Ehiza:', 'Topic filter for Hitz-Ehiza:')}
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setVocabCategory('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 vocabCategory === 'all'
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-800'
+                  ? 'bg-[#0F7E86] text-white shadow-xs'
+                  : 'bg-[#F2F9F8] text-slate-700 hover:bg-[#E9F5F4] hover:text-[#0B666D]'
               }`}
             >
               {t('Gai guztiak (60)', 'Todos los temas (60)', 'All topics (60)')}
@@ -441,10 +446,10 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setVocabCategory(cat.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   vocabCategory === cat.id
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-800'
+                    ? 'bg-[#0F7E86] text-white shadow-xs'
+                    : 'bg-[#F2F9F8] text-slate-700 hover:bg-[#E9F5F4] hover:text-[#0B666D]'
                 }`}
               >
                 {t(cat.labelEu, cat.labelEs, cat.labelEn)}
@@ -458,29 +463,29 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
           {gamesList.map((game) => (
             <div
               key={game.mode}
-              className={`flex flex-col justify-between rounded-2xl border p-5 ${
+              className={`flex flex-col justify-between rounded-2xl border p-5 shadow-2xs transition-colors ${
                 game.featured
-                  ? 'border-emerald-300 bg-emerald-50/50 sm:col-span-2'
-                  : 'border-zinc-200 bg-white'
+                  ? 'border-[#7CCFD1] bg-[#E9F5F4]/80 sm:col-span-2'
+                  : 'border-[#CFE7E6] bg-[#FFFDF9] hover:border-[#0F7E86]/60'
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-emerald-700">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0B666D]">
                   <span>{game.eyebrow}</span>
                   {typeof game.best === 'number' && (
-                    <span className="font-mono text-zinc-500 tabular-nums">
+                    <span className="font-mono text-slate-500 tabular-nums">
                       {t('Onena:', 'Mejor:', 'Best:')} {game.best}%
                     </span>
                   )}
                 </div>
-                <h2 className="mt-2 font-display text-xl font-bold text-zinc-900">
+                <h2 className="mt-2 font-display text-xl font-bold text-slate-900">
                   {game.title}
                 </h2>
-                <p className="mt-1 text-sm text-zinc-600">{game.desc}</p>
+                <p className="mt-1 text-sm text-slate-600">{game.desc}</p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-zinc-200/70 pt-3.5">
-                <span className="text-xs font-medium text-zinc-500">
+              <div className="mt-4 flex items-center justify-between border-t border-[#DCEAE9] pt-3.5">
+                <span className="text-xs font-medium text-slate-500">
                   {levelScope === 'all'
                     ? t('Maila guztiak', 'Todos los niveles', 'All levels')
                     : `${LEVEL_METADATA[levelScope].labelEu} (${LEVEL_METADATA[levelScope].code})`}
@@ -488,7 +493,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 <button
                   type="button"
                   onClick={() => startGame(game.mode)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F7E86] px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] cursor-pointer"
                 >
                   <span>{t('Jokatu', 'Jugar', 'Play')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -506,9 +511,27 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   // ───────────────────────────────────────────────────────────────────────────
   if (summary) {
     const pct = summary.total > 0 ? Math.round((summary.correct / summary.total) * 100) : 0;
+    const summarySkill: EuskaraFeedbackSkill | 'general' =
+      summary.mode === 'hitz-ehiza'
+        ? 'vocabulary'
+        : summary.mode === 'deklinabide-erronka'
+          ? 'declensions'
+          : summary.mode === 'aditz-erronka'
+            ? 'verbs'
+            : summary.mode === 'esaldi-eraikitzailea'
+              ? 'connectors'
+              : 'general';
+    const summaryOutcome = pct >= 80 ? 'success' : pct >= 50 ? 'partial' : 'retry';
+    const biraMessage = getContextualGuardianFeedback({
+      guardian: 'bira',
+      skill: summarySkill,
+      outcome: summaryOutcome,
+      language: lang,
+    });
+
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 pb-24 sm:px-6 md:pb-12">
-        <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-xs sm:p-8">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-6 text-center shadow-sm sm:p-8">
           <div className="mx-auto flex justify-center gap-2">
             {[1, 2, 3].map((n) => (
               <Star
@@ -516,15 +539,15 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 className={`h-8 w-8 ${
                   n <= summary.stars
                     ? 'fill-amber-400 text-amber-500'
-                    : 'text-zinc-200'
+                    : 'text-stone-200'
                 }`}
               />
             ))}
           </div>
-          <p className="mt-3 text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+          <p className="mt-3 text-xs font-bold tracking-wider text-[#0B666D] uppercase">
             {summary.title} · {t('Saioa osatuta', 'Sesión completada', 'Session complete')}
           </p>
-          <h2 className="mt-1 font-display text-3xl font-bold text-zinc-900">
+          <h2 className="mt-1 font-display text-3xl font-bold text-slate-900">
             {pct >= 80
               ? t('Bikain! Oso lan ona!', '¡Excelente trabajo!', 'Outstanding work!')
               : pct >= 50
@@ -532,26 +555,38 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 : t('Ondo saiatu zara! Berriz probatu?', '¡Buen intento! ¿Repetimos?', 'Good try! Want another go?')}
           </h2>
 
-          <div className="mt-6 grid grid-cols-3 gap-3 rounded-xl bg-zinc-50 p-4 tabular-nums">
+          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/80 p-3.5 text-left">
+            <GuardianAvatar
+              guardian="bira"
+              mood={summaryOutcome === 'success' ? 'celebrate' : 'encourage'}
+              size={48}
+              className="shrink-0"
+            />
+            <p className="text-sm font-medium leading-relaxed text-[#0A4F54]">
+              {biraMessage}
+            </p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-[#DCEAE9] bg-[#FAF6EE] p-4 tabular-nums">
             <div>
-              <div className="text-xs font-semibold text-zinc-500">
+              <div className="text-xs font-semibold text-slate-500">
                 {t('Zuzenak', 'Aciertos', 'Correct')}
               </div>
-              <div className="mt-1 font-display text-2xl font-bold text-zinc-900">
+              <div className="mt-1 font-display text-2xl font-bold text-slate-900">
                 {summary.correct}/{summary.total}
               </div>
             </div>
             <div>
-              <div className="text-xs font-semibold text-zinc-500">
+              <div className="text-xs font-semibold text-slate-500">
                 {t('Zehaztasuna', 'Precisión', 'Accuracy')}
               </div>
-              <div className="mt-1 font-display text-2xl font-bold text-zinc-900">
+              <div className="mt-1 font-display text-2xl font-bold text-slate-900">
                 {pct}%
               </div>
             </div>
             <div>
-              <div className="text-xs font-semibold text-zinc-500">XP</div>
-              <div className="mt-1 font-display text-2xl font-bold text-emerald-700">
+              <div className="text-xs font-semibold text-slate-500">XP</div>
+              <div className="mt-1 font-display text-2xl font-bold text-[#0B666D]">
                 +{summary.xpEarned}
               </div>
             </div>
@@ -561,7 +596,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             <button
               type="button"
               onClick={() => startGame(summary.mode)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               <span>{t('Berriz jokatu', 'Jugar otra vez', 'Play again')}</span>
@@ -576,7 +611,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                   setActiveMode(null);
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 hover:border-emerald-300"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-5 py-2.5 text-sm font-bold text-[#0B666D] hover:bg-[#E9F5F4] cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>
@@ -605,8 +640,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6 text-center">
-          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/65 p-6 text-center">
+          <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
             {isEuPrompt
               ? t(
                   'Zer esan nahi du hitz honek?',
@@ -620,7 +655,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 )}
           </p>
           <div className="mt-3 flex items-center justify-center gap-3">
-            <h2 className="font-display text-3xl font-bold text-zinc-900 sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold text-slate-900 sm:text-4xl">
               {promptWord}
             </h2>
             {isEuPrompt && (
@@ -628,7 +663,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 type="button"
                 onClick={() => speakBasqueText(round.entry.eu, soundOn)}
                 aria-label="Entzun ahoskera"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] text-[#0B666D] hover:bg-[#0F7E86] hover:text-white transition-colors cursor-pointer"
               >
                 <Volume2 className="h-5 w-5" />
               </button>
@@ -647,14 +682,14 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             const isPicked = selectedChoice === opt.id;
 
             let btnStyle =
-              'border-zinc-200 bg-white text-zinc-900 hover:border-emerald-400 hover:bg-emerald-50/40';
+              'border-[#CFE7E6] bg-[#FFFDF9] text-slate-900 hover:border-[#0F7E86] hover:bg-[#E9F5F4]/60';
             if (answered) {
               if (isCorrectOpt) {
                 btnStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950';
               } else if (isPicked) {
                 btnStyle = 'border-red-400 bg-red-50 text-red-900';
               } else {
-                btnStyle = 'border-zinc-200 bg-zinc-50 text-zinc-400';
+                btnStyle = 'border-stone-200 bg-stone-50 text-slate-400';
               }
             }
 
@@ -669,7 +704,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                     speakText: round.entry.eu,
                   })
                 }
-                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all ${btnStyle}`}
+                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all cursor-pointer disabled:cursor-default ${btnStyle}`}
               >
                 <span>{label}</span>
                 {answered && isCorrectOpt && (
@@ -684,18 +719,18 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
         </div>
 
         {answered && (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
+          <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF6EE] p-4 text-sm">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <p className="font-semibold text-zinc-900">
+                <p className="font-semibold text-slate-900">
                   {round.entry.eu} —{' '}
-                  <span className="text-emerald-700">
+                  <span className="text-[#0B666D]">
                     {lang === 'en' ? round.entry.en : round.entry.es}
                   </span>
                 </p>
-                <p className="text-zinc-700">“{round.entry.exampleEu}”</p>
+                <p className="text-slate-700">“{round.entry.exampleEu}”</p>
                 {lang !== 'eu' && (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-slate-500">
                     {lang === 'en' ? round.entry.exampleEn : round.entry.exampleEs} ·{' '}
                     {lang === 'en' ? round.entry.noteEn : round.entry.noteEs}
                   </p>
@@ -704,7 +739,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               <button
                 type="button"
                 onClick={() => speakBasqueText(round.entry.exampleEu, soundOn)}
-                className="shrink-0 rounded-lg border border-zinc-200 bg-white p-2 text-emerald-700 hover:bg-emerald-50"
+                className="shrink-0 rounded-lg border border-[#CFE7E6] bg-[#FFFDF9] p-2 text-[#0B666D] hover:bg-[#E9F5F4] cursor-pointer"
               >
                 <Volume2 className="h-4 w-4" />
               </button>
@@ -719,21 +754,21 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     const filledSentence = `${item.sentenceBefore}${item.correctForm}${item.sentenceAfter}`;
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-emerald-800">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/65 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#0B666D]">
             <span>
               {item.caseLabel} · {t('Oina:', 'Raíz:', 'Stem:')} <strong>{item.stem}</strong>
             </span>
           </div>
-          <p className="mt-3 font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+          <p className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             {item.sentenceBefore}
-            <span className="mx-1 inline-block min-w-[96px] border-b-2 border-emerald-600 px-2 text-center text-emerald-700">
+            <span className="mx-1 inline-block min-w-[96px] border-b-2 border-[#0F7E86] px-2 text-center text-[#0B666D]">
               {answered ? item.correctForm : '____'}
             </span>
             {item.sentenceAfter}
           </p>
           {lang !== 'eu' && (
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-slate-600">
               {lang === 'en' ? item.translationEn : item.translationEs}
             </p>
           )}
@@ -744,11 +779,11 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             const isCorrectOpt = opt === item.correctForm;
             const isPicked = selectedChoice === opt;
             let btnStyle =
-              'border-zinc-200 bg-white text-zinc-900 hover:border-emerald-400 hover:bg-emerald-50/40';
+              'border-[#CFE7E6] bg-[#FFFDF9] text-slate-900 hover:border-[#0F7E86] hover:bg-[#E9F5F4]/60';
             if (answered) {
               if (isCorrectOpt) btnStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950';
               else if (isPicked) btnStyle = 'border-red-400 bg-red-50 text-red-900';
-              else btnStyle = 'border-zinc-200 bg-zinc-50 text-zinc-400';
+              else btnStyle = 'border-stone-200 bg-stone-50 text-slate-400';
             }
 
             return (
@@ -762,7 +797,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                     speakText: filledSentence,
                   })
                 }
-                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all ${btnStyle}`}
+                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all cursor-pointer disabled:cursor-default ${btnStyle}`}
               >
                 <span>{opt}</span>
                 {answered && isCorrectOpt && (
@@ -777,8 +812,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
         </div>
 
         {answered && (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-700">
-            <strong className="text-zinc-900">{item.caseLabel}: </strong>
+          <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF6EE] p-4 text-sm text-slate-700">
+            <strong className="text-slate-900">{item.caseLabel}: </strong>
             {t(item.explanationEu, item.explanationEs, item.explanationEn)}
           </div>
         )}
@@ -790,20 +825,20 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     const filledSentence = `${item.sentenceBefore}${item.correctForm}${item.sentenceAfter}`;
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6">
-          <div className="text-xs font-semibold text-emerald-800">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/65 p-6">
+          <div className="text-xs font-bold text-[#0B666D]">
             {item.verbGroup} · {t('Subjektua:', 'Sujeto:', 'Subject:')}{' '}
             <strong>{item.subjectPronoun}</strong>
           </div>
-          <p className="mt-3 font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+          <p className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             {item.sentenceBefore}
-            <span className="mx-1 inline-block min-w-[84px] border-b-2 border-emerald-600 px-2 text-center text-emerald-700">
+            <span className="mx-1 inline-block min-w-[84px] border-b-2 border-[#0F7E86] px-2 text-center text-[#0B666D]">
               {answered ? item.correctForm : '____'}
             </span>
             {item.sentenceAfter}
           </p>
           {lang !== 'eu' && (
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-slate-600">
               {lang === 'en' ? item.translationEn : item.translationEs}
             </p>
           )}
@@ -814,11 +849,11 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             const isCorrectOpt = opt === item.correctForm;
             const isPicked = selectedChoice === opt;
             let btnStyle =
-              'border-zinc-200 bg-white text-zinc-900 hover:border-emerald-400 hover:bg-emerald-50/40';
+              'border-[#CFE7E6] bg-[#FFFDF9] text-slate-900 hover:border-[#0F7E86] hover:bg-[#E9F5F4]/60';
             if (answered) {
               if (isCorrectOpt) btnStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950';
               else if (isPicked) btnStyle = 'border-red-400 bg-red-50 text-red-900';
-              else btnStyle = 'border-zinc-200 bg-zinc-50 text-zinc-400';
+              else btnStyle = 'border-stone-200 bg-stone-50 text-slate-400';
             }
 
             return (
@@ -832,7 +867,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                     speakText: filledSentence,
                   })
                 }
-                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all ${btnStyle}`}
+                className={`flex items-center justify-between rounded-xl border p-4 text-left text-base font-semibold transition-all cursor-pointer disabled:cursor-default ${btnStyle}`}
               >
                 <span>{opt}</span>
                 {answered && isCorrectOpt && (
@@ -847,8 +882,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
         </div>
 
         {answered && (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-700">
-            <strong className="text-zinc-900">{item.verbGroup}: </strong>
+          <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF6EE] p-4 text-sm text-slate-700">
+            <strong className="text-slate-900">{item.verbGroup}: </strong>
             {t(item.tipEu, item.tipEs, item.tipEn)}
           </div>
         )}
@@ -861,8 +896,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
     return (
       <div className="space-y-5">
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-emerald-800">
+        <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/65 p-5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0B666D]">
             <span>
               {t(
                 'Ordenatu hitzak euskarazko esaldia eraikitzeko',
@@ -873,17 +908,17 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
-              className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1 text-[#0B666D] hover:underline cursor-pointer"
             >
               <HelpCircle className="h-3.5 w-3.5" />
               <span>{t('Pista', 'Pista', 'Hint')}</span>
             </button>
           </div>
-          <p className="mt-2 font-display text-xl font-bold text-zinc-900 sm:text-2xl">
+          <p className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
             “{lang === 'en' ? puzzle.translationEn : puzzle.translationEs}”
           </p>
           {showHint && (
-            <p className="mt-2 text-xs font-medium text-emerald-800">
+            <p className="mt-2 text-xs font-medium text-[#0A4F54]">
               {t(puzzle.hintEu, puzzle.hintEs, puzzle.hintEn)}
             </p>
           )}
@@ -896,11 +931,11 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               ? lastAnswerCorrect
                 ? 'border-emerald-500 bg-emerald-50/60'
                 : 'border-red-400 bg-red-50/50'
-              : 'border-zinc-300 bg-white'
+              : 'border-[#9CCFD1] bg-[#FFFDF9]'
           }`}
         >
           {placedTokens.length === 0 ? (
-            <p className="py-2 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="py-2 text-center text-sm text-slate-400">
               {t(
                 'Sakatu beheko hitzak hemen ordenatzeko...',
                 'Pulsa las palabras de abajo para ir formando la frase...',
@@ -915,7 +950,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                   type="button"
                   disabled={answered}
                   onClick={() => handleRemoveToken(tok)}
-                  className="rounded-xl border border-emerald-500 bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95"
+                  className="rounded-xl border border-[#0B666D] bg-[#0F7E86] px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-transform hover:bg-[#0B666D] active:scale-95 cursor-pointer"
                 >
                   {tok.text}
                 </button>
@@ -932,7 +967,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               type="button"
               disabled={answered}
               onClick={() => handlePickToken(tok)}
-              className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 shadow-xs transition-all hover:border-emerald-400 hover:bg-emerald-50 active:scale-95"
+              className="rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-[#0F7E86] hover:bg-[#E9F5F4] active:scale-95 cursor-pointer"
             >
               {tok.text}
             </button>
@@ -946,7 +981,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               type="button"
               onClick={() => initSentencePuzzle(puzzle)}
               disabled={placedTokens.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-600 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-3.5 py-2 text-xs font-semibold text-slate-600 disabled:opacity-40 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t('Garbitu', 'Limpiar', 'Clear')}</span>
@@ -955,16 +990,16 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               type="button"
               disabled={!canCheck}
               onClick={() => handleCheckSentence(puzzle)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:bg-zinc-300"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] disabled:bg-stone-300 disabled:shadow-none cursor-pointer"
             >
               <span>{t('Egiaztatu esaldia', 'Comprobar frase', 'Check sentence')}</span>
             </button>
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
+          <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF6EE] p-4 text-sm">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-zinc-900">
+                <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                   {lastAnswerCorrect ? (
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   ) : (
@@ -972,14 +1007,14 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                   )}
                   <span>{puzzle.tokens.join(' ')}.</span>
                 </div>
-                <p className="text-xs text-zinc-600">
+                <p className="text-xs text-slate-600">
                   {t(puzzle.hintEu, puzzle.hintEs, puzzle.hintEn)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => speakBasqueText(puzzle.tokens.join(' '), soundOn)}
-                className="shrink-0 rounded-lg border border-zinc-200 bg-white p-2 text-emerald-700 hover:bg-emerald-50"
+                className="shrink-0 rounded-lg border border-[#CFE7E6] bg-[#FFFDF9] p-2 text-[#0B666D] hover:bg-[#E9F5F4] cursor-pointer"
               >
                 <Volume2 className="h-4 w-4" />
               </button>
@@ -1028,7 +1063,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
               setActiveMode(null);
             }
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:border-emerald-300"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#E9F5F4] cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
@@ -1038,8 +1073,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
           </span>
         </button>
 
-        <div className="flex items-center gap-3 text-xs font-semibold text-zinc-600 tabular-nums">
-          <span className="inline-flex items-center gap-1 text-emerald-700">
+        <div className="flex items-center gap-3 text-xs font-bold text-slate-600 tabular-nums">
+          <span className="inline-flex items-center gap-1 text-[#0B666D]">
             <Sparkles className="h-3.5 w-3.5" />
             {correctCount} {t('zuzen', 'aciertos', 'correct')}
           </span>
@@ -1050,23 +1085,23 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="h-2 overflow-hidden rounded-full bg-zinc-200">
+      <div className="h-2 overflow-hidden rounded-full bg-[#DCEAE9]">
         <div
-          className="h-full rounded-full bg-emerald-700 transition-all duration-300"
+          className="h-full rounded-full bg-[#0F7E86] transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
       {/* Main Round Surface */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-7">
+      <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs sm:p-7">
         {roundContent}
 
         {answered && (
-          <div className="mt-6 flex justify-end border-t border-zinc-100 pt-4">
+          <div className="mt-6 flex justify-end border-t border-[#E6F1F0] pt-4">
             <button
               type="button"
               onClick={handleAdvance}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] cursor-pointer"
             >
               <span>
                 {roundIdx + 1 >= totalRounds

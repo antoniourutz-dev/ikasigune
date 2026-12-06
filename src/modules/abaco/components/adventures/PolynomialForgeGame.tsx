@@ -18,6 +18,8 @@ import {
   POLYNOMIAL_FORGE_MISSIONS,
   PolynomialForgeMission,
 } from '../../game/strategistAdventureEngine';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
 import {
   drawKiboPro,
@@ -35,7 +37,11 @@ import {
 interface PolynomialForgeGameProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
 }
 
@@ -95,6 +101,7 @@ export function PolynomialForgeGame({
   const [mistakes, setMistakes] = useState(0);
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [statusMessage, setStatusMessage] = useState<string>(
     POLYNOMIAL_FORGE_MISSIONS[0].storyPrompt
   );
@@ -193,9 +200,17 @@ export function PolynomialForgeGame({
         if (missionIdx + 1 >= POLYNOMIAL_FORGE_MISSIONS.length) {
           const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
           const xpEarned = 155 + stars * 18;
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'forja-identidades',
+            challengesCompleted: POLYNOMIAL_FORGE_MISSIONS.length,
+            totalChallenges: POLYNOMIAL_FORGE_MISSIONS.length,
+            mistakes,
+            hintsUsed,
+            stars,
+          });
           setPhase('victory');
           gameSfx.victory(muted);
-          onComplete(stars, xpEarned);
+          onComplete(stars, xpEarned, summary.metrics);
         } else {
           loadMission(missionIdx + 1);
         }
@@ -212,6 +227,7 @@ export function PolynomialForgeGame({
     }
   }, [
     firstDial,
+    hintsUsed,
     loadMission,
     mission,
     missionIdx,
@@ -288,15 +304,15 @@ export function PolynomialForgeGame({
       ctx.save();
       ctx.translate(shakeX, shakeY);
 
-      // 1. Backdrop + dark indigo forge veil
+      // 1. Backdrop + Ku mineral violet-slate forge veil
       if (bgImgRef.current) {
         ctx.drawImage(bgImgRef.current, 0, 0, CANVAS_W, CANVAS_H);
-        ctx.fillStyle = 'rgba(8, 12, 32, 0.76)';
+        ctx.fillStyle = 'rgba(26, 22, 42, 0.78)';
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       } else {
         const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-        bgGrad.addColorStop(0, '#090D24');
-        bgGrad.addColorStop(1, '#1E1B4B');
+        bgGrad.addColorStop(0, '#1B172C');
+        bgGrad.addColorStop(1, '#2B2542');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       }
@@ -517,11 +533,8 @@ export function PolynomialForgeGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            eyebrow="Sector 6 · Identidades y Factorización"
-            eyebrowColorClass="text-[#B45309]"
+            chapterId="forja-identidades"
             title="La Forja de Polinomios"
-            borderClass="border-amber-200"
             muted={muted}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -529,24 +542,24 @@ export function PolynomialForgeGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">
+                <span className="text-[#232033]">
                   Sector {mission.sectorNumber}/{POLYNOMIAL_FORGE_MISSIONS.length}
                 </span>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-[#DCD9EA]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-amber-700">Racha {streak}</span>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-[#58527A]">Racha {streak}</span>
+                <span className="text-[#DCD9EA]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-slate-600">Errores {mistakes}</span>
+                <span className="text-[#6E6A85]">Errores {mistakes}</span>
               </>
             }
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* 2D Geometric Area-Model Canvas */}
-            <div className="lg:col-span-7 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-md">
+            <div className="lg:col-span-7 bg-[#241F36] rounded-2xl border border-[#463F66] overflow-hidden shadow-md">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
@@ -554,48 +567,48 @@ export function PolynomialForgeGame({
                 className="w-full h-auto block"
                 aria-label={`Plano geométrico de 4 salas para ${mission.title}`}
               />
-              <div className="px-4 py-2.5 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+              <div className="px-4 py-2.5 bg-[#1D192E] border-t border-[#3E375B] flex flex-wrap items-center justify-between gap-2 text-xs text-[#D5CEF0]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                  <Flame className="w-3.5 h-3.5 text-[#F6C453]" aria-hidden="true" />
                   {isExpand
                     ? 'Suma las 4 salas del plano para obtener x² + Bx + C'
                     : 'Ajusta p y q para que el área de las 4 salas iguale el objetivo'}
                 </span>
-                <span className="font-mono text-[11px] text-amber-300">
+                <span className="font-mono text-[11px] text-[#F6C453]">
                   Flechas · Enter
                 </span>
               </div>
             </div>
 
             {/* Right Forge Controls */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-amber-700">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#58527A]">
                   <span>{mission.title}</span>
-                  <span className="text-slate-500">{mission.conceptTag}</span>
+                  <span className="text-[#6E6A85]">{mission.conceptTag}</span>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
+                <p className="text-sm text-[#3F3B52] leading-relaxed">
                   {mission.storyPrompt}
                 </p>
               </div>
 
               {/* Target vs Live Equation Preview */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-3 space-y-1.5">
+              <div className="rounded-xl bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-slate-500">
+                  <span className="font-semibold text-[#6E6A85]">
                     {isExpand ? 'Producto a expandir' : 'Polinomio objetivo'}
                   </span>
-                  <span className="font-mono text-sm font-extrabold text-slate-900">
+                  <span className="font-mono text-sm font-extrabold text-[#232033]">
                     {isExpand
                       ? formatFactoredProduct(mission.p, mission.q)
                       : formatExpandedQuadratic(trueB, trueC)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-slate-200/80">
-                  <span className="font-semibold text-slate-500">
+                <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-[#DCD9EA]">
+                  <span className="font-semibold text-[#6E6A85]">
                     {isExpand ? 'Tu polinomio' : 'Tu factorización'}
                   </span>
-                  <span className="font-mono text-sm font-extrabold text-[#B45309]">
+                  <span className="font-mono text-sm font-extrabold text-[#58527A]">
                     {isExpand
                       ? formatExpandedQuadratic(firstDial, secondDial)
                       : `${formatBinomialFactor(firstDial)}${formatBinomialFactor(secondDial)}`}
@@ -605,10 +618,10 @@ export function PolynomialForgeGame({
 
               {/* Dial 1 & Dial 2 Steppers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl border border-slate-200 p-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                <div className="rounded-xl border border-[#DCD9EA] bg-[#FFFDF9] p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#433E61]">
                     <span>{isExpand ? 'Coeficiente B (de x)' : 'Dimensión p'}</span>
-                    <span className="font-mono text-base font-extrabold text-slate-900 tabular-nums">
+                    <span className="font-mono text-base font-extrabold text-[#232033] tabular-nums">
                       {firstDial > 0 ? `+${firstDial}` : firstDial}
                     </span>
                   </div>
@@ -618,7 +631,7 @@ export function PolynomialForgeGame({
                       onClick={() => adjustDial('first', -1)}
                       disabled={phase !== 'playing'}
                       aria-label={isExpand ? 'Reducir B' : 'Reducir p'}
-                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition-colors"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#232033] font-bold transition-colors"
                     >
                       <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -627,17 +640,17 @@ export function PolynomialForgeGame({
                       onClick={() => adjustDial('first', 1)}
                       disabled={phase !== 'playing'}
                       aria-label={isExpand ? 'Aumentar B' : 'Aumentar p'}
-                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition-colors"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#232033] font-bold transition-colors"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 p-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                <div className="rounded-xl border border-[#DCD9EA] bg-[#FFFDF9] p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#433E61]">
                     <span>{isExpand ? 'Término C (esquina)' : 'Dimensión q'}</span>
-                    <span className="font-mono text-base font-extrabold text-slate-900 tabular-nums">
+                    <span className="font-mono text-base font-extrabold text-[#232033] tabular-nums">
                       {secondDial > 0 ? `+${secondDial}` : secondDial}
                     </span>
                   </div>
@@ -647,7 +660,7 @@ export function PolynomialForgeGame({
                       onClick={() => adjustDial('second', -1)}
                       disabled={phase !== 'playing'}
                       aria-label={isExpand ? 'Reducir C' : 'Reducir q'}
-                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition-colors"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#232033] font-bold transition-colors"
                     >
                       <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -656,7 +669,7 @@ export function PolynomialForgeGame({
                       onClick={() => adjustDial('second', 1)}
                       disabled={phase !== 'playing'}
                       aria-label={isExpand ? 'Aumentar C' : 'Aumentar q'}
-                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition-colors"
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#232033] font-bold transition-colors"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -670,15 +683,20 @@ export function PolynomialForgeGame({
                   type="button"
                   onClick={handleForge}
                   disabled={phase !== 'playing'}
-                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-sm border-b-[3px] border-amber-950/35 active:border-b-0 active:translate-y-[2px] disabled:opacity-60 transition-all whitespace-nowrap"
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#58527A] hover:bg-[#484366] text-white font-bold text-sm border-b-[3px] border-[#312D48] active:border-b-0 active:translate-y-[2px] disabled:opacity-60 transition-all whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   Forjar polinomio
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                  onClick={() =>
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((hCount) => hCount + 1);
+                      return !h;
+                    })
+                  }
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#433E61] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   {showHint ? 'Ocultar pista' : 'Ver pista'}
@@ -692,7 +710,7 @@ export function PolynomialForgeGame({
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                     : statusTone === 'retry'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                    : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
                 }`}
               >
                 {statusMessage}
@@ -709,16 +727,17 @@ export function PolynomialForgeGame({
                 </div>
               )}
 
-              <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-1 border-t border-[#ECEAF4] flex items-center justify-between text-xs text-[#6E6A85]">
                 <span>4 salas · (x + p)(x + q) = x² + (p+q)x + pq</span>
                 <button
                   type="button"
                   onClick={() => {
                     setMistakes(0);
+                    setHintsUsed(0);
                     setStreak(0);
                     loadMission(0);
                   }}
-                  className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 font-semibold text-[#58527A] hover:text-[#232033]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   Reiniciar
@@ -729,15 +748,19 @@ export function PolynomialForgeGame({
 
           <GameVictoryModal
             open={phase === 'victory'}
+            chapterId="forja-identidades"
+            challengesCompleted={POLYNOMIAL_FORGE_MISSIONS.length}
+            totalChallenges={POLYNOMIAL_FORGE_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             eyebrow="Forja de Polinomios completada"
             title="¡Maestro de Identidades y Factorización!"
             stars={finalStars}
             xpEarned={finalXp}
             rewardTitle="Maestro de la Forja"
-            accentHex="#D97706"
-            borderClass="border-amber-300"
             onRestart={() => {
               setMistakes(0);
+              setHintsUsed(0);
               setStreak(0);
               loadMission(0);
             }}

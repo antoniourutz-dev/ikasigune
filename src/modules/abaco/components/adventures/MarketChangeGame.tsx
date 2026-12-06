@@ -29,6 +29,8 @@ import {
   formatEuros,
 } from '../../game/expandedAdventureEngine';
 import { gameSfx } from '../../game/soundFx';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 import {
   FloatingPopup,
   SparkParticle,
@@ -43,7 +45,12 @@ interface MarketChangeGameProps {
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
 }
 
 const CANVAS_W = 540;
@@ -62,10 +69,12 @@ export function MarketChangeGame({
   onBackToMap,
   onComplete,
 }: MarketChangeGameProps) {
-  const chapter = getAdventureChapterById('mercado-inventos');
+  const meta = getCanonicalAdventureMeta('mercado-inventos');
+  const chapter = meta.chapter;
   const [orderIndex, setOrderIndex] = useState(0);
   const [tray, setTray] = useState<TrayItem[]>([]);
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -387,7 +396,16 @@ export function MarketChangeGame({
         });
         if (!completedReported) {
           setCompletedReported(true);
-          onComplete(calculateAdventureStars(mistakes), chapter.xpReward, MARKET_ORDERS.length);
+          const stars = calculateAdventureStars(mistakes);
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'mercado-inventos',
+            challengesCompleted: MARKET_ORDERS.length,
+            totalChallenges: MARKET_ORDERS.length,
+            mistakes,
+            hintsUsed,
+            stars,
+          });
+          onComplete(stars, chapter.xpReward, MARKET_ORDERS.length, summary.metrics);
         }
       } else {
         setFeedback({
@@ -421,6 +439,7 @@ export function MarketChangeGame({
     setOrderIndex(0);
     setTray([]);
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setFinished(false);
     setCompletedReported(false);
@@ -434,6 +453,14 @@ export function MarketChangeGame({
   };
 
   const earnedStars = calculateAdventureStars(mistakes);
+  const victorySummary = buildAdventureMetricsSummary({
+    chapterId: 'mercado-inventos',
+    challengesCompleted: MARKET_ORDERS.length,
+    totalChallenges: MARKET_ORDERS.length,
+    mistakes,
+    hintsUsed,
+    stars: earnedStars,
+  });
 
   return (
     <GameShell guardian="ku">
@@ -441,15 +468,15 @@ export function MarketChangeGame({
         <>
           <WorldTransition
             guardian="ku"
-            regionName="El valle de los números · Comercio mineral"
+            regionName={meta.regionName}
             activityTitle={chapter.title}
             sceneSrc={UNIFIED_WORLD_SCENES.kuMarketStage}
           />
 
           <GameHUD
             guardian="ku"
-            backLabel="Mapa de Ku"
-            eyebrow="El valle de los números · Comercio de monedas"
+            backLabel={meta.backLabel}
+            eyebrow={meta.eyebrow}
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
@@ -509,7 +536,12 @@ export function MarketChangeGame({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
+                  onClick={() => {
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((c) => c + 1);
+                      return !h;
+                    });
+                  }}
                   className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
@@ -602,15 +634,18 @@ export function MarketChangeGame({
           <GameResults
             guardian="ku"
             open={finished}
-            eyebrow="¡Comercio completado!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title={`¡${chapter.rewardTitle}!`}
             subtitle="Has calculado todos los cambios exactos en El valle de los números."
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
+            challengesSummary={victorySummary.challengesSummary}
+            accuracySummary={victorySummary.accuracySummary}
+            guardianMessage={victorySummary.guardianMessage}
             onRestart={handleRestart}
             onBack={onBackToMap}
-            backLabel="Volver al mapa de Ku"
+            backLabel={meta.backLabel}
           />
         </>
       )}

@@ -8,6 +8,7 @@ import {
   GameShell,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { buildMemoryDeck, type MemoryCard } from '../../logic/memoryAndArcadeEngine';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
@@ -273,6 +274,16 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
             }
             stars={summary?.stars ?? 0}
             xpEarned={summary?.xpEarned ?? 0}
+            guardianMessage={
+              summary
+                ? getContextualGuardianFeedback({
+                    guardian: 'bira',
+                    skill: 'vocabulary',
+                    outcome: summary.stars >= 2 ? 'success' : 'partial',
+                    language: lang,
+                  })
+                : undefined
+            }
             onRestart={() => startFresh(levelScope)}
             onBack={onExit}
             restartLabel={t('Beste karta batzuk', 'Nueva partida', 'New deck')}
