@@ -16,7 +16,7 @@ const panel='rounded-2xl border border-[#CCE6E7] bg-white p-4 shadow-sm sm:p-6';
 const layout='mx-auto max-w-5xl space-y-4 px-4 py-6 pb-24 sm:px-6 md:pb-12';
 const inputClass='min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86]';
 type Props={progress:EuskaraProgress;onNavigate:BiraNavigation;onChange:(state:BiraLearningState)=>void;focusId?:string};
-const emptyAnswer=(exercise:LabExercise):LabAnswer=>exercise.format==='order'?[]:exercise.format==='fill'||exercise.format==='select'?{}:'';
+export const emptyAnswer=(exercise:LabExercise):LabAnswer=>exercise.format==='order'?[]:exercise.format==='fill'||exercise.format==='select'?{}:'';
 const topicTitle=(topic:LabTopic):Copy=>LAB_TOPICS.find(item=>item.id===topic)!.title;
 function statusLabel(lang:SupportLanguage,record:ReturnType<typeof labEvidence>){
   if(record?.lastCorrect===false)return tr(lang,'Berrikusteko','Para reforzar','Needs practice');
@@ -80,7 +80,7 @@ function PartStatus({id,evaluation,lang}:{id:string;evaluation:LabEvaluation|nul
   if(!part)return null;
   return <span className={'text-xs font-bold '+(part.correct?'text-[#0B636A]':'text-amber-800')}>{part.correct?tr(lang,'Ongi','Correcto','Correct'):tr(lang,'Berrikusi','Revisar','Review')}</span>;
 }
-function AnswerControls({exercise,answer,onChange,evaluation,lang}:{exercise:LabExercise;answer:LabAnswer;onChange:(answer:LabAnswer)=>void;evaluation:LabEvaluation|null;lang:SupportLanguage}){
+export function AnswerControls({exercise,answer,onChange,evaluation,lang}:{exercise:LabExercise;answer:LabAnswer;onChange:(answer:LabAnswer)=>void;evaluation:LabEvaluation|null;lang:SupportLanguage}){
   if(exercise.format==='order'){
     const order=Array.isArray(answer)?answer:[];
     const label=(id:string)=>exercise.tokens.find(t=>t.id===id)!.label;

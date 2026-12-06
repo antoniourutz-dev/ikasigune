@@ -1,3 +1,4 @@
+import { BiraStoryEntry } from './BiraStoryView';
 import { BiraReadingEntry, BiraTutorPanel, type BiraNavigation } from './BiraEnrichmentViews';
 import { TOPIC_BY_STEP, BIRA_TOPICS, getBiraTopic } from '../data/biraEnrichment';
 import React, { useEffect, useRef, useState } from 'react';
@@ -69,6 +70,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}
     </button>)}</div>
     <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
     <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
+    <BiraStoryEntry progress={progress} onNavigate={onNavigate}/>
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3"><h2 className="font-display text-xl font-bold text-slate-900">{tr(lang,'Esploratu munduak','Explora los mundos','Explore the worlds')}</h2><button className={secondary} type="button" onClick={()=>onNavigate('munduak')}><Map className="h-4 w-4"/>{tr(lang,'Mapa','Mapa','Map')}</button></div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{EUSKARA_WORLDS.map(w=><button key={w.id} type="button" className="overflow-hidden rounded-2xl border border-[#CCE6E7] bg-white text-left shadow-sm hover:border-[#0F7E86]" onClick={()=>onOpenWorld(w.id)}><img className="aspect-[16/10] w-full object-cover" src={w.mapImage} alt=""/><span className="block p-3 text-sm font-bold text-slate-800">{tr(lang,w.nameEu,w.nameEs,w.nameEn)}</span></button>)}</div>
@@ -202,6 +204,7 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
         {review.available||review.complete?<button type="button" className={primary} onClick={()=>onNavigate('gogoratu')}>{review.complete?tr(lang,'Ikusi errepasoa','Ver repaso','See review'):tr(lang,'Hasi errepasoa','Empezar repaso','Start review')}</button>:<p className="text-sm text-slate-600">{tr(lang,'Bihar berriro landuko ditugu egoera berriak.','Mañana podrás repasar con situaciones nuevas.','Tomorrow you can review with new situations.')}</p>}
       </section>
       <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
+      <BiraStoryEntry progress={progress} onNavigate={onNavigate}/>
       <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
       <p className="text-xs text-slate-500">{tr(lang,'Hurrengo abentura prestatzen ari gara.','La siguiente aventura está en preparación. Puedes seguir practicando en los mundos y el taller.','The next adventure is in preparation. Keep practising in the worlds and lab.')}</p>
     </section></div>;

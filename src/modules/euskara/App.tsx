@@ -1,3 +1,4 @@
+import { BiraStoryView, BiraStoryEntry } from './components/BiraStoryView';
 import { BiraLabView } from './components/BiraLabView';
 import { getLabExercise } from './data/biraLab';
 import { markLabHelp } from './logic/biraLab';
@@ -53,6 +54,7 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'gogoratu',
   'bira-tutorea',
   'bira-irakurri',
+  'bira-istorioa',
   'bira-praktika',
   'bira-lab',
   'gramatika',
@@ -390,6 +392,7 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'bira-tutorea' && <BiraTutorView progress={progress} onNavigate={handleNavigate}/>}
+        {activeView === 'bira-istorioa' && <BiraStoryView key={biraFocus??'library'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
         {activeView === 'bira-irakurri' && <BiraReadingView progress={progress} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
         {activeView === 'bira-lab' && <BiraLabView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
         {activeView === 'bira-praktika' && <BiraPracticeView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
@@ -405,7 +408,7 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'irakurmena' && (
-          <><div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6"><BiraReadingEntry progress={progress} onNavigate={handleNavigate}/></div><ReadingCornerView
+          <><div className="mx-auto max-w-5xl space-y-4 px-4 pt-6 sm:px-6"><BiraStoryEntry progress={progress} onNavigate={handleNavigate}/><BiraReadingEntry progress={progress} onNavigate={handleNavigate}/></div><ReadingCornerView
             progress={progress}
             onCompleteReading={handleCompleteReading}
           /></>

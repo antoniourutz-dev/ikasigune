@@ -39,6 +39,7 @@ export type EuskaraViewId =
   | 'gogoratu'
   | 'bira-tutorea'
   | 'bira-irakurri'
+  | 'bira-istorioa'
   | 'bira-praktika'
   | 'bira-lab'
   | 'gramatika'
