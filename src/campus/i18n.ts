@@ -54,7 +54,12 @@ export const CAMPUS_LANGUAGE_EVENT = 'ikasigune:language';
 
 export function saveCampusLanguage(lang: CampusLanguage): void {
   if (typeof window === 'undefined') return;
-  const previous = window.localStorage?.getItem(CAMPUS_LANG_KEY);
+  let previous: string | null = null;
+  try {
+    previous = profileStorage.getItem(CAMPUS_LANG_KEY);
+  } catch {
+    // Storage unavailable
+  }
   try {
     profileStorage.setItem(CAMPUS_LANG_KEY, lang);
     // Keep MusikaLab's language preference in sync without overwriting notation or theme
