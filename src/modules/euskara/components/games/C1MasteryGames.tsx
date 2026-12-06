@@ -25,6 +25,7 @@ import {
   buildIdiomTowerRounds,
 } from '../../logic/memoryAndArcadeEngine';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
+import { buildCatalogSummitRounds, type PilotVerbDrill } from '../../logic/catalogGameAdapter';
 import type {
   BerridazketaItem,
   BertsoChallenge,
@@ -44,6 +45,7 @@ export type C1GameVariant =
 
 interface C1MasteryGamesProps {
   variant: C1GameVariant;
+  catalogPilot?: boolean;
   progress: EuskaraProgress;
   onExit: () => void;
   onCompleteSession: (
@@ -53,6 +55,7 @@ interface C1MasteryGamesProps {
 
 export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   variant,
+  catalogPilot = false,
   progress,
   onExit,
   onCompleteSession,
@@ -74,8 +77,15 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   const [idioms, setIdioms] = useState<C1IdiomItem[]>(() =>
     variant === 'esapide-dorrea' ? buildIdiomTowerRounds(8) : []
   );
-  const [c1Verbs, setC1Verbs] = useState<VerbDrill[]>(() =>
-    variant === 'aditz-gailurra' ? buildC1VerbRounds(6) : []
+  const buildSummit = (): (VerbDrill | PilotVerbDrill)[] => {
+    if (catalogPilot) {
+      const rounds = buildCatalogSummitRounds(6,{allowPilot:true});
+      if (rounds.length === 6) return rounds;
+    }
+    return buildC1VerbRounds(6);
+  };
+  const [c1Verbs, setC1Verbs] = useState<(VerbDrill | PilotVerbDrill)[]>(() =>
+    variant === 'aditz-gailurra' ? buildSummit() : []
   );
 
   const [idx, setIdx] = useState(0);
@@ -106,7 +116,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
     if (variant === 'plaza-konektoreak') setConnectors(buildConnectorRounds(6));
     if (variant === 'ega-berridazketa') setRewrites(buildBerridazketaRounds(6));
     if (variant === 'esapide-dorrea') setIdioms(buildIdiomTowerRounds(8));
-    if (variant === 'aditz-gailurra') setC1Verbs(buildC1VerbRounds(6));
+    if (variant === 'aditz-gailurra') setC1Verbs(buildSummit());
     setIdx(0);
     setSelected(null);
     setCorrectCount(0);
@@ -286,7 +296,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
           <GameHUD
             guardian="bira"
             backLabel={t('Mapara', 'Al mapa', 'To map')}
-            eyebrow={`${activeMeta.region} · ${activeMeta.badge}`}
+            eyebrow={catalogPilot ? activeMeta.region + ' · HitzBira / ' + t('Proba','Piloto','Pilot') : `${activeMeta.region} · ${activeMeta.badge}`}
             title={title}
             onBack={onExit}
             isFocusMode={isFocusMode}
@@ -548,7 +558,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
               {/* 5. ADITZ-GAILURRA (C1 BALDINTZA / AHALERA / SUBJUNTIBOA) */}
               {variant === 'aditz-gailurra' && c1Verbs[idx] && (() => {
                 const v = c1Verbs[idx];
-                const fullSentence = `${v.sentenceBefore}${v.correctForm}${v.sentenceAfter}`;
+                const fullSentence = 'catalogItem' in v ? v.correctForm : `${v.sentenceBefore}${v.correctForm}${v.sentenceAfter}`;
                 const isHit = selected === v.correctForm;
                 return (
                   <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 sm:p-7 shadow-2xs">
@@ -558,6 +568,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                       </span>
                       <button
                         type="button"
+                        disabled={'catalogItem' in v && selected === null}
                         onClick={() => speakBasqueText(fullSentence, soundOn)}
                         className="inline-flex items-center gap-1 rounded-xl border border-[#CFE7E6] bg-[#E9F5F4] px-3 py-1.5 text-xs font-bold text-[#0B666D] cursor-pointer"
                       >
