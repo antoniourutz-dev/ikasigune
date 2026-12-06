@@ -30,7 +30,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
   },
 ];
 type BaseStep = { id: string; title: Copy };
-type QuestionBase = BaseStep & { prompt: Copy; sentence: string; correct: string; feedback: Copy };
+type QuestionBase = BaseStep & { prompt: Copy; sentence: string; correct: string; accepted?: string[]; feedback: Copy };
 export type BiraStep =
   | (BaseStep & { kind: 'learn'; story: string[]; help: Copy; vocab: { eu: string; gloss: Copy }[] })
   | (BaseStep & { kind: 'grammar'; cardId: string })
@@ -38,17 +38,19 @@ export type BiraStep =
   | (QuestionBase & { kind: 'write' })
   | (QuestionBase & { kind: 'listen'; audioText: string; options: string[] })
   | (BaseStep & { kind: 'speak'; prompt: Copy; model: string });
+export type BiraReviewItem = { id: string; prompt: Copy; sentence: string; correct: string; accepted?: string[]; feedback: Copy };
 export type BiraMission = {
   id: string; version: number; level: 'A1'|'A2'|'B1'|'B2'|'C1'; world: EuskaraWorldId;
   title: Copy; goal: Copy; prerequisites: string[];
   source: { catalog: string; state: string; terms: string[] };
   steps: BiraStep[];
+  reviewItems: BiraReviewItem[];
 };
 // Source alignment only: common lexical items selected from a reviewed but unpublished
 // group. All explanations, fictional dialogues and activities below are newly authored.
 // No private draft definitions, account data, keys or records are exposed.
 export const BIRA_MISSIONS: BiraMission[] = [{
-  id: 'kaixo-bira', version: 2, level: 'A1', world: 'kostaldea',
+  id: 'kaixo-bira', version: 3, level: 'A1', world: 'kostaldea',
   title: ['Kaixo, Bira!', 'Kaixo, Bira!', 'Kaixo, Bira!'],
   goal: ['Agurtu, zeure burua aurkeztu eta nor den galdetu.', 'Saludar, presentarte y preguntar quién es alguien.', 'Greet someone, introduce yourself and ask who they are.'],
   prerequisites: [],
@@ -89,11 +91,16 @@ export const BIRA_MISSIONS: BiraMission[] = [{
       prompt:['Irakurri eredua ozen. Aukeratu fikziozko beste izen bat eta esan berriro.','Di el modelo en voz alta. Elige otro nombre ficticio y repítelo. No hace falta grabar ni introducir tus datos.','Say the model out loud. Pick another fictional name and repeat it. No recording or personal details are needed.'],
       model:'Kaixo! Ni Ane naiz. Eta zu, nor zara?'},
     {id:'transfer-you',kind:'write',title:['Beste pertsona bat','Un nuevo personaje','A new character'],
-      prompt:['Osatu adizkia laguntzarik gabe, ahal baduzu.','Completa la forma verbal sin ayuda, si puedes.','Complete the verb form without help if you can.'],sentence:'Zu Iker ___.',correct:'zara',
-      feedback:['Zu izenordainarekin zara erabiltzen dugu.','Con zu usamos zara.','With zu we use zara.']},
+      prompt:['Pertsona berri bat ezagutu duzu. Galdetu nor den, zuzenean hari hitz eginez.','Acabas de conocer a alguien. Pregúntale quién es, hablándole directamente.','You meet someone new. Ask who they are, speaking directly to them.'],sentence:'Kaixo! …',correct:'Nor zara?',accepted:['Eta zu, nor zara?','Eta zu nor zara?','Zu nor zara?'],
+      feedback:['Nor zara? Zuzenean beste pertsonari galdetzeko.','Nor zara? Sirve para preguntar directamente a otra persona.','Nor zara? asks the other person directly.']},
     {id:'transfer-other',kind:'write',title:['Azken erronka','Último reto','Final challenge'],
-      prompt:['Idatzi falta den adizkia.','Escribe la forma que falta para presentar a otra persona.','Write the missing form to introduce someone else.'],sentence:'Bera Maialen ___.',correct:'da',
-      feedback:['Bera izenordainarekin da erabiltzen dugu.','Con bera usamos da.','With bera we use da.']},
+      prompt:['Aurkeztu Maialen esaldi oso batean. Bera erabil dezakezu, edo izena bakarrik.','Presenta a Maialen en una frase completa. Puedes usar bera o empezar por su nombre.','Introduce Maialen in a complete sentence. You can use bera or start with her name.'],sentence:'Nor da? — …',correct:'Maialen da.',accepted:['Bera Maialen da.'],
+      feedback:['Maialen da edo Bera Maialen da. Hirugarren pertsonan da erabiltzen dugu.','Maialen da o Bera Maialen da. Para la tercera persona usamos da.','Maialen da or Bera Maialen da. Use da for the third person.']},
+  ],
+  reviewItems:[
+    {id:'review-self',prompt:['Aurkeztu zeure burua pertsonaia hau bazina.','Preséntate como si fueras este personaje.','Introduce yourself as this character.'],sentence:'June → …',correct:'June naiz.',accepted:['Ni June naiz.'],feedback:['June naiz. Ni izenordaina ez da beharrezkoa.','June naiz. El pronombre ni es opcional.','June naiz. The pronoun ni is optional.']},
+    {id:'review-question',prompt:['Galdetu zuzenean nor den beste pertsona.','Pregunta directamente a la otra persona quién es.','Ask the other person directly who they are.'],sentence:'Egun on! …',correct:'Nor zara?',accepted:['Eta zu, nor zara?','Eta zu nor zara?','Zu nor zara?'],feedback:['Nor zara? Zu izenordainarekin zara erabiltzen dugu.','Nor zara? Con zu usamos zara.','Nor zara? With zu we use zara.']},
+    {id:'review-other',prompt:['Erantzun esaldi oso batean. Pertsonaiaren izena Xabier da.','Responde con una frase completa. El personaje se llama Xabier.','Answer with a complete sentence. The character is called Xabier.'],sentence:'Nor da? — …',correct:'Xabier da.',accepted:['Bera Xabier da.'],feedback:['Xabier da. Hirugarren pertsonan da.','Xabier da. Tercera persona: da.','Xabier da. Third person: da.']},
   ],
 }];
 export const FIRST_BIRA_MISSION = BIRA_MISSIONS[0];

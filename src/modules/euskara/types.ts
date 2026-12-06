@@ -36,6 +36,7 @@ export type EuskaraViewId =
   | 'munduak'
   | 'ibilbidea'
   | 'abentura'
+  | 'gogoratu'
   | 'gramatika'
   | 'tailerra'
   | 'irakurmena'

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM } from '../data/biraCurriculum';
-import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, type EvidenceMode } from './biraLearning';
+import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, type EvidenceMode } from './biraLearning';
 const m=FIRST_BIRA_MISSION;
 test('curriculum retains internal metadata and first mission has grammar and all core activity modes',()=>{
   assert.equal(BIRA_CURRICULUM.length,5);
@@ -79,4 +79,41 @@ test('a first transcript attempt cannot be upgraded by later audio',()=>{
   state=submitBiraAnswer(state,m.id,'listen','Ane','reading');
   state=submitBiraAnswer(state,m.id,'listen','Unai','listening');
   assert.equal(missionStatus(state,m.id).currentEvidence?.mode,'reading');
+});
+
+function completeMission(day:string) {
+  let state=emptyBiraLearning();
+  for(const step of m.steps){
+    if(isQuestion(step))state=submitBiraAnswer(state,m.id,step.id,step.correct,step.kind==='write'?'recall':step.kind==='listen'?'reading':'recognition');
+    state=advanceBiraStep(state,m.id,step.id,day);
+  }
+  return state;
+}
+test('notebook assistance persists, and alternative full-sentence answers are accepted',()=>{
+  let state=emptyBiraLearning();
+  for(const step of m.steps){
+    if(step.id==='transfer-other')break;
+    if(isQuestion(step))state=submitBiraAnswer(state,m.id,step.id,step.correct,step.kind==='write'?'recall':step.kind==='listen'?'reading':'recognition');
+    state=advanceBiraStep(state,m.id,step.id,'2026-12-06');
+  }
+  state=markBiraHelp(state,m.id);
+  state=normalizeBiraLearning(JSON.parse(JSON.stringify(state)));
+  state=submitBiraAnswer(state,m.id,'transfer-other','Bera Maialen da!','recall');
+  state=advanceBiraStep(state,m.id,'transfer-other','2026-12-06');
+  assert.equal(missionStatus(state,m.id).complete,true);
+  assert.deepEqual(guidedRecallEvidence(state,m.id),{firstTryWithoutNotebook:2,total:3,notebookVisits:1});
+});
+test('delayed review unlocks next local day, accepts variants and preserves only first answers',()=>{
+  let state=completeMission('2026-12-06');
+  assert.equal(biraReviewStatus(state,m.id,'2026-12-06').available,false);
+  assert.equal(biraReviewStatus(state,m.id,'2026-12-07').available,true);
+  assert.deepEqual(submitBiraReview(state,m.id,'review-other','Xabier da.','2026-12-07'),normalizeBiraLearning(state));
+  state=submitBiraReview(state,m.id,'review-self','Ni June naiz.','2026-12-07');
+  state=submitBiraReview(state,m.id,'review-question','Nor da?','2026-12-07');
+  state=submitBiraReview(state,m.id,'review-other','Xabier da.','2026-12-07');
+  state=normalizeBiraLearning(JSON.parse(JSON.stringify(state)));
+  const result=biraReviewStatus(state,m.id,'2026-12-07');
+  assert.equal(result.complete,true);
+  assert.deepEqual(result.records.map(x=>x.correct),[true,false,true]);
+  assert.deepEqual(submitBiraReview(state,m.id,'review-question','Nor zara?','2026-12-08'),state);
 });

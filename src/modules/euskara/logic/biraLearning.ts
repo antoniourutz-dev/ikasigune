@@ -2,8 +2,20 @@ import { BIRA_MISSIONS, BIRA_GRAMMAR, type BiraStep } from '../data/biraCurricul
 
 export type EvidenceMode = 'instruction'|'grammar'|'recognition'|'recall'|'listening'|'reading'|'oral-self-practice';
 export type StepEvidence = { stepId: string; attempts: number; firstCorrect: boolean|null; passed: boolean; confirmed: boolean; mode: EvidenceMode };
-export type MissionEvidence = { version: number; records: StepEvidence[] };
+export type ReviewEvidence = { day: string; records: { itemId: string; correct: boolean }[] };
+export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; review?: ReviewEvidence };
 export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence> };
+export function localBiraDay(now=new Date()):string {
+  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+}
+function validBiraDay(day:unknown):day is string {
+  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+  const n=Date.parse(day+'T00:00:00Z');
+  return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===day;
+}
+function followingDay(day:string):string {
+  return new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+}
 export function emptyBiraLearning(): BiraLearningState { return {version:1,missions:{}}; }
 export function isQuestion(step: BiraStep): step is Extract<BiraStep,{kind:'choice'|'write'|'listen'}> {
   return step.kind==='choice'||step.kind==='write'||step.kind==='listen';
@@ -46,7 +58,27 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
       records.push(row);
       if(!row.confirmed)break;
     }
-    clean.missions[mission.id]={version:mission.version,records};
+    const row:MissionEvidence={version:mission.version,records};
+    const confirmed=records.filter(r=>r.confirmed).length;
+    if(Array.isArray(previous.helpStepIds)){
+      const permitted=new Set(mission.steps.slice(0,confirmed+1).filter(isQuestion).map(s=>s.id));
+      const ids=[...new Set(previous.helpStepIds.filter(id=>typeof id==='string'&&permitted.has(id)))];
+      if(ids.length)row.helpStepIds=ids;
+    }
+    if(confirmed===mission.steps.length&&validBiraDay(previous.completedOn)){
+      row.completedOn=previous.completedOn;
+      const review=previous.review;
+      if(review&&validBiraDay(review.day)&&review.day>=followingDay(row.completedOn)&&Array.isArray(review.records)){
+        const attempts:ReviewEvidence['records']=[];
+        for(let i=0;i<mission.reviewItems.length&&i<review.records.length;i++){
+          const item=review.records[i];
+          if(!item||item.itemId!==mission.reviewItems[i].id||typeof item.correct!=='boolean')break;
+          attempts.push({itemId:item.itemId,correct:item.correct});
+        }
+        if(attempts.length)row.review={day:review.day,records:attempts};
+      }
+    }
+    clean.missions[mission.id]=row;
   }
   return clean;
 }
@@ -66,16 +98,19 @@ function put(raw:unknown, missionId:string, row:StepEvidence):BiraLearningState 
   const state=normalizeBiraLearning(raw);
   const status=missionStatus(state,missionId);
   if(!status.mission)return state;
-  state.missions[missionId]={version:status.mission.version,records:[...status.records.slice(0,status.index),row]};
+  state.missions[missionId]={...state.missions[missionId],version:status.mission.version,records:[...status.records.slice(0,status.index),row]};
   return state;
 }
-export function advanceBiraStep(raw:unknown, missionId:string, stepId:string): BiraLearningState {
+export function advanceBiraStep(raw:unknown, missionId:string, stepId:string, day=localBiraDay()): BiraLearningState {
   const status=missionStatus(raw,missionId);
   const step=status.current;
   if(!status.unlocked||!step||step.id!==stepId)return normalizeBiraLearning(raw);
   if(isQuestion(step)){
     const row=status.currentEvidence;
-    return row?.passed?put(raw,missionId,{...row,confirmed:true}):normalizeBiraLearning(raw);
+    if(!row?.passed)return normalizeBiraLearning(raw);
+    const next=put(raw,missionId,{...row,confirmed:true});
+    if(status.index===status.mission!.steps.length-1&&validBiraDay(day))next.missions[missionId].completedOn=day;
+    return next;
   }
   return put(raw,missionId,{stepId,attempts:0,firstCorrect:null,passed:true,confirmed:true,mode:modes(step)[0]});
 }
@@ -86,7 +121,7 @@ export function submitBiraAnswer(raw:unknown, missionId:string, stepId:string, r
   if(!status.unlocked||!step||step.id!==stepId||!isQuestion(step)||!modes(step).includes(mode)||
     status.currentEvidence?.passed||typeof response!=='string'||!response.trim()||response.length>120)return normalizeBiraLearning(raw);
   if(step.kind!=='write'&&!step.options.includes(response))return normalizeBiraLearning(raw);
-  const correct=answerKey(response)===answerKey(step.correct);
+  const correct=[step.correct,...(step.accepted??[])].some(value=>answerKey(response)===answerKey(value));
   const previous=status.currentEvidence;
   return put(raw,missionId,{stepId,attempts:Math.min(999,(previous?.attempts??0)+1),firstCorrect:previous?.firstCorrect??correct,
     passed:correct,confirmed:false,mode:step.kind==='listen'&&(previous?.mode==='reading'||mode==='reading')?'reading':mode});
@@ -107,4 +142,37 @@ export function missionSummary(raw:unknown,id:string) {
     questions:questions.length,recall:questions.filter(r=>r.passed&&r.mode==='recall').length,
     listeningFirstAttempt:questions.some(r=>r.mode==='listening'&&r.firstCorrect===true),
     oralPractice:records.some(r=>r.mode==='oral-self-practice'&&r.confirmed)};
+}
+
+/** A notebook visit is an observed form of help, not a proof of all outside help. */
+export function markBiraHelp(raw:unknown,missionId:string):BiraLearningState {
+  const clean=normalizeBiraLearning(raw),status=missionStatus(clean,missionId),step=status.current;
+  if(!step||!isQuestion(step)||status.currentEvidence?.passed||!status.unlocked||!status.mission)return clean;
+  const previous=clean.missions[missionId]??{version:status.mission.version,records:[]};
+  clean.missions[missionId]={...previous,helpStepIds:[...new Set([...(previous.helpStepIds??[]),step.id])]};
+  return clean;
+}
+export function guidedRecallEvidence(raw:unknown,missionId:string) {
+  const clean=normalizeBiraLearning(raw),row=clean.missions[missionId];
+  const writes=(row?.records??[]).filter(r=>r.mode==='recall'&&r.passed);
+  return {firstTryWithoutNotebook:writes.filter(r=>r.firstCorrect&&!row?.helpStepIds?.includes(r.stepId)).length,
+    total:writes.length,notebookVisits:row?.helpStepIds?.length??0};
+}
+export function biraReviewStatus(raw:unknown,missionId:string,today=localBiraDay()){
+  const clean=normalizeBiraLearning(raw),status=missionStatus(clean,missionId),row=clean.missions[missionId];
+  const dueDay=status.complete&&row?.completedOn?followingDay(row.completedOn):null;
+  const records=row?.review?.records??[];
+  const items=status.mission?.reviewItems??[];
+  const complete=!!dueDay&&items.length>0&&records.length===items.length;
+  const available=!!dueDay&&validBiraDay(today)&&today>=dueDay&&!complete&&(!row?.review||today>=row.review.day);
+  return {dueDay,available,complete,records,items,current:available?items[records.length]:undefined};
+}
+/** A delayed review records only the first response to each novel prompt. */
+export function submitBiraReview(raw:unknown,missionId:string,itemId:string,response:string,today=localBiraDay()):BiraLearningState {
+  const clean=normalizeBiraLearning(raw),review=biraReviewStatus(clean,missionId,today),item=review.current;
+  if(!item||item.id!==itemId||typeof response!=='string'||!response.trim()||response.length>120)return clean;
+  const row=clean.missions[missionId];
+  const correct=[item.correct,...(item.accepted??[])].some(value=>answerKey(value)===answerKey(response));
+  row.review={day:today,records:[...review.records,{itemId,correct}]};
+  return clean;
 }

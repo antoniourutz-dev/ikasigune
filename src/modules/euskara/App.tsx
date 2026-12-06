@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook } from './components/BiraLearningViews';
-import type { BiraLearningState } from './logic/biraLearning';
+import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook, BiraReviewView } from './components/BiraLearningViews';
+import { markBiraHelp, type BiraLearningState } from './logic/biraLearning';
+import { FIRST_BIRA_MISSION } from './data/biraCurriculum';
 import type { EuskaraSessionResultPayload } from './components/EuskaraGamesHub';
 import {
   EuskaraMilestoneToast,
@@ -45,6 +46,7 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'munduak',
   'ibilbidea',
   'abentura',
+  'gogoratu',
   'gramatika',
   'tailerra',
   'irakurmena',
@@ -221,6 +223,9 @@ export default function EuskaraApp() {
   );
 
   const handleNavigate = (view: EuskaraViewId) => {
+    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra')) {
+      setProgress(prev=>({...prev,biraLearning:markBiraHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
+    }
     setStartWithReview(false);
     setExploreForm(undefined);
     stopBasqueSpeech();
@@ -355,6 +360,10 @@ export default function EuskaraApp() {
 
         {activeView === 'abentura' && (
           <BiraAdventureView progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
+        )}
+
+        {activeView === 'gogoratu' && (
+          <BiraReviewView progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
         )}
 
         {activeView === 'gramatika' && (
