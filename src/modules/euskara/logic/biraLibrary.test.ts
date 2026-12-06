@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { libraryReadings, grammarMatches, readingMatches, readingWordCount } from './biraLibrary';
+import { libraryReadings, grammarMatches, readingMatches, readingWordCount, grammarSection, GRAMMAR_SECTIONS, LIBRARY_PAGE_SIZE } from './biraLibrary';
 import { isAllowedPressUrl, BIRA_LIBRARY_READINGS } from '../data/biraLibrary';
 import { BIRA_GRAMMAR } from '../data/biraCurriculum';
 
@@ -22,4 +22,17 @@ test('search finds grammar and stories in the supported languages; URLs are publ
  assert.ok(isAllowedPressUrl('https://www.berria.eus/iritzia/bira/test_1_102.html'));
  assert.ok(isAllowedPressUrl('https://www.deia.eus/opinion/example.html'));
  for(const url of ['https://www.berria.eus.evil.example/iritzia/x','https://docs.google.com/document/d/private','javascript:alert(1)','http://www.berria.eus/iritzia/x','https://x@www.deia.eus/opinion/x','https://www.deia.eus/opinion/x?tracking=1'])assert.equal(isAllowedPressUrl(url),false);
+});
+
+test('encyclopedia uses eight stable public sections and preserves distinct cards',()=>{
+ assert.equal(GRAMMAR_SECTIONS.length,8);
+ assert.equal(new Set(GRAMMAR_SECTIONS.map(s=>s.id)).size,8);
+ assert.equal(grammarSection({category:['Galderak','Preguntas','Questions']}),'sentences');
+ assert.equal(grammarSection({category:['Juntagailuak','Conjunciones','Conjunctions']}),'connectors');
+ assert.equal(grammarSection({category:['Determinatzaileak','Determinantes','Determiners']}),'nouns');
+ assert.ok(BIRA_GRAMMAR.every(g=>GRAMMAR_SECTIONS.some(s=>s.id===grammarSection(g))));
+ assert.equal(grammarMatches('VERBOS').filter(g=>grammarSection(g)==='verbs').length,BIRA_GRAMMAR.filter(g=>grammarSection(g)==='verbs').length);
+ assert.ok(grammarMatches('quien').some(g=>g.id==='nor-galdera'));
+ assert.ok(grammarMatches('nor galdera').some(g=>g.id==='nor-galdera'));
+ assert.equal(LIBRARY_PAGE_SIZE,12);
 });

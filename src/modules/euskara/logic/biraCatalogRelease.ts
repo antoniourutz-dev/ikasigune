@@ -38,9 +38,15 @@ const arr=(v:unknown,min:number,max:number):v is unknown[]=>Array.isArray(v)&&v.
 const keys=(v:Record<string,unknown>,allowed:string[])=>Object.keys(v).every(k=>allowed.includes(k));
 const strings=(v:unknown,min=1,max=40,len=240)=>arr(v,min,max)&&v.every(s=>text(s,len));
 const uniqueIds=(v:Record<string,unknown>[])=>v.every(x=>id(x.id))&&new Set(v.map(x=>x.id)).size===v.length;
-const grammar=(p:Record<string,unknown>)=>keys(p,['id','category','title','rule','examples','contrast'])&&id(p.id)&&[p.category,p.title,p.rule,p.contrast].every(copy)&&arr(p.examples,1,12)&&p.examples.every(x=>isObject(x)&&keys(x,['eu','translation'])&&text(x.eu)&&copy(x.translation));
+const noAcademicLabels=(value:unknown):boolean=>{
+ if(typeof value==='string')return !/\b(?:MCER|CEFR|(?:A|B|C)[12])\b/i.test(value);
+ if(Array.isArray(value))return value.every(noAcademicLabels);
+ if(isObject(value))return Object.values(value).every(noAcademicLabels);
+ return true;
+};
+const grammar=(p:Record<string,unknown>)=>noAcademicLabels([p.category,p.title,p.rule,p.examples,p.contrast])&&keys(p,['id','category','title','rule','examples','contrast'])&&id(p.id)&&[p.category,p.title,p.rule,p.contrast].every(copy)&&arr(p.examples,1,12)&&p.examples.every(x=>isObject(x)&&keys(x,['eu','translation'])&&text(x.eu)&&copy(x.translation));
 function libraryReading(p:Record<string,unknown>,grammarIds:Set<string>){
- if(!keys(p,['id','version','kind','title','summary','topic','paragraphs','glosses','grammarIds','sourceUrl','sourceLabel'])||!id(p.id)||!Number.isSafeInteger(p.version)||Number(p.version)<1||!['original','adapted','licensed','external'].includes(String(p.kind))||!copy(p.title)||!copy(p.summary)||!LIBRARY_TOPICS.some(t=>t.id===p.topic))return false;
+ if(!noAcademicLabels([p.title,p.summary,p.paragraphs,p.glosses,p.sourceLabel])||!keys(p,['id','version','kind','title','summary','topic','paragraphs','glosses','grammarIds','sourceUrl','sourceLabel'])||!id(p.id)||!Number.isSafeInteger(p.version)||Number(p.version)<1||!['original','adapted','licensed','external'].includes(String(p.kind))||!copy(p.title)||!copy(p.summary)||!LIBRARY_TOPICS.some(t=>t.id===p.topic))return false;
  if(!strings(p.paragraphs,p.kind==='external'?0:1,40,1200)||!arr(p.glosses,0,40)||!p.glosses.every(g=>isObject(g)&&keys(g,['word','meaning'])&&text(g.word,80)&&copy(g.meaning))||new Set((p.glosses as Record<string,unknown>[]).map(g=>g.word)).size!==p.glosses.length)return false;
  if(!arr(p.grammarIds,0,20)||!p.grammarIds.every(g=>typeof g==='string'&&grammarIds.has(g))||new Set(p.grammarIds).size!==p.grammarIds.length)return false;
  if(p.sourceUrl!==undefined&&!isAllowedPressUrl(p.sourceUrl)||p.sourceLabel!==undefined&&(!p.sourceUrl||!text(p.sourceLabel,120)))return false;

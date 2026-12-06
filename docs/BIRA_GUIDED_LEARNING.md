@@ -110,3 +110,6 @@ The 217-row curated snapshot is stored in Lexikoa, with per-item review gates an
 
 ## BIRA-18 — Biraren liburutegia
 Independent library for grammar, articles and stories; reading is free, does not mutate assessment records, and links to the existing notebook. The 42 embedded grammar cards and 45 existing texts are reused. The private source inventory and a new 227-row Supabase candidate include six original age-oriented grammar adaptations and four new original thematic readings inspired by press topics. No press text or private source link is reproduced in the bundle. The release API now supports additive library_reading rows; article drafts remain unpublished. See `docs/bira-editorial/BIRA-18.md`.
+
+## BIRA-19 — Biraren entziklopedia
+115 Sustrai source entries have a private concept mapping (52 candidate-associated, 36 related/partial, 27 deferred). Supabase candidate db50658f429e2ee02f4292b5e583ca96c5be3401 preserves the BIRA-18 revision and adds 27 grammar cards and seven reading resources (five new original thematic texts and two external article references). The library groups grammar into eight canonical sections, searches multilingual titles/rules/examples/contrasts, and paginates results. No content published or CEFR labels added. See `docs/bira-editorial/BIRA-19.md`.

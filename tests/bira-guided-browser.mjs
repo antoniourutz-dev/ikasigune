@@ -52,9 +52,14 @@ try{
       // Library is independent of guided progression and exposes no assessment answers.
       await page.getByRole('button',{name:/Biblioteca de Bira Consulta gramática/}).click();
       await check('Biblioteca de Bira');
+      const categories=page.getByRole('group',{name:'Categorías gramaticales'});
+      await categories.getByRole('button',{name:/Verbos/}).click();
+      assert.equal(await categories.getByRole('button',{name:/Verbos/}).getAttribute('aria-pressed'),'true');
+      await categories.getByRole('button',{name:/Todos/}).click();
+      await page.getByRole('button',{name:/Ver más \(/}).click();
       const libraryNav=page.getByRole('navigation',{name:'Secciones de la biblioteca'});
       await page.getByRole('textbox',{name:'Buscar en la biblioteca'}).fill('Nor zara');
-      await page.getByRole('button',{name:/Preguntar quién es alguien/}).click();
+      await page.getByRole('button',{name:/Nor zara\?/i}).click();
       await check('Mi cuaderno de gramática');
       await button('Volver').click();
       await check('Biblioteca de Bira');

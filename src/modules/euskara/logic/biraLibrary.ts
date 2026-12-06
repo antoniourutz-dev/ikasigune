@@ -1,4 +1,4 @@
-import { BIRA_GRAMMAR, BIRA_MISSIONS, copy, type Copy } from '../data/biraCurriculum';
+import { BIRA_GRAMMAR, BIRA_MISSIONS, copy, type Copy, type GrammarCard } from '../data/biraCurriculum';
 import { BIRA_READING } from '../data/biraEnrichment';
 import { BIRA_STORY, STORY_CHAPTERS } from '../data/biraStory';
 import { BIRA_LIBRARY_READINGS, type LibraryReading } from '../data/biraLibrary';
@@ -25,7 +25,34 @@ export function libraryReadings():LibraryEntry[]{
  };
  return [...BIRA_LIBRARY_READINGS,...narrative,...adventures,messages];
 }
-export const cleanLibrarySearch=(v:string)=>v.normalize('NFC').trim().toLocaleLowerCase('eu');
+// The same eight public sections cover both existing and newly approved cards.
+export const GRAMMAR_SECTIONS=[
+ {id:'verbs',title:['Aditzak','Verbos','Verbs'] as Copy},
+ {id:'declension',title:['Deklinabidea','Declinación','Declension'] as Copy},
+ {id:'nouns',title:['Izenak eta izenondoak','Nombres y adjetivos','Nouns and adjectives'] as Copy},
+ {id:'sentences',title:['Joskera','Construcción de frases','Sentence building'] as Copy},
+ {id:'connectors',title:['Lokailuak','Conectores','Connectors'] as Copy},
+ {id:'spelling',title:['Ortografia','Ortografía','Spelling'] as Copy},
+ {id:'punctuation',title:['Puntuazioa','Puntuación','Punctuation'] as Copy},
+ {id:'texts',title:['Testuak','Textos','Texts'] as Copy},
+] as const;
+export type GrammarSection=typeof GRAMMAR_SECTIONS[number]['id'];
+const CATEGORY_SECTION:Record<string,GrammarSection>={
+ 'Aditzak':'verbs','Deklinabidea':'declension','Determinatzaileak':'nouns','Lexikoa':'nouns',
+ 'Izenak eta izenondoak':'nouns','Izenak eta zenbakiak':'nouns','Galderak':'sentences',
+ 'Joskerak':'sentences','Joskera':'sentences','Denbora':'sentences',
+ 'Juntagailuak':'connectors','Lokailuak':'connectors','Ortografia':'spelling',
+ 'Puntuazioa':'punctuation','Testuak':'texts',
+};
+export function grammarSection(card:Pick<GrammarCard,'category'>):GrammarSection{
+ return CATEGORY_SECTION[card.category[0]]??'sentences';
+}
+export const cleanLibrarySearch=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').trim().toLocaleLowerCase('eu');
+function searchable(fields:readonly string[]){
+ // Optional vowel notation should also match either actual suffix spelling.
+ return fields.map(field=>field+' '+field.replace(/-\(e\)/g,'-')+' '+field.replace(/-\(e\)/g,'-e'));
+}
+export const LIBRARY_PAGE_SIZE=12;
 export function librarySearch(fields:readonly string[],query:string):boolean{
  const terms=cleanLibrarySearch(query).split(/\s+/).filter(Boolean);
  const content=cleanLibrarySearch(fields.join(' '));
@@ -35,7 +62,7 @@ export function readingMatches(r:LibraryEntry,query:string){
  return librarySearch([...r.title,...r.summary,...(r.collection??[]),...r.paragraphs,...r.glosses.flatMap(g=>[g.word,...g.meaning])],query);
 }
 export function grammarMatches(query:string){
- return BIRA_GRAMMAR.filter(c=>librarySearch([...c.title,...c.category,...c.rule,...c.examples.flatMap(e=>[e.eu,...e.translation])],query));
+ return BIRA_GRAMMAR.filter(c=>librarySearch(searchable([c.id,c.id.replaceAll('-',' '),...c.title,...c.category,...(GRAMMAR_SECTIONS.find(section=>section.id===grammarSection(c))?.title??[]),...c.rule,...c.contrast,...c.examples.flatMap(e=>[e.eu,...e.translation])]),query));
 }
 export function readingWordCount(r:LibraryEntry){
  return r.paragraphs.join(' ').trim().split(/\s+/u).filter(Boolean).length;
