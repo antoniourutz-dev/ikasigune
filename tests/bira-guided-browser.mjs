@@ -494,7 +494,7 @@ try{
         }
         await check('¡Misión realizada!');
         await page.getByRole('heading',{name:'Lecturas y correcciones',exact:true}).waitFor();
-        await page.getByText(mission.steps.find(step=>step.reading).title[1],{exact:true}).click();
+        await page.locator('summary').filter({has:page.getByText(mission.steps.find(step=>step.reading).title[1],{exact:true})}).click();
         await page.getByText(mission.steps.find(step=>step.reading).reading.paragraphs[0],{exact:true}).waitFor();
         await page.screenshot({path:screenshots+'/'+name+'-'+mission.id+'-complete.png',fullPage:true});
         if(mi<EARLY_ADVENTURES.length-1)await button('Siguiente aventura: '+EARLY_ADVENTURES[mi+1].title[1]).click();
