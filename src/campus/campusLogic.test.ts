@@ -4,6 +4,7 @@ import {
   SUBJECT_REGISTRY,
   getActiveSubjects,
   getPlannedSubjects,
+  isActiveSubjectRoute,
   parseCampusHashParams,
   parseCampusRoute,
   routeToHref,
@@ -31,15 +32,26 @@ test('parseCampusRoute resolves active subjects, panel aliases, and safe fallbac
   assert.equal(parseCampusRoute('#/euskara'), 'euskara');
   assert.equal(parseCampusRoute('#/euskara/?autostart=1'), 'euskara');
   assert.equal(parseCampusRoute('#/panel'), 'panel');
+  assert.equal(parseCampusRoute('#/arena'), 'arena');
+  assert.equal(parseCampusRoute('#/ARENA/?source=menu'), 'arena');
   assert.equal(parseCampusRoute('#/alumno'), 'panel');
   assert.equal(parseCampusRoute('#/ciencias'), 'inicio'); // planned subject is not routed yet
   assert.equal(parseCampusRoute('#/desconocido'), 'inicio');
 
   assert.equal(routeToHref('inicio'), '#/');
   assert.equal(routeToHref('panel'), '#/panel');
+  assert.equal(routeToHref('arena'), '#/arena');
   assert.equal(routeToHref('matematicas'), '#/matematicas');
   assert.equal(routeToHref('musica'), '#/musica');
   assert.equal(routeToHref('euskara'), '#/euskara');
+});
+
+test('Arena is a standalone social route, never an academic subject',()=>{
+ assert.equal(isActiveSubjectRoute('arena'),false);
+ assert.equal(isActiveSubjectRoute('inicio'),false);
+ assert.equal(isActiveSubjectRoute('panel'),false);
+ for(const subject of getActiveSubjects())assert.equal(isActiveSubjectRoute(parseCampusRoute('#/'+subject.slug)),true);
+ assert.ok(!SUBJECT_REGISTRY.some(s=>s.slug==='arena'));
 });
 
 test('SUBJECT_REGISTRY registers active modules with loaders and keeps planned modules honest', () => {
