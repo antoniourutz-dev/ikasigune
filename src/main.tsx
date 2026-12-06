@@ -1,6 +1,12 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+// Fonts are bundled and served from our own domain (no Google Fonts requests).
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/plus-jakarta-sans/index.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import './index.css';
 
 // Recover automatically once if a browser tab holds a stale chunk URL after a rebuild.

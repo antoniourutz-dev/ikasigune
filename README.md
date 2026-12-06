@@ -31,6 +31,13 @@ Se utiliza el `bun.lock` existente para reproducir las dependencias. La instalac
 
 Cada push y pull request ejecuta `.github/workflows/ci.yml`: instalación con `bun install --frozen-lockfile`, `npm run lint` (TypeScript), `npm test` y `npm run build`. La build de cada ejecución queda disponible como artefacto `dist` durante 7 días.
 
+## Privacidad: fuentes y sonidos propios
+
+- Las fuentes (Bricolage Grotesque, Plus Jakarta Sans, IBM Plex Mono) se empaquetan con `@fontsource` y se sirven desde el propio dominio.
+- Las grabaciones de MusikaLab (bancos de `smplr`) se sirven desde el bucket público `ikasigune-sounds` del proyecto Supabase Lexikoa (Fráncfort). `src/modules/musika/audio/soundMirror.ts` redirige ahí cualquier petición a los hosts originales; nunca se contacta con ellos. Se puede cambiar el origen con `VITE_SOUND_BASE_URL`.
+- Para (re)llenar el bucket: añadir los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en GitHub y lanzar el workflow **Sync sounds** (Actions → Sync sounds → Run workflow). Copia los archivos de `scripts/sounds-manifest.txt` (ogg y m4a/mp3, ~320 MB). Si se añade un instrumento al catálogo, hay que añadir sus archivos al manifiesto.
+- La política de privacidad está en `public/privacidad.html` (es/eu) y enlazada desde el pie del campus.
+
 ## Estructura
 
 - `src/App.tsx`: portada, navegación de campus, acceso a cada asignatura y resumen del progreso local.

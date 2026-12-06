@@ -249,6 +249,7 @@ export interface CampusCopy {
     tagline: string;
     languageLabel: string;
     localStorageNote: string;
+    privacyLink: string;
   };
   loading: {
     subject: string;
@@ -390,6 +391,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       tagline: 'IkasiGune · Aprender jugando, de 8 a 14 años',
       languageLabel: 'Idioma del campus',
       localStorageNote: 'Progreso local por asignatura',
+      privacyLink: 'Privacidad',
     },
     loading: {
       subject: 'Abriendo aula…',
@@ -529,6 +531,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       tagline: 'IkasiGune · Jolasean ikasi, 8 eta 14 urte bitartean',
       languageLabel: 'Kanpusaren hizkuntza',
       localStorageNote: 'Tokiko aurrerapena ikasgaika',
+      privacyLink: 'Pribatutasuna',
     },
     loading: {
       subject: 'Gela irekitzen…',
@@ -668,6 +671,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       tagline: 'IkasiGune · Learning through play, ages 8–14',
       languageLabel: 'Campus language',
       localStorageNote: 'Local progress per subject',
+      privacyLink: 'Privacy',
     },
     loading: {
       subject: 'Opening studio…',

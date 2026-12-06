@@ -22,6 +22,13 @@ export function CampusFooter({
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {copy.footer.localStorageNote}
+            {' · '}
+            <a
+              href={language === 'eu' ? '/privacidad.html#eu' : '/privacidad.html'}
+              className="underline underline-offset-2 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              {copy.footer.privacyLink}
+            </a>
           </p>
         </div>
 

@@ -1,0 +1,29 @@
+name: Sync sounds
+
+# Copies the MusikaLab sample banks into the EU Supabase Storage bucket.
+# Needs repository secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Re-upload files that are already in the bucket
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy samples to Supabase Storage
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync-sounds.mjs ${{ inputs.force && '--force' || '' }}

@@ -77,10 +77,14 @@ export function speakBasqueText(text: string, enabled: boolean): void {
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
+    // Only on-device voices: network voices (e.g. Chrome's "Google …" voices) would send
+    // the learner's text to a third-party service.
+    const voices = window.speechSynthesis.getVoices().filter((v) => v.localService);
     const euVoice = voices.find((v) => v.lang.toLowerCase().startsWith('eu'));
     const esVoice = voices.find((v) => v.lang.toLowerCase().startsWith('es'));
-    utterance.voice = euVoice ?? esVoice ?? null;
+    const voice = euVoice ?? esVoice ?? voices[0];
+    if (!voice) return;
+    utterance.voice = voice;
     utterance.lang = euVoice ? euVoice.lang : 'eu-ES';
     utterance.rate = 0.92;
     window.speechSynthesis.speak(utterance);
