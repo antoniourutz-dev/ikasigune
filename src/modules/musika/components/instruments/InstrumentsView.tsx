@@ -7,6 +7,7 @@ import { OrkestraStudio } from '../studios/OrkestraStudio';
 import { InteractivePianoStudio } from '../studios/InteractivePianoStudio';
 import { useI18n } from '../../i18n';
 import type { Language } from '../../types/music';
+import type { InteractivePianoSong } from '../../logic/interactivePianoLogic';
 
 export type InstrumentsTabId = 'orkestra' | 'piano' | 'catalog';
 
@@ -31,8 +32,8 @@ const TAB_LABELS: Record<
   },
 };
 
-export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
-  initialTab = 'orkestra',
+export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId; initialSong?: InteractivePianoSong }> = ({
+  initialTab = 'orkestra', initialSong,
 }) => {
   const { t, language } = useI18n();
   const [activeTab, setActiveTab] = useState<InstrumentsTabId>(initialTab);
@@ -130,7 +131,7 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
       </header>
 
       {activeTab === 'orkestra' && <OrkestraStudio />}
-      {activeTab === 'piano' && <InteractivePianoStudio />}
+      {activeTab === 'piano' && <InteractivePianoStudio key={initialSong?.id ?? 'default'} initialSong={initialSong} />}
 
       {activeTab === 'catalog' && (
         <div className="space-y-10">

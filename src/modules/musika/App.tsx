@@ -42,6 +42,8 @@ import { CoursesView } from './components/views/CoursesView';
 import { InstrumentsView, type InstrumentsTabId } from './components/instruments/InstrumentsView';
 import { LabView, type LabTabId } from './components/lab/LabView';
 import { SoundLibraryView } from './components/library/SoundLibraryView';
+import type { InteractivePianoSong } from './logic/interactivePianoLogic';
+import type { RhythmLabPreset } from './logic/rhythmLabLogic';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
 import { DoinuTutorView } from './components/views/DoinuTutorView';
@@ -159,6 +161,8 @@ function AppContent() {
     return tab && VALID_LAB_TABS.includes(tab) ? tab : 'rhythmLab';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [localPiano, setLocalPiano] = useState<InteractivePianoSong>();
+  const [localRhythm, setLocalRhythm] = useState<RhythmLabPreset>();
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -166,6 +170,7 @@ function AppContent() {
 
   useEffect(() => {
     const applyHashParams = () => {
+      setLocalPiano(undefined); setLocalRhythm(undefined);
       const params = readMusikaHashParams();
       if (params.get('daily') === '1') {
         musikaMidiEngine.stop();
@@ -222,6 +227,7 @@ function AppContent() {
   }, []);
 
   const navigate = (nextSection: AppSection, filter?: LearningCategory) => {
+    setLocalPiano(undefined); setLocalRhythm(undefined);
     musikaMidiEngine.stop();
     audioEngine.stopAll();
     setActiveGame(null);
@@ -239,6 +245,7 @@ function AppContent() {
       | { kind: 'rhythmLab' }
       | { kind: 'ear' }
   ) => {
+    setLocalPiano(undefined); setLocalRhythm(undefined);
     musikaMidiEngine.stop();
     audioEngine.stopAll();
     setMobileMenuOpen(false);
@@ -262,6 +269,7 @@ function AppContent() {
   };
 
   const launchGame = (config: GameLaunchConfig) => {
+    setLocalPiano(undefined); setLocalRhythm(undefined);
     musikaMidiEngine.stop();
     audioEngine.stopAll();
     setActiveGame(config);
@@ -583,11 +591,15 @@ function AppContent() {
           ) : section === 'courses' ? (
             <CoursesView onLaunchGame={launchGame} />
           ) : section === 'instruments' ? (
-            <InstrumentsView initialTab={instrumentsTab} />
+            <InstrumentsView initialTab={instrumentsTab} initialSong={localPiano} />
           ) : section === 'lab' ? (
-            <LabView initialTab={labTab} />
+            <LabView initialTab={labTab} initialPreset={localRhythm} />
           ) : section === 'library' ? (
-            <SoundLibraryView />
+            <SoundLibraryView
+              onPiano={song=>{openStudio({kind:'piano'});setLocalPiano(song);}}
+              onReading={practice=>launchGame({gameId:'note-reading',repertoirePractice:practice})}
+              onRhythm={preset=>{openStudio({kind:'rhythmLab'});setLocalRhythm(preset);}}
+            />
           ) : (
             <ProgressView onLaunchGame={launchGame} />
           )}

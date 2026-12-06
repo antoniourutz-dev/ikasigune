@@ -7,6 +7,7 @@ import { AudioTestLab } from './AudioTestLab';
 import { audioEngine } from '../../audio/audioEngine';
 import { useI18n } from '../../i18n';
 import type { Language } from '../../types/music';
+import type { RhythmLabPreset } from '../../logic/rhythmLabLogic';
 
 export type LabTabId = 'rhythmLab' | 'sequencer' | 'metronome' | 'audioLab';
 
@@ -16,8 +17,8 @@ const RHYTHM_TAB_LABEL: Record<Language, string> = {
   en: 'Rhythm Lab',
 };
 
-export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
-  initialTab = 'rhythmLab',
+export const LabView: React.FC<{ initialTab?: LabTabId; initialPreset?: RhythmLabPreset }> = ({
+  initialTab = 'rhythmLab', initialPreset,
 }) => {
   const { t, language } = useI18n();
   const [activeTab, setActiveTab] = useState<LabTabId>(initialTab);
@@ -101,7 +102,7 @@ export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
         </div>
       </header>
 
-      {activeTab === 'rhythmLab' && <RhythmLabStudio />}
+      {activeTab === 'rhythmLab' && <RhythmLabStudio key={initialPreset?.id ?? 'default'} initialPreset={initialPreset} />}
       {activeTab === 'sequencer' && <GridSequencer />}
       {activeTab === 'metronome' && <MetronomeTool />}
       {activeTab === 'audioLab' && <AudioTestLab />}

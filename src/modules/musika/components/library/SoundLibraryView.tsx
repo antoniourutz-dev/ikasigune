@@ -22,11 +22,20 @@ import { ListeningLabPanel } from './ListeningLabPanel';
 import { EnvironmentalSoundBankPanel } from './EnvironmentalSoundBankPanel';
 import { MediaManagerPanel } from './MediaManagerPanel';
 import { useI18n } from '../../i18n';
+import { RepertoireImportPanel } from './RepertoireImportPanel';
+import type { ReadingPractice } from '../../library/repertoirePractice';
+import type { InteractivePianoSong } from '../../logic/interactivePianoLogic';
+import type { RhythmLabPreset } from '../../logic/rhythmLabLogic';
 
-type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager';
+type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager' | 'repertoire';
+interface Props {
+  onPiano: (song: InteractivePianoSong)=>void;
+  onReading: (practice: ReadingPractice)=>void;
+  onRhythm: (preset: RhythmLabPreset)=>void;
+}
 
-export const SoundLibraryView: React.FC = () => {
-  const { t } = useI18n();
+export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) => {
+  const { t, language } = useI18n();
   const [activeTab, setActiveTab] = useState<LibraryTabId>('instruments');
   const [selectedWorkId, setSelectedWorkId] = useState<string>(CLASSICAL_WORKS[0].id);
   const [mediaAssets, setMediaAssets] = useState<StoredMediaAsset[]>([]);
@@ -64,6 +73,7 @@ export const SoundLibraryView: React.FC = () => {
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
+    { id: 'repertoire', label: language === 'eu' ? 'Errepertorioa' : language === 'en' ? 'Repertoire' : 'Repertorio', icon: Library },
     { id: 'manager', label: t('soundLibrary.tabs.manager'), icon: FolderCog },
   ];
 
@@ -150,6 +160,8 @@ export const SoundLibraryView: React.FC = () => {
             onGoToManager={() => switchTab('manager')}
           />
         )}
+
+        {activeTab === 'repertoire' && <RepertoireImportPanel onPiano={onPiano} onReading={onReading} onRhythm={onRhythm} />}
 
         {activeTab === 'manager' && (
           <MediaManagerPanel
