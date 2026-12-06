@@ -369,7 +369,7 @@ try{
       await page.screenshot({path:screenshots+'/'+name+'-lab-completed.png',fullPage:true});
       // Serialized story: sequential chapters, support, incomplete reload,
       // text-based explanations, grammar return and preservation of old evidence.
-      await page.goto(url);
+      await page.reload();
       await button('Abrir historia').click();
       await check('La carta misteriosa del puerto');
       await page.getByText('Se abre al terminar el capítulo anterior.',{exact:true}).first().waitFor();
@@ -428,7 +428,7 @@ try{
       await button('Volver a la historia').click();
       await check('La carta misteriosa del puerto');
       assert.equal(await button('Releer').count(),3);
-      await page.goto(url);
+      await page.reload();
       await button('Abrir tutor de Bira').click();
       await check('Refuerza con Bira');
       await button('Releer capítulo').click();
