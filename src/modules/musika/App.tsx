@@ -297,12 +297,12 @@ function AppContent() {
 
   const navItems: SubjectNavItem<AppSection>[] = [
     { id: 'home', label: t('nav.home'), icon: Home },
-    { id: 'tutor', label:tutorLabel, icon: BookOpen },
+    { id: 'tutor', label: tutorLabel, compactLabel: language === 'eu' ? 'Tutorea' : 'Tutor', icon: BookOpen },
     { id: 'games', label: t('nav.games'), icon: Gamepad2 },
     { id: 'courses', label: t('nav.courses'), icon: BookOpen },
     { id: 'instruments', label: t('nav.instruments'), icon: Piano },
     { id: 'lab', label: t('nav.lab'), icon: Sliders },
-    { id: 'library', label: t('nav.library'), shortLabel: t('nav.libraryShort'), icon: Library },
+    { id: 'library', label: t('nav.library'), shortLabel: t('nav.libraryShort'), compactLabel: t('nav.libraryShort'), icon: Library },
     { id: 'progress', label: t('nav.progress'), icon: Trophy },
   ];
   const activeTab = activeGame ? null : section;
@@ -312,7 +312,7 @@ function AppContent() {
       <SubjectBar
         themeKey="musica"
         label={t('app.name')}
-        tabsFrom="lg"
+        tabsFrom="xl"
         onBrandClick={() => navigate('home')}
         brand={
           <>
@@ -338,7 +338,7 @@ function AppContent() {
               type="button"
               onClick={() => navigate('progress')}
               title={t('courses.levelPrefix', { n: levelInfo.level })}
-              className={`hidden tabular-nums sm:inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`}
+              className={`hidden tabular-nums sm:inline-flex xl:hidden 2xl:inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`}
             >
               <span>{t('courses.levelPrefix', { n: levelInfo.level })}</span>
               <span className="text-[#965414] dark:text-[#F0B469]">{progress.xp} XP</span>
@@ -386,7 +386,7 @@ function AppContent() {
 
       {/* Main Content Workspace */}
       <main
-        className={`min-w-0 px-4 sm:px-6 lg:px-8 ${SUBJECT_BOTTOM_NAV_PADDING.lg} ${
+        className={`min-w-0 px-4 sm:px-6 lg:px-8 ${SUBJECT_BOTTOM_NAV_PADDING.xl} ${
           activeGame || section === 'instruments' || section === 'lab'
             ? 'pt-2.5 sm:pt-3.5'
             : 'pt-5 sm:pt-7'
@@ -430,7 +430,7 @@ function AppContent() {
       <SubjectBottomNav
         themeKey="musica"
         label={t('app.name')}
-        tabsFrom="lg"
+        tabsFrom="xl"
         items={navItems}
         activeId={activeTab}
         onNavigate={(id) => navigate(id)}
