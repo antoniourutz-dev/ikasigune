@@ -53,6 +53,7 @@ function LabCatalog({progress,onNavigate,focusId}:Props){
       </button>;
     })}</div>
     {!items.length&&<p className={panel}>{tr(lang,'Ez dago irizpide horiekin bat datorren ariketarik.','No hay ejercicios con esos filtros.','No exercises match these filters.')}</p>}
+    <button className={secondary} type="button" onClick={()=>onNavigate('bira-tutorea')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli Bira tutorera','Volver al tutor de Bira','Back to Bira tutor')}</button>
     <p className="text-xs text-slate-500">{tr(lang,'Laborategiko emaitzak ez dira abenturaren ebaluazioa.','Los resultados del laboratorio son de práctica y no modifican la evaluación de la aventura.','Lab results are practice evidence and do not change the adventure assessment.')}</p>
   </div>;
 }
