@@ -17,7 +17,8 @@ import type {
   VerbDrill,
 } from '../types';
 import { shuffleArray } from './euskaraEngine';
-import { buildCatalogGameRounds, catalogPrompt, catalogHint } from './catalogGameAdapter';
+import { buildCatalogGameRounds, catalogPresentation } from './catalogGameAdapter';
+import type { CatalogPracticeItem } from './hitzbiraCatalogTypes';
 
 export interface MemoryCard {
   cardId: string;
@@ -36,6 +37,7 @@ export interface TximistaPrompt {
   correctOption: string;
   options: [string, string, string, string];
   isC1?: boolean;
+  catalogItem?:CatalogPracticeItem;
 }
 
 /**
@@ -101,11 +103,14 @@ export function buildTximistaPrompt(
 ): TximistaPrompt {
   const bucket = Math.floor(rng() * 4);
   if (catalogPilot && (bucket===0||bucket===1)) {
-    const rounds = buildCatalogGameRounds('plaza',bucket===0?'declension':'aux',excludeIds.size+1,{allowPilot:true,rng});
+    const rounds = buildCatalogGameRounds('plaza',bucket===0?'declension':'aux',excludeIds.size+1,{allowPilot:true,rng,contextual:true});
     const round = rounds.find(r=>!excludeIds.has(r.item.id));
-    if (round) return {id:round.item.id,tag:round.item.kind==='declension'?round.item.promptParts[0]:round.item.label,
-      promptEu:catalogPrompt(round.item,lang)+' → _____',hintText:catalogHint(round.item,lang),
-      correctOption:round.item.answer,options:round.options,isC1:false};
+    if (round) {
+      const view=catalogPresentation(round.item,lang);
+      return {id:round.item.id,tag:round.item.kind==='declension'?round.item.promptParts[0]:round.item.label,
+        promptEu:view.sentenceBefore+'_____'+view.sentenceAfter,hintText:view.hint,
+        correctOption:round.item.answer,options:round.options,isC1:false,catalogItem:round.item};
+    }
   }
 
   if (bucket === 0) {
