@@ -1,3 +1,5 @@
+import type { BiraLearningState } from './logic/biraLearning';
+
 export type EuskaraLevelId =
   | 'hasiberriak'
   | 'esploratzaileak'
@@ -33,6 +35,8 @@ export type EuskaraViewId =
   | 'hasiera'
   | 'munduak'
   | 'ibilbidea'
+  | 'abentura'
+  | 'gramatika'
   | 'tailerra'
   | 'irakurmena'
   | 'aurrerapena';
@@ -323,6 +327,7 @@ export interface EuskaraSessionRecord {
 }
 
 export interface EuskaraProgress {
+  biraLearning?: BiraLearningState;
   studentName: string;
   selectedLevel: EuskaraLevelId;
   supportLanguage: SupportLanguage;

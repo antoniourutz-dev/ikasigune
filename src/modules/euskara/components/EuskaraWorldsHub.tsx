@@ -48,6 +48,7 @@ interface EuskaraWorldsHubProps {
   initialCategory?: VocabCategoryId | 'all';
   onClearInitial: () => void;
   onOpenReinforcement?:()=>void;
+  onStartAdventure?:()=>void;
   onCompleteSession: (
     payload: EuskaraSessionResultPayload
   ) => { xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean };
@@ -132,6 +133,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   initialCategory = 'all',
   onClearInitial,
   onOpenReinforcement,
+  onStartAdventure,
   onCompleteSession,
 }) => {
   const lang = progress.supportLanguage;
@@ -404,6 +406,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         })}
       </div>
 
+      {activeWorld.id==='kostaldea'&&onStartAdventure&&(
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CCE6E7] bg-white p-4">
+          <div><p className="text-xs font-bold uppercase text-[#0B636A]">{t('Birarekin ikasi','Aprende con Bira','Learn with Bira')}</p><h2 className="font-display text-lg font-bold text-slate-900">Kaixo, Bira!</h2><p className="text-sm text-slate-600">{t('Agurtu eta aurkeztu zeure burua.','Saluda y aprende a presentarte.','Greet someone and introduce yourself.')}</p></div>
+          <button type="button" onClick={onStartAdventure} className="min-h-11 rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B636A]">{t('Ireki abentura','Abrir aventura','Open adventure')}</button>
+        </section>
+      )}
       {/* Centerpiece 16:9 Sculpted 3D Diorama Stage */}
       <WorldScenarioStage
         worldTheme="euskara"

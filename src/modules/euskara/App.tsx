@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CurriculumPathView } from './components/CurriculumPathView';
+import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook } from './components/BiraLearningViews';
+import type { BiraLearningState } from './logic/biraLearning';
 import type { EuskaraSessionResultPayload } from './components/EuskaraGamesHub';
-import { EuskaraHomeView } from './components/EuskaraHomeView';
 import {
   EuskaraMilestoneToast,
   type EuskaraMilestoneNotice,
@@ -47,6 +47,8 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'hasiera',
   'munduak',
   'ibilbidea',
+  'abentura',
+  'gramatika',
   'tailerra',
   'irakurmena',
   'aurrerapena',
@@ -168,7 +170,8 @@ export default function EuskaraApp() {
       setProgress((prev) =>
         prev.studentName === latest.studentName &&
         prev.xp === latest.xp &&
-        prev.selectedCompanion === latest.selectedCompanion
+        prev.selectedCompanion === latest.selectedCompanion &&
+        JSON.stringify(prev.biraLearning) === JSON.stringify(latest.biraLearning)
           ? prev
           : latest
       );
@@ -354,26 +357,13 @@ export default function EuskaraApp() {
         activeView={activeView}
         progress={progress}
         onNavigate={handleNavigate}
-        onStartDaily={() => handleLaunchChapter('eguneko-erronka')}
+        onStartDaily={() => handleNavigate('abentura')}
         onToggleSound={handleToggleSound}
       />
 
       <main>
         {activeView === 'hasiera' && (
-          <EuskaraHomeView
-            progress={progress}
-            onNavigate={handleNavigate}
-            onOpenWorld={handleOpenWorld}
-            onLaunchChapter={(ch) => handleLaunchChapter(ch)}
-            onSelectLevel={handleSelectLevel}
-            onSelectSupportLang={handleSelectSupportLang}
-            onSelectCompanion={handleSelectCompanion}
-            onEquipAccessory={handleEquipAccessory}
-            onCompanionHighFive={handleCompanionHighFive}
-            onSolveExpressChallenge={handleSolveExpressChallenge}
-            onCompleteOnboarding={handleCompleteOnboarding}
-            onDismissOnboarding={handleDismissOnboarding}
-          />
+          <BiraStudyHome progress={progress} onNavigate={handleNavigate} onOpenWorld={handleOpenWorld} onSelectLanguage={handleSelectSupportLang} />
         )}
 
         {activeView === 'munduak' && (
@@ -388,17 +378,22 @@ export default function EuskaraApp() {
                 setPendingChapter(null);
               }}
               onOpenReinforcement={()=>{stopBasqueSpeech();setExploreForm(undefined);setStartWithReview(true);setActiveView('tailerra');window.scrollTo({top:0,behavior:'smooth'});}}
+              onStartAdventure={() => handleNavigate('abentura')}
               onCompleteSession={handleCompleteSession}
             />
           </div>
         )}
 
         {activeView === 'ibilbidea' && (
-          <CurriculumPathView
-            progress={progress}
-            onCompleteUnit={handleCompleteUnit}
-            onLaunchChapter={(chapter, cat) => handleLaunchChapter(chapter, cat ?? 'all')}
-          />
+          <BiraPathView progress={progress} onNavigate={handleNavigate} />
+        )}
+
+        {activeView === 'abentura' && (
+          <BiraAdventureView progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
+        )}
+
+        {activeView === 'gramatika' && (
+          <BiraGrammarNotebook progress={progress} onNavigate={handleNavigate} />
         )}
 
         {activeView === 'tailerra' && (

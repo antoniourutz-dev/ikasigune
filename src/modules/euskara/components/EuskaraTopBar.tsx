@@ -37,7 +37,7 @@ const NAV_ITEMS: {
   { id: 'hasiera', labelEu: 'Hasiera', labelEs: 'Inicio', labelEn: 'Home', icon: Home },
   { id: 'munduak', labelEu: 'Munduak', labelEs: 'Mundos', labelEn: 'Worlds', icon: MapIcon },
   { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
-  { id: 'tailerra', labelEu: 'Tailerra', labelEs: 'Taller', labelEn: 'Lab', icon: Sliders },
+  { id: 'gramatika', labelEu: 'Gramatika', labelEs: 'Gramática', labelEn: 'Grammar', icon: Sliders },
   { id: 'irakurmena', labelEu: 'Irakurmena', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
   { id: 'aurrerapena', labelEu: 'Aurrerapena', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
 ];
@@ -54,17 +54,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
   const dailyDoneToday = progress.completedDailyDates.includes(getTodayDateKey());
   const lang = progress.supportLanguage;
 
-  const dailyCtaLabel = dailyDoneToday
-    ? lang === 'eu'
-      ? 'Erronka egina'
-      : lang === 'en'
-        ? 'Daily done'
-        : 'Reto hecho'
-    : lang === 'eu'
-      ? 'Eguneko erronka'
-      : lang === 'en'
-        ? 'Daily challenge'
-        : 'Reto diario';
+  const dailyCtaLabel = lang === 'eu' ? 'Gaurko saioa' : lang === 'en' ? 'Study today' : 'Estudiar hoy';
 
   const worldName =
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
@@ -173,7 +163,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">{dailyCtaLabel}</span>
-            <span className="sm:hidden">Erronka</span>
+            <span className="sm:hidden">Ikasi</span>
           </button>
         </div>
       </div>

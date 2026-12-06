@@ -1,3 +1,4 @@
+import { emptyBiraLearning, normalizeBiraLearning } from './biraLearning';
 import { profileStorage } from '../../../campus/localProfiles';
 import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import type {
@@ -32,6 +33,7 @@ const LEVEL_TITLES = [
 
 export function createInitialEuskaraProgress(): EuskaraProgress {
   return {
+    biraLearning: emptyBiraLearning(),
     studentName: 'Ikaslea',
     selectedLevel: 'hasiberriak',
     supportLanguage: 'es',
@@ -507,6 +509,7 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
   return {
     ...fallback,
     ...parsed,
+    biraLearning: normalizeBiraLearning(parsed.biraLearning),
     studentName:
       typeof parsed.studentName === 'string' && parsed.studentName.trim()
         ? parsed.studentName.trim()
