@@ -188,6 +188,7 @@ export function CampusHomeView({
           </div>
         </div>
 
+        <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language}/>
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}
@@ -227,9 +228,6 @@ export function CampusHomeView({
           }}
         />
       </section>
-
-      {/* 2. «Hoy con Kimu» — Evidence-based Pedagogical Hub & 6-Step Session */}
-      <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language} />
 
       {/* 3. Active Subject Worlds — Las montañas de Ku · El valle de los sonidos · El río de las palabras */}
       <section id="asignaturas" className="scroll-mt-24 space-y-6" aria-labelledby="campus-subjects-heading">

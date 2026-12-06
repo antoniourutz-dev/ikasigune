@@ -7,6 +7,7 @@
  */
 
 import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import type { DirectorContext } from './kimuDirector';
 import { BIRA_TUTOR_KEY, buildTutorPlan, migrateTutor, normalizeTutor, skillLabel } from '../modules/euskara/logic/biraTutor';
 import { TOPICS } from '../modules/abaco/math/curriculum';
 import {
@@ -129,6 +130,7 @@ export interface GuidedSessionStep {
 
 export interface HoyConKimuPlan {
   todayKey: string;
+  director: DirectorContext;
   focusSubjectId: ActiveSubjectId;
   studyToday: StudyFocusRecommendation;
   reinforceItems: ReinforceItem[];
@@ -513,6 +515,7 @@ export function buildHoyConKimuPlan(params: {
   }
   return {
     todayKey,
+    director:{today:todayKey,math:abaco,music:musika,basque:euskara,tutor},
     focusSubjectId,
     studyToday,
     reinforceItems: trimmedReinforce,

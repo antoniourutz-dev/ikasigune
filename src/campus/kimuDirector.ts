@@ -1,0 +1,183 @@
+/** Kimu coordinates practice; guardians remain owners of their learning evidence.
+ * Durations are planning estimates, never measured time or mastery claims. */
+import { TOPICS } from '../modules/abaco/math/curriculum';
+import type { StudentProgress } from '../modules/abaco/math/progressStore';
+import type { UserProgress, ActivityAttempt } from '../modules/musika/types/music';
+import { resolveMusicConcept, getMusicGameTitle } from '../modules/musika/logic/conceptCatalog';
+import type { EuskaraProgress } from '../modules/euskara/types';
+import { buildTutorPlan, validDay, skillLabel, type TutorState } from '../modules/euskara/logic/biraTutor';
+import { resolveCatalogItem } from '../modules/euskara/logic/catalogContexts';
+import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import type { ActiveSubjectId } from './studentAggregator';
+import type { CampusLanguage } from './i18n';
+
+export const KIMU_DIRECTOR_KEY='ikasigune_kimu_director_v1';
+export const DIRECTOR_BUDGETS=[5,10,15] as const;
+export type DirectorBudget=typeof DIRECTOR_BUDGETS[number];
+export const DIRECTOR_SUBJECTS=['matematicas','musica','euskara'] as const;
+export type DirectorContext={today:string;math:StudentProgress;music:UserProgress;basque:EuskaraProgress;tutor:TutorState};
+type Kind='math-topic'|'music-concept'|'bira-review'|'mission';
+type Reason='reinforce'|'scheduled'|'discover'|'continue';
+type Proposal={subject:ActiveSubjectId;kind:Kind;key:string;reason:Reason;score:number;forms?:string[]};
+type Baseline={count:number;attemptIds:string[];forms:{id:string;count:number}[]};
+export type DirectorBlock={subject:ActiveSubjectId;kind:Kind;key:string;reason:Reason;minutes:number;target:number;baseline:Baseline};
+export type DirectorSession={version:1;day:string;budget:DirectorBudget;blocks:DirectorBlock[]};
+const tr=(lang:CampusLanguage,es:string,eu:string,en:string)=>lang==='eu'?eu:lang==='en'?en:es;
+const int=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=0?Math.min(10000000,Math.floor(n)):0;
+function percentage(correct:unknown,total:unknown){const n=int(total);return n?Math.round(100*Math.min(n,int(correct))/n):null;}
+function dayOf(ts:unknown){if(typeof ts!=='number'||!Number.isFinite(ts)||ts<0)return null;const date=new Date(ts);return Number.isFinite(date.getTime())?getTodayDateKey(date):null;}
+function latest(days:unknown[],today:string){return days.filter((d):d is string=>validDay(d)&&d<=today).sort().at(-1)??null;}
+function dates(ctx:DirectorContext,subject:ActiveSubjectId):string[]{const raw=subject==='matematicas'?ctx.math.completedDailyDates:subject==='musica'?ctx.music.completedDailyDates:ctx.basque.completedDailyDates;return Array.isArray(raw)?raw.filter(validDay):[];}
+function lastActive(ctx:DirectorContext,subject:ActiveSubjectId){
+  if(subject==='matematicas')return latest([ctx.math.lastActiveDate,...dates(ctx,subject)],ctx.today);
+  if(subject==='musica')return latest([ctx.music.lastActiveDate,...dates(ctx,subject),...ctx.music.attempts.map(a=>dayOf(a?.timestamp))],ctx.today);
+  return latest([ctx.basque.lastActiveDate,...dates(ctx,subject),...ctx.tutor.entries.map(e=>e.lastDay)],ctx.today);
+}
+function age(ctx:DirectorContext,subject:ActiveSubjectId){
+  const day=lastActive(ctx,subject);if(!day)return 14;
+  return Math.max(0,Math.min(14,(Date.parse(ctx.today+'T00:00:00Z')-Date.parse(day+'T00:00:00Z'))/86400000));
+}
+function mission(ctx:DirectorContext,subject:ActiveSubjectId,score=12,reason:Reason='continue'):Proposal|null{
+  return dates(ctx,subject).includes(ctx.today)?null:{subject,kind:'mission',key:ctx.today,score,reason};
+}
+const musicHeads=new Set(['rhythm','rhythm-dict','rhythm-perf','surgeon','note','place','falling','detective','theory','architect','ear','trivia']);
+function musicTarget(key:string,lang:CampusLanguage='es'){
+  if(key.length>180||!musicHeads.has(key.split(':')[0]))return undefined;
+  const r=resolveMusicConcept(key,lang);
+  return r.href.startsWith('#/musica?game=')?r:undefined;
+}
+function ku(ctx:DirectorContext):Proposal|null{
+  const topics=TOPICS.filter(t=>t.trackId===ctx.math.selectedTrack).sort((a,b)=>a.order-b.order);
+  const candidates=topics.flatMap(t=>{
+    const stat=ctx.math.topics?.[t.id],n=int(stat?.attempted);if(!n)return [];
+    const acc=percentage(stat?.solved,n)!;
+    const mastery=Math.min(100,int(stat?.mastery));
+    const needs=(Array.isArray(ctx.math.reviewTopics)&&ctx.math.reviewTopics.includes(t.id))||mastery<70||acc<70;
+    if(!needs)return [];
+    // A small sample calls for a check, not a declaration of low mastery.
+    return [{t,n,acc,mastery,score:(n>=3?35:18)+Math.round((100-Math.min(acc,mastery))/5)+((Array.isArray(ctx.math.reviewTopics)&&ctx.math.reviewTopics.includes(t.id))?8:0)}];
+  }).sort((a,b)=>b.score-a.score||b.n-a.n||a.t.order-b.t.order);
+  if(candidates.length){
+    const c=candidates[0];
+    return {subject:'matematicas',kind:'math-topic',key:c.t.id,reason:c.n>=3?'reinforce':'discover',score:c.score};
+  }
+  const starter=topics.find(t=>!int(ctx.math.topics?.[t.id]?.attempted));
+  if(!int(ctx.math.totalAttempted)&&starter&&!dates(ctx,'matematicas').includes(ctx.today))return {subject:'matematicas',kind:'math-topic',key:starter.id,reason:'discover',score:23};
+  return mission(ctx,'matematicas');
+}
+function doinu(ctx:DirectorContext):Proposal|null{
+  const candidates=Object.entries(ctx.music.conceptStats??{}).flatMap(([key,stat])=>{
+    const n=int(stat?.attempts),errors=Math.min(n,int(stat?.errors));
+    if(!n||!musicTarget(key))return [];
+    const acc=percentage(n-errors,n)!;
+    if(acc>=70)return [];
+    return [{key,n,acc,score:(n>=3?35:18)+Math.round((100-acc)/5),last:dayOf(stat?.lastPracticed)??''}];
+  }).sort((a,b)=>b.score-a.score||a.last.localeCompare(b.last)||a.key.localeCompare(b.key));
+  if(candidates.length){const c=candidates[0];return {subject:'musica',kind:'music-concept',key:c.key,reason:c.n>=3?'reinforce':'discover',score:c.score};}
+  const tried=ctx.music.attempts.some(a=>int(a?.total)>0)||Object.values(ctx.music.conceptStats??{}).some(s=>int(s?.attempts)>0);
+  return mission(ctx,'musica',tried?12:23,tried?'continue':'discover');
+}
+function bira(ctx:DirectorContext):Proposal|null{
+  const plan=buildTutorPlan(ctx.tutor,ctx.today);
+  const forms=plan.tasks.filter(t=>t.reason==='due').map(t=>t.item.id);
+  if(forms.length)return {subject:'euskara',kind:'bira-review',key:'scheduled',reason:'scheduled',forms,score:52+Math.min(10,plan.dueCount)};
+  const accuracy=percentage(ctx.basque.totalCorrect,ctx.basque.totalAttempted);
+  return mission(ctx,'euskara',accuracy!==null&&int(ctx.basque.totalAttempted)>=3&&accuracy<70?39:accuracy===null?23:12,
+    accuracy===null||int(ctx.basque.totalAttempted)<3?'discover':accuracy<70?'reinforce':'continue');
+}
+function musicAttempts(ctx:DirectorContext,game:string):ActivityAttempt[]{
+  return ctx.music.attempts.filter(a=>a&&typeof a.id==='string'&&a.gameId===game&&int(a.total)>0&&dayOf(a.timestamp)===ctx.today);
+}
+function baselineFor(ctx:DirectorContext,p:Proposal):Baseline{
+  return {count:p.kind==='math-topic'?int(ctx.math.topics[p.key as keyof StudentProgress['topics']]?.attempted):0,
+    attemptIds:p.kind==='music-concept'?musicAttempts(ctx,musicTarget(p.key)!.launchConfig.gameId).map(a=>a.id).slice(0,300):[],
+    forms:(p.forms??[]).map(id=>({id,count:int(ctx.tutor.entries.find(e=>e.id===id)?.recallAttempts)}))};
+}
+export function buildDirectorSession(ctx:DirectorContext,budget:DirectorBudget=15):DirectorSession{
+  const rotation=Math.floor(Date.parse(ctx.today+'T00:00:00Z')/86400000)%3;
+  const ranked=[ku(ctx),doinu(ctx),bira(ctx)].filter((p):p is Proposal=>p!==null)
+    .map(p=>({...p,score:p.score+age(ctx,p.subject)*5}))
+    .sort((a,b)=>b.score-a.score||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
+  const selected=ranked.slice(0,budget/5);
+  const allocation=selected.length===3?[6,5,4]:selected.length===2?[6,4]:[5];
+  const blocks=selected.map((p,i):DirectorBlock=>{
+    const minutes=allocation[i],baseline=baselineFor(ctx,p);
+    return {subject:p.subject,kind:p.kind,key:p.key,reason:p.reason,minutes,baseline,
+      target:p.kind==='math-topic'?(minutes===6?5:3):p.kind==='bira-review'?Math.min(baseline.forms.length,minutes===6?3:2):1};
+  });
+  return {version:1,day:ctx.today,budget,blocks};
+}
+export function normalizeDirectorSession(raw:unknown,ctx:DirectorContext):DirectorSession|null{
+  const s=raw as Partial<DirectorSession>|null;
+  if(!s||s.version!==1||s.day!==ctx.today||!DIRECTOR_BUDGETS.includes(s.budget as DirectorBudget)||!Array.isArray(s.blocks)||s.blocks.length>Number(s.budget)/5||!s.blocks.length)return null;
+  const seen=new Set<string>();let minutes=0;const blocks:DirectorBlock[]=[];
+  for(const b of s.blocks){
+    if(!b||!DIRECTOR_SUBJECTS.includes(b.subject)||seen.has(b.subject)||!['reinforce','scheduled','discover','continue'].includes(b.reason)||typeof b.key!=='string'||b.key.length>180||!Number.isInteger(b.minutes)||b.minutes<4||b.minutes>6||!Number.isInteger(b.target)||b.target<1||b.target>5||!b.baseline)return null;
+    const {count,attemptIds,forms}=b.baseline;
+    if(int(count)!==count||!Array.isArray(attemptIds)||attemptIds.length>300||attemptIds.some(id=>typeof id!=='string'||id.length>180)||!Array.isArray(forms)||forms.length>5||forms.some(f=>!f||typeof f.id!=='string'||!resolveCatalogItem(f.id)||int(f.count)!==f.count)||new Set(forms.map(f=>f.id)).size!==forms.length)return null;
+    if(b.kind==='math-topic'){
+      if(b.subject!=='matematicas'||!TOPICS.some(t=>t.id===b.key&&t.trackId===ctx.math.selectedTrack)||b.target>5||forms.length||attemptIds.length||int(ctx.math.topics[b.key as keyof StudentProgress['topics']]?.attempted)<count)return null;
+    }else if(b.kind==='music-concept'){
+      if(b.subject!=='musica'||!musicTarget(b.key)||b.target!==1||forms.length)return null;
+    }else if(b.kind==='bira-review'){
+      if(b.subject!=='euskara'||b.key!=='scheduled'||!forms.length||b.target>forms.length||attemptIds.length||forms.some(f=>!ctx.tutor.entries.some(e=>e.id===f.id&&int(e.recallAttempts)>=f.count)))return null;
+    }else if(b.kind==='mission'){
+      if(b.key!==ctx.today||b.target!==1||forms.length||attemptIds.length)return null;
+    }else return null;
+    minutes+=b.minutes;seen.add(b.subject);blocks.push(b);
+  }
+  return minutes<=Number(s.budget)?{version:1,day:ctx.today,budget:s.budget!,blocks}:null;
+}
+export function blockEvidence(block:DirectorBlock,ctx:DirectorContext):number{
+  if(block.kind==='mission')return dates(ctx,block.subject).includes(ctx.today)?1:0;
+  if(block.kind==='math-topic'){
+    if(ctx.math.lastActiveDate!==ctx.today)return 0;
+    return Math.max(0,int(ctx.math.topics[block.key as keyof StudentProgress['topics']]?.attempted)-block.baseline.count);
+  }
+  if(block.kind==='music-concept'){
+    const game=musicTarget(block.key)?.launchConfig.gameId;if(!game)return 0;
+    const before=new Set(block.baseline.attemptIds);
+    return musicAttempts(ctx,game).some(a=>!before.has(a.id))?1:0;
+  }
+  return block.baseline.forms.filter(f=>{const e=ctx.tutor.entries.find(r=>r.id===f.id);return e?.lastRecallDay===ctx.today&&int(e.recallAttempts)>f.count;}).length;
+}
+export function describeBlock(b:DirectorBlock,ctx:DirectorContext,lang:CampusLanguage){
+  const reason=b.reason==='scheduled'?tr(lang,'Repaso programado','Programatutako errepasoa','Scheduled review'):b.reason==='reinforce'?tr(lang,'Refuerzo a partir de tus intentos','Zure saiakeretan oinarritutako errefortzua','Review based on your attempts'):b.reason==='discover'?tr(lang,'Comprobar el punto de partida','Abiapuntua egiaztatu','Check your starting point'):tr(lang,'Continuar el aprendizaje','Ikasten jarraitu','Continue learning');
+  let title:string,detail:string,href:string,evidenceLabel:string;
+  if(b.kind==='math-topic'){
+    const t=TOPICS.find(t=>t.id===b.key)!;
+    title=t.title;href='#/matematicas?view=practica&topic='+encodeURIComponent(b.key);
+    const stat=ctx.math.topics?.[t.id],n=int(stat?.attempted),acc=percentage(stat?.solved,n);
+    detail=n?tr(lang,'Aciertos registrados: ','Erregistratutako asmatzeak: ','Recorded accuracy: ')+acc+'% ('+Math.min(n,int(stat?.solved))+'/'+n+').':tr(lang,'Aún no hay respuestas registradas de este tema.','Gai honetan ez dago erregistratutako erantzunik.','No recorded answers for this topic yet.');
+    evidenceLabel=tr(lang,'respuestas registradas','erantzun erregistratu','recorded answers');
+  }else if(b.kind==='music-concept'){
+    const r=musicTarget(b.key,lang)!;title=getMusicGameTitle(r.launchConfig.gameId,lang);href=r.href;
+    const stat=ctx.music.conceptStats?.[b.key],n=int(stat?.attempts),acc=percentage(n-Math.min(n,int(stat?.errors)),n);
+    detail=tr(lang,'Actividad relacionada con: ','Honekin lotutako jarduera: ','Activity related to: ')+r.title+(n?' · '+acc+'% ('+n+' '+tr(lang,'intentos','saiakera','attempts')+')':'');
+    evidenceLabel=tr(lang,'actividad registrada','jarduera erregistratu','recorded activity');
+  }else if(b.kind==='bira-review'){
+    title=tr(lang,'Tutor de Bira','Biraren tutorea','Bira’s tutor');href='#/euskara?view=tailerra&review=1';
+    const item=resolveCatalogItem(b.baseline.forms[0]?.id??'');
+    detail=tr(lang,'Recupera formas pendientes sin opciones.','Gogoratu berrikusteko formak aukerarik gabe.','Recall due forms without choices.')+(item?' '+skillLabel(item,lang)+'.':'');
+    evidenceLabel=tr(lang,'formas repasadas por escrito','idatziz landutako formak','forms reviewed in writing');
+  }else{
+    title=tr(lang,'Reto de hoy','Gaurko erronka','Today’s challenge');href='#/'+b.subject+'?daily=1';
+    detail=tr(lang,'Completa el reto diario de la materia.','Osatu ikasgaiaren eguneroko erronka.','Complete the subject’s daily challenge.');
+    evidenceLabel=tr(lang,'reto registrado','erronka erregistratu','recorded challenge');
+  }
+  return {title,detail,href,reason,evidenceLabel};
+}
+export function readDirectorSession(ctx:DirectorContext):DirectorSession|null{
+  try{return normalizeDirectorSession(JSON.parse(window.localStorage.getItem(KIMU_DIRECTOR_KEY)??'null'),ctx);}catch{return null;}
+}
+export function saveDirectorSession(session:DirectorSession):boolean{
+  try{window.localStorage.setItem(KIMU_DIRECTOR_KEY,JSON.stringify(session));return true;}catch{return false;}
+}
+
+/** Navigation affordance only. No stored URL is ever followed. */
+export function hasDirectorRouteToday(subject:ActiveSubjectId,today=getTodayDateKey()):boolean{
+  try{
+    const s=JSON.parse(window.localStorage.getItem(KIMU_DIRECTOR_KEY)??'null') as Partial<DirectorSession>|null;
+    return s?.version===1&&s.day===today&&Array.isArray(s.blocks)&&s.blocks.some(b=>b?.subject===subject);
+  }catch{return false;}
+}
