@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /**
  * Trilingual Campus I18n & Language Preference Sync
  *
@@ -34,10 +35,10 @@ export function isValidCampusLanguage(value: unknown): value is CampusLanguage {
 export function loadCampusLanguage(): CampusLanguage {
   if (typeof window === 'undefined') return 'es';
   try {
-    const stored = window.localStorage.getItem(CAMPUS_LANG_KEY);
+    const stored = profileStorage.getItem(CAMPUS_LANG_KEY);
     if (isValidCampusLanguage(stored)) return stored;
 
-    const musikaRaw = window.localStorage.getItem(MUSIKA_PREFS_KEY);
+    const musikaRaw = profileStorage.getItem(MUSIKA_PREFS_KEY);
     if (musikaRaw) {
       const parsed = JSON.parse(musikaRaw) as { language?: unknown };
       if (isValidCampusLanguage(parsed.language)) return parsed.language;
@@ -51,9 +52,9 @@ export function loadCampusLanguage(): CampusLanguage {
 export function saveCampusLanguage(lang: CampusLanguage): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(CAMPUS_LANG_KEY, lang);
+    profileStorage.setItem(CAMPUS_LANG_KEY, lang);
     // Keep MusikaLab's language preference in sync without overwriting notation or theme
-    const musikaRaw = window.localStorage.getItem(MUSIKA_PREFS_KEY);
+    const musikaRaw = profileStorage.getItem(MUSIKA_PREFS_KEY);
     const parsed = musikaRaw ? (JSON.parse(musikaRaw) as Record<string, unknown>) : {};
     const nextPrefs = {
       notation: parsed.notation === 'anglo' ? 'anglo' : 'latin',
@@ -61,7 +62,7 @@ export function saveCampusLanguage(lang: CampusLanguage): void {
       ...parsed,
       language: lang,
     };
-    window.localStorage.setItem(MUSIKA_PREFS_KEY, JSON.stringify(nextPrefs));
+    profileStorage.setItem(MUSIKA_PREFS_KEY, JSON.stringify(nextPrefs));
   } catch {
     // Ignore quota / privacy mode failures
   }
@@ -70,7 +71,7 @@ export function saveCampusLanguage(lang: CampusLanguage): void {
 export function loadCampusProfile(): CampusProfileStorage {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(CAMPUS_PROFILE_KEY);
+    const raw = profileStorage.getItem(CAMPUS_PROFILE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Partial<CampusProfileStorage>;
     const displayName =
@@ -97,38 +98,38 @@ export function saveStudentDisplayName(rawName: string): string {
   const clean = rawName.trim().slice(0, 32);
   if (typeof window === 'undefined' || !clean) return clean;
   try {
-    window.localStorage.setItem(
+    profileStorage.setItem(
       CAMPUS_PROFILE_KEY,
       JSON.stringify({ ...loadCampusProfile(), displayName: clean, welcomeDone: true })
     );
 
-    const abacoRaw = window.localStorage.getItem('abaco_vivo_progress_v1');
+    const abacoRaw = profileStorage.getItem('abaco_vivo_progress_v1');
     if (abacoRaw) {
       const parsed = JSON.parse(abacoRaw) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        window.localStorage.setItem(
+        profileStorage.setItem(
           'abaco_vivo_progress_v1',
           JSON.stringify({ ...parsed, studentName: clean })
         );
       }
     }
 
-    const musikaRaw = window.localStorage.getItem('musikalab_progress_v1');
+    const musikaRaw = profileStorage.getItem('musikalab_progress_v1');
     if (musikaRaw) {
       const parsed = JSON.parse(musikaRaw) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        window.localStorage.setItem(
+        profileStorage.setItem(
           'musikalab_progress_v1',
           JSON.stringify({ ...parsed, displayName: clean })
         );
       }
     }
 
-    const euskaraRaw = window.localStorage.getItem('euskara_gunea_progress_v1');
+    const euskaraRaw = profileStorage.getItem('euskara_gunea_progress_v1');
     if (euskaraRaw) {
       const parsed = JSON.parse(euskaraRaw) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        window.localStorage.setItem(
+        profileStorage.setItem(
           'euskara_gunea_progress_v1',
           JSON.stringify({ ...parsed, studentName: clean })
         );
@@ -157,7 +158,7 @@ export function saveCampusProfile(update: {
     const next: CampusProfileStorage = { ...loadCampusProfile() };
     if (update.ageBand !== undefined) next.ageBand = update.ageBand;
     if (update.welcomeDone !== undefined) next.welcomeDone = update.welcomeDone;
-    window.localStorage.setItem(CAMPUS_PROFILE_KEY, JSON.stringify(next));
+    profileStorage.setItem(CAMPUS_PROFILE_KEY, JSON.stringify(next));
     return next;
   } catch {
     return loadCampusProfile();

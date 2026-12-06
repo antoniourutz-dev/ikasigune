@@ -26,6 +26,8 @@ export const RhythmPerformanceGame: React.FC<{
   const { progress, recordActivity, setLatencyOffsetMs } = useProgress();
 
   const [patternIdx, setPatternIdx] = useState(() => {
+    const requested=PERFORMANCE_PATTERNS.findIndex(p=>p.id===config.performancePatternId);
+    if(requested>=0)return requested;
     if (config.level === 3) return 3;
     if (config.level === 2) return 2;
     return 0;
@@ -195,6 +197,7 @@ export const RhythmPerformanceGame: React.FC<{
                     },
                   ]
                 : [],
+            doinuCapture:{timing:{patternId:pattern.id,bpm,toleranceMs,correct:result.correctCount,early:result.earlyCount,late:result.lateCount,missed:result.missedCount,extra:result.extraCount,offsetMs:result.averageOffsetMs,latencyOffsetMs:progress.latencyOffsetMs}},
             isDailyChallenge: config.isDailyChallenge,
             sourceLessonId: config.sourceLessonId,
           });
@@ -278,6 +281,7 @@ export const RhythmPerformanceGame: React.FC<{
                 <button
                   key={preset.id}
                   type="button"
+                  disabled={phase==='playing'||phase==='countin'}
                   onClick={() => setToleranceLevel(preset.id)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     toleranceLevel === preset.id

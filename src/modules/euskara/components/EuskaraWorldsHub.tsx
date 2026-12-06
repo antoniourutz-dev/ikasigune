@@ -23,6 +23,8 @@ import {
   getTotalEuskaraChapterStars,
 } from '../logic/progressStore';
 import { euskaraSfx } from '../logic/soundFx';
+import { buildTutorPlan, readTutor } from '../logic/biraTutor';
+import { getTodayDateKey as getTutorDateKey } from '../../abaco/math/dailyBasics';
 import type {
   EuskaraChapterId,
   EuskaraProgress,
@@ -46,9 +48,17 @@ interface EuskaraWorldsHubProps {
   initialChapter: EuskaraChapterId | 'eguneko-erronka' | null;
   initialCategory?: VocabCategoryId | 'all';
   onClearInitial: () => void;
+  onOpenReinforcement?:()=>void;
   onCompleteSession: (
     payload: EuskaraSessionResultPayload
   ) => { xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean };
+}
+
+// Pilot sessions are deliberately isolated from XP, stars, records and mastery.
+function finishPilotSession(payload:EuskaraSessionResultPayload): ReturnType<EuskaraWorldsHubProps['onCompleteSession']> {
+  const ratio=payload.total>0?payload.correct/payload.total:0;
+  const stars=payload.overrideStars??(ratio===1?3:ratio>=0.65?2:ratio>=0.3?1:0);
+  return {xpEarned:0,stars,alreadyCompletedDaily:false};
 }
 
 const CHAPTER_ICON_KIND: Record<EuskaraChapterId, ScenarioStationKind> = {
@@ -122,6 +132,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   initialChapter,
   initialCategory = 'all',
   onClearInitial,
+  onOpenReinforcement,
   onCompleteSession,
 }) => {
   const lang = progress.supportLanguage;
@@ -129,6 +140,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
+  const [catalogPilot,setCatalogPilot] = useState(false);
   const [selectedWorldId, setSelectedWorldId] = useState<EuskaraWorldId>(
     initialWorld ?? defaultWorldForLevel(progress.selectedLevel)
   );
@@ -168,6 +180,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   const totalStars = getTotalEuskaraChapterStars(progress);
   const todayKey = getTodayDateKey();
   const dailyDoneToday = progress.completedDailyDates.includes(todayKey);
+  const tutorToday=getTutorDateKey();
+  const pendingReviewCount=buildTutorPlan(readTutor(tutorToday),tutorToday).dueCount;
 
   const handleExitGame = () => {
     euskaraSfx.tap(soundOn);
@@ -180,10 +194,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   if (activeChapter === 'kaia-zubia' || activeChapter === 'erreka-aditzak') {
     return (
       <BridgeCrossingGame
+        key={activeChapter}
         variant={activeChapter}
+        catalogPilot={catalogPilot}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -211,9 +227,10 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   if (activeChapter === 'erloju-tximista') {
     return (
       <TximistaArcadeGame
+        catalogPilot={catalogPilot}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -227,10 +244,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   ) {
     return (
       <C1MasteryGames
+        key={activeChapter}
         variant={activeChapter}
+        catalogPilot={catalogPilot && activeChapter==='aditz-gailurra'}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot && activeChapter==='aditz-gailurra'?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -329,6 +348,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         </div>
       </div>
 
+      <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-slate-800">
+        <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={catalogPilot} onChange={e=>setCatalogPilot(e.target.checked)} className="h-4 w-4 accent-[#0F7E86]"/>{t('HitzBira bankua probatu','Probar banco HitzBira (piloto)','Try HitzBira catalog (pilot)')}</label>
+        <p className="mt-1 text-xs text-slate-600">{t('Zubia, erreka, Tximista eta Aditz-Gailurra. Proba-saioek ez dute aurrerapen ofiziala aldatzen.','Puente, río, Tximista y cumbre verbal. Las sesiones piloto no modifican el progreso oficial.','Bridge, river, Lightning and Verb Summit. Pilot sessions do not affect official progress.')}</p>
+      </div>
+
+      {onOpenReinforcement&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-3"><div><p className="text-sm font-bold text-[#0B666D]">{t('Bira · Nire hurrengo pausoa','Bira · Mi siguiente paso','Bira · My next step')}</p><p className="mt-1 text-xs text-slate-600">{pendingReviewCount?pendingReviewCount+' '+t('gaur berrikusteko','formas para repasar hoy','forms due today'):t('Jolastu eta ikasitakoa landu.','Juega y refuerza lo aprendido.','Play and reinforce what you learn.')}</p></div><button type="button" className="rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white" onClick={onOpenReinforcement}>{t('Tutorea','Ir al tutor','Go to tutor')}</button></div>}
       {/* Compact 4-Region Switcher Strip */}
       <div
         role="tablist"

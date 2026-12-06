@@ -300,7 +300,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#232033]">
-                    <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                    <Zap className="w-4 h-4 text-amber-700" aria-hidden="true" />
                     Rayo de Tablas (2–10 · 60 s)
                   </div>
                   <p className="text-xs text-[#58536B] mt-1">
@@ -469,7 +469,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
       {phase === 'results' && (
         <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-8 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 mx-auto">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 mx-auto">
             <Trophy className="w-8 h-8" aria-hidden="true" />
           </div>
 
