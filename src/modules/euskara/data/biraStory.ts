@@ -26,7 +26,7 @@ export const STORY_CHAPTERS:StoryChapter[]=[
       {id:'p2',text:'Lidek gutun urdin bat aurkitu du. Gutunean izen bat dago: Ane.'},
       {id:'p3',text:'Peru: Nor da Ane? Bira: Ane nire laguna da.'},
     ],
-    glosses:[{word:'gutuna',meaning:['Idatzizko mezua','La carta','The letter']},{word:'urdina',meaning:['Kolore bat','Azul','Blue']},{word:'laguna',meaning:['Lagun bat','Amigo/a','Friend']},{word:'aurkitu du',meaning:['Orain badaki non dagoen','Ha encontrado','Has found']}],
+    glosses:[{word:'gutuna',meaning:['Idatzizko mezua','La carta','The letter']},{word:'urdina',meaning:['Kolore bat','Azul','Blue']},{word:'laguna',meaning:['Adiskidea','Amigo/a','Friend']},{word:'aurkitu du',meaning:['Topatu du','Ha encontrado','Has found']}],
     questions:[
       choice('gutuna-color',['Zer koloretakoa da gutuna?','¿De qué color es la carta?','What colour is the letter?'],['Gorria','Urdina','Berdea'],1,['p2'],['Gutuna urdina da.','La carta es azul.','The letter is blue.']),
       fill('gutuna-name',['Osatu gutuneko izena.','Completa el nombre que aparece en la carta.','Fill in the name on the letter.'],'Gutunean ___ izena dago.',['Ane'],['p2'],['Gutunean Ane izena dago.','En la carta aparece el nombre Ane.','The name Ane appears on the letter.']),
