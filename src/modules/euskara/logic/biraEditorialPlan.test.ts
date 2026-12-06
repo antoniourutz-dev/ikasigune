@@ -25,8 +25,8 @@ test('editorial plan covers all five provisional stages without treating planned
     known.add(unit.id);
   }
   assert.deepEqual(plan.units.filter(unit=>unit.coverage==='guided').map(unit=>unit.missionId),BIRA_MISSIONS.map(m=>m.id));
-  assert.equal(plan.units.filter(unit=>unit.coverage==='practice-only').length,6);
-  assert.equal(plan.units.filter(unit=>unit.coverage==='planned').length,50);
+  assert.equal(plan.units.filter(unit=>unit.coverage==='practice-only').length,3);
+  assert.equal(plan.units.filter(unit=>unit.coverage==='planned').length,49);
   for(const unit of plan.units.filter(unit=>unit.coverage==='planned'))assert.equal(unit.existingTopics.length,0);
 });
 test('editorial baseline and links reflect the actual guided catalog, not inflated counts',()=>{

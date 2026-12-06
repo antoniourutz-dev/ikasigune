@@ -1,3 +1,4 @@
+import { EVERYDAY_ADVENTURES, EVERYDAY_GRAMMAR } from './biraEverydayAdventures';
 import { EARLY_ADVENTURES, EARLY_GRAMMAR } from './biraEarlyAdventures';
 import { SUMMIT_GRAMMAR } from './biraSummit';
 import { PLAZA_GRAMMAR } from './biraPlaza';
@@ -36,6 +37,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
   ...PLAZA_GRAMMAR,
   ...SUMMIT_GRAMMAR,
   ...EARLY_GRAMMAR,
+  ...EVERYDAY_GRAMMAR,
 ];
 export type BiraPhase = 'discover'|'practice'|'apply';
 export const BIRA_PHASES: {id:BiraPhase;title:Copy}[] = [
@@ -128,7 +130,7 @@ export const BIRA_MISSIONS: BiraMission[] = [{
     {id:'review-question',prompt:['Galdetu zuzenean nor den beste pertsona.','Pregunta directamente a la otra persona quién es.','Ask the other person directly who they are.'],sentence:'Egun on! …',correct:'Nor zara?',accepted:['Eta zu, nor zara?','Eta zu nor zara?','Zu nor zara?'],feedback:['Nor zara? Zu izenordainarekin zara erabiltzen dugu.','Nor zara? Con zu usamos zara.','Nor zara? With zu we use zara.']},
     {id:'review-other',prompt:['Erantzun esaldi oso batean. Pertsonaiaren izena Xabier da.','Responde con una frase completa. El personaje se llama Xabier.','Answer with a complete sentence. The character is called Xabier.'],sentence:'Nor da? — …',correct:'Xabier da.',accepted:['Bera Xabier da.'],feedback:['Xabier da. Hirugarren pertsonan da.','Xabier da. Tercera persona: da.','Xabier da. Third person: da.']},
   ],
-},...EARLY_ADVENTURES];
+},...EARLY_ADVENTURES,...EVERYDAY_ADVENTURES];
 export const FIRST_BIRA_MISSION = BIRA_MISSIONS[0];
 // Internal curricular metadata. Only titles and availability are rendered.
 export const BIRA_CURRICULUM = [
@@ -137,10 +139,10 @@ export const BIRA_CURRICULUM = [
     {title:['Familia eta lagunak','Familia y amigos','Family and friends'] as Copy, missionId:'familia-eta-lagunak'},
     {title:['Etxea','La casa','Home'] as Copy, missionId:'etxea'},
     {title:['Eskola','La escuela','School'] as Copy, missionId:'eskola'},
-    {title:['Eguneroko bizimodua','Vida cotidiana','Everyday life'] as Copy},
-    {title:['Janaria eta edaria','Comida y bebida','Food and drink'] as Copy},
-    {title:['Herria eta garraioa','Pueblo y transporte','Town and transport'] as Copy},
-    {title:['Denbora eta eguraldia','Tiempo y clima','Time and weather'] as Copy},
+    {title:['Eguneroko bizimodua','Vida cotidiana','Everyday life'] as Copy, missionId:'eguneroko-bizimodua'},
+    {title:['Janaria eta edaria','Comida y bebida','Food and drink'] as Copy, missionId:'janaria-eta-edaria'},
+    {title:['Herria eta garraioa','Pueblo y transporte','Town and transport'] as Copy, missionId:'herria-eta-garraioa'},
+    {title:['Denbora eta eguraldia','Tiempo y clima','Time and weather'] as Copy, missionId:'denbora-eta-eguraldia'},
     {title:['Gorputza eta osasuna','Cuerpo y salud','Body and health'] as Copy},
     {title:['Zaletasunak eta aisialdia','Aficiones y ocio','Hobbies and leisure'] as Copy},
   ]},

@@ -21,3 +21,6 @@ The automated test verifies source IDs, topic/card and chapter anchors, complete
 
 ## BIRA-14 development candidate
 Three additional guided missions, 6 new notebook cards and 9 guided reading steps (not included in the original serialized story). The first selection has moved to implemented-candidate; no publication is approved.
+
+## BIRA-15 development candidate
+Four additional guided missions: routines, food, town/transport and calendar/weather. Read-only selection of common lemmas from 199 reviewed draft entries; original examples, no private definitions copied. Ten new notebook cards. Whole hours and quantities through twenty are the deliberately limited initial scope. The four units remain not approved for publication.

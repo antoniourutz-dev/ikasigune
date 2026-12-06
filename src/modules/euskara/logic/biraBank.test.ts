@@ -95,7 +95,7 @@ test('plaza grammar cards accumulate after practice without changing old evidenc
   for(const id of ids){const item=getLabExercise(id)!;lab=submitLab(lab,id,solution(item)).state;}
   const state=normalizeBiraLearning({...emptyBiraLearning(),lab});
   const cards=notebookCards(state);
-  assert.equal(cards.length,26);
+  assert.equal(cards.length,36);
   assert.equal(cards.filter(card=>card.studied).length,7);
   assert.equal(Object.keys(state.missions).length,0);
   assert.equal(new Set(BIRA_LAB.map(item=>item.title[1])).size,BIRA_LAB.length);

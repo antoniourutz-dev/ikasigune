@@ -1,3 +1,4 @@
+import { EVERYDAY_ADVENTURES } from '../src/modules/euskara/data/biraEverydayAdventures.ts';
 import { EARLY_ADVENTURES } from '../src/modules/euskara/data/biraEarlyAdventures.ts';
 import { STORY_CHAPTERS } from '../src/modules/euskara/data/biraStory.ts';
 import { BIRA_BANK_PRACTICE, BIRA_BANK_CHECKS } from '../src/modules/euskara/data/biraBank.ts';
@@ -460,12 +461,12 @@ try{
       const review=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning.missions['kaixo-bira'].review);
       assert.deepEqual(review.records.map(x=>x.correct),[true,false,true]);
       // New guided missions: preserve original records, read and respond, resume,
-      // verify grammar return and finish all three sequentially.
+      // verify grammar return and finish all seven sequentially.
       const legacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
       await page.reload();
       await check('Familia y amigos');
       await button('Empezar aventura').click();
-      for(const [mi,mission] of EARLY_ADVENTURES.entries()){
+      for(const [mi,mission] of [...EARLY_ADVENTURES,...EVERYDAY_ADVENTURES].entries()){
         for(const [si,step] of mission.steps.entries()){
           await check(step.title[1]);
           if(step.kind==='choice'){
@@ -497,19 +498,29 @@ try{
         await page.locator('summary').filter({has:page.getByText(mission.steps.find(step=>step.reading).title[1],{exact:true})}).click();
         await page.getByText(mission.steps.find(step=>step.reading).reading.paragraphs[0],{exact:true}).waitFor();
         await page.screenshot({path:screenshots+'/'+name+'-'+mission.id+'-complete.png',fullPage:true});
-        if(mi<EARLY_ADVENTURES.length-1)await button('Siguiente aventura: '+EARLY_ADVENTURES[mi+1].title[1]).click();
+        const following=[...EARLY_ADVENTURES,...EVERYDAY_ADVENTURES][mi+1];
+        if(following)await button('Siguiente aventura: '+following.title[1]).click();
       }
       const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
       assert.deepEqual(after.missions['kaixo-bira'],legacy.missions['kaixo-bira']);
       assert.deepEqual(after.story,legacy.story);
       assert.deepEqual(after.lab,legacy.lab);
-      assert.equal(Object.keys(after.missions).length,4);
-      for(const mission of EARLY_ADVENTURES)assert.equal(after.missions[mission.id].records.filter(row=>row.confirmed).length,14);
+      assert.equal(Object.keys(after.missions).length,8);
+      for(const mission of [...EARLY_ADVENTURES,...EVERYDAY_ADVENTURES])assert.equal(after.missions[mission.id].records.filter(row=>row.confirmed).length,mission.steps.length);
       assert.equal(after.missions['familia-eta-lagunak'].records.find(row=>row.stepId==='family-read-1').mode,'reading');
       assert.equal(after.missions['familia-eta-lagunak'].records.find(row=>row.stepId==='family-read-1').firstCorrect,false);
       assert.ok(after.missions['familia-eta-lagunak'].helpStepIds.includes('family-pick'));
+      await page.clock.setFixedTime(new Date('2026-12-08T12:00:00Z'));
+      await page.reload();
+      await button('Repasar lo aprendido').click();
+      await check('Repasa con Bira');
+      for(const task of EARLY_ADVENTURES[0].reviewItems)await write(task.correct);
+      await page.getByText('3/3 aciertos',{exact:true}).waitFor();
+      const last=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
+      assert.deepEqual(last.missions['kaixo-bira'],legacy.missions['kaixo-bira']);
+      assert.deepEqual(last.missions['familia-eta-lagunak'].review.records.map(row=>row.correct),[true,true,true]);
       assert.equal(errors.length,0,errors.join('\n'));
-      console.log(name+': guided mission, grammar, reading, tutor, all 100 learning activities, twenty-two independent checks, story chapters, persistence and layout checks passed');
+      console.log(name+': guided mission, grammar, reading, tutor, all 100 learning activities, twenty-two independent checks, story chapters, all eight guided missions, persistence and layout checks passed');
     }catch(error){
       await page.screenshot({path:screenshots+'/'+name+'-failure.png',fullPage:true}).catch(()=>{});
       throw error;

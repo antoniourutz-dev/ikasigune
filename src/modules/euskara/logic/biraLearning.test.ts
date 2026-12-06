@@ -156,15 +156,16 @@ test('review notebook visits are recorded separately and survive reload without 
   assert.deepEqual(markBiraReviewHelp(state,m.id,'2026-12-07'),normalizeBiraLearning(state));
 });
 
-test('three new guided missions teach vocabulary, grammar, reading and transfer without new oral/listening steps',()=>{
-  assert.equal(BIRA_MISSIONS.length,4);
+test('seven guided missions teach vocabulary, grammar, reading and transfer without new oral/listening steps',()=>{
+  assert.equal(BIRA_MISSIONS.length,8);
   const known=new Set<string>([m.id]);
   for(const mission of BIRA_MISSIONS.slice(1)){
     assert.ok(mission.prerequisites.every(id=>known.has(id)));
-    assert.equal(mission.steps.length,14);
-    assert.equal(new Set(mission.steps.map(step=>step.id)).size,14);
-    assert.equal(mission.steps.filter(step=>step.kind==='learn').length,1);
-    assert.equal(mission.steps.filter(step=>step.kind==='grammar').length,4);
+    const expected=({'eguneroko-bizimodua':16,'janaria-eta-edaria':16,'herria-eta-garraioa':17,'denbora-eta-eguraldia':17} as Record<string,number>)[mission.id]??14;
+    assert.equal(mission.steps.length,expected);
+    assert.equal(new Set(mission.steps.map(step=>step.id)).size,expected);
+    assert.ok(mission.steps.filter(step=>step.kind==='learn').length>=1);
+    assert.ok(mission.steps.filter(step=>step.kind==='grammar').length>=4);
     assert.equal(mission.steps.filter(step=>step.kind==='choice'&&step.reading).length,3);
     assert.equal(mission.steps.filter(step=>step.phase==='apply'&&isQuestion(step)).length,2);
     assert.equal(mission.reviewItems.length,3);
@@ -218,11 +219,25 @@ test('new missions preserve completed prefixes, reject locked progress and class
     assert.equal(newMissionRecommendations(state).find(row=>row.mission.id===mission.id)?.errors,3);
   }
   assert.deepEqual(state.missions[m.id],initial);
-  assert.equal(Object.keys(state.missions).length,4);
-  assert.equal(notebookCards(state).filter(card=>card.studied).length,14);
+  assert.equal(Object.keys(state.missions).length,8);
+  const studied=new Set(BIRA_MISSIONS.flatMap(mission=>mission.steps.flatMap(step=>step.kind==='grammar'?[step.cardId]:[])));
+  assert.equal(notebookCards(state).filter(card=>card.studied).length,studied.size);
   assert.equal(recommendedBiraAction(state,'2026-12-07').view,'gogoratu');
   const review=biraReviewStatus(state,family.id,'2026-12-07');
   state=submitBiraReview(state,family.id,review.current!.id,review.current!.correct,'2026-12-07');
   assert.equal(state.missions[family.id].review?.records[0].correct,true);
   assert.deepEqual(state.missions[m.id],initial);
+});
+
+test('BIRA-15 lexical discovery and three novel delayed checks per mission remain distinct from lab statistics',()=>{
+ const missions=BIRA_MISSIONS.slice(4);
+ assert.equal(missions.length,4);
+ for(const mission of missions){
+  const terms=mission.steps.flatMap(step=>step.kind==='learn'?step.vocab.map(v=>v.eu):[]);
+  assert.ok(terms.length>=16);
+  assert.equal(new Set(terms).size,terms.length);
+  assert.ok(mission.source.terms.every(term=>terms.includes(term)));
+  assert.equal(mission.reviewItems.length,3);
+  assert.ok(mission.reviewItems.every(item=>!mission.steps.some(step=>isQuestion(step)&&step.sentence===item.sentence)));
+ }
 });

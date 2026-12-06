@@ -3,16 +3,18 @@
   "asOf": "2026-12-06",
   "scope": "Planning only. A1–C1 labels are internal provisional targets, not certification or learner-visible data. Listening and speaking are deferred; no complete CEFR qualification is claimed.",
   "baseline": {
-    "revision": "BIRA-14 development candidate",
-    "grammarCards": 26,
+    "revision": "BIRA-15 development candidate",
+    "grammarCards": 36,
     "labPractice": 100,
     "labChecks": 44,
     "storyChapters": 14,
     "prologues": 1,
     "topics": 22,
-    "guidedMissions": 4,
-    "previousRevision": "70362b8a26b126fc83319f93beb4e842cd076bc6",
-    "guidedReadingSteps": 9
+    "guidedMissions": 8,
+    "previousRevision": "BIRA-14 development candidate",
+    "guidedReadingSteps": 21,
+    "guidedQuestionStepsAddedBira15": 40,
+    "delayedReviewItemsAddedBira15": 12
   },
   "sources": [
     {
@@ -312,7 +314,7 @@
       "existingChapters": [
         "aterpetxeko-zaindaria"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-04"
       ],
@@ -324,7 +326,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "eguneroko-bizimodua",
+      "developmentScope": "Whole hours only; fractions of hours remain pending."
     },
     {
       "id": "a1-06",
@@ -348,7 +352,7 @@
       "existingChapters": [
         "hiru-giltzak"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-05"
       ],
@@ -360,7 +364,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "janaria-eta-edaria",
+      "developmentScope": "Quantities through twenty; 21–100 remain pending."
     },
     {
       "id": "a1-07",
@@ -385,7 +391,7 @@
         "bigarren-pista",
         "erloju-handia"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-06"
       ],
@@ -397,7 +403,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "herria-eta-garraioa",
+      "developmentScope": "Initial guided patterns; deeper transfer remains pending."
     },
     {
       "id": "a1-08",
@@ -416,7 +424,7 @@
       "readingGenre": "Predicción breve y agenda",
       "existingTopics": [],
       "existingChapters": [],
-      "coverage": "planned",
+      "coverage": "guided",
       "prerequisites": [
         "a1-07"
       ],
@@ -428,7 +436,9 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "denbora-eta-eguraldia",
+      "developmentScope": "Initial guided patterns; deeper transfer remains pending."
     },
     {
       "id": "a1-09",
@@ -2216,6 +2226,53 @@
       "private Drive URLs or IDs in public repo",
       "adult exam text or answer keys in learner bundle",
       "automatic CEFR certification"
+    ]
+  },
+  "bira15": {
+    "state": "implemented-candidate",
+    "publication": "not-approved",
+    "lexicalInventory": {
+      "groupEntries": 199,
+      "selectedCommonLemmas": 83,
+      "additionalLemmas": 1
+    },
+    "units": [
+      {
+        "id": "eguneroko-bizimodua",
+        "steps": 16,
+        "reading": 3,
+        "questions": 10,
+        "review": 3,
+        "vocab": 18,
+        "selected": 18
+      },
+      {
+        "id": "janaria-eta-edaria",
+        "steps": 16,
+        "reading": 3,
+        "questions": 10,
+        "review": 3,
+        "vocab": 17,
+        "selected": 17
+      },
+      {
+        "id": "herria-eta-garraioa",
+        "steps": 17,
+        "reading": 3,
+        "questions": 10,
+        "review": 3,
+        "vocab": 17,
+        "selected": 17
+      },
+      {
+        "id": "denbora-eta-eguraldia",
+        "steps": 17,
+        "reading": 3,
+        "questions": 10,
+        "review": 3,
+        "vocab": 32,
+        "selected": 31
+      }
     ]
   }
 }
