@@ -6,8 +6,9 @@ const endpoint=process.env.CAMPUS_SMOKE_URL??'https://ikasigune.vercel.app/api/i
 const allowed=new Set(['https://ikasigune.vercel.app/api/ikasigune-account','https://awdajwrzxceqazmaorxc.supabase.co/functions/v1/ikasigune-account']);
 if(!allowed.has(endpoint))throw Error('Invalid smoke endpoint');
 const username='ci_'+randomBytes(8).toString('hex');
-let password=randomBytes(24).toString('hex'),cookie='',recovery='',created=false;
+let password=randomBytes(24).toString('hex'),cookie='',recovery='',created=false,stage='initial';
 async function send(action,fields={},useCookie=true){
+ stage=action;
  const headers={'Content-Type':'application/json',Origin:'https://ikasigune.vercel.app',...(useCookie&&cookie?{Cookie:cookie}:{})};
  const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({action,...fields}),redirect:'error',signal:AbortSignal.timeout(20000)});
  assert.match(r.headers.get('cache-control')??'',/no-store/);
@@ -16,6 +17,7 @@ async function send(action,fields={},useCookie=true){
   assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/Secure/i);assert.match(setCookie,/SameSite=Strict/i);
   cookie=setCookie.split(';')[0];if(cookie.endsWith('='))cookie='';
  }
+ console.log('Account smoke stage: '+action+' HTTP '+r.status);
  const data=await r.json();return {status:r.status,data};
 }
 try{
@@ -36,7 +38,7 @@ try{
  r=await send('login',{username,password});assert.equal(r.data.ok,false);
  console.log('Live account smoke: registration, session, logout, login, recovery, deletion passed.');
 }catch{
- console.error('Live account smoke failed; see stage checks without secret details.');
+ console.error('Live account smoke failed at '+stage+'; no secret details logged.');
  process.exitCode=1;
 }finally{
  if(created){
