@@ -154,7 +154,8 @@ test('Euskara C1 track (maisuak) resolves to CEFR Nivel C1 recommendation', () =
   assert.equal(plan.focusSubjectId, 'euskara');
   assert.equal(plan.recommendedGame.guardianId, 'bira');
   assert.equal(plan.recommendedGame.levelLabel, 'Nivel C1');
-  assert.match(plan.recommendedGame.gameTitle, /Cumbre C1/i);
+  assert.match(plan.recommendedGame.gameTitle, /Gailur Akademikoa.*C1/i);
+  assert.equal(plan.recommendedGame.href, '#/euskara?view=munduak&world=gailurra');
 });
 
 test('Guided session storage normalizes stale dates, filters invalid IDs, and toggles steps immutably', () => {

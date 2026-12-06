@@ -370,13 +370,13 @@ export const AudioTestLab: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="audio-test-lab">
       {/* Header card */}
-      <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+      <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-xl font-bold text-[#3B2616] dark:text-[#FBF3E4]">
               {t('lab.audioLab.title')}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
+            <p className="text-sm text-[#6B543F] dark:text-[#C8AD8B] max-w-3xl">
               {t('lab.audioLab.subtitle')}
             </p>
           </div>
@@ -388,13 +388,13 @@ export const AudioTestLab: React.FC = () => {
               className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                 snap.muted
                   ? 'border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  : 'border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#1E1610] text-[#5B3C1C] dark:text-[#E6D3B3] hover:bg-[#FAF1DF] dark:hover:bg-[#241C13]'
               }`}
             >
               {snap.muted ? (
                 <VolumeX className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
               )}
               <span>{snap.muted ? t('app.soundOff') : t('app.soundOn')}</span>
             </button>
@@ -402,7 +402,7 @@ export const AudioTestLab: React.FC = () => {
             <button
               type="button"
               onClick={stopAllTests}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#1E1610] text-[#5B3C1C] dark:text-[#E6D3B3] hover:bg-[#FAF1DF] dark:hover:bg-[#241C13] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Square className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('lab.audioLab.stopAudio')}</span>
@@ -413,7 +413,7 @@ export const AudioTestLab: React.FC = () => {
         {/* Instrument Selector Grid */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.catalogHeading')}
             </h3>
             {!isUnavailable && (
@@ -422,7 +422,7 @@ export const AudioTestLab: React.FC = () => {
                 data-testid="audio-lab-preload-btn"
                 onClick={handlePreload}
                 disabled={runtime?.status === 'loading' || runtime?.status === 'ready'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 {runtime?.status === 'loading' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -453,17 +453,17 @@ export const AudioTestLab: React.FC = () => {
                   onClick={() => handleSelectInstrument(item.id)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 ring-1 ring-sky-500/40'
+                      ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] ring-1 ring-[#B4691E]/40'
                       : unavail
-                        ? 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40 hover:border-amber-400'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                        ? 'border-[#EFE2C8] dark:border-[#2E251B] bg-[#FAF3E6]/60 dark:bg-[#14100C] hover:border-amber-400'
+                        : 'border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#1E1610] hover:border-[#B4691E]/60'
                   }`}
                 >
-                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                  <p className="text-xs font-bold text-[#3B2616] dark:text-[#FBF3E4] truncate">
                     {item.name[language]}
                   </p>
                   <div className="flex items-center justify-between gap-1 mt-1.5 text-[11px] tabular-nums">
-                    <span className="text-slate-500 dark:text-slate-400 truncate">
+                    <span className="text-[#6B543F] dark:text-[#C8AD8B] truncate">
                       {item.driver === 'unavailable' ? '—' : item.driver}
                     </span>
                     <span
@@ -471,12 +471,12 @@ export const AudioTestLab: React.FC = () => {
                         st?.status === 'ready'
                           ? 'text-emerald-700 dark:text-emerald-400'
                           : st?.status === 'loading'
-                            ? 'text-sky-700 dark:text-sky-400'
+                            ? 'text-[#B4691E] dark:text-[#F3C46B]'
                             : st?.status === 'unavailable'
                               ? 'text-amber-700 dark:text-amber-400'
                               : st?.status === 'error'
                                 ? 'text-rose-700 dark:text-rose-400'
-                                : 'text-slate-400 dark:text-slate-500'
+                                : 'text-[#9C846C] dark:text-[#78614B]'
                       }`}
                     >
                       {statusText(item.id)}
@@ -530,17 +530,17 @@ export const AudioTestLab: React.FC = () => {
       {/* Studio Mixer, Tuning & Sequence Verification */}
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Mixer & Tuning */}
-        <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+        <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-5">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <Sliders className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
               {t('lab.audioLab.mixerTitle')}
             </h3>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="space-y-1.5 text-xs">
-              <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="flex justify-between font-medium text-[#5B3C1C] dark:text-[#E6D3B3] tabular-nums">
                 <span>{t('lab.audioLab.volumeLabel')}</span>
                 <span>{Math.round(snap.masterVolume * 100)}%</span>
               </div>
@@ -552,12 +552,12 @@ export const AudioTestLab: React.FC = () => {
                 onChange={(e) =>
                   musikaAudioEngine.setMasterVolume(Number(e.target.value) / 100)
                 }
-                className="w-full accent-sky-600 cursor-pointer"
+                className="w-full accent-[#B4691E] cursor-pointer"
               />
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="flex justify-between font-medium text-[#5B3C1C] dark:text-[#E6D3B3] tabular-nums">
                 <span>{t('lab.audioLab.reverbLabel')}</span>
                 <span>{Math.round(snap.reverbMix * 100)}%</span>
               </div>
@@ -569,12 +569,12 @@ export const AudioTestLab: React.FC = () => {
                 onChange={(e) =>
                   musikaAudioEngine.setReverbMix(Number(e.target.value) / 100)
                 }
-                className="w-full accent-sky-600 cursor-pointer"
+                className="w-full accent-[#B4691E] cursor-pointer"
               />
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="flex justify-between font-medium text-[#5B3C1C] dark:text-[#E6D3B3] tabular-nums">
                 <span>{t('lab.audioLab.velocityLabel')}</span>
                 <span>
                   {velocity} ({velocityToDynamicMark(velocity)})
@@ -586,12 +586,12 @@ export const AudioTestLab: React.FC = () => {
                 max={127}
                 value={velocity}
                 onChange={(e) => setVelocity(Number(e.target.value))}
-                className="w-full accent-sky-600 cursor-pointer"
+                className="w-full accent-[#B4691E] cursor-pointer"
               />
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+              <div className="flex justify-between font-medium text-[#5B3C1C] dark:text-[#E6D3B3] tabular-nums">
                 <span>{t('lab.audioLab.tempoLabel')}</span>
                 <span>{snap.tempoBpm} BPM</span>
               </div>
@@ -601,17 +601,17 @@ export const AudioTestLab: React.FC = () => {
                 max={168}
                 value={snap.tempoBpm}
                 onChange={(e) => musikaAudioEngine.setTempo(Number(e.target.value))}
-                className="w-full accent-sky-600 cursor-pointer"
+                className="w-full accent-[#B4691E] cursor-pointer"
               />
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EBDCB8] dark:border-[#3B2E1E]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <span className="text-xs font-medium text-[#6B543F] dark:text-[#C8AD8B]">
                 {t('lab.audioLab.articulationLabel')}:
               </span>
-              <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+              <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
                 {(['sustain', 'staccato'] as const).map((art) => (
                   <button
                     key={art}
@@ -619,8 +619,8 @@ export const AudioTestLab: React.FC = () => {
                     onClick={() => setArticulation(art)}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer ${
                       articulation === art
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'bg-[#B4691E] text-white shadow-xs'
+                        : 'text-[#5B3C1C] dark:text-[#D9BE9A]'
                     }`}
                   >
                     {art === 'sustain'
@@ -632,7 +632,7 @@ export const AudioTestLab: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <span className="text-xs font-medium text-[#6B543F] dark:text-[#C8AD8B]">
                 {t('lab.audioLab.tuningLabel')}:
               </span>
               {[432, 440, 442].map((hz) => (
@@ -643,8 +643,8 @@ export const AudioTestLab: React.FC = () => {
                   onClick={() => musikaAudioEngine.setTuningA4(hz)}
                   className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-md border cursor-pointer tabular-nums ${
                     snap.a4Hz === hz
-                      ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                      ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                      : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-[#6B543F] dark:text-[#C8AD8B]'
                   }`}
                 >
                   {hz} Hz
@@ -653,7 +653,7 @@ export const AudioTestLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="flex items-center justify-between gap-3 text-xs text-[#6B543F] dark:text-[#C8AD8B] tabular-nums">
             <input
               type="range"
               aria-label={t('lab.audioLab.tuningLabel')}
@@ -662,7 +662,7 @@ export const AudioTestLab: React.FC = () => {
               step={1}
               value={snap.a4Hz}
               onChange={(e) => musikaAudioEngine.setTuningA4(Number(e.target.value))}
-              className="flex-1 accent-sky-600 cursor-pointer"
+              className="flex-1 accent-[#B4691E] cursor-pointer"
             />
             <span className="font-mono shrink-0" data-testid="tuning-readout">
               A4 = {snap.a4Hz} Hz ({t('lab.audioLab.tuningDetune', { cents: detuneCents > 0 ? `+${detuneCents}` : detuneCents })})
@@ -671,10 +671,10 @@ export const AudioTestLab: React.FC = () => {
         </section>
 
         {/* Verification Sequences & Live VexFlow Score */}
-        <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+        <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4">
           <div className="flex items-center gap-2">
-            <Music className="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <Music className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
               {t('lab.audioLab.testsHeading')}
             </h3>
           </div>
@@ -686,11 +686,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'scale'
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200'
-                  : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
+                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testScale')}</span>
             </button>
 
@@ -700,11 +700,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'chords'
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200'
-                  : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
+                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testChords')}</span>
             </button>
 
@@ -714,11 +714,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'score'
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200'
-                  : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
+                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testScore')}</span>
             </button>
 
@@ -727,17 +727,17 @@ export const AudioTestLab: React.FC = () => {
               onClick={runAccompanimentTest}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer ${
                 activeTest === 'accompaniment'
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200'
-                  : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100'
+                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testAccomp')}</span>
             </button>
           </div>
 
           {/* Synchronized VexFlow Score Preview */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+          <div className="p-3 rounded-xl bg-[#FAF3E6]/70 dark:bg-[#14100C] border border-[#EBDCB8] dark:border-[#3B2E1E]">
             <StaffScore
               clef={selectedId === 'cello' ? 'bass' : 'treble'}
               notes={scoreNotes}
@@ -754,8 +754,8 @@ export const AudioTestLab: React.FC = () => {
                     key={bar.label}
                     className={`px-2 py-0.5 text-xs font-mono font-bold rounded ${
                       i === activeChordIdx
-                        ? 'bg-sky-600 text-white'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'bg-[#B4691E] text-white'
+                        : 'text-[#6B543F] dark:text-[#C8AD8B]'
                     }`}
                   >
                     {bar.label}
@@ -768,14 +768,14 @@ export const AudioTestLab: React.FC = () => {
       </div>
 
       {/* Playable Keyboard OR Drum Pads + Exact Pitch/Hz Monitor */}
-      <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+      <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
             {isDrums ? t('lab.audioLab.drumPadsHeading') : t('lab.audioLab.keyboardHeading')}
           </h3>
 
           {!isDrums && (
-            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[#5B3C1C] dark:text-[#E6D3B3] bg-[#FAF1DF] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] px-3 py-1.5 rounded-lg">
               <strong data-testid="audio-lab-note-name">
                 {formatNoteName(lastNote, notation, true)}
               </strong>
@@ -808,7 +808,7 @@ export const AudioTestLab: React.FC = () => {
                     void musikaAudioEngine.playDrum(pad.id);
                   }
                 }}
-                className="h-24 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/50 active:scale-98 text-sm font-bold text-slate-900 dark:text-slate-100 transition-all cursor-pointer"
+                className="h-24 rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF]/70 dark:bg-[#241C13] hover:bg-[#FAF1DF] dark:hover:bg-[#322418] hover:border-[#B4691E] active:scale-98 text-sm font-bold text-[#3B2616] dark:text-[#FBF3E4] transition-all cursor-pointer"
               >
                 {pad.label}
               </button>
@@ -817,7 +817,7 @@ export const AudioTestLab: React.FC = () => {
         ) : (
           <div className="overflow-x-auto pb-1">
             <div
-              className={`relative h-40 min-w-[560px] select-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 p-1.5 ${
+              className={`relative h-40 min-w-[560px] select-none rounded-xl border border-[#5A3E28] bg-[#241A12] p-1.5 ${
                 isUnavailable ? 'opacity-50 pointer-events-none' : ''
               }`}
               role="group"
@@ -844,10 +844,10 @@ export const AudioTestLab: React.FC = () => {
                         }
                       }}
                       style={{ width: `${whiteWidthPct}%` }}
-                      className={`relative h-full border-r last:border-r-0 border-slate-300 dark:border-slate-700 rounded-b-lg flex flex-col justify-end items-center pb-2 transition-colors cursor-pointer ${
+                      className={`relative h-full border-r last:border-r-0 border-[#D8C7AE] rounded-b-lg flex flex-col justify-end items-center pb-2 transition-colors cursor-pointer ${
                         isDown
-                          ? 'bg-sky-100 dark:bg-sky-900 text-sky-900 dark:text-sky-100'
-                          : 'bg-white dark:bg-slate-100 hover:bg-slate-50 text-slate-800'
+                          ? 'bg-amber-200 text-[#3B2616]'
+                          : 'bg-[#FFFDF7] hover:bg-[#FAF1DF] text-[#5B4533]'
                       }`}
                     >
                       <span className="text-xs font-bold leading-none">
@@ -886,8 +886,8 @@ export const AudioTestLab: React.FC = () => {
                       }}
                       className={`absolute top-0 h-[58%] z-10 rounded-b-md transition-colors shadow-md cursor-pointer ${
                         isDown
-                          ? 'bg-sky-600 text-white'
-                          : 'bg-slate-900 hover:bg-slate-800 text-slate-200'
+                          ? 'bg-[#B4691E] text-white'
+                          : 'bg-[#2B1F16] hover:bg-[#3C2B1E] text-[#E6D3B3]'
                       }`}
                     />
                   );
@@ -899,16 +899,16 @@ export const AudioTestLab: React.FC = () => {
       </section>
 
       {/* Sound Catalog Metadata Inspector */}
-      <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+      <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
             {t('lab.audioLab.metadataHeading')} — {entry.name[language]}
           </h3>
           <a
             href={entry.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#965414] dark:text-[#F3C46B] hover:underline"
           >
             <span>{entry.sourceName}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -917,47 +917,47 @@ export const AudioTestLab: React.FC = () => {
 
         <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-xs">
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaDriver')}
             </dt>
-            <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 font-mono text-[#3B2616] dark:text-[#FBF3E4]">
               {entry.driver} ({entry.smplrInstrument})
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaRange')}
             </dt>
-            <dd className="mt-0.5 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 font-mono tabular-nums text-[#3B2616] dark:text-[#FBF3E4]">
               MIDI {entry.minMidi} – {entry.maxMidi}
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaReference')}
             </dt>
-            <dd className="mt-0.5 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 font-mono tabular-nums text-[#3B2616] dark:text-[#FBF3E4]">
               MIDI {entry.referenceMidi} · {entry.referenceFrequencyHz.toFixed(2)} Hz (A4=440 Hz)
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaVelocity')}
             </dt>
-            <dd className="mt-0.5 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 font-mono tabular-nums text-[#3B2616] dark:text-[#FBF3E4]">
               {entry.velocityRange.min}–{entry.velocityRange.max} (def. {entry.velocityRange.default})
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaArticulations')}
             </dt>
-            <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 text-[#3B2616] dark:text-[#FBF3E4]">
               {entry.articulations.join(', ')}
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaLicense')}
             </dt>
             <dd className="mt-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
@@ -965,18 +965,18 @@ export const AudioTestLab: React.FC = () => {
             </dd>
           </div>
           <div className="sm:col-span-2 lg:col-span-2">
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaSample')}
             </dt>
-            <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 text-[#3B2616] dark:text-[#FBF3E4]">
               {entry.sampleDescriptor}
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-slate-500 dark:text-slate-400">
+            <dt className="font-semibold text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.audioLab.metaAuthor')}
             </dt>
-            <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
+            <dd className="mt-0.5 text-[#3B2616] dark:text-[#FBF3E4]">
               {entry.author}
             </dd>
           </div>

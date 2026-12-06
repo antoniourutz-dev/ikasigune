@@ -15,6 +15,7 @@ import {
   GameShell,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { buildDeclensionRounds, buildVerbRounds } from '../../logic/euskaraEngine';
 import { buildCatalogGameRounds, catalogPrompt, catalogHint, catalogFeedback } from '../../logic/catalogGameAdapter';
@@ -515,6 +516,20 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
             }
             stars={summary?.stars ?? 0}
             xpEarned={summary?.xpEarned ?? 0}
+            guardianMessage={
+              summary
+                ? getContextualGuardianFeedback({
+                    guardian: 'bira',
+                    skill: isCoast ? 'declensions' : 'verbs',
+                    outcome: summary.won
+                      ? summary.stars >= 2
+                        ? 'success'
+                        : 'partial'
+                      : 'retry',
+                    language: lang,
+                  })
+                : undefined
+            }
             onRestart={restartGame}
             onBack={onExit}
             restartLabel={t('Berriro jolastu', 'Jugar otra vez', 'Play again')}

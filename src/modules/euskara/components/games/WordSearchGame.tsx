@@ -13,6 +13,7 @@ import {
   GameShell,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { WORD_SEARCH_THEMES } from '../../data/c1AndWorldsContent';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
@@ -374,6 +375,17 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
             title={t('Hitz guztiak aurkitu dituzu!', '¡Has encontrado todas las palabras!', 'You found every hidden word!')}
             stars={summary?.stars ?? 0}
             xpEarned={summary?.xpEarned ?? 0}
+            guardianMessage={
+              summary
+                ? getContextualGuardianFeedback({
+                    guardian: 'bira',
+                    skill: 'vocabulary',
+                    outcome: summary.stars >= 2 ? 'success' : 'partial',
+                    usedHint: hintsUsed > 0,
+                    language: lang,
+                  })
+                : undefined
+            }
             onRestart={() => loadTheme((themeIdx + 1) % WORD_SEARCH_THEMES.length)}
             onBack={onExit}
             restartLabel={t('Hurrengo gaia', 'Siguiente tema', 'Next theme')}

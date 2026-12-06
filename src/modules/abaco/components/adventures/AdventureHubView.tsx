@@ -22,7 +22,7 @@ import {
   getAdventureChaptersByWorld,
 } from '../../game/adventureEngine';
 import { AgeTrackId } from '../../math/curriculum';
-import { StudentProgress } from '../../math/progressStore';
+import { AdventureCompletionMetrics, StudentProgress } from '../../math/progressStore';
 import { ArcadeView } from '../ArcadeView';
 import { AlgebraBalanceGame } from './AlgebraBalanceGame';
 import { BooleanAirlockGame } from './BooleanAirlockGame';
@@ -55,7 +55,8 @@ interface AdventureHubViewProps {
     chapterId: AdventureChapterId,
     stars: 1 | 2 | 3,
     xpEarned: number,
-    solvedCount: number
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
   ) => void;
   onCompleteArcade: (
     trackId: AgeTrackId,
@@ -332,8 +333,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('puente-tablas', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('puente-tablas', stars, xp, solved, metrics)
           }
         />
       )}
@@ -342,8 +343,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('laberinto-tesoro', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('laberinto-tesoro', stars, xp, solved, metrics)
           }
         />
       )}
@@ -352,8 +353,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('fabrica-pociones', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('fabrica-pociones', stars, xp, solved, metrics)
           }
         />
       )}
@@ -362,8 +363,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('faro-isla', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('faro-isla', stars, xp, solved, metrics)
           }
         />
       )}
@@ -372,8 +373,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('mercado-inventos', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('mercado-inventos', stars, xp, solved, metrics)
           }
         />
       )}
@@ -382,8 +383,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('taller-simetrias', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('taller-simetrias', stars, xp, solved, metrics)
           }
         />
       )}
@@ -394,8 +395,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('ascensor-enteros', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('ascensor-enteros', stars, xp, solved, metrics)
           }
         />
       )}
@@ -404,8 +405,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('balanza-ecuaciones', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('balanza-ecuaciones', stars, xp, solved, metrics)
           }
         />
       )}
@@ -414,8 +415,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('circuito-pemdas', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('circuito-pemdas', stars, xp, solved, metrics)
           }
         />
       )}
@@ -424,8 +425,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('observatorio-proporciones', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('observatorio-proporciones', stars, xp, solved, metrics)
           }
         />
       )}
@@ -434,8 +435,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('boveda-primos', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('boveda-primos', stars, xp, solved, metrics)
           }
         />
       )}
@@ -444,8 +445,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={onToggleSound}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp, solved) =>
-            onCompleteAdventure('radar-coordenadas', stars, xp, solved)
+          onComplete={(stars, xp, solved, metrics) =>
+            onCompleteAdventure('radar-coordenadas', stars, xp, solved, metrics)
           }
         />
       )}
@@ -456,8 +457,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('canon-parabolico', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('canon-parabolico', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}
@@ -466,8 +467,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('laser-pitagoras', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('laser-pitagoras', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}
@@ -476,8 +477,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('reactor-sistemas', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('reactor-sistemas', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}
@@ -486,8 +487,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('orbita-probabilidad', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('orbita-probabilidad', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}
@@ -496,8 +497,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('esclusa-logica', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('esclusa-logica', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}
@@ -506,8 +507,8 @@ export function AdventureHubView({
           soundEnabled={progress.soundEnabled}
           onToggleSound={handleToggleSoundDirect}
           onBackToMap={() => setActiveChapterId(null)}
-          onComplete={(stars, xp) =>
-            onCompleteAdventure('forja-identidades', stars, xp, 6)
+          onComplete={(stars, xp, metrics) =>
+            onCompleteAdventure('forja-identidades', stars, xp, metrics?.challengesCompleted ?? 6, metrics)
           }
         />
       )}

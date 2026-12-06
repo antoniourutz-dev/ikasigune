@@ -7,7 +7,13 @@
  */
 
 import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { TOPICS } from '../modules/abaco/math/curriculum';
+import {
+  getAdventureChaptersByWorld,
+  type AdventureWorldId,
+} from '../modules/abaco/game/adventureEngine';
 import { getTotalAdventureStars, getOverallAccuracy as getAbacoAccuracy } from '../modules/abaco/math/progressStore';
+import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
 import { getTotalEuskaraChapterStars, normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
 import { SUBJECT_GUARDIANS, type GuardianId } from '../guardians/guardianCatalog';
 import { getWorldName, type PedagogicalState } from '../guardians/worldThemes';
@@ -18,6 +24,21 @@ import {
   type ActiveSubjectId,
   type AggregatedStudentSummary,
 } from './studentAggregator';
+
+function resolveMathTopicLabel(topicId: string, language: CampusLanguage): string {
+  const found = TOPICS.find((t) => t.id === topicId);
+  if (found) {
+    return found.title;
+  }
+  const fallback = topicId
+    .replace(/[_:-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const formatted = fallback ? fallback.charAt(0).toUpperCase() + fallback.slice(1) : '';
+  if (language === 'eu') return formatted || 'Matematika-praktika';
+  if (language === 'en') return formatted || 'Math practice';
+  return formatted || 'Práctica matemática';
+}
 
 export type GuidedSessionStepId =
   | 'situarse'
@@ -59,6 +80,7 @@ export interface ReinforceItem {
   guardianId: GuardianId;
   title: string;
   detail: string;
+  durationLabel?: string;
   href: string;
 }
 
@@ -68,6 +90,7 @@ export interface StudyFocusRecommendation {
   worldName: string;
   title: string;
   reason: string;
+  durationLabel: string;
   href: string;
   ctaLabel: string;
 }
@@ -79,6 +102,7 @@ export interface RecommendedGameItem {
   gameTitle: string;
   levelLabel: string;
   description: string;
+  durationLabel?: string;
   href: string;
 }
 
@@ -288,30 +312,35 @@ export function buildHoyConKimuPlan(params: {
     totalAchievements: summary.totalAchievementsCount,
   };
 
-  // 2. Real Reinforcement Items (strictly from stored performance)
+  // 2. Real Reinforcement Items (strictly from stored performance — zero raw internal keys)
   const reinforceItems: ReinforceItem[] = [];
 
   for (const [topicId, stats] of Object.entries(abaco.topics ?? {})) {
     if (!stats || typeof stats.attempted !== 'number' || stats.attempted === 0) continue;
     const mastery = typeof stats.mastery === 'number' ? stats.mastery : 0;
     if (mastery < 70) {
+      const topicLabel = resolveMathTopicLabel(topicId, language);
+      const isKnownTopic = TOPICS.some((t) => t.id === topicId);
       reinforceItems.push({
         id: `math:${topicId}`,
         subjectId: 'matematicas',
         guardianId: 'ku',
         title:
           language === 'eu'
-            ? `Matematika · ${topicId}`
+            ? `Matematika · ${topicLabel}`
             : language === 'en'
-            ? `Math topic · ${topicId}`
-            : `Tema matemático · ${topicId}`,
+            ? `Math · ${topicLabel}`
+            : `Matemáticas · ${topicLabel}`,
         detail:
           language === 'eu'
             ? `Gaur egungo menderatzea: ${mastery}% (${stats.solved}/${stats.attempted})`
             : language === 'en'
             ? `Current mastery: ${mastery}% (${stats.solved}/${stats.attempted})`
             : `Dominio actual: ${mastery}% (${stats.solved}/${stats.attempted})`,
-        href: '#/matematicas',
+        durationLabel: '~4 min',
+        href: isKnownTopic
+          ? `#/matematicas?view=practica&topic=${encodeURIComponent(topicId)}`
+          : '#/matematicas?view=practica',
       });
     }
   }
@@ -321,23 +350,25 @@ export function buildHoyConKimuPlan(params: {
     const correctCount = Math.max(0, stat.attempts - (stat.errors ?? 0));
     const acc = Math.round((correctCount / stat.attempts) * 100);
     if (acc < 70) {
+      const resolved = resolveMusicConcept(conceptId, language);
       reinforceItems.push({
         id: `music:${conceptId}`,
         subjectId: 'musica',
         guardianId: 'doinu',
         title:
           language === 'eu'
-            ? `Musika-kontzeptua · ${conceptId}`
+            ? `Musika · ${resolved.title}`
             : language === 'en'
-            ? `Music concept · ${conceptId}`
-            : `Concepto musical · ${conceptId}`,
+            ? `Music · ${resolved.title}`
+            : `Música · ${resolved.title}`,
         detail:
           language === 'eu'
             ? `Zehaztasuna: ${acc}% (${correctCount}/${stat.attempts})`
             : language === 'en'
             ? `Accuracy: ${acc}% (${correctCount}/${stat.attempts})`
             : `Precisión actual: ${acc}% (${correctCount}/${stat.attempts})`,
-        href: '#/musica',
+        durationLabel: resolved.durationLabel,
+        href: resolved.href,
       });
     }
   }
@@ -359,7 +390,8 @@ export function buildHoyConKimuPlan(params: {
           : language === 'en'
           ? `Accuracy: ${euskaraAccuracyPercent}% (${euskara.totalCorrect}/${euskara.totalAttempted})`
           : `Precisión actual: ${euskaraAccuracyPercent}% (${euskara.totalCorrect}/${euskara.totalAttempted})`,
-      href: '#/euskara',
+      durationLabel: '~4 min',
+      href: '#/euskara?view=tailerra',
     });
   }
 
@@ -397,13 +429,14 @@ export function buildHoyConKimuPlan(params: {
               : language === 'en'
               ? `Real practice data highlights a clear reinforcement opportunity (${trimmedReinforce[0].detail}).`
               : `Tu práctica real muestra una oportunidad clara de refuerzo (${trimmedReinforce[0].detail}).`,
-          href: `#/${focusSubjectId}`,
+          durationLabel: trimmedReinforce[0].durationLabel ?? '~4 min',
+          href: trimmedReinforce[0].href,
           ctaLabel:
             language === 'eu'
-              ? `Landu ${focusWorldName}`
+              ? 'Jarduera hau praktikatu'
               : language === 'en'
-              ? `Enter ${focusWorldName}`
-              : `Practicar en ${focusWorldName}`,
+              ? 'Practise this now'
+              : 'Practicar ahora',
         }
       : {
           subjectId: focusSubjectId,
@@ -416,19 +449,21 @@ export function buildHoyConKimuPlan(params: {
               : language === 'en'
               ? `Today’s mission is ready to build momentum inside ${focusWorldName}.`
               : `Tienes lista la sesión diaria para avanzar con equilibrio en ${focusWorldName}.`,
+          durationLabel: '~3 min',
           href: focusMission?.dailyHref ?? `#/${focusSubjectId}`,
           ctaLabel:
             language === 'eu'
-              ? `Hasi ${focusWorldName}`
+              ? `Hasi gaurko erronka`
               : language === 'en'
-              ? `Start in ${focusWorldName}`
-              : `Empezar en ${focusWorldName}`,
+              ? `Start today’s challenge`
+              : `Empezar reto de hoy`,
         };
 
   // 4. Level-Matched Game Recommendation
   const recommendedGame: RecommendedGameItem = buildRecommendedGame({
     focusSubjectId,
     abacoTrack: abaco.selectedTrack,
+    abacoAdventureStars: abaco.adventureStars,
     musicXp: musika.xp,
     euskaraLevel: euskara.selectedLevel,
     language,
@@ -469,74 +504,104 @@ export function buildHoyConKimuPlan(params: {
 function buildRecommendedGame(params: {
   focusSubjectId: ActiveSubjectId;
   abacoTrack: string;
+  abacoAdventureStars?: Record<string, number>;
   musicXp: number;
   euskaraLevel: string;
   language: CampusLanguage;
 }): RecommendedGameItem {
-  const { focusSubjectId, abacoTrack, musicXp, euskaraLevel, language } = params;
+  const {
+    focusSubjectId,
+    abacoTrack,
+    abacoAdventureStars = {},
+    musicXp,
+    euskaraLevel,
+    language,
+  } = params;
 
   if (focusSubjectId === 'matematicas') {
     const worldName = getWorldName('matematicas', language);
-    if (abacoTrack === 'estrategas') {
+    const worldId: AdventureWorldId =
+      abacoTrack === 'estrategas'
+        ? 'estrategas'
+        : abacoTrack === 'constructores'
+        ? 'constructores'
+        : 'exploradores';
+    const chapters = getAdventureChaptersByWorld(worldId);
+    const nextChapter =
+      chapters.find((ch) => (abacoAdventureStars[ch.id] ?? 0) < 3) ?? chapters[0];
+    const chapterHref = nextChapter
+      ? `#/matematicas?view=desafio&world=${worldId}&chapter=${nextChapter.id}`
+      : `#/matematicas?view=desafio&world=${worldId}`;
+
+    if (worldId === 'estrategas') {
       return {
         subjectId: 'matematicas',
         guardianId: 'ku',
         worldName,
-        gameTitle:
-          language === 'eu'
-            ? 'Estazio Orbitala · Estrategia-abenturak'
-            : language === 'en'
-            ? 'Orbital Station · Strategy Adventures'
-            : 'Estación Orbital · Aventuras de estrategia',
+        gameTitle: nextChapter
+          ? `Los dominios de la lógica · ${nextChapter.title}`
+          : language === 'eu'
+          ? 'Logikaren Domeinuak · 2D Abenturak'
+          : language === 'en'
+          ? 'Domains of Logic · 2D Adventures'
+          : 'Los dominios de la lógica · Aventuras 2D',
         levelLabel: language === 'en' ? 'Track: Strategists' : 'Etapa: Estrategas',
         description:
-          language === 'eu'
+          nextChapter?.skills ??
+          (language === 'eu'
             ? 'Aljebra, proportzioak eta grafikoak erronka bisualetan aplikatzeko.'
             : language === 'en'
             ? 'Apply algebra, ratios, and graphs inside visual logic adventures.'
-            : 'Aplica álgebra, proporciones y ecuaciones en aventuras de lógica visual.',
-        href: '#/matematicas',
+            : 'Aplica álgebra, proporciones y ecuaciones en aventuras de lógica visual.'),
+        durationLabel: '~4 min',
+        href: chapterHref,
       };
     }
-    if (abacoTrack === 'constructores') {
+    if (worldId === 'constructores') {
       return {
         subjectId: 'matematicas',
         guardianId: 'ku',
         worldName,
-        gameTitle:
-          language === 'eu'
-            ? 'Eraikitzaileen Zitadela · 2D Abenturak'
-            : language === 'en'
-            ? 'Builders’ Citadel · 2D Adventures'
-            : 'La Ciudadela de los Constructores',
+        gameTitle: nextChapter
+          ? `La ciudadela geométrica · ${nextChapter.title}`
+          : language === 'eu'
+          ? 'Zitadela Geometrikoa · 2D Abenturak'
+          : language === 'en'
+          ? 'Geometric Citadel · 2D Adventures'
+          : 'La ciudadela geométrica · Aventuras 2D',
         levelLabel: language === 'en' ? 'Track: Builders' : 'Etapa: Constructores',
         description:
-          language === 'eu'
+          nextChapter?.skills ??
+          (language === 'eu'
             ? 'Zatikiak, zirkuituak eta bolumenak ebazteko erronka progresiboak.'
             : language === 'en'
             ? 'Progressive challenges with fractions, circuits, and geometry.'
-            : 'Desafíos progresivos de fracciones, circuitos y geometría junto a Ku.',
-        href: '#/matematicas',
+            : 'Desafíos progresivos de enteros, ecuaciones y geometría junto a Ku.'),
+        durationLabel: '~4 min',
+        href: chapterHref,
       };
     }
     return {
       subjectId: 'matematicas',
       guardianId: 'ku',
       worldName,
-      gameTitle:
-        language === 'eu'
-          ? 'Esploratzaileen Uhartea · Zubiak eta itsasargiak'
-          : language === 'en'
-          ? 'Explorers’ Island · Bridges & Lighthouses'
-          : 'La Isla de los Exploradores',
+      gameTitle: nextChapter
+        ? `El valle de los números · ${nextChapter.title}`
+        : language === 'eu'
+        ? 'Zenbakien Harana · 2D Abenturak'
+        : language === 'en'
+        ? 'Valley of Numbers · 2D Adventures'
+        : 'El valle de los números · Aventuras 2D',
       levelLabel: language === 'en' ? 'Track: Explorers' : 'Etapa: Exploradores',
       description:
-        language === 'eu'
+        nextChapter?.skills ??
+        (language === 'eu'
           ? 'Kalkulu mentala eta biderketa bisualki entrenatzeko jolas interaktiboak.'
           : language === 'en'
           ? 'Interactive visual challenges for mental calculation and multiplication.'
-          : 'Retos visuales para entrenar cálculo mental, tablas y medidas con Ku.',
-      href: '#/matematicas',
+          : 'Retos visuales para entrenar cálculo mental, tablas y medidas con Ku.'),
+      durationLabel: '~4 min',
+      href: chapterHref,
     };
   }
 
@@ -549,15 +614,15 @@ function buildRecommendedGame(params: {
       worldName,
       gameTitle: isIntermediate
         ? language === 'eu'
-          ? 'Tarte-entrenamendua eta erritmo-tailerra'
+          ? 'Entzumen-tarteak (Entrenamendu auditiboa)'
           : language === 'en'
-          ? 'Interval Ear Training & Rhythm Studio'
-          : 'Entrenamiento de intervalos y ritmo'
+          ? 'Interval Ear Training'
+          : 'Entrenamiento auditivo de intervalos'
         : language === 'eu'
-        ? 'Nota azkarra eta pultsu-jolasa'
+        ? 'Erritmo Autobidea · Pultsua eta konpasa'
         : language === 'en'
-        ? 'Note Reading & Steady Pulse Game'
-        : 'Lectura de notas y pulso musical',
+        ? 'Rhythm Highway · Pulse & Beat'
+        : 'Autopista Rítmica · Pulso y compás',
       levelLabel: isIntermediate
         ? language === 'eu'
           ? 'Maila ertaina'
@@ -574,8 +639,11 @@ function buildRecommendedGame(params: {
           ? 'Entzun, alderatu eta jo benetako soinu-motorrarekin Doinuren laguntzaz.'
           : language === 'en'
           ? 'Listen, compare, and play with real audio synthesis guided by Doinu.'
-          : 'Escucha, compara y toca con síntesis real acompañado por Doinu.',
-      href: '#/musica',
+          : 'Escucha, marca el pulso y afina tu oído acompañado por Doinu.',
+      durationLabel: '~3 min',
+      href: isIntermediate
+        ? '#/musica?game=ear-training&earMode=interval&level=2'
+        : '#/musica?game=rhythm-highway&level=1',
     };
   }
 
@@ -593,31 +661,39 @@ function buildRecommendedGame(params: {
     C1: 'C1',
   };
   const levelCode = cefrFromLevelId[euskaraLevel] ?? 'A1';
-  const titleByLevel: Record<string, { es: string; eu: string; en: string }> = {
+  const titleByLevel: Record<
+    string,
+    { es: string; eu: string; en: string; href: string }
+  > = {
     A1: {
-      es: 'La Costa de la Sal · Puentes y vocabulario vivo',
-      eu: 'Gatzaren Kostaldea · Zubiak eta hiztegi bizia',
-      en: 'Salt Coast · Bridges & Living Vocabulary',
+      es: 'Itsasaldeko Herria · El puente del puerto (A1)',
+      eu: 'Itsasaldeko Herria · Kaiko zubia (A1)',
+      en: 'Coastal Village · Harbor Bridge (A1)',
+      href: '#/euskara?view=munduak&world=kostaldea&chapter=kaia-zubia',
     },
     A2: {
-      es: 'El Bosque de los Robles · Hitz-Zopa y verbos en acción',
-      eu: 'Haritzen Basoa · Hitz-Zopa eta aditzak',
-      en: 'Oak Forest · Word Search & Action Verbs',
+      es: 'Haritz Basoa · Sopa de letras y verbos (A2)',
+      eu: 'Haritz Basoa · Hitz-Zopa eta aditzak (A2)',
+      en: 'Oak Forest · Word Search & Verbs (A2)',
+      href: '#/euskara?view=munduak&world=basoa',
     },
     B1: {
-      es: 'La Plaza de los Bertsolaris · Tximista 60s y declinación',
-      eu: 'Bertsolarien Plaza · Tximista 60s eta deklinabidea',
-      en: 'Bertso Plaza · Tximista 60s & Declensions',
+      es: 'Herriko Plaza · Tximista 60s y declinación (B1)',
+      eu: 'Herriko Plaza · Tximista 60s eta deklinabidea (B1)',
+      en: 'Town Plaza · Tximista 60s & Cases (B1)',
+      href: '#/euskara?view=munduak&world=plaza&chapter=erloju-tximista',
     },
     B2: {
-      es: 'La Plaza de los Bertsolaris · Conectores y Nor-Nori-Nork',
-      eu: 'Bertsolarien Plaza · Konektoreak eta Nor-Nori-Nork',
-      en: 'Bertso Plaza · Connectors & Verb Systems',
+      es: 'Herriko Plaza · Conectores y Nor-Nori-Nork (B2)',
+      eu: 'Herriko Plaza · Konektoreak eta Nor-Nori-Nork (B2)',
+      en: 'Town Plaza · Connectors & Auxiliaries (B2)',
+      href: '#/euskara?view=munduak&world=plaza',
     },
     C1: {
-      es: 'La Cumbre C1 · Forja EGA, modismos y subjuntivo',
-      eu: 'Gailur Akademikoa · EGA Forja, esapideak eta subjuntiboa',
-      en: 'Academic Summit · EGA Forge, Idioms & Subjunctive',
+      es: 'Gailur Akademikoa · Forja EGA y berridazketak (C1)',
+      eu: 'Gailur Akademikoa · EGA Forja eta berridazketak (C1)',
+      en: 'Academic Summit · EGA Forge & Rewrites (C1)',
+      href: '#/euskara?view=munduak&world=gailurra',
     },
   };
   const chosen = titleByLevel[levelCode] ?? titleByLevel.A1;
@@ -633,7 +709,8 @@ function buildRecommendedGame(params: {
         : language === 'en'
         ? 'Interactive games to put Basque into real communicative contexts with Bira.'
         : 'Juegos interactivos para usar el euskera en situaciones reales junto a Bira.',
-    href: '#/euskara',
+    durationLabel: '~4 min',
+    href: chosen.href,
   };
 }
 
@@ -700,7 +777,19 @@ function buildGuidedSessionSteps(params: {
   language: CampusLanguage;
 }): GuidedSessionStep[] {
   const { focusSubjectId, focusGuardianId, focusWorldName, recommendedGame, dailyHref, language } = params;
-  const worldHref = `#/${focusSubjectId}`;
+  const discoverHref =
+    focusSubjectId === 'matematicas'
+      ? '#/matematicas?view=laboratorios'
+      : focusSubjectId === 'musica'
+      ? '#/musica?section=courses'
+      : '#/euskara?view=ibilbidea';
+  const practiceHref =
+    focusSubjectId === 'matematicas'
+      ? '#/matematicas?view=practica'
+      : focusSubjectId === 'musica'
+      ? '#/musica?section=games'
+      : '#/euskara?view=tailerra';
+  const worldHref = discoverHref;
 
   if (language === 'eu') {
     return [
@@ -742,7 +831,7 @@ function buildGuidedSessionSteps(params: {
         pedagogicalState: 'hint',
         prompt: 'Egin ariketa gidatu batzuk: akats bakoitzak pista baliagarria ematen dizu.',
         actionLabel: 'Praktikara joan',
-        href: worldHref,
+        href: practiceHref,
       },
       {
         id: 'jugar',
@@ -807,7 +896,7 @@ function buildGuidedSessionSteps(params: {
         pedagogicalState: 'hint',
         prompt: 'Complete guided exercises — use hints whenever needed to build real accuracy.',
         actionLabel: 'Start practice',
-        href: worldHref,
+        href: practiceHref,
       },
       {
         id: 'jugar',
@@ -871,7 +960,7 @@ function buildGuidedSessionSteps(params: {
       pedagogicalState: 'hint',
       prompt: 'Resuelve ejercicios guiados: si fallas, usa la pista para ajustar tu estrategia.',
       actionLabel: 'Ir a practicar',
-      href: worldHref,
+      href: practiceHref,
     },
     {
       id: 'jugar',
