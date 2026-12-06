@@ -1,3 +1,5 @@
+import { missionStatus, missionSummary, notebookCards } from '../logic/biraLearning';
+import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
 import React, { useState } from 'react';
 import {
   Award,
@@ -53,6 +55,8 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const levelInfo = getEuskaraLevelInfo(progress.xp);
+  const mission=missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id);
+  const guided=missionSummary(progress.biraLearning,FIRST_BIRA_MISSION.id);
   const achievements = computeEuskaraAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
   const worldStars = getTotalEuskaraChapterStars(progress);
@@ -134,6 +138,14 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
         compact
       />
 
+      <section className="rounded-2xl border border-[#CCE6E7] bg-white p-5 space-y-3">
+        <h2 className="font-display text-lg font-bold">{t('Birarekin ikasitakoa','Aprendizaje con Bira','Learning with Bira')}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{mission.index}/{FIRST_BIRA_MISSION.steps.length}</strong><p className="text-sm">{t('Urrats eginda','Pasos realizados','Steps completed')}</p></div>
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{guided.firstCorrect}/{guided.questions}</strong><p className="text-sm">{t('Lehen saiakeran zuzen','Aciertos al primer intento','First-attempt correct')}</p></div>
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{notebookCards(progress.biraLearning).filter(c=>c.studied).length}</strong><p className="text-sm">{t('Gramatika-gako landuta','Reglas trabajadas','Grammar rules studied')}</p></div>
+        </div>
+      </section>
       {/* Metrics Grid */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl border border-zinc-200 bg-white p-4">
@@ -151,7 +163,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
-            <span>{t('Hitz menperatuak', 'Palabras dominadas', 'Words mastered')}</span>
+            <span>{t('Jolasetan landutako hitzak', 'Palabras practicadas en juegos', 'Words practised in games'')}</span>
             <Sparkles className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
@@ -179,7 +191,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
-            <span>{t('Ikasgai eta irakurmenak', 'Unidades y lecturas', 'Units & readings')}</span>
+            <span>{t('Aurreko jarduerak eta irakurmenak', 'Actividades anteriores y lecturas', 'Earlier activities and readings')}</span>
             <BookOpen className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
@@ -222,7 +234,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
         <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3.5">
           <div>
             <div className="text-xs font-semibold text-zinc-600">
-              {t('B2–C1 erronkak gaindituta', 'Retos B2–C1 superados', 'B2–C1 challenges solved')}
+              {t('erronkak gaindituta', 'Retos superados', 'challenges solved')}
             </div>
             <div className="mt-0.5 font-display text-xl font-bold text-zinc-900 tabular-nums">
               {progress.c1ChallengesSolved}

@@ -10,7 +10,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { missionStatus } from '../logic/biraLearning';
+import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
 import {
   TOTAL_EUSKARA_CHAPTER_STARS,
   getEuskaraLevelInfo,
@@ -51,10 +52,10 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const worldStars = getTotalEuskaraChapterStars(progress);
-  const dailyDoneToday = progress.completedDailyDates.includes(getTodayDateKey());
+  const dailyDoneToday = missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).complete;
   const lang = progress.supportLanguage;
 
-  const dailyCtaLabel = lang === 'eu' ? 'Gaurko saioa' : lang === 'en' ? 'Study today' : 'Estudiar hoy';
+  const dailyCtaLabel = dailyDoneToday ? (lang==='eu'?'Egindakoa':lang==='en'?'Review':'Ver lo aprendido') : (lang==='eu'?'Gaurko saioa':lang==='en'?'Study today':'Estudiar hoy');
 
   const worldName =
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';

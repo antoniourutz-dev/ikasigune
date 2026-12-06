@@ -22,7 +22,6 @@ import {
   createInitialEuskaraProgress,
   getEuskaraLevelInfo,
   loadEuskaraProgress,
-  markUnitCompleted,
   markWorkshopExplored,
   recordCompanionInteraction,
   recordGameSession,
@@ -31,11 +30,9 @@ import {
 } from './logic/progressStore';
 import { euskaraSfx, stopBasqueSpeech } from './logic/soundFx';
 import type {
-  CurriculumUnit,
   EuskaraAccessoryId,
   EuskaraChapterId,
   EuskaraCompanionId,
-  EuskaraLevelId,
   EuskaraProgress,
   EuskaraViewId,
   EuskaraWorldId,
@@ -274,20 +271,9 @@ export default function EuskaraApp() {
     };
   };
 
-  const handleCompleteUnit = (unit: CurriculumUnit) => {
-    euskaraSfx.correct(progress.soundEnabled);
-    const next = markUnitCompleted(progress, unit.id, `${unit.code} · ${unit.titleEu}`);
-    applyProgressUpdate(progress, next);
-  };
-
   const handleExploreWorkshop = (workshopId: string) => {
     const next = markWorkshopExplored(progress, workshopId);
     applyProgressUpdate(progress, next);
-  };
-
-  const handleSelectLevel = (level: EuskaraLevelId) => {
-    euskaraSfx.tap(progress.soundEnabled);
-    setProgress((prev) => ({ ...prev, selectedLevel: level }));
   };
 
   const handleSelectSupportLang = (supportLanguage: SupportLanguage) => {
@@ -311,27 +297,6 @@ export default function EuskaraApp() {
   const handleSolveExpressChallenge = () => {
     const { next } = recordCompanionInteraction(progress, { bonusXp: 15 });
     applyProgressUpdate(progress, next);
-  };
-
-  const handleCompleteOnboarding = (setup: {
-    studentName: string;
-    selectedCompanion: EuskaraCompanionId;
-    selectedLevel: EuskaraLevelId;
-    supportLanguage: SupportLanguage;
-  }) => {
-    const next: EuskaraProgress = {
-      ...progress,
-      studentName: setup.studentName,
-      selectedCompanion: setup.selectedCompanion,
-      selectedLevel: setup.selectedLevel,
-      supportLanguage: setup.supportLanguage,
-      onboardingCompleted: true,
-    };
-    setProgress(next);
-  };
-
-  const handleDismissOnboarding = () => {
-    setProgress((prev) => ({ ...prev, onboardingCompleted: true }));
   };
 
   const handleToggleSound = () => {
