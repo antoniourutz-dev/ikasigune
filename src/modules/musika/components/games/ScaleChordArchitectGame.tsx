@@ -336,6 +336,7 @@ export const ScaleChordArchitectGame: React.FC<{
     <GameShell
       title={t('games.catalog.chord-scale-lab.title')}
       subtitle={promptTitle}
+      skill="theory"
       currentStep={round}
       totalSteps={TOTAL_ROUNDS}
       score={score}
@@ -345,10 +346,10 @@ export const ScaleChordArchitectGame: React.FC<{
       summary={summary}
       controls={
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
             {t('architect.modeLabel')}:
           </span>
-          <div className="inline-flex flex-wrap rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+          <div className="inline-flex flex-wrap rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
             {([
               { id: 'chord' as const, label: t('architect.modeChord') },
               { id: 'scale' as const, label: t('architect.modeScale') },
@@ -361,10 +362,10 @@ export const ScaleChordArchitectGame: React.FC<{
                   setMode(m.id);
                   restart(m.id);
                 }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   mode === m.id
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
                 {m.label}
@@ -377,16 +378,16 @@ export const ScaleChordArchitectGame: React.FC<{
       <div className="space-y-6">
         {/* Prompt Header */}
         <div className="text-center space-y-1">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-2xl font-bold text-[#2F1E12] dark:text-[#FDF6E9]">
             {promptTitle}
           </h2>
           {mode === 'scale' && challenge.scaleType && (
-            <p className="text-xs font-mono text-violet-700 dark:text-violet-300">
+            <p className="text-xs font-mono text-[#B4691E] dark:text-[#F3C46B]">
               {t('architect.formulaLabel')}: {SCALE_DEFINITIONS[challenge.scaleType].formula}
             </p>
           )}
           {mode !== 'key-signature' && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <p className="text-xs text-[#6B543F] dark:text-[#C7AE8D] tabular-nums">
               {t('architect.selectedCount', {
                 count: selectedMidis.length,
                 expected: challenge.expectedMidis.length,
@@ -396,7 +397,7 @@ export const ScaleChordArchitectGame: React.FC<{
         </div>
 
         {/* Live VexFlow Notation Stage */}
-        <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-col items-center gap-3">
+        <div className="p-5 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center gap-3">
           <div className="w-full max-w-lg">
             {mode === 'key-signature' && challenge.keySig ? (
               <StaffScore
@@ -423,9 +424,9 @@ export const ScaleChordArchitectGame: React.FC<{
                 type="button"
                 disabled={selectedNotes.length === 0}
                 onClick={playBuilt}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
                 <span>{t('architect.playBuilt')}</span>
               </button>
               {!checked && (
@@ -434,7 +435,7 @@ export const ScaleChordArchitectGame: React.FC<{
                   onClick={() =>
                     setSelectedMidis(challenge.root ? [noteToMidi(challenge.root)] : [])
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#6B543F] dark:text-[#C7AE8D] hover:bg-[#FAF1DF] cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('architect.clearSelection')}</span>
@@ -456,7 +457,7 @@ export const ScaleChordArchitectGame: React.FC<{
               const isSel = selectedKeySig === ks.vexKey;
               const isRight = ks.vexKey === challenge.keySig?.vexKey;
               let cls =
-                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-violet-500';
+                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E]';
               if (checked) {
                 if (isRight) {
                   cls =
@@ -466,7 +467,7 @@ export const ScaleChordArchitectGame: React.FC<{
                     'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
                 } else {
                   cls =
-                    'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-400';
+                    'bg-[#FAF5EB] dark:bg-[#1E1711] border-[#E6D3B3]/60 dark:border-[#3A2B1D] text-[#9A7A58]';
                 }
               }
               return (
@@ -485,19 +486,19 @@ export const ScaleChordArchitectGame: React.FC<{
         ) : (
           <>
             <div className="overflow-x-auto pb-1">
-              <div className="relative h-40 min-w-[540px] select-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 p-1">
+              <div className="relative h-40 min-w-[540px] select-none rounded-xl border-2 border-[#6B4A2E] bg-[#2B1E14] p-1.5 shadow-sm">
                 <div className="relative flex h-full w-full">
                   {keyboard.whites.map((wk) => {
                     const isSel = selectedMidis.includes(wk.midi);
                     const isExpected = challenge.expectedMidis.includes(wk.midi);
                     let cls =
-                      'bg-white dark:bg-slate-100 hover:bg-slate-50 text-slate-800';
+                      'bg-[#FFFEFB] hover:bg-[#FAF1DF] text-[#3B2616]';
                     if (checked) {
                       if (isExpected && isSel) cls = 'bg-emerald-500 text-white';
                       else if (isExpected) cls = 'bg-emerald-100 text-emerald-900';
                       else if (isSel) cls = 'bg-rose-500 text-white';
                     } else if (isSel) {
-                      cls = 'bg-violet-600 text-white';
+                      cls = 'bg-[#B4691E] text-white';
                     }
                     return (
                       <button
@@ -508,7 +509,7 @@ export const ScaleChordArchitectGame: React.FC<{
                         aria-label={formatNoteName(wk.note, notation, true)}
                         onClick={() => toggleKey(wk)}
                         style={{ width: `${whiteWidthPct}%` }}
-                        className={`relative h-full border-r last:border-r-0 border-slate-300 rounded-b-lg flex flex-col justify-end items-center pb-2 text-xs font-bold transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                        className={`relative h-full border-r last:border-r-0 border-[#DFC9A6] rounded-b-lg flex flex-col justify-end items-center pb-2 text-xs font-bold transition-colors cursor-pointer disabled:cursor-default ${cls}`}
                       >
                         <span>{formatNoteName(wk.note, notation, false)}</span>
                       </button>
@@ -520,13 +521,13 @@ export const ScaleChordArchitectGame: React.FC<{
                     const isExpected = challenge.expectedMidis.includes(bk.midi);
                     const leftPct =
                       (bk.whiteIndex + 1) * whiteWidthPct - whiteWidthPct * 0.34;
-                    let cls = 'bg-slate-900 hover:bg-slate-800 text-slate-200';
+                    let cls = 'bg-[#2B1E14] hover:bg-[#3F2B1D] text-[#EAD8BC]';
                     if (checked) {
                       if (isExpected && isSel) cls = 'bg-emerald-600 text-white';
                       else if (isExpected) cls = 'bg-emerald-400 text-slate-950';
                       else if (isSel) cls = 'bg-rose-600 text-white';
                     } else if (isSel) {
-                      cls = 'bg-violet-500 text-white';
+                      cls = 'bg-[#D9822B] text-white';
                     }
                     return (
                       <button
@@ -556,7 +557,7 @@ export const ScaleChordArchitectGame: React.FC<{
                   type="button"
                   disabled={selectedMidis.length === 0}
                   onClick={handleCheckBuild}
-                  className="px-6 py-3 text-sm font-semibold rounded-xl bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-40 transition-colors cursor-pointer"
+                  className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   {t('games.checkAnswer')}
                 </button>
@@ -606,7 +607,7 @@ export const ScaleChordArchitectGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

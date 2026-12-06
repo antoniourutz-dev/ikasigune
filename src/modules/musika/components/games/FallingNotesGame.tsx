@@ -217,12 +217,12 @@ export const FallingNotesGame: React.FC<{
     ctx.scale(dpr, dpr);
 
     const isDark = themeRef.current === 'dark';
-    // Background
-    ctx.fillStyle = isDark ? '#0b1220' : '#f8fafc';
+    // Warm parchment / carved walnut background
+    ctx.fillStyle = isDark ? '#241911' : '#FBF5E8';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle vertical lane guides
-    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.09)' : 'rgba(15,23,42,0.06)';
+    // Subtle vertical sandstone lane guides
+    ctx.strokeStyle = isDark ? 'rgba(230,198,150,0.1)' : 'rgba(138,90,43,0.08)';
     ctx.lineWidth = 1;
     [0.22, 0.5, 0.78].forEach((lx) => {
       ctx.beginPath();
@@ -231,9 +231,9 @@ export const FallingNotesGame: React.FC<{
       ctx.stroke();
     });
 
-    // Catch / Danger floor line
+    // Catch / Danger copper floor line
     const floorY = h - 34;
-    ctx.strokeStyle = isDark ? '#f59e0b' : '#d97706';
+    ctx.strokeStyle = isDark ? '#E69F38' : '#B4691E';
     ctx.lineWidth = 2.5;
     ctx.setLineDash([7, 5]);
     ctx.beginPath();
@@ -265,13 +265,15 @@ export const FallingNotesGame: React.FC<{
       const y0 = cy - cardH / 2;
 
       // Card container
-      ctx.fillStyle = isDark ? '#111c33' : '#ffffff';
+      ctx.fillStyle = isDark ? '#332419' : '#FFFDF9';
       ctx.strokeStyle = isTarget
-        ? '#0284c7'
+        ? isDark
+          ? '#F3C46B'
+          : '#B4691E'
         : isDark
-          ? '#334155'
-          : '#cbd5e1';
-      ctx.lineWidth = isTarget ? 2.5 : 1.5;
+          ? '#5A3E28'
+          : '#DFC9A6';
+      ctx.lineWidth = isTarget ? 2.6 : 1.5;
 
       ctx.beginPath();
       ctx.roundRect(x0, y0, cardW, cardH, 12);
@@ -280,7 +282,7 @@ export const FallingNotesGame: React.FC<{
 
       // 5 staff lines (bottom line = pos 0, top line = pos 8)
       const bottomLineY = cy + 16;
-      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.strokeStyle = isDark ? '#C7AE8D' : '#6B543F';
       ctx.lineWidth = 1;
       for (let l = 0; l < 5; l++) {
         const ly = bottomLineY - l * lineGap;
@@ -291,7 +293,7 @@ export const FallingNotesGame: React.FC<{
       }
 
       // Clef label glyph
-      ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+      ctx.fillStyle = isDark ? '#FDF6E9' : '#2B1E14';
       ctx.font = 'bold 26px serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -308,7 +310,7 @@ export const FallingNotesGame: React.FC<{
       const noteY = bottomLineY - item.staffPos * (lineGap / 2);
 
       // Ledger lines if below 0 or above 8
-      ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.strokeStyle = isDark ? '#EAD8BC' : '#4A3726';
       ctx.lineWidth = 1.25;
       if (item.staffPos <= -2) {
         for (let p = -2; p >= item.staffPos; p -= 2) {
@@ -330,17 +332,18 @@ export const FallingNotesGame: React.FC<{
       }
 
       // Notehead
+      const activeNoteColor = isTarget ? (isDark ? '#F3C46B' : '#B4691E') : isDark ? '#FDF6E9' : '#2B1E14';
       ctx.save();
       ctx.translate(noteX, noteY);
       ctx.rotate(-0.3);
-      ctx.fillStyle = isTarget ? '#0284c7' : isDark ? '#f8fafc' : '#0f172a';
+      ctx.fillStyle = activeNoteColor;
       ctx.beginPath();
       ctx.ellipse(0, 0, 5.8, 4.1, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       // Stem
-      ctx.strokeStyle = isTarget ? '#0284c7' : isDark ? '#f8fafc' : '#0f172a';
+      ctx.strokeStyle = activeNoteColor;
       ctx.lineWidth = 1.6;
       const stemUp = item.staffPos < 4;
       ctx.beginPath();
@@ -506,7 +509,7 @@ export const FallingNotesGame: React.FC<{
             vx: Math.cos(angle) * (60 + Math.random() * 60),
             vy: Math.sin(angle) * (60 + Math.random() * 60),
             life: 1,
-            color: k % 2 === 0 ? '#0ea5e9' : '#10b981',
+            color: k % 2 === 0 ? '#E69F38' : '#3EA88A',
           });
         }
         itemsRef.current.splice(lowestIdx, 1);
@@ -551,6 +554,7 @@ export const FallingNotesGame: React.FC<{
     <GameShell
       title={t('games.catalog.falling-notes.title')}
       subtitle={t('falling.subtitle')}
+      skill="theory"
       currentStep={Math.min(TOTAL_NOTES - 1, caught + missed)}
       totalSteps={TOTAL_NOTES}
       score={caught}
@@ -564,10 +568,10 @@ export const FallingNotesGame: React.FC<{
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.clefLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
                 <button
                   key={c}
@@ -577,10 +581,10 @@ export const FallingNotesGame: React.FC<{
                     setClef(c);
                     resetGame();
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                     clef === c
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(
@@ -596,10 +600,10 @@ export const FallingNotesGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('falling.speedLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([
                 { id: 'slow' as const, label: t('falling.speedSlow') },
                 { id: 'medium' as const, label: t('falling.speedMedium') },
@@ -609,10 +613,10 @@ export const FallingNotesGame: React.FC<{
                   key={sp.id}
                   type="button"
                   onClick={() => setSpeed(sp.id)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     speed === sp.id
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {sp.label}
@@ -622,7 +626,7 @@ export const FallingNotesGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('nav.instruments')}:
             </span>
             <select
@@ -632,7 +636,7 @@ export const FallingNotesGame: React.FC<{
                 setInstrument(next);
                 void audioEngine.preloadInstrument(next);
               }}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#F5E6CE] cursor-pointer"
             >
               {FALLING_INSTRUMENTS.map((inst) => (
                 <option key={inst.id} value={inst.id}>
@@ -643,13 +647,13 @@ export const FallingNotesGame: React.FC<{
           </div>
 
           <div className="ml-auto flex items-center gap-4 text-xs font-mono tabular-nums">
-            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+            <span className="text-[#2E7D5E] dark:text-[#5DC49B] font-semibold">
               {t('falling.caught')}: {caught}
             </span>
-            <span className="text-rose-600 dark:text-rose-400 font-semibold">
+            <span className="text-[#C44536] dark:text-[#F08072] font-semibold">
               {t('falling.missed')}: {missed}
             </span>
-            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
+            <span className="inline-flex items-center gap-1 text-[#B4691E] dark:text-[#F3C46B] font-bold">
               <Flame className="w-3.5 h-3.5" aria-hidden="true" />
               {t('falling.combo')} ×{combo}
             </span>
@@ -671,10 +675,10 @@ export const FallingNotesGame: React.FC<{
         <div
           className={`relative rounded-xl overflow-hidden border-2 transition-colors ${
             feedbackFlash === 'ok'
-              ? 'border-emerald-500'
+              ? 'border-[#3EA88A]'
               : feedbackFlash === 'bad'
-                ? 'border-rose-500'
-                : 'border-slate-200 dark:border-slate-800'
+                ? 'border-[#C44536]'
+                : 'border-[#E6D3B3] dark:border-[#5A3E28]'
           }`}
         >
           <canvas
@@ -689,15 +693,15 @@ export const FallingNotesGame: React.FC<{
           />
 
           {(phase === 'idle' || phase === 'paused') && !focus.isCountingDown && (
-            <div className="absolute inset-0 bg-slate-950/60 flex flex-col items-center justify-center gap-3 p-4 text-center">
-              <p className="text-sm font-semibold text-white">
+            <div className="absolute inset-0 bg-[#241911]/72 flex flex-col items-center justify-center gap-3 p-4 text-center">
+              <p className="text-sm font-semibold text-[#FDF6E9]">
                 {t('falling.readyHint')}
               </p>
               <button
                 type="button"
                 data-start="true"
                 onClick={handleStartOrResume}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -711,7 +715,7 @@ export const FallingNotesGame: React.FC<{
             <button
               type="button"
               onClick={handlePause}
-              className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#FFFDF9]/92 dark:bg-[#241A12]/92 border border-[#E6D3B3] dark:border-[#5A3E28] text-[#5B3C1C] dark:text-[#F5E6CE] cursor-pointer"
             >
               <Pause className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('falling.pause')}</span>
@@ -727,7 +731,7 @@ export const FallingNotesGame: React.FC<{
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => handleGuess(pc)}
-              className="py-2.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
+              className="py-2.5 px-2 rounded-xl border-2 border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] hover:border-[#B4691E] hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-sm sm:text-base font-bold text-[#3B2616] dark:text-[#FDF6E9] disabled:opacity-45 transition-all active:scale-95 cursor-pointer"
             >
               {formatPitchClass(pc, notation)}
             </button>
