@@ -1,3 +1,4 @@
+import { bankCheckErrors } from './biraBank';
 import { labSummary } from './biraLab';
 import { BIRA_READING, BIRA_TOPICS, TOPIC_BY_STEP, getBiraTopic, matchesExerciseAnswer, type BiraTopicId, type BiraExercise } from '../data/biraEnrichment';
 import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
@@ -87,8 +88,8 @@ export function biraRecommendations(raw:unknown){
   }
   return BIRA_TOPICS.map(topic=>{
     const lab=labSummary(state.lab,topic.id);
-    return {topic,...counts[topic.id],labErrors:lab.errors,labNeedsReview:lab.needsReview,labHelp:lab.help,practiceComplete:practiceStatus(state,topic.id).complete};
+    return {topic,...counts[topic.id],checkErrors:bankCheckErrors(state.checks,topic.id),labErrors:lab.errors,labNeedsReview:lab.needsReview,labHelp:lab.help,practiceComplete:practiceStatus(state,topic.id).complete};
   })
-    .filter(r=>r.missionErrors+r.reviewErrors+r.help+r.labErrors+r.labHelp>0)
-    .sort((a,b)=>Number(b.labNeedsReview>0)-Number(a.labNeedsReview>0)||Number(a.practiceComplete)-Number(b.practiceComplete)||(b.reviewErrors-a.reviewErrors)||(b.missionErrors-a.missionErrors)||(b.labErrors-a.labErrors)||(b.help+b.labHelp-a.help-a.labHelp));
+    .filter(r=>r.missionErrors+r.reviewErrors+r.help+r.labErrors+r.labHelp+r.checkErrors>0)
+     .sort((a,b)=>(b.checkErrors-a.checkErrors)||Number(b.labNeedsReview>0)-Number(a.labNeedsReview>0)||Number(a.practiceComplete)-Number(b.practiceComplete)||(b.reviewErrors-a.reviewErrors)||(b.missionErrors-a.missionErrors)||(b.labErrors-a.labErrors)||(b.help+b.labHelp-a.help-a.labHelp));
 }

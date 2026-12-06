@@ -134,7 +134,7 @@ const questions:BankExercise[]=[
 const reading:BankExercise[]=[
   choice({id:'bank-read-discover',topic:'irakurmena',title:['Txartel bat','Una tarjeta','A card'],
     passage:['Kaixo! Ni Uxue naiz. Bera Mikel da. Agur!'],
-    prompt:['Nor da beste pertsona? Bilatu Bera hitzaren ondoko izena.','¿Quién es la otra persona? Busca el nombre después de Bera.','Who is the other person? Find the name after Bera.'],
+    prompt:['Nor da beste pertsona? Bilatu bera hitzaren ondoko izena.','¿Quién es la otra persona? Busca el nombre después de Bera.','Who is the other person? Find the name after Bera.'],
     choices:['Mikel','Uxue','Bira'],correct:0,hint:['Bera Mikel da.','Bera Mikel da.','Bera Mikel da.'],
     feedback:['Testuan: Bera Mikel da.','En el texto: Bera Mikel da.','The text says: Bera Mikel da.']},'discover',1,'irakurmena',[r]),
   choice({id:'bank-read-practice',topic:'irakurmena',title:['Harrerako mezua','El mensaje de recepción','The welcome message'],
@@ -144,7 +144,7 @@ const reading:BankExercise[]=[
     feedback:['Lehen mezuak dio: Ni Eneko naiz.','El primer mensaje dice: Ni Eneko naiz.','The first message says: Ni Eneko naiz.']},'practice',2,'irakurmena',[r]),
   authored({id:'bank-read-ref-order',version:1,topic:'irakurmena',mechanic:'rebuild',format:'order',
     title:['Mezuen segida','La secuencia de mensajes','The message sequence'],
-    prompt:['Lehenik, Ane bere burua aurkezten du; gero, Ikerrek erantzuten du; azkenik, Anek agur esaten du. Ordenatu mezuak.','Primero Ane se presenta, luego Iker responde y al final Ane se despide. Ordena los mensajes.','First Ane introduces herself, then Iker replies, then Ane says goodbye. Order the messages.'],
+    prompt:['Lehenik, Anek bere burua aurkezten du; gero, Ikerrek erantzuten du; azkenik, Anek agur esaten du. Ordenatu mezuak.','Primero Ane se presenta, luego Iker responde y al final Ane se despide. Ordena los mensajes.','First Ane introduces herself, then Iker replies, then Ane says goodbye. Order the messages.'],
     tokens:[{id:'end',label:'Ane: Agur, Iker!'},{id:'self',label:'Ane: Kaixo! Ane naiz.'},{id:'reply',label:'Iker: Iker naiz.'}],solutions:[['self','reply','end']],
     hint:['Aneren aurkezpena lehenik.','Empieza por la presentación de Ane.','Start with Ane’s introduction.'],
     feedback:['Ane naiz → Iker naiz → Agur, Iker.','Ane naiz → Iker naiz → Agur, Iker.','Ane naiz → Iker naiz → Agur, Iker.']},'reinforce',2,'irakurmena',[r]),
