@@ -830,7 +830,9 @@
         "pedagogical": {
           "status": "pending"
         }
-      }
+      },
+      "style": "funk",
+      "bpm": 138
     },
     {
       "id": "opentiles-alle-meine-entchen",
