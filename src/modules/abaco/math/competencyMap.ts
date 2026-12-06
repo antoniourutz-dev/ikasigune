@@ -1,3 +1,4 @@
+import { isPracticeTargetMet } from '../../../campus/learningMetrics';
 import { AgeTrackId, TOPICS, TopicId, getTopicById } from './curriculum';
 import type { StudentProgress } from './progressStore';
 import { EXTENDED_NODE_SPECS } from './extendedCompetencies';
@@ -1492,7 +1493,7 @@ export function getAreaMasterySummary(
   for (const node of nodes) {
     const m = progress.topics[node.topicId]?.mastery ?? 0;
     total += m;
-    if (m >= 80) mastered += 1;
+    if (isPracticeTargetMet(progress.topics[node.topicId])) mastered += 1;
   }
   return {
     averageMastery: Math.round(total / nodes.length),
@@ -1503,7 +1504,7 @@ export function getAreaMasterySummary(
 
 export function getRecommendedNextNodes(progress: StudentProgress, limit = 3): CompetencyNode[] {
   const unmastered = COMPETENCY_NODES.filter(
-    (node) => (progress.topics[node.topicId]?.mastery ?? 0) < 80
+    (node) => !isPracticeTargetMet(progress.topics[node.topicId])
   );
 
   // Prefer nodes whose prerequisites are satisfied (>= 40% or no prerequisites)

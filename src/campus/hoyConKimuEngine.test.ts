@@ -115,7 +115,7 @@ test('Low real mastery surfaces genuine reinforcement items and separates master
   assert.equal(plan.masteryEvidence.musicLessonsCompleted, 2);
   assert.equal(plan.masteryEvidence.euskaraUnitsCompleted, 1);
   assert.equal(plan.masteryEvidence.euskaraReadingsCompleted, 1);
-  assert.equal(plan.masteryEvidence.totalMasteredMilestones, 5);
+  assert.equal(plan.masteryEvidence.totalMasteredMilestones, 1);
   assert.equal(plan.gameRewards.totalXp, 420 + 310 + 180);
 
   // Real reinforcement detected for both math and music, not euskara (80% accuracy)
