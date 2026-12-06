@@ -421,20 +421,20 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
         {/* Official Guardian Grounded Naturally in the Foreground */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2.5 left-3 sm:bottom-3.5 sm:left-4 z-10 hidden sm:flex flex-col items-center"
+          className="pointer-events-none absolute bottom-2 left-2.5 sm:bottom-3.5 sm:left-4 z-10 flex flex-col items-center"
         >
           <div className="relative flex flex-col items-center">
             <img
               src={guardian.image}
               alt=""
               referrerPolicy="no-referrer"
-              className="h-20 w-20 md:h-24 md:w-24 lg:h-28 lg:w-28 object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.34)]"
+              className="h-14 w-14 sm:h-20 sm:w-20 md:h-24 md:w-24 lg:h-28 lg:w-28 object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.34)]"
             />
-            <div className="-mt-2.5 h-2.5 w-16 rounded-full bg-slate-950/28 blur-[3px]" />
+            <div className="-mt-2 h-2 w-12 sm:w-16 rounded-full bg-slate-950/28 blur-[3px]" />
           </div>
         </div>
 
-        {/* Compact Activity-Typed Iconic Station Markers */}
+        {/* Compact Activity-Typed Iconic Station Markers (Tablet & Desktop >= 640px) */}
         {stations.map((station) => {
           const maxStars = station.maxStars ?? 3;
           const status = resolveStationStatus(station, recommendedId);
@@ -466,7 +466,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
               onFocus={() => setHoveredId(station.id)}
               onBlur={() => setHoveredId((prev) => (prev === station.id ? null : prev))}
               style={{ left: `${safeX}%`, top: `${safeY}%` }}
-              className={`group absolute -translate-x-1/2 -translate-y-1/2 flex items-center cursor-pointer focus:outline-none ${
+              className={`group hidden sm:flex absolute -translate-x-1/2 -translate-y-1/2 items-center cursor-pointer focus:outline-none ${
                 isActive ? 'z-30' : 'z-20'
               } ${labelTop ? 'flex-col-reverse' : 'flex-col'}`}
               aria-label={
@@ -532,7 +532,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                   className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold leading-tight whitespace-nowrap shadow-sm backdrop-blur-md transition-all duration-150 ${
                     isActive
                       ? 'border-[#FFFDF8]/90 bg-slate-950/92 text-white scale-[1.03]'
-                      : 'hidden sm:inline-block border-[#FFFDF8]/55 bg-slate-950/76 text-[#F7F4EA]'
+                      : 'border-[#FFFDF8]/55 bg-slate-950/76 text-[#F7F4EA]'
                   }`}
                 >
                   {station.title}
@@ -559,6 +559,101 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
             </button>
           );
         })}
+        </div>
+
+        {/* Synchronized Touch-Friendly Mobile Enclave Selector (< 640px, Zero Overlap) */}
+        <div
+          data-testid={`mobile-enclave-list-${worldTheme}`}
+          className={`sm:hidden border-t ${palette.dockBorder} ${palette.headerBg} p-3 space-y-2`}
+        >
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <span className={`text-[11px] font-bold uppercase tracking-wider ${palette.tagText}`}>
+              {hintLabel}
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+              {stations.length} lugares
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-1.5">
+            {stations.map((station) => {
+              const maxStars = station.maxStars ?? 3;
+              const status = resolveStationStatus(station, recommendedId);
+              const isSelected = selectedId === station.id;
+              const Icon = status === 'locked' ? Lock : getStationIcon(station.kind);
+              const markerBg =
+                status === 'locked'
+                  ? '#64748B'
+                  : status === 'completed'
+                    ? palette.completedHex
+                    : activeAccent;
+
+              return (
+                <button
+                  key={`mobile-${station.id}`}
+                  type="button"
+                  data-testid={`mobile-station-${station.id}`}
+                  data-status={status}
+                  aria-pressed={isSelected}
+                  onClick={() => handlePinClick(station)}
+                  className={`flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-slate-900 bg-white shadow-xs'
+                      : 'border-stone-200/90 bg-white/85 hover:bg-white'
+                  } ${status === 'locked' ? 'opacity-75' : ''}`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      style={{ backgroundColor: markerBg }}
+                      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {showOrderBadge && status !== 'locked' && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-white bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums"
+                        >
+                          {station.order}
+                        </span>
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">{station.title}</p>
+                      <p className="text-[11px] text-slate-600 truncate">
+                        {status === 'recommended'
+                          ? `${labels.recommended}${station.subtitle ? ` · ${station.subtitle}` : ''}`
+                          : station.subtitle ?? station.cefrOrTag ?? station.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {maxStars > 0 && status !== 'locked' ? (
+                      <span
+                        className="inline-flex items-center gap-0.5 tabular-nums"
+                        aria-label={`${station.stars} de ${maxStars} estrellas`}
+                      >
+                        {Array.from({ length: maxStars }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className={`h-3.5 w-3.5 ${
+                              idx + 1 <= station.stars
+                                ? 'fill-amber-400 text-amber-500'
+                                : 'text-slate-300'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </span>
+                    ) : station.progressText ? (
+                      <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                        {station.progressText}
+                      </span>
+                    ) : null}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Contextual Activity Preview Card: Floating Bottom-Right on Desktop, In-Flow on Mobile */}

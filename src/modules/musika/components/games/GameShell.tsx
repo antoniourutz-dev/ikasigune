@@ -4,7 +4,9 @@ import { useI18n } from '../../i18n';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
 import { WorldTransition } from '../../../../guardians/game-ui/IkasiGameKit';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
-import { getPedagogicalMessage, getWorldName } from '../../../../guardians/worldThemes';
+import { getWorldName } from '../../../../guardians/worldThemes';
+import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
+import type { LearningCategory } from '../../types/music';
 import {
   audioEngine,
   getCatalogEntry,
@@ -16,6 +18,8 @@ import {
 interface GameShellProps {
   title: string;
   subtitle?: string;
+  /** Pedagogical skill category so Doinu gives rhythm/ear/theory/culture-specific feedback */
+  skill?: LearningCategory;
   currentStep?: number;
   totalSteps?: number;
   score?: number;
@@ -36,6 +40,7 @@ interface GameShellProps {
 export const GameShell: React.FC<GameShellProps> = ({
   title,
   subtitle,
+  skill,
   currentStep,
   totalSteps,
   score,
@@ -224,17 +229,23 @@ export const GameShell: React.FC<GameShellProps> = ({
               {t('games.roundComplete')}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 tabular-nums">
-              {t('games.scoreLabel')}: {summary.score} / {summary.total} ·{' '}
+              {t('games.scoreLabel')}: {summary.score} / {summary.total} (
+              {Math.round((summary.score / Math.max(1, summary.total)) * 100)}%) ·{' '}
               <span className="font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
                 {t('games.earnedXp', { xp: summary.xpEarned })}
               </span>
             </p>
-            <p className="mx-auto max-w-md text-xs leading-relaxed text-[#965414] dark:text-[#F0B469]">
-              {getPedagogicalMessage(
-                'musica',
-                summary.stars >= 2 ? 'celebrate' : 'corrective',
-                language
-              )}
+            <p
+              data-testid="doinu-contextual-feedback"
+              className="mx-auto max-w-md text-xs leading-relaxed text-[#965414] dark:text-[#F0B469]"
+            >
+              {getContextualGuardianFeedback({
+                guardian: 'doinu',
+                skill: skill ?? 'general',
+                outcome:
+                  summary.stars >= 2 ? 'success' : summary.stars === 1 ? 'partial' : 'retry',
+                language,
+              })}
             </p>
           </div>
 
