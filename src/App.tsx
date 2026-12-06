@@ -1,3 +1,4 @@
+import { profileStorage } from './campus/localProfiles';
 import {
   Component,
   lazy,
@@ -13,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { getTodayDateKey } from './modules/abaco/math/dailyBasics';
+import { hasDirectorRouteToday } from './campus/kimuDirector';
 import {
   CAMPUS_COPY,
   CAMPUS_LAST_SUBJECT_KEY,
@@ -38,6 +40,7 @@ import { CampusHomeView } from './campus/components/CampusHomeView';
 import { CampusFooter } from './campus/components/CampusFooter';
 import type { StudentPanelView as StudentPanelViewComponent } from './campus/components/StudentPanelView';
 import type { CampusCommandSearch as CampusCommandSearchComponent } from './campus/components/CampusCommandSearch';
+import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
 
 const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
 
@@ -271,7 +274,7 @@ export default function App() {
   useEffect(() => {
     if (route !== 'inicio' && route !== 'panel') {
       try {
-        window.localStorage.setItem(CAMPUS_LAST_SUBJECT_KEY, route);
+        profileStorage.setItem(CAMPUS_LAST_SUBJECT_KEY, route);
       } catch {
         // Storage unavailable
       }
@@ -348,6 +351,8 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
+      <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
+
       <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {route === 'inicio' && (
           <>
@@ -393,6 +398,7 @@ export default function App() {
 
         {ActiveSubjectComponent && (
           <div className="flex-1">
+            {route!=='inicio'&&route!=='panel'&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
             <SubjectErrorBoundary
               subjectKey={`${route}-${retryNonce}`}
               onRetry={handleRetrySubject}

@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { Language, NotationSystem, ThemeMode } from '../types/music';
 import { es, type TranslationTree } from './es';
@@ -16,7 +17,7 @@ interface PrefsState {
 
 function loadPrefs(): PrefsState {
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
+    const raw = profileStorage.getItem(PREFS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PrefsState>;
       return {
@@ -62,8 +63,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-      window.localStorage.setItem('ikasigune_lang_v1', prefs.language);
+      profileStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      profileStorage.setItem('ikasigune_lang_v1', prefs.language);
       window.dispatchEvent(new Event('ikasigune:prefs-changed'));
     } catch {
       // Ignore storage quota errors

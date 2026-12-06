@@ -1,6 +1,6 @@
 import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
 
-export type AppView = 'ruta' | 'mapa' | 'practica' | 'laboratorios' | 'desafio' | 'progreso';
+export type AppView = 'ruta' | 'mapa' | 'tutor' | 'practica' | 'laboratorios' | 'desafio' | 'progreso';
 
 interface TopBarProps {
   activeView: AppView;
@@ -44,7 +44,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
         >
           {NAV_ITEMS.map((item) => {
             const isCurrent =
-              activeView === item.id || (item.id === 'ruta' && activeView === 'practica');
+              activeView === item.id || (item.id === 'ruta' && (activeView === 'practica' || activeView === 'tutor'));
             return (
               <button
                 key={item.id}

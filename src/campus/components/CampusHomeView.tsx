@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { profileStorageKey } from '../localProfiles';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -42,8 +43,11 @@ import {
 } from '../../guardians/WorldScenarioStage';
 import { getWorldName } from '../../guardians/worldThemes';
 import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
+import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
+import { getTodayDateKey } from '../../modules/abaco/math/dailyBasics';
 import { HoyConKimuSection } from './HoyConKimuSection';
 import { srcSetFor } from '../../assets/images';
+import { TeamPlayLauncher } from './TeamPlayLauncher';
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
   { x: 47, y: 55, kind: 'mote' },
@@ -82,9 +86,18 @@ export function CampusHomeView({
   const snapshotById = new Map(summary.subjects.map((s) => [s.subjectId, s]));
   const campusWorldName = getWorldName('campus', language);
 
+  const [tutorRevision,setTutorRevision]=useState(0);
+  const [todayKey,setTodayKey]=useState(getTodayDateKey);
+  useEffect(()=>{
+    const refresh=()=>{setTutorRevision(n=>n+1);setTodayKey(getTodayDateKey());};
+    const storage=(event:StorageEvent)=>{if(event.key===profileStorageKey(BIRA_TUTOR_KEY)||event.key===null)refresh();};
+    window.addEventListener(BIRA_TUTOR_EVENT,refresh);window.addEventListener('storage',storage);window.addEventListener('focus',refresh);
+    const timer=window.setInterval(()=>setTodayKey(getTodayDateKey()),60000);
+    return()=>{window.removeEventListener(BIRA_TUTOR_EVENT,refresh);window.removeEventListener('storage',storage);window.removeEventListener('focus',refresh);window.clearInterval(timer);};
+  },[]);
   const hoyPlan = useMemo(
-    () => buildHoyConKimuFromStorage(summary, language),
-    [summary, language]
+    () => buildHoyConKimuFromStorage(summary, language,todayKey),
+    [summary, language,todayKey,tutorRevision]
   );
 
   const campusStations: ScenarioStationNode[] = useMemo(() => {
@@ -178,6 +191,8 @@ export function CampusHomeView({
           </div>
         </div>
 
+        <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language}/>
+        <TeamPlayLauncher language={language}/>
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}
@@ -217,9 +232,6 @@ export function CampusHomeView({
           }}
         />
       </section>
-
-      {/* 2. «Hoy con Kimu» — Evidence-based Pedagogical Hub & 6-Step Session */}
-      <HoyConKimuSection plan={hoyPlan} language={language} />
 
       {/* 3. Active Subject Worlds — Las montañas de Ku · El valle de los sonidos · El río de las palabras */}
       <section id="asignaturas" className="scroll-mt-24 space-y-6" aria-labelledby="campus-subjects-heading">

@@ -1,3 +1,4 @@
+import type { DoinuState } from '../logic/doinuTutor';
 export type Language = 'es' | 'eu' | 'en';
 export type LocalizedText = Record<Language, string>;
 export type NotationSystem = 'latin' | 'anglo';
@@ -76,6 +77,8 @@ export type LearningCategory = 'theory' | 'rhythm' | 'ear' | 'culture';
 export interface GameLaunchConfig {
   gameId: GameId;
   level?: 1 | 2 | 3;
+  timeSignature?: '2/4' | '3/4' | '4/4';
+  performancePatternId?: string;
   clef?: ClefType;
   earMode?: 'pitch-compare' | 'note-id' | 'interval' | 'chord' | 'instrument' | 'melody';
   architectMode?: 'chord' | 'scale' | 'key-signature';
@@ -116,6 +119,7 @@ export interface SavedComposition {
 }
 
 export interface UserProgress {
+  doinuTutor?: DoinuState;
   displayName: string;
   avatarId: string;
   xp: number;
@@ -139,7 +143,8 @@ export type AppSection =
   | 'instruments'
   | 'lab'
   | 'library'
-  | 'progress';
+  | 'progress'
+  | 'tutor';
 
 /* Architecture placeholders for Phases 4–5 (not exposed as empty screens) */
 export interface FutureRecorderConfig {
