@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -45,6 +45,9 @@ import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
 import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
+import { LearningProfilePanel } from './LearningProfilePanel';
+import { ProfessionalCampusPreview } from './ProfessionalCampusPreview';
+import { BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
 
 interface StudentPanelViewProps {
   language: CampusLanguage;
@@ -89,9 +92,18 @@ export function StudentPanelView({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [day,setDay]=useState(getTodayDateKey);
+  const [evidenceRevision,setEvidenceRevision]=useState(0);
+  useEffect(()=>{
+    const refresh=()=>{setDay(getTodayDateKey());setEvidenceRevision(n=>n+1);};
+    window.addEventListener('focus',refresh);
+    window.addEventListener(BIRA_TUTOR_EVENT,refresh);
+    const timer=window.setInterval(()=>setDay(getTodayDateKey()),60000);
+    return()=>{window.removeEventListener('focus',refresh);window.removeEventListener(BIRA_TUTOR_EVENT,refresh);window.clearInterval(timer);};
+  },[]);
   const hoyPlan = useMemo(
-    () => buildHoyConKimuFromStorage(summary, language),
-    [summary, language]
+    () => buildHoyConKimuFromStorage(summary, language,day),
+    [summary, language,day,evidenceRevision]
   );
 
   const handleSubmitName = (e: FormEvent) => {
@@ -308,10 +320,10 @@ export function StudentPanelView({
               <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
               <span>
                 {language === 'eu'
-                  ? 'Benetako menderatzearen ebidentziak'
+                  ? 'Jardueren aurrerapen-erregistroa'
                   : language === 'en'
-                  ? 'Real learning mastery evidence'
-                  : 'Evidencias de dominio real'}
+                  ? 'Recorded activity progress'
+                  : 'Progreso registrado en actividades'}
               </span>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -474,6 +486,9 @@ export function StudentPanelView({
           </div>
         </div>
       </section>
+
+      <LearningProfilePanel context={hoyPlan.director} language={language}/>
+      {import.meta.env.VITE_CAMPUS_PROFESSIONAL_DEMO === 'true' && <ProfessionalCampusPreview language={language}/>}
 
       {/* 1b. Visual Learning Insights: 7-Day Activity Chart + Subject XP Balance */}
       <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]" aria-label={copy.panel.weeklyTitle}>

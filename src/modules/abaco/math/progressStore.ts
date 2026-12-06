@@ -1,5 +1,7 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import type { AgeTrackId, TopicId } from './curriculum';
 import { TOPIC_INDEX } from './topicIndex';
+import { emptyKu, normalizeKu, type KuState } from './kuTutor';
 import {
   DAILY_CHALLENGE_XP,
   computeNextDailyStreak,
@@ -53,6 +55,7 @@ export interface SessionRecord {
 
 export interface StudentProgress {
   schemaVersion?: number;
+  kuTutor?: KuState;
   studentName: string;
   onboardingCompleted: boolean;
   viewMode: ViewMode;
@@ -127,6 +130,7 @@ export function createInitialProgress(): StudentProgress {
 
   return {
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    kuTutor: emptyKu(),
     studentName: 'Estudiante',
     onboardingCompleted: false,
     viewMode: 'alumno',
@@ -860,6 +864,7 @@ export function migrateAbacoProgress(raw: unknown): StudentProgress {
     ...fallback,
     ...parsed,
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    kuTutor: normalizeKu(parsed.kuTutor),
     xp: safeXp,
     totalSolved: safeSolved,
     totalAttempted: safeAttempted,
@@ -931,7 +936,7 @@ export function loadProgress(): StudentProgress {
   const fallback = createInitialProgress();
   if (typeof window === 'undefined') return fallback;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = profileStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     return migrateAbacoProgress(parsed);
@@ -943,7 +948,7 @@ export function loadProgress(): StudentProgress {
 export function saveProgress(progress: StudentProgress): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    profileStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Ignore storage quota issues safely
   }

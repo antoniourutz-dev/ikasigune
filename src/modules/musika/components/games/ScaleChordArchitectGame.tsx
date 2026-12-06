@@ -288,6 +288,7 @@ export const ScaleChordArchitectGame: React.FC<{
         total: TOTAL_ROUNDS,
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
+        doinuCapture: {},
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });

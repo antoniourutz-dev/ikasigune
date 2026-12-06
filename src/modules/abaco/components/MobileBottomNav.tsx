@@ -24,7 +24,7 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isCurrent =
-            activeView === tab.id || (tab.id === 'ruta' && activeView === 'practica');
+            activeView === tab.id || (tab.id === 'ruta' && (activeView === 'practica' || activeView === 'tutor'));
           return (
             <button
               key={tab.id}

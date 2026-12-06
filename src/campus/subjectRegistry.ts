@@ -1,3 +1,4 @@
+import { profileStorage } from './localProfiles';
 /**
  * IkasiGune Modular Subject Registry
  *
@@ -55,7 +56,7 @@ export interface SubjectModuleDefinition {
 function safeReadLocalJson(storageKey: string): unknown {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = profileStorage.getItem(storageKey);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -270,7 +271,7 @@ export function routeToHref(
 export function readLastVisitedSubject(): ActiveSubjectId | null {
   if (typeof window === 'undefined') return null;
   try {
-    const val = window.localStorage.getItem('ikasigune_last_subject_v1');
+    const val = profileStorage.getItem('ikasigune_last_subject_v1');
     const active = getActiveSubjects().find((s) => s.slug === val);
     return active ? (active.slug as ActiveSubjectId) : null;
   } catch {
