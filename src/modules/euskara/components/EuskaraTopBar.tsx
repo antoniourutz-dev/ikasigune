@@ -11,6 +11,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { getTodayDateKey } from '../../abaco/math/dailyBasics';
+import { missionStatus, biraReviewStatus } from '../logic/biraLearning';
+import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
 import {
   TOTAL_EUSKARA_CHAPTER_STARS,
   getEuskaraLevelInfo,
@@ -45,8 +47,8 @@ const NAV_ITEMS: {
   { id: 'hasiera', labelEu: 'Hasiera', labelEs: 'Inicio', labelEn: 'Home', icon: Home },
   { id: 'munduak', labelEu: 'Munduak', labelEs: 'Mundos', labelEn: 'Worlds', icon: MapIcon },
   { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
-  { id: 'tailerra', labelEu: 'Tailerra', labelEs: 'Taller', labelEn: 'Lab', icon: Sliders },
-  { id: 'irakurmena', labelEu: 'Irakurmena', shortEu: 'Irakurri', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
+  { id: 'gramatika', labelEu: 'Gramatika', labelEs: 'Gramática', labelEn: 'Grammar', icon: Sliders },
+  { id: 'bira-liburutegia', labelEu: 'Liburutegia', labelEs: 'Biblioteca', labelEn: 'Library', icon: BookOpen },
   { id: 'aurrerapena', labelEu: 'Aurrerapena', shortEu: 'Aurrera', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
 ];
 
@@ -85,20 +87,11 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const worldStars = getTotalEuskaraChapterStars(progress);
-  const dailyDoneToday = progress.completedDailyDates.includes(getTodayDateKey());
+  const dailyDoneToday = missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).complete;
   const lang = progress.supportLanguage;
 
-  const dailyCtaLabel = dailyDoneToday
-    ? lang === 'eu'
-      ? 'Erronka egina'
-      : lang === 'en'
-        ? 'Daily done'
-        : 'Reto hecho'
-    : lang === 'eu'
-      ? 'Eguneko erronka'
-      : lang === 'en'
-        ? 'Daily challenge'
-        : 'Reto diario';
+  const reviewDue=biraReviewStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).available;
+  const dailyCtaLabel = reviewDue?(lang==='eu'?'Gogoratu':lang==='en'?'Review today':'Repasar hoy'):dailyDoneToday ? (lang==='eu'?'Egindakoa':lang==='en'?'Review':'Ver lo aprendido') : (lang==='eu'?'Gaurko saioa':lang==='en'?'Study today':'Estudiar hoy');
 
   const worldName =
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';

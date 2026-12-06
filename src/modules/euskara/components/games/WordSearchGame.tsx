@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
+import React, { useMemo,useRef,useState } from 'react';
 import {
   CheckCircle2,
   Lightbulb,
@@ -39,6 +40,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
@@ -55,8 +57,9 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
 
   const [themeIdx, setThemeIdx] = useState(initialThemeIdx);
   const [board, setBoard] = useState(() =>
-    generateWordSearchGrid(WORD_SEARCH_THEMES[initialThemeIdx], 9)
+    generateWordSearchGrid(WORD_SEARCH_THEMES[initialThemeIdx],9,arena?biraRng(arena.seed,'search'):Math.random)
   );
+  const attemptRef=useRef(0),startRef=useRef<GridCoord|null>(null),foundRef=useRef<string[]>([]),finishedRef=useRef(false);
   const [startCell, setStartCell] = useState<GridCoord | null>(null);
   const [hoverCell, setHoverCell] = useState<GridCoord | null>(null);
   const [foundWords, setFoundWords] = useState<string[]>([]);
@@ -91,10 +94,12 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   }, [startCell, hoverCell]);
 
   const loadTheme = (idx: number) => {
+    if(arena)return;
+    startRef.current=null;foundRef.current=[];finishedRef.current=false;attemptRef.current=0;
     euskaraSfx.tap(soundOn);
     setThemeIdx(idx);
     setBoard(generateWordSearchGrid(WORD_SEARCH_THEMES[idx], 9));
-    setStartCell(null);
+    startRef.current=null;setStartCell(null);
     setHoverCell(null);
     setFoundWords([]);
     setHintCell(null);
@@ -104,23 +109,24 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   };
 
   const handleCellClick = (r: number, c: number) => {
-    if (summary) return;
+    if (summary || finishedRef.current) return;
+    const startCell=startRef.current;
     if (!startCell) {
       euskaraSfx.tap(soundOn);
-      setStartCell({ r, c });
+      startRef.current={r,c};setStartCell({ r, c });
       setFeedback(null);
       return;
     }
 
     if (startCell.r === r && startCell.c === c) {
-      setStartCell(null);
+      startRef.current=null;setStartCell(null);
       return;
     }
 
     const line = getStraightLineCells(startCell, { r, c });
     if (!line) {
       euskaraSfx.tap(soundOn);
-      setStartCell({ r, c });
+      startRef.current={r,c};setStartCell({ r, c });
       setFeedback({
         kind: 'info',
         text: t(
@@ -132,13 +138,14 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
       return;
     }
 
-    const match = findMatchingPlacement(line, board.placements, new Set(foundWords));
+    const match = findMatchingPlacement(line, board.placements, new Set(foundRef.current));
+    arena?.event({kind:'attempt',index:++attemptRef.current,success:!!match});
     if (match) {
       euskaraSfx.correct(soundOn);
       speakBasqueText(match.word.toLowerCase(), soundOn);
-      const nextFound = [...foundWords, match.word];
-      setFoundWords(nextFound);
-      setStartCell(null);
+      const nextFound = [...foundRef.current, match.word];
+      foundRef.current=nextFound;setFoundWords(nextFound);
+      startRef.current=null;setStartCell(null);
       setHoverCell(null);
       setHintCell(null);
       setFeedback({
@@ -147,6 +154,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
       });
 
       if (nextFound.length === board.placements.length) {
+        finishedRef.current=true;
         const stars: 1 | 2 | 3 = hintsUsed === 0 ? 3 : hintsUsed <= 2 ? 2 : 1;
         const res = onCompleteSession({
           mode: 'baso-zopa',
@@ -163,7 +171,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
       }
     } else {
       euskaraSfx.retry(soundOn);
-      setStartCell(null);
+      startRef.current=null;setStartCell(null);
       setFeedback({
         kind: 'retry',
         text: t(
@@ -176,6 +184,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
   };
 
   const handleHint = () => {
+    if(arena)return;
     const remaining = board.placements.find((p) => !foundWords.includes(p.word));
     if (!remaining) return;
     euskaraSfx.tap(soundOn);
@@ -228,7 +237,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
           />
 
           {/* Theme Switcher & Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {!arena&&<div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap gap-2">
               {WORD_SEARCH_THEMES.map((theme, idx) => (
                 <button
@@ -265,7 +274,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
                 {t('Taula berria', 'Nuevo tablero', 'New board')}
               </button>
             </div>
-          </div>
+          </div>}
 
           {!summary && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -370,7 +379,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
 
           <GameResults
             guardian="bira"
-            open={Boolean(summary)}
+            open={!arena&&Boolean(summary)}
             eyebrow="Harana eta Basoa · Hariztia"
             title={t('Hitz guztiak aurkitu dituzu!', '¡Has encontrado todas las palabras!', 'You found every hidden word!')}
             stars={summary?.stars ?? 0}

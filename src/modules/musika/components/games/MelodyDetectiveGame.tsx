@@ -10,7 +10,8 @@ import { audioEngine } from '../../audio/audioEngine';
 import { StaffScore } from '../notation/StaffScore';
 import { GameShell } from './GameShell';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena,musicRng } from '../../games/musicSocial';
 
 const TOTAL_ROUNDS = 6;
 
@@ -19,16 +20,19 @@ export const MelodyDetectiveGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, notation } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [clef, setClef] = useState<ClefType>(config.clef ?? 'treble');
   const [level, setLevel] = useState<1 | 2 | 3>(config.level ?? 1);
   const [roundIdx, setRoundIdx] = useState(0);
   const [puzzle, setPuzzle] = useState<MelodyDetectiveRound>(() =>
-    generateMelodyDetectiveRound(config.clef ?? 'treble', config.level ?? 1)
+    generateMelodyDetectiveRound(config.clef ?? 'treble',config.level??1,arena?musicRng(arena.seed,0):Math.random)
   );
   const [playingStep, setPlayingStep] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [arenaHeard,setArenaHeard]=useState(false);
+  const playbackRef=useRef(0),answeredRef=useRef(false),advancedRef=useRef(-1);
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [summary, setSummary] = useState<{
@@ -41,9 +45,10 @@ export const MelodyDetectiveGame: React.FC<{
   const mistakesRef = useRef<{ conceptKey: string; labelKey: string }[]>([]);
   const practicedRef = useRef<{ conceptKey: string; labelKey: string }[]>([]);
 
-  useEffect(() => () => audioEngine.stopAll(), []);
+  useEffect(() => () => {playbackRef.current++;audioEngine.stopAll();}, []);
 
   const restart = useCallback((nextClef: ClefType, nextLevel: 1 | 2 | 3) => {
+    playbackRef.current++;answeredRef.current=false;advancedRef.current=-1;setArenaHeard(false);
     audioEngine.stopAll();
     setIsPlaying(false);
     setPlayingStep(-1);
@@ -59,22 +64,27 @@ export const MelodyDetectiveGame: React.FC<{
   const playMelody = (which: 'sabotaged' | 'written') => {
     setIsPlaying(true);
     const notes = which === 'sabotaged' ? puzzle.playedNotes : puzzle.writtenNotes;
-    audioEngine.playSequence(notes, 560, 'piano', {
+    const ticket=++playbackRef.current;let scheduled=false;
+    if(arena&&which==='sabotaged')setArenaHeard(false);
+    void audioEngine.playSequence(notes, 560, 'piano', {
       duration: '4n',
       onStep: (idx) => setPlayingStep(idx),
       onDone: () => {
-        setPlayingStep(-1);
-        setIsPlaying(false);
+        if(ticket!==playbackRef.current)return;
+        setPlayingStep(-1);setIsPlaying(false);
+        const snap=audioEngine.getSnapshot();
+        if(arena&&which==='sabotaged'&&scheduled&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running')setArenaHeard(true);
       },
-    });
+    }).then(ok=>{scheduled=ok;if(!ok&&ticket===playbackRef.current){setIsPlaying(false);setPlayingStep(-1);}}).catch(()=>{if(ticket===playbackRef.current)setIsPlaying(false);});
   };
 
   const isAnswered = pickedIndex !== null;
   const isCorrect = pickedIndex === puzzle.sabotagedIndex;
 
   const handlePick = (idx: number) => {
-    if (isAnswered || summary) return;
-    setPickedIndex(idx);
+    if (isAnswered || summary || answeredRef.current || (arena&&!arenaHeard)) return;
+    if(arena){const snap=audioEngine.getSnapshot();if(snap.muted||snap.masterVolume<=0||snap.contextState!=='running'){setArenaHeard(false);return;}}
+    answeredRef.current=true;setPickedIndex(idx);
 
     const concept = {
       conceptKey: `detective:${clef}:L${level}`,
@@ -92,6 +102,10 @@ export const MelodyDetectiveGame: React.FC<{
   };
 
   const handleNext = () => {
+    if(!isAnswered||summary||advancedRef.current===roundIdx)return;
+    advancedRef.current=roundIdx;answeredRef.current=false;
+    arena?.event({kind:'round',index:roundIdx+1});
+    playbackRef.current++;setArenaHeard(false);
     audioEngine.stopAll();
     setIsPlaying(false);
     setPlayingStep(-1);
@@ -116,7 +130,7 @@ export const MelodyDetectiveGame: React.FC<{
     } else {
       setRoundIdx((i) => i + 1);
       setPickedIndex(null);
-      setPuzzle(generateMelodyDetectiveRound(clef, level));
+      setPuzzle(generateMelodyDetectiveRound(clef,level,arena?musicRng(arena.seed,roundIdx+1):Math.random));
     }
   };
 
@@ -232,6 +246,7 @@ export const MelodyDetectiveGame: React.FC<{
           </div>
         </div>
 
+        {arena&&!arenaHeard&&!isAnswered&&<p role="status" className="text-center text-xs text-amber-700 dark:text-amber-300">{t('detective.playSabotaged')} · Escuchad la melodía completa antes de responder.</p>}
         {/* 4 Clickable Suspect Note Slots */}
         <div className="space-y-2.5">
           <p className="text-center text-sm font-semibold text-[#5B3C1C] dark:text-[#EAD8BC]">
@@ -266,7 +281,7 @@ export const MelodyDetectiveGame: React.FC<{
                 <button
                   key={idx}
                   type="button"
-                  disabled={isAnswered}
+                  disabled={isAnswered||!!arena&&!arenaHeard}
                   onClick={() => handlePick(idx)}
                   className={`p-4 rounded-xl border-2 flex flex-col items-center gap-1 transition-all cursor-pointer disabled:cursor-default ${cls}`}
                 >

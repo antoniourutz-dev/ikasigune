@@ -43,7 +43,10 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import { type AdventureSocialRun } from './adventureSocial';
+
 interface MazeTreasureGameProps {
+  arena?: AdventureSocialRun;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
@@ -63,6 +66,7 @@ export function MazeTreasureGame({
   onToggleSound,
   onBackToMap,
   onComplete,
+  arena,
 }: MazeTreasureGameProps) {
   const meta = getCanonicalAdventureMeta('laberinto-tesoro');
   const chapter = meta.chapter;
@@ -170,6 +174,7 @@ export function MazeTreasureGame({
         spawnFloatingText(popupsRef.current, px, py - 24, '+1 Cristal', '#FDE047');
 
         const nextIndex = questIndex + 1;
+        arena?.onStep(nextIndex);
         if (nextIndex >= TOTAL_CRYSTALS) {
           const stars = calculateAdventureStars(hintsUsed);
           const summary = buildAdventureMetricsSummary({
@@ -197,7 +202,7 @@ export function MazeTreasureGame({
         setKiboMsg(`Estás en (${nx}, ${ny}). Radar: ${nextRadar.label}.`);
       }
     },
-    [status, pos, quest.target, collected, questIndex, hintsUsed, muted, onComplete, chapter.xpReward]
+    [status, pos, quest.target, collected, questIndex, hintsUsed, muted, onComplete, chapter.xpReward,arena]
   );
 
   useEffect(() => {
@@ -604,7 +609,7 @@ export function MazeTreasureGame({
 
           <GameVictoryModal
             chapterId="laberinto-tesoro"
-            open={status === 'VICTORY'}
+            open={!arena && status === 'VICTORY'}
             eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡5 cristales recuperados!"
             stars={earnedStars}

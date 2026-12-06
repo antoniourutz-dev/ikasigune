@@ -30,8 +30,8 @@ export const LEVEL_METADATA: Record<
   hasiberriak: {
     code: 'A1',
     labelEu: 'Hasiberriak',
-    labelEs: 'Inicial · A1',
-    labelEn: 'Beginner · A1',
+    labelEs: 'Inicial',
+    labelEn: 'Beginner',
     descEu: 'Agurrak, eguneroko hiztegia, artikulua eta NOR aditza.',
     descEs: 'Saludos, vocabulario cotidiano, artículo (-a/-ak) y verbo NOR.',
     descEn: 'Greetings, everyday words, definite article (-a/-ak), and NOR verb.',
@@ -39,8 +39,8 @@ export const LEVEL_METADATA: Record<
   esploratzaileak: {
     code: 'A2',
     labelEu: 'Esploratzaileak',
-    labelEs: 'Intermedio · A2',
-    labelEn: 'Explorer · A2',
+    labelEs: 'Intermedio',
+    labelEn: 'Explorer',
     descEu: 'Natura, herria, NON/NORA/NONDIK kasuak eta NOR-NORK aditza.',
     descEs: 'Naturaleza, localidad, casos de lugar y verbo transitivo NOR-NORK.',
     descEn: 'Nature, town life, spatial declensions, and transitive NOR-NORK verb.',
@@ -48,8 +48,8 @@ export const LEVEL_METADATA: Record<
   bidelariak: {
     code: 'B1',
     labelEu: 'Bidelariak',
-    labelEs: 'Avanzado · B1',
-    labelEn: 'Pathfinder · B1',
+    labelEs: 'Avanzado',
+    labelEn: 'Pathfinder',
     descEu: 'Euskal kultura, esaldi konplexuak, irakurmena eta esaera zaharrak.',
     descEs: 'Cultura vasca, estructuras SOV completas, lectura y refranes.',
     descEn: 'Basque culture, full SOV sentences, reading passages, and proverbs.',
@@ -57,20 +57,20 @@ export const LEVEL_METADATA: Record<
   adituak: {
     code: 'B2',
     labelEu: 'Adituak',
-    labelEs: 'Avanzado · B2',
-    labelEn: 'Upper-Int · B2',
+    labelEs: 'Avanzado',
+    labelEn: 'Upper-Int',
     descEu: 'NOR-NORI-NORK, lokailuak, bertsolaritza eta iritzi argudiatuak.',
-    descEs: 'NOR-NORI-NORK, conectores complejos, bertsolaritza y argumentación B2.',
-    descEn: 'NOR-NORI-NORK, complex connectors, bertsolaritza, and B2 argumentation.',
+    descEs: 'NOR-NORI-NORK, conectores complejos, bertsolaritza y argumentación.',
+    descEn: 'NOR-NORI-NORK, complex connectors, bertsolaritza, and argumentation.',
   },
   maisuak: {
     code: 'C1',
-    labelEu: 'Maisuak · C1',
-    labelEs: 'Superior · C1 / EGA',
-    labelEn: 'Mastery · C1 / EGA',
+    labelEu: 'Maisuak',
+    labelEs: 'Superior',
+    labelEn: 'Mastery',
     descEu: 'Berridazketak, esapide aberatsak, baldintza hipotetikoa, ahalera eta subjuntiboa.',
-    descEs: 'Berridazketak tipo EGA, modismos cultos, hipotético, potencial y subjuntivo.',
-    descEn: 'EGA rewrites, high-register idioms, conditional, potential, and subjunctive.',
+    descEs: 'Berridazketak tipo, modismos cultos, hipotético, potencial y subjuntivo.',
+    descEn: 'rewrites, high-register idioms, conditional, potential, and subjunctive.',
   },
 };
 
@@ -86,8 +86,8 @@ export const VOCAB_CATEGORIES: {
   { id: 'janaria', labelEu: 'Janaria eta merkatua', labelEs: 'Comida y mercado', labelEn: 'Food & market' },
   { id: 'herria', labelEu: 'Herria eta mugimendua', labelEs: 'Pueblo y movimiento', labelEn: 'Town & travel' },
   { id: 'kultura', labelEu: 'Kultura eta denbora', labelEs: 'Cultura y tiempo', labelEn: 'Culture & time' },
-  { id: 'gizartea', labelEu: 'Gizartea eta iritzia (B2)', labelEs: 'Sociedad y opinión (B2)', labelEn: 'Society & opinion (B2)' },
-  { id: 'akademikoa', labelEu: 'Euskara jasoa (C1)', labelEs: 'Registro culto (C1/EGA)', labelEn: 'Formal register (C1/EGA)' },
+  { id: 'gizartea', labelEu: 'Gizartea eta iritzia', labelEs: 'Sociedad y opinión', labelEn: 'Society & opinion' },
+  { id: 'akademikoa', labelEu: 'Euskara jasoa', labelEs: 'Registro culto', labelEn: 'Formal register' },
 ];
 
 export const VOCABULARY_BANK: VocabEntry[] = [
