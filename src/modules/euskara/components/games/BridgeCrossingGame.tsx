@@ -18,6 +18,10 @@ import {
 import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { buildDeclensionRounds, buildVerbRounds } from '../../logic/euskaraEngine';
+import { buildCatalogGameRounds, catalogPrompt, catalogFeedback, catalogPresentation } from '../../logic/catalogGameAdapter';
+import { checkCatalogAnswer } from '../../logic/hitzbiraCatalog';
+import { recordReviewAttempt } from '../../logic/biraReviewStore';
+import type { CatalogPracticeItem } from '../../logic/hitzbiraCatalogTypes';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
 import type {
   DeclensionChallenge,
@@ -29,6 +33,7 @@ import type { EuskaraSessionResultPayload } from '../EuskaraGamesHub';
 
 interface BridgeCrossingGameProps {
   variant: 'kaia-zubia' | 'erreka-aditzak';
+  catalogPilot?: boolean;
   progress: EuskaraProgress;
   onExit: () => void;
   onCompleteSession: (
@@ -46,6 +51,7 @@ interface CrossingQuestion {
   translation: string;
   explanation: string;
   fullSentenceEu: string;
+  catalogItem?: CatalogPracticeItem;
 }
 
 const TOTAL_STEPS = 6;
@@ -53,9 +59,19 @@ const MAX_HEARTS = 3;
 
 function buildCrossingQuestions(
   variant: 'kaia-zubia' | 'erreka-aditzak',
-  progress: EuskaraProgress
+  progress: EuskaraProgress,
+  catalogPilot = false
 ): CrossingQuestion[] {
   const lang = progress.supportLanguage;
+  if (catalogPilot) {
+    const coast = variant === 'kaia-zubia';
+    const rounds = buildCatalogGameRounds(coast ? 'kostaldea' : 'basoa', coast ? 'declension' : 'aux', TOTAL_STEPS, {allowPilot:true,level:progress.selectedLevel,contextual:true});
+    if (rounds.length === TOTAL_STEPS) return rounds.map(({item,options})=>{
+      const view=catalogPresentation(item,lang);
+      return {id:item.id,tag:catalogPrompt(item,lang),sentenceBefore:view.sentenceBefore,sentenceAfter:view.sentenceAfter,
+        correct:item.answer,options,translation:view.hint,explanation:catalogFeedback(item,lang),fullSentenceEu:view.fullSentence,catalogItem:item};
+    });
+  }
   if (variant === 'kaia-zubia') {
     const scope =
       progress.selectedLevel === 'hasiberriak' || progress.selectedLevel === 'esploratzaileak'
@@ -94,6 +110,7 @@ function buildCrossingQuestions(
 
 export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   variant,
+  catalogPilot = false,
   progress,
   onExit,
   onCompleteSession,
@@ -104,7 +121,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const [questions, setQuestions] = useState<CrossingQuestion[]>(() =>
-    buildCrossingQuestions(variant, progress)
+    buildCrossingQuestions(variant, progress, catalogPilot)
   );
   const [stepIdx, setStepIdx] = useState(0);
   const [hearts, setHearts] = useState(MAX_HEARTS);
@@ -124,7 +141,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   const totalSteps = Math.max(1, questions.length);
   const current = questions[stepIdx];
   const answered = selected !== null;
-  const isCorrect = answered && selected === current?.correct;
+  const isCorrect = answered && !!current && (current.catalogItem ? checkCatalogAnswer(current.catalogItem, selected!) : selected === current.correct);
 
   const biraStep = useMemo(() => {
     if (summary?.won) return totalSteps;
@@ -139,7 +156,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
 
   const restartGame = () => {
     euskaraSfx.tap(soundOn);
-    setQuestions(buildCrossingQuestions(variant, progress));
+    setQuestions(buildCrossingQuestions(variant, progress, catalogPilot));
     setStepIdx(0);
     setHearts(MAX_HEARTS);
     setCorrectCount(0);
@@ -184,7 +201,9 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   const handleSelect = (option: string) => {
     if (answered || !current) return;
     setSelected(option);
-    if (option === current.correct) {
+    const hit=current.catalogItem ? checkCatalogAnswer(current.catalogItem, option) : option === current.correct;
+    if(current.catalogItem)recordReviewAttempt(current.catalogItem,hit,variant==='kaia-zubia'?'kostaldea':'basoa');
+    if (hit) {
       euskaraSfx.correct(soundOn);
       speakBasqueText(current.fullSentenceEu, soundOn);
       setCorrectCount((c) => c + 1);
@@ -236,7 +255,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
           <GameHUD
             guardian="bira"
             backLabel={t('Mapara', 'Al mapa', 'To map')}
-            eyebrow={regionName}
+            eyebrow={catalogPilot ? regionName + ' · HitzBira / ' + t('Proba','Piloto','Pilot') : regionName}
             title={title}
             onBack={onExit}
             isFocusMode={isFocusMode}
@@ -386,6 +405,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
                 </span>
                 <button
                   type="button"
+                  disabled={!!current.catalogItem && !answered}
                   onClick={() => speakBasqueText(current.fullSentenceEu, soundOn)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#E9F5F4] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#D8EEEC] transition-colors cursor-pointer"
                 >
@@ -414,7 +434,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {current.options.map((opt, idx) => {
                   const isChosen = selected === opt;
-                  const isRightOpt = opt === current.correct;
+                  const isRightOpt = current.catalogItem ? checkCatalogAnswer(current.catalogItem,opt) : opt === current.correct;
                   const optState = !answered
                     ? 'idle'
                     : isRightOpt

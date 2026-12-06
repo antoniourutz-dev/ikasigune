@@ -23,11 +23,11 @@ export const RhythmDictationGame: React.FC<{
   const { t } = useI18n();
   const { recordActivity } = useProgress();
 
-  const [timeSig, setTimeSig] = useState<'2/4' | '3/4' | '4/4'>('4/4');
+  const [timeSig, setTimeSig] = useState<'2/4' | '3/4' | '4/4'>(config.timeSignature??'4/4');
   const [level, setLevel] = useState<1 | 2 | 3>(config.level ?? 1);
   const [round, setRound] = useState(0);
   const [targetBlocks, setTargetBlocks] = useState<RhythmBlock[]>(() =>
-    generateRandomRhythmBlocks('4/4', config.level ?? 1)
+    generateRandomRhythmBlocks(config.timeSignature??'4/4', config.level ?? 1)
   );
   const [userBlocks, setUserBlocks] = useState<RhythmBlock[]>([]);
   const [checked, setChecked] = useState(false);
@@ -43,6 +43,8 @@ export const RhythmDictationGame: React.FC<{
 
   const mistakesRef = useRef<{ conceptKey: string; labelKey: string }[]>([]);
   const practicedRef = useRef<{ conceptKey: string; labelKey: string }[]>([]);
+  const heardTarget=useRef<RhythmBlock[]|null>(null);
+  const audibleCount=useRef(0);
 
   const capacity = getMeasureCapacity(timeSig);
   const filledBeats = userBlocks.reduce((s, b) => s + b.beats, 0);
@@ -79,17 +81,19 @@ export const RhythmDictationGame: React.FC<{
       setUserBlocks([]);
       mistakesRef.current = [];
       practicedRef.current = [];
+      audibleCount.current=0;heardTarget.current=null;
       setTargetBlocks(generateRandomRhythmBlocks(nextSig, nextLevel));
     },
     []
   );
 
   const playTarget = () => {
+    heardTarget.current=null;
     setIsPlaying(true);
-    audioEngine.playRhythmPattern(targetEvents, 84, {
-      countInBeats: capacity,
-      onDone: () => setIsPlaying(false),
-    });
+    void audioEngine.playRhythmPattern(targetEvents,84,{
+      countInBeats:capacity,
+      onDone:()=>{const snap=audioEngine.getSnapshot();if(!snap.muted&&snap.masterVolume>0&&snap.contextState==='running'&&snap.instruments.drums?.status==='ready')heardTarget.current=targetBlocks;setIsPlaying(false);},
+    }).catch(()=>setIsPlaying(false));
   };
 
   const playAttempt = () => {
@@ -108,6 +112,8 @@ export const RhythmDictationGame: React.FC<{
   const handleCheck = () => {
     if (!isFull || checked) return;
     setChecked(true);
+    const snap=audioEngine.getSnapshot();
+    if(heardTarget.current===targetBlocks&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running')audibleCount.current++;
     const concept = {
       conceptKey: `rhythm-dict:${timeSig}:L${level}`,
       labelKey: `${t('games.catalog.rhythm-dictation.title')} (${timeSig})`,
@@ -134,6 +140,7 @@ export const RhythmDictationGame: React.FC<{
         total: TOTAL_ROUNDS,
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
+        doinuCapture:{level,audioQuestions:audibleCount.current},
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });
@@ -147,6 +154,7 @@ export const RhythmDictationGame: React.FC<{
       setRound((r) => r + 1);
       setChecked(false);
       setUserBlocks([]);
+      heardTarget.current=null;
       setTargetBlocks(generateRandomRhythmBlocks(timeSig, level));
     }
   };
