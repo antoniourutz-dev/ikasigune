@@ -4,8 +4,15 @@ on:
     branches:
       - feat/bira-hitzbira-labs
       - feat/bira-guided-learning
+      - 'arena/**'
       - main
   workflow_dispatch:
+    inputs:
+      account_smoke:
+        description: 'Optional one-off synthetic account smoke (deletes account)'
+        type: choice
+        options: [none, backend, production]
+        default: none
 permissions:
   contents: read
 jobs:
@@ -91,3 +98,22 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-bootstrap.sql
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/candidate-schema.sql
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-permissions.sql
+          psql -v ON_ERROR_STOP=1 -c 'create schema extensions; create extension pgcrypto with schema extensions; grant usage on schema extensions to service_role;'
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/isolated-accounts.sql
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-isolated-accounts.sql
+          psql -v ON_ERROR_STOP=1 -c 'create table public.hb_registered_accounts(user_id uuid primary key,username text not null unique,email text not null unique,enabled boolean not null); grant select on public.hb_registered_accounts to service_role;'
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/hitzbira-account-bridge.sql
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-hitzbira-account-bridge.sql
+  account_smoke:
+    name: Live isolated account smoke
+    if: (github.event_name == 'workflow_dispatch' && inputs.account_smoke != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/bira-hitzbira-labs' && github.event.head_commit.message == 'Verify live isolated IkasiGune account gateway') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.event.head_commit.message == 'Enable optional IkasiGune accounts in production' || github.event.head_commit.message == 'Enable HitzBira account reuse in production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/smoke-campus-account.mjs
+        env:
+          CAMPUS_SMOKE_URL: ${{ (inputs.account_smoke == 'backend' || (github.event_name == 'push' && github.ref == 'refs/heads/feat/bira-hitzbira-labs')) && 'https://awdajwrzxceqazmaorxc.supabase.co/functions/v1/ikasigune-account' || 'https://ikasigune.vercel.app/api/ikasigune-account' }}

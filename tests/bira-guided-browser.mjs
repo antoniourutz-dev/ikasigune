@@ -64,6 +64,23 @@ try{
       await page.getByRole('heading',{name:'Ejemplos comparados'}).waitFor();
       await button('Volver').click();
       await check('Biblioteca de Bira');
+      await page.getByRole('textbox',{name:'Buscar en la biblioteca'}).fill('izan singular');
+      await page.getByRole('button',{name:/Izan: yo, tú, él\/ella/}).click();
+      await check('Mi cuaderno de gramática');
+      await page.getByRole('heading',{name:'Mapa de estructuras',exact:true}).waitFor();
+      await page.getByRole('heading',{name:'Errores y contrastes de uso',exact:true}).waitFor();
+      await page.getByRole('radio',{name:'naiz',exact:true}).check();
+      await button('Comprobar respuesta').click();
+      await page.getByText('Revisa el modelo',{exact:true}).waitFor();
+      await button('Intentar de nuevo').click();
+      await page.getByRole('radio',{name:'zara',exact:true}).check();
+      await button('Comprobar respuesta').click();
+      await page.getByText('¡Correcto!',{exact:true}).waitFor();
+      await page.getByRole('heading',{name:'Practica esta estructura',exact:true}).waitFor();
+      await page.getByRole('heading',{name:'Lecturas relacionadas',exact:true}).waitFor();
+      await page.screenshot({path:screenshots+'/'+name+'-grammar-depth.png',fullPage:true});
+      await button('Volver').click();
+      await check('Biblioteca de Bira');
       await libraryNav.getByRole('button',{name:'Historias',exact:true}).click();
       await page.getByRole('button',{name:/La carta azul/}).click();
       await check('La carta azul');
@@ -129,16 +146,6 @@ try{
       await page.getByRole('checkbox',{name:'Solo las trabajadas'}).check();
       await heading('Preguntar quién es alguien').waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-grammar.png',fullPage:true});
-      const focusCard=page.locator('article').filter({has:page.getByRole('heading',{name:'Izan: ni, zu, bera',exact:false})}).first();
-      // The focused card may already be open, depending on entry path.
-      const deepen=focusCard.getByRole('button',{name:'Profundizar',exact:true});
-      if(await deepen.count())await deepen.click();
-      const practice=page.locator('section').filter({has:page.getByRole('heading',{name:'Pruébalo tú',exact:true})}).last();
-      if(await practice.count()){
-        await practice.getByRole('radio',{name:'zara',exact:true}).check();
-        await practice.getByRole('button',{name:'Comprobar respuesta',exact:true}).click();
-        await practice.getByText('¡Correcto!',{exact:true}).waitFor();
-      }
       await button('Volver a la aventura').click();
       await check('Último reto');
       await write('Bera Maialen da!');

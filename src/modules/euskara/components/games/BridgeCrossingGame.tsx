@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
+import React, { useEffect,useMemo,useRef,useState } from 'react';
 import {
   ArrowRight,
   Flame,
@@ -60,10 +61,11 @@ const MAX_HEARTS = 3;
 function buildCrossingQuestions(
   variant: 'kaia-zubia' | 'erreka-aditzak',
   progress: EuskaraProgress,
-  catalogPilot = false
+  catalogPilot = false,
+  seed?:number
 ): CrossingQuestion[] {
   const lang = progress.supportLanguage;
-  if (catalogPilot) {
+  if (catalogPilot && seed===undefined) {
     const coast = variant === 'kaia-zubia';
     const rounds = buildCatalogGameRounds(coast ? 'kostaldea' : 'basoa', coast ? 'declension' : 'aux', TOTAL_STEPS, {allowPilot:true,level:progress.selectedLevel,contextual:true});
     if (rounds.length === TOTAL_STEPS) return rounds.map(({item,options})=>{
@@ -77,7 +79,7 @@ function buildCrossingQuestions(
       progress.selectedLevel === 'hasiberriak' || progress.selectedLevel === 'esploratzaileak'
         ? progress.selectedLevel
         : 'all';
-    const rounds: DeclensionChallenge[] = buildDeclensionRounds(scope, TOTAL_STEPS);
+    const rounds: DeclensionChallenge[] = buildDeclensionRounds(seed===undefined?scope:progress.selectedLevel,TOTAL_STEPS,seed===undefined?Math.random:biraRng(seed,'bridge'),seed!==undefined);
     return rounds.map((d) => ({
       id: d.id,
       tag: d.caseLabel,
@@ -94,7 +96,7 @@ function buildCrossingQuestions(
 
   const scope =
     progress.selectedLevel === 'maisuak' ? 'adituak' : progress.selectedLevel;
-  const rounds: VerbDrill[] = buildVerbRounds(scope, TOTAL_STEPS);
+  const rounds: VerbDrill[] = buildVerbRounds(seed===undefined?scope:progress.selectedLevel,TOTAL_STEPS,seed===undefined?Math.random:biraRng(seed,'river'),seed!==undefined);
   return rounds.map((v) => ({
     id: v.id,
     tag: `${v.verbGroup.replace(/\s*\(C1\)$/,'')} · ${v.subjectPronoun}`,
@@ -115,14 +117,17 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const [questions, setQuestions] = useState<CrossingQuestion[]>(() =>
-    buildCrossingQuestions(variant, progress, catalogPilot)
+    buildCrossingQuestions(variant, progress, catalogPilot,arena?.seed)
   );
+  const answeredRef=useRef(false),advancedRef=useRef(-1),animationRef=useRef<number|null>(null);
+  useEffect(()=>()=>{if(animationRef.current!==null)window.clearTimeout(animationRef.current);},[]);
   const [stepIdx, setStepIdx] = useState(0);
   const [hearts, setHearts] = useState(MAX_HEARTS);
   const [correctCount, setCorrectCount] = useState(0);
@@ -155,6 +160,9 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
     : UNIFIED_WORLD_SCENES.biraForestMap;
 
   const restartGame = () => {
+    if(arena)return;
+    answeredRef.current=false;advancedRef.current=-1;
+    if(animationRef.current!==null)window.clearTimeout(animationRef.current);
     euskaraSfx.tap(soundOn);
     setQuestions(buildCrossingQuestions(variant, progress, catalogPilot));
     setStepIdx(0);
@@ -199,27 +207,32 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   };
 
   const handleSelect = (option: string) => {
-    if (answered || !current) return;
-    setSelected(option);
+    if (answered || !current || answeredRef.current) return;
+    answeredRef.current=true;setSelected(option);
     const hit=current.catalogItem ? checkCatalogAnswer(current.catalogItem, option) : option === current.correct;
-    if(current.catalogItem)recordReviewAttempt(current.catalogItem,hit,variant==='kaia-zubia'?'kostaldea':'basoa');
+    if(!arena&&current.catalogItem)recordReviewAttempt(current.catalogItem,hit,variant==='kaia-zubia'?'kostaldea':'basoa');
     if (hit) {
       euskaraSfx.correct(soundOn);
       speakBasqueText(current.fullSentenceEu, soundOn);
       setCorrectCount((c) => c + 1);
       setStreak((s) => s + 1);
       setHopAnim('hop');
-      window.setTimeout(() => setHopAnim('idle'), 320);
+      if(animationRef.current!==null)window.clearTimeout(animationRef.current);
+      animationRef.current=window.setTimeout(() => setHopAnim('idle'), 320);
     } else {
       euskaraSfx.retry(soundOn);
       setStreak(0);
       setHearts((h) => Math.max(0, h - 1));
       setHopAnim('splash');
-      window.setTimeout(() => setHopAnim('idle'), 320);
+      if(animationRef.current!==null)window.clearTimeout(animationRef.current);
+      animationRef.current=window.setTimeout(() => setHopAnim('idle'), 320);
     }
   };
 
   const handleNext = () => {
+    if(!answered||summary||advancedRef.current===stepIdx)return;
+    advancedRef.current=stepIdx;
+    arena?.event({kind:'round',index:stepIdx+1});
     euskaraSfx.tap(soundOn);
     if (hearts <= 0) {
       finishGame(correctCount, 0);
@@ -229,6 +242,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
       finishGame(correctCount, hearts);
       return;
     }
+    answeredRef.current=false;
     setStepIdx((i) => i + 1);
     setSelected(null);
   };
@@ -496,7 +510,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
 
           <GameResults
             guardian="bira"
-            open={Boolean(summary)}
+            open={!arena&&Boolean(summary)}
             eyebrow={regionName}
             title={
               summary?.won
