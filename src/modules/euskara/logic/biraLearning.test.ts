@@ -6,7 +6,7 @@ import { recommendedBiraAction, newMissionRecommendations, advanceBiraStep, empt
 const m=FIRST_BIRA_MISSION;
 test('curriculum retains internal metadata and first mission has grammar and all core activity modes',()=>{
   assert.equal(BIRA_CURRICULUM.length,5);
-  assert.equal(BIRA_CURRICULUM[0].themes.length,10);
+  assert.equal(BIRA_CURRICULUM[0].themes.length,11);
   assert.equal(m.world,'kostaldea');
   for(const step of m.steps)if(step.kind==='grammar')assert.ok(BIRA_GRAMMAR.some(card=>card.id===step.cardId));
   assert.equal(new Set(m.steps.map(s=>s.id)).size,m.steps.length);

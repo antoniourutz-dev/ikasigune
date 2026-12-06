@@ -1,0 +1,30 @@
+name: Bira editorial export
+on:
+  push:
+    branches: [feat/bira-guided-learning]
+    paths:
+      - 'scripts/bira-catalog-export.ts'
+      - 'src/modules/euskara/data/bira*.ts'
+      - '.github/workflows/bira-editorial-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [mission0, mission1, mission2, mission3, mission4, mission5, grammar, practice0, practice1, practice2, practice3, checks, story, small, metadata]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Export authored catalog partition
+        run: node --import tsx scripts/bira-catalog-export.ts "${{ matrix.chunk }}"
