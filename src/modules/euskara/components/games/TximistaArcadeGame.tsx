@@ -19,6 +19,7 @@ import type { EuskaraProgress } from '../../types';
 import type { EuskaraSessionResultPayload } from '../EuskaraGamesHub';
 
 interface TximistaArcadeGameProps {
+  catalogPilot?: boolean;
   progress: EuskaraProgress;
   onExit: () => void;
   onCompleteSession: (
@@ -30,6 +31,7 @@ const TOTAL_SECONDS = 60;
 
 export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   progress,
+  catalogPilot = false,
   onExit,
   onCompleteSession,
 }) => {
@@ -46,7 +48,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   const [correct, setCorrect] = useState(0);
   const [attempted, setAttempted] = useState(0);
   const [c1Solved, setC1Solved] = useState(0);
-  const [prompt, setPrompt] = useState<TximistaPrompt>(() => buildTximistaPrompt(lang));
+  const [prompt, setPrompt] = useState<TximistaPrompt>(() => buildTximistaPrompt(lang, Math.random, new Set(), catalogPilot));
   const [flash, setFlash] = useState<'none' | 'good' | 'bad'>('none');
   const [summary, setSummary] = useState<{
     xpEarned: number;
@@ -58,6 +60,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   const statsRef = useRef({ score: 0, correct: 0, attempted: 0, c1Solved: 0 });
   const finishedRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
+  const answerLockedRef = useRef(false);
 
   useEffect(() => {
     statsRef.current = { score, correct, attempted, c1Solved };
@@ -80,7 +83,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
             const s = statsRef.current;
             const stars: 0 | 1 | 2 | 3 =
               s.score >= 220 ? 3 : s.score >= 120 ? 2 : s.correct >= 3 ? 1 : 0;
-            const isNewRecord = s.score > progress.tximistaBestScore && s.score > 0;
+            const isNewRecord = !catalogPilot && s.score > progress.tximistaBestScore && s.score > 0;
             const res = onCompleteSession({
               mode: 'tximista-arcade',
               chapterId: 'erloju-tximista',
@@ -102,11 +105,13 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [phase, onCompleteSession, progress.tximistaBestScore, soundOn]);
+  }, [phase, onCompleteSession, progress.tximistaBestScore, soundOn, catalogPilot]);
 
   const startRun = () => {
     euskaraSfx.tap(soundOn);
     finishedRef.current = false;
+    answerLockedRef.current = false;
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
     recentIdsRef.current = new Set();
     setSecondsLeft(TOTAL_SECONDS);
     setScore(0);
@@ -117,14 +122,15 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
     setC1Solved(0);
     setFlash('none');
     setSummary(null);
-    const first = buildTximistaPrompt(lang);
+    const first = buildTximistaPrompt(lang, Math.random, new Set(), catalogPilot);
     recentIdsRef.current.add(first.id);
     setPrompt(first);
     setPhase('playing');
   };
 
   const handleAnswer = (choice: string) => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || answerLockedRef.current || finishedRef.current) return;
+    answerLockedRef.current = true;
     const isHit = choice === prompt.correctOption;
     setAttempted((a) => a + 1);
 
@@ -148,9 +154,10 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
     flashTimerRef.current = window.setTimeout(() => {
       setFlash('none');
       if (recentIdsRef.current.size > 16) recentIdsRef.current.clear();
-      const next = buildTximistaPrompt(lang, Math.random, recentIdsRef.current);
+      const next = buildTximistaPrompt(lang, Math.random, recentIdsRef.current, catalogPilot);
       recentIdsRef.current.add(next.id);
       setPrompt(next);
+      answerLockedRef.current = false;
     }, 220);
   };
 
@@ -172,7 +179,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
           <GameHUD
             guardian="bira"
             backLabel={t('Mapara', 'Al mapa', 'To map')}
-            eyebrow={`Hiriko Plaza · ${t('Errekorra', 'Récord', 'Best')}: ${progress.tximistaBestScore} pts`}
+            eyebrow={catalogPilot ? 'Hiriko Plaza · HitzBira / ' + t('Proba','Piloto','Pilot') : `Hiriko Plaza · ${t('Errekorra', 'Récord', 'Best')}: ${progress.tximistaBestScore} pts`}
             title={title}
             onBack={onExit}
             isFocusMode={isFocusMode}
@@ -263,6 +270,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
                     guardian="bira"
                     indexLabel={String(idx + 1)}
                     label={opt}
+                    disabled={flash !== 'none'}
                     onClick={() => handleAnswer(opt)}
                   />
                 ))}
