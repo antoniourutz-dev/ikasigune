@@ -330,6 +330,17 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
+      {/* Hash routing owns location.hash, so the skip link moves focus instead of navigating. */}
+      <a
+        href="#contenido"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('contenido')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg focus:outline-2 focus:outline-indigo-600"
+      >
+        {copy.a11y.skipToContent}
+      </a>
       <CampusHeader
         route={route}
         language={language}
@@ -342,61 +353,63 @@ export default function App() {
 
       <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
 
-      {route === 'inicio' && (
-        <>
-          <div className="flex-1">
-            <CampusHomeView
-              language={language}
-              onChangeLanguage={handleChangeLanguage}
-              copy={copy}
-              summary={studentSummary}
-              lastVisitedSubject={lastVisitedSubject}
-              onOpenSearch={() => setSearchOpen(true)}
-            />
-          </div>
-          <CampusFooter
-            language={language}
-            onChangeLanguage={handleChangeLanguage}
-            copy={copy}
-          />
-        </>
-      )}
-
-      {route === 'panel' && (
-        <>
-          <div className="flex-1">
-            <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
-              <StudentPanelView
+      <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        {route === 'inicio' && (
+          <>
+            <div className="flex-1">
+              <CampusHomeView
                 language={language}
                 onChangeLanguage={handleChangeLanguage}
                 copy={copy}
                 summary={studentSummary}
-                onSaveDisplayName={handleSaveDisplayName}
-                onBackupRestored={handleBackupRestored}
+                lastVisitedSubject={lastVisitedSubject}
+                onOpenSearch={() => setSearchOpen(true)}
               />
-            </Suspense>
-          </div>
-          <CampusFooter
-            language={language}
-            onChangeLanguage={handleChangeLanguage}
-            copy={copy}
-          />
-        </>
-      )}
+            </div>
+            <CampusFooter
+              language={language}
+              onChangeLanguage={handleChangeLanguage}
+              copy={copy}
+            />
+          </>
+        )}
 
-      {ActiveSubjectComponent && (
-        <div className="flex-1">
-          {route!=='inicio'&&route!=='panel'&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
-          <SubjectErrorBoundary
-            subjectKey={`${route}-${retryNonce}`}
-            onRetry={handleRetrySubject}
-          >
-            <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
-              <ActiveSubjectComponent key={`${route}-${retryNonce}`} />
-            </Suspense>
-          </SubjectErrorBoundary>
-        </div>
+        {route === 'panel' && (
+          <>
+            <div className="flex-1">
+              <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
+                <StudentPanelView
+                  language={language}
+                  onChangeLanguage={handleChangeLanguage}
+                  copy={copy}
+                  summary={studentSummary}
+                  onSaveDisplayName={handleSaveDisplayName}
+                  onBackupRestored={handleBackupRestored}
+                />
+              </Suspense>
+            </div>
+            <CampusFooter
+              language={language}
+              onChangeLanguage={handleChangeLanguage}
+              copy={copy}
+            />
+          </>
+        )}
+
+        {ActiveSubjectComponent && (
+          <div className="flex-1">
+            {route!=='inicio'&&route!=='panel'&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
+            <SubjectErrorBoundary
+              subjectKey={`${route}-${retryNonce}`}
+              onRetry={handleRetrySubject}
+            >
+              <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
+                <ActiveSubjectComponent key={`${route}-${retryNonce}`} />
+              </Suspense>
+            </SubjectErrorBoundary>
+          </div>
       )}
+      </div>
 
       {searchRequested && (
         <Suspense fallback={null}>

@@ -719,7 +719,7 @@ export function PolynomialForgeGame({
               {showHint && (
                 <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1.5 text-xs text-slate-800">
                   <div className="font-bold text-amber-900 inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     Regla visual de Ku
                   </div>
                   <p className="leading-relaxed">{mission.hint}</p>

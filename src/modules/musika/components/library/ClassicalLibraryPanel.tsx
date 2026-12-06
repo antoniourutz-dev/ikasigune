@@ -303,7 +303,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                     onClick={() => musikaMidiEngine.seekToMeasure(m)}
                     className={`w-8 h-7 text-xs font-mono font-bold rounded-md transition-colors cursor-pointer tabular-nums ${
                       midiSnap.currentMeasure === m
-                        ? 'bg-sky-600 text-white'
+                        ? 'bg-sky-700 text-white'
                         : inLoop
                           ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800'
                           : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
@@ -326,7 +326,7 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
                   midiSnap.isPlaying ? musikaMidiEngine.pause() : void musikaMidiEngine.play()
                 }
                 disabled={midiSnap.isPreloading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer disabled:opacity-60"
               >
                 {midiSnap.isPreloading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

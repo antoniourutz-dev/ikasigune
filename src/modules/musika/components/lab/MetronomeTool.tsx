@@ -119,7 +119,7 @@ export const MetronomeTool: React.FC = () => {
                 : 'rotate(0deg)',
             }}
           >
-            <div className="w-5 h-5 rounded-full bg-[#B4691E] border-2 border-[#FFFDF9] dark:border-[#181410] -ml-[7px] mt-5 shadow-sm" />
+            <div className="w-5 h-5 rounded-full bg-[#A25E18] border-2 border-[#FFFDF9] dark:border-[#181410] -ml-[7px] mt-5 shadow-sm" />
           </div>
         </div>
 
@@ -165,7 +165,7 @@ export const MetronomeTool: React.FC = () => {
           value={bpm}
           aria-label={t('lab.tempoLabel')}
           onChange={(e) => setBpm(Number(e.target.value))}
-          className="w-full max-w-md accent-[#B4691E]"
+          className="w-full max-w-md accent-[#A25E18]"
         />
 
         {/* Beat Visualizers */}
@@ -179,7 +179,7 @@ export const MetronomeTool: React.FC = () => {
                   isNow
                     ? i === 0 && accentFirst
                       ? 'bg-[#D9822B] text-white scale-110 shadow-sm'
-                      : 'bg-[#B4691E] text-white scale-105'
+                      : 'bg-[#A25E18] text-white scale-105'
                     : 'bg-[#FAF1DF] dark:bg-[#241C13] text-[#6B543F] dark:text-[#C8AD8B] border border-[#EBDCB8] dark:border-[#3B2E1E]'
                 }`}
               >
@@ -198,7 +198,7 @@ export const MetronomeTool: React.FC = () => {
           className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl text-white transition-colors cursor-pointer ${
             isRunning
               ? 'bg-rose-600 hover:bg-rose-700'
-              : 'bg-[#B4691E] hover:bg-[#965414] shadow-[0_3px_0_#7A420E]'
+              : 'bg-[#A25E18] hover:bg-[#965414] shadow-[0_3px_0_#7A420E]'
           }`}
         >
           {isRunning ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -208,7 +208,7 @@ export const MetronomeTool: React.FC = () => {
         <button
           type="button"
           onClick={handleTapTempo}
-          className="px-5 py-3 text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF] dark:bg-[#241C13] text-[#5B3C1C] dark:text-[#FBF3E4] hover:border-[#B4691E] cursor-pointer"
+          className="px-5 py-3 text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF] dark:bg-[#241C13] text-[#5B3C1C] dark:text-[#FBF3E4] hover:border-[#A25E18] cursor-pointer"
         >
           {t('lab.metronome.tapTempo')}
         </button>
@@ -236,7 +236,7 @@ export const MetronomeTool: React.FC = () => {
                 }}
                 className={`py-2 text-xs font-mono font-semibold rounded-lg border cursor-pointer ${
                   beatsPerBar === m.beats
-                    ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                    ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                     : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-[#6B543F] dark:text-[#C8AD8B]'
                 }`}
               >
@@ -265,7 +265,7 @@ export const MetronomeTool: React.FC = () => {
                 }}
                 className={`py-2 text-xs font-medium rounded-lg border cursor-pointer ${
                   subdivision === s.sub
-                    ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                    ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                     : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-[#6B543F] dark:text-[#C8AD8B]'
                 }`}
               >
@@ -281,7 +281,7 @@ export const MetronomeTool: React.FC = () => {
           type="checkbox"
           checked={accentFirst}
           onChange={(e) => setAccentFirst(e.target.checked)}
-          className="rounded accent-[#B4691E]"
+          className="rounded accent-[#A25E18]"
         />
         <span>{t('lab.metronome.accentFirst')}</span>
       </label>

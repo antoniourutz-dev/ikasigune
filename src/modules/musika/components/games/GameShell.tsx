@@ -198,7 +198,7 @@ export const GameShell: React.FC<GameShellProps> = ({
           </span>
           <div className="h-2 flex-1 rounded-full bg-[#EFE4D1] dark:bg-stone-800 overflow-hidden">
             <div
-              className="h-full bg-[#B4691E] dark:bg-[#E09B4B] transition-all duration-300 rounded-full"
+              className="h-full bg-[#A25E18] dark:bg-[#E09B4B] transition-all duration-300 rounded-full"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -269,7 +269,7 @@ export const GameShell: React.FC<GameShellProps> = ({
             <button
               type="button"
               onClick={onRestart}
-              className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('games.playAgain')}
             </button>

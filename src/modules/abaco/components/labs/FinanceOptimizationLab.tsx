@@ -268,7 +268,7 @@ export function FinanceOptimizationLab() {
               </div>
               <div className="p-3 rounded-xl bg-white border border-slate-200">
                 <div className="text-slate-500">En kilómetros</div>
-                <div className="text-sm font-bold text-[#059669] mt-0.5 tabular-nums">
+                <div className="text-sm font-bold text-[#047857] mt-0.5 tabular-nums">
                   {realKm.toFixed(2)} km
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function FinanceOptimizationLab() {
               <span className="font-semibold text-slate-800">
                 Huerto rectangular con perímetro fijo P = {perimeter} m
               </span>
-              <span className="font-mono font-bold text-[#059669]">
+              <span className="font-mono font-bold text-[#047857]">
                 Área actual: {area} m² {area === maxArea ? '★ ¡ÓPTIMO!' : `(máximo posible: ${maxArea} m²)`}
               </span>
             </div>

@@ -338,7 +338,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('courses')}
-            className="inline-flex min-h-[40px] items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white transition-colors whitespace-nowrap cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 shrink-0 fill-current" aria-hidden="true" />
             <span>{t('home.continueLearning')}</span>
@@ -348,7 +348,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={() => onLaunchGame(daily.config)}
             className="inline-flex min-h-[40px] items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/70 dark:bg-[#241C13] text-slate-800 dark:text-slate-100 hover:bg-[#FAF3E6] dark:hover:bg-[#2F2418] transition-colors whitespace-nowrap cursor-pointer"
           >
-            <CalendarCheck2 className="w-3.5 h-3.5 shrink-0 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <CalendarCheck2 className="w-3.5 h-3.5 shrink-0 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{t('home.openDailyChallenge')}</span>
           </button>
         </div>
@@ -388,7 +388,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </p>
           <div className="h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
             <div
-              className="h-full bg-[#B4691E] dark:bg-[#E09B4B]"
+              className="h-full bg-[#A25E18] dark:bg-[#E09B4B]"
               style={{ width: `${levelInfo.percent}%` }}
             />
           </div>
@@ -470,7 +470,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 type="button"
                 data-testid={`home-studio-${studio.kind}`}
                 onClick={() => onOpenStudio({ kind: studio.kind })}
-                className="group p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] hover:border-[#B4691E] dark:hover:border-[#E09B4B] text-left flex flex-col justify-between gap-4 transition-all cursor-pointer"
+                className="group p-5 rounded-2xl bg-white dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] hover:border-[#A25E18] dark:hover:border-[#E09B4B] text-left flex flex-col justify-between gap-4 transition-all cursor-pointer"
               >
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] dark:bg-[#261D14] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] flex items-center justify-center text-[#965414] dark:text-[#F0B469]">

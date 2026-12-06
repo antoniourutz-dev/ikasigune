@@ -313,7 +313,7 @@ export function CurriculumView({
             {progress.soundEnabled ? (
               <Volume2 className="w-4 h-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              <VolumeX className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -347,7 +347,7 @@ export function CurriculumView({
                 {progress.dailyStreak > 0 && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 text-[#B4691E] tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-[#A25E18] tabular-nums">
                       <Flame className="w-3.5 h-3.5 fill-amber-400" aria-hidden="true" />
                       {progress.dailyStreak} {progress.dailyStreak === 1 ? 'día' : 'días'}
                     </span>
@@ -710,6 +710,7 @@ export function CurriculumView({
 
                             <div
                               className="flex items-center gap-0.5 shrink-0 pt-0.5"
+                              role="img"
                               aria-label={`${stars} de 3 estrellas conseguidas`}
                             >
                               {[1, 2, 3].map((n) => (
@@ -736,7 +737,7 @@ export function CurriculumView({
                             <div
                               style={{ width: `${mastery}%` }}
                               className={`h-full rounded-full transition-all ${
-                                mastery >= 80 ? 'bg-[#059669]' : branchVis.barClass
+                                mastery >= 80 ? 'bg-[#047857]' : branchVis.barClass
                               }`}
                             />
                           </div>
@@ -819,7 +820,7 @@ export function CurriculumView({
                           <div
                             style={{ width: `${mastery}%` }}
                             className={`h-full rounded-full transition-all ${
-                              mastery >= 80 ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                              mastery >= 80 ? 'bg-[#047857]' : 'bg-[#2563EB]'
                             }`}
                           />
                         </div>
@@ -928,7 +929,7 @@ export function CurriculumView({
 
               <div className="space-y-1">
                 <div className="text-xs text-slate-500">Hábito y racha diaria</div>
-                <div className="font-mono text-xl font-bold text-[#EA580C] tabular-nums inline-flex items-center gap-1">
+                <div className="font-mono text-xl font-bold text-[#C2410C] tabular-nums inline-flex items-center gap-1">
                   <Flame className="w-5 h-5 fill-orange-400" aria-hidden="true" />
                   {progress.dailyStreak} {progress.dailyStreak === 1 ? 'día' : 'días'}
                 </div>
@@ -949,7 +950,7 @@ export function CurriculumView({
 
               <div className="space-y-1">
                 <div className="text-xs text-slate-500">Dominio en {activeTrack.name}</div>
-                <div className="font-mono text-xl font-bold text-[#059669] tabular-nums">
+                <div className="font-mono text-xl font-bold text-[#047857] tabular-nums">
                   {activeTrackMastery}%
                 </div>
                 <div className="text-xs text-slate-600">
@@ -1228,7 +1229,7 @@ export function CurriculumView({
                           <div
                             style={{ width: `${mastery}%` }}
                             className={`h-full rounded-full transition-all ${
-                              mastery >= 80 ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                              mastery >= 80 ? 'bg-[#047857]' : 'bg-[#2563EB]'
                             }`}
                           />
                         </div>

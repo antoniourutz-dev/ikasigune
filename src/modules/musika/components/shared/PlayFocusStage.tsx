@@ -282,7 +282,7 @@ export const PlayFocusFrame: React.FC<PlayFocusFrameProps> = ({
                 <div
                   key={countdownRemaining}
                   data-testid="play-countdown-number"
-                  className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full border-4 border-[#E6A84E] bg-[#B4691E]/25 text-5xl sm:text-6xl font-black tabular-nums text-[#FFF7E8] shadow-[0_0_32px_rgba(230,168,78,0.35)]"
+                  className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full border-4 border-[#E6A84E] bg-[#A25E18]/25 text-5xl sm:text-6xl font-black tabular-nums text-[#FFF7E8] shadow-[0_0_32px_rgba(230,168,78,0.35)]"
                 >
                   {countdownRemaining}
                 </div>
@@ -296,7 +296,7 @@ export const PlayFocusFrame: React.FC<PlayFocusFrameProps> = ({
                     type="button"
                     data-testid="countdown-skip-btn"
                     onClick={onSkipCountdown}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                   >
                     <FastForward className="w-4 h-4" aria-hidden="true" />
                     <span>{lbl.skip}</span>

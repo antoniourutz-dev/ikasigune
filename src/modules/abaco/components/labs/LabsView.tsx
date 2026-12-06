@@ -242,7 +242,7 @@ export function LabsView({
               </h3>
             </div>
             {inquiryAlreadyDone && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669]">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 Descubrimiento completado (+25 XP)
               </span>
@@ -371,7 +371,7 @@ export function LabsView({
                       aria-pressed={done}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors ${
                         done
-                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          ? 'bg-emerald-700 text-white border-emerald-600'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -382,7 +382,7 @@ export function LabsView({
                     {mission.prompt}
                   </p>
                   <div className="flex items-start gap-1.5 text-xs text-slate-600 pt-1">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{mission.goalHint}</span>
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export function LabsView({
                   {mission.prompt}
                 </p>
                 <div className="flex items-start gap-1.5 text-xs text-slate-600 pt-1">
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{mission.goalHint}</span>
                 </div>
               </div>

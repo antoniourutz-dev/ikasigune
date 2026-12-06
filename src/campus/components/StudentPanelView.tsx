@@ -328,7 +328,7 @@ export function StudentPanelView({
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu'
                     ? 'Saiakeren zehaztasuna'
                     : language === 'en'
@@ -342,7 +342,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Mat. gaiak' : language === 'en' ? 'Math topics' : 'Temas mat.'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -350,7 +350,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Mus. ikasgaiak' : language === 'en' ? 'Music lessons' : 'Lecc. música'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -358,7 +358,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Eusk. unitateak' : language === 'en' ? 'Basque units' : 'Unid. euskara'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -379,7 +379,7 @@ export function StudentPanelView({
 
           <div className="rounded-xl border border-stone-200/90 bg-stone-50/75 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <Trophy className="h-4 w-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <Trophy className="h-4 w-4 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
               <span>
                 {language === 'eu'
                   ? 'Puntuak, izarrak eta motibazioa'
@@ -390,13 +390,13 @@ export function StudentPanelView({
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">XP</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">XP</p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
                   {summary.totalXp}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Izarrak' : language === 'en' ? 'Stars' : 'Estrellas'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -404,7 +404,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {copy.panel.bestStreakLabel}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -412,7 +412,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {copy.panel.achievementsLabel}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -444,7 +444,7 @@ export function StudentPanelView({
         {/* 4 Summary Metrics */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {copy.panel.totalXpLabel}
             </p>
             <p className="mt-1 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
@@ -452,18 +452,18 @@ export function StudentPanelView({
             </p>
           </div>
           <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {copy.panel.bestStreakLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Flame className="h-5 w-5 text-[#B4691E]" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-[#A25E18]" aria-hidden="true" />
               <span>
                 {summary.activeStreakDays} {copy.home.daysUnit}
               </span>
             </p>
           </div>
           <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {copy.panel.missionsTodayLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
@@ -474,7 +474,7 @@ export function StudentPanelView({
             </p>
           </div>
           <div className="rounded-xl bg-stone-50 p-4 dark:bg-slate-950/60">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {copy.panel.achievementsLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
@@ -500,7 +500,7 @@ export function StudentPanelView({
                 <BarChart3 className="h-4.5 w-4.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{copy.panel.weeklyTitle}</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {copy.panel.weeklySub}
               </p>
             </div>
@@ -542,7 +542,7 @@ export function StudentPanelView({
                     className={`text-[11px] font-semibold ${
                       day.isToday
                         ? 'text-[#3F5F22] dark:text-[#A9CE7A]'
-                        : 'text-slate-500 dark:text-slate-400'
+                        : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {day.isToday ? copy.panel.weeklyToday : day.shortLabel}
@@ -567,7 +567,7 @@ export function StudentPanelView({
                 <PieChart className="h-4.5 w-4.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{copy.panel.balanceTitle}</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {copy.panel.balanceSub}
               </p>
             </div>
@@ -614,7 +614,7 @@ export function StudentPanelView({
                         <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
                           {share.subjectLabel}
                         </span>
-                        <span className="hidden text-xs text-slate-400 sm:inline">
+                        <span className="hidden text-xs text-slate-500 sm:inline dark:text-slate-400">
                           {share.appName}
                         </span>
                       </div>
@@ -648,13 +648,13 @@ export function StudentPanelView({
                     <span className={`font-semibold ${recTheme.accentTextClass}`}>
                       {recMission.subjectLabel}
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400"> · </span>
+                    <span className="text-slate-600 dark:text-slate-400"> · </span>
                     <span className="truncate font-medium text-slate-700 dark:text-slate-200">
                       {recMission.title}
                     </span>
                   </div>
                   <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
+                    className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900 dark:group-hover:text-white"
                     aria-hidden="true"
                   />
                 </a>
@@ -807,7 +807,7 @@ export function StudentPanelView({
                   <dl className="grid grid-cols-2 gap-3 border-t border-slate-200/80 pt-4 sm:grid-cols-4 dark:border-slate-800">
                     {snap.metrics.map((metric) => (
                       <div key={metric.label}>
-                        <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <dt className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                           {metric.label}
                         </dt>
                         <dd className="mt-0.5 font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -892,7 +892,7 @@ export function StudentPanelView({
                         className={`inline-flex items-center gap-1 font-semibold ${
                           ach.unlocked
                             ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-slate-500 dark:text-slate-400'
+                            : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {ach.unlocked ? (
@@ -942,7 +942,7 @@ export function StudentPanelView({
             >
               {copy.panel.recentSectionTitle}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               {copy.panel.recentSectionSub}
             </p>
           </div>
@@ -964,7 +964,7 @@ export function StudentPanelView({
                       <p className="font-semibold text-slate-900 dark:text-slate-100">
                         {item.title}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
                         <span className={`font-semibold ${theme.accentTextClass}`}>
                           {item.subjectLabel}
                         </span>

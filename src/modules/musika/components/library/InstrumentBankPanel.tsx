@@ -216,7 +216,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                   {familyLabel(selected.family)}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono text-slate-500 dark:text-slate-400">
+                <span className="font-mono text-slate-600 dark:text-slate-400">
                   MIDI {selected.minMidi}–{selected.maxMidi} ({formatNoteName(midiNumberToMusicalNote(selected.referenceMidi), notation, true)} · {selected.referenceFrequencyHz.toFixed(2)} Hz)
                 </span>
                 <span aria-hidden="true">·</span>
@@ -227,7 +227,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {selected.name[language]}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {selected.sampleDescriptor} · {selected.author}
               </p>
             </div>
@@ -262,7 +262,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
               className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs"
             >
               <div className="flex items-start gap-2.5 max-w-2xl">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 <div>
                   <p className="font-bold">{t('lab.audioLab.unavailableBannerTitle')}</p>
                   <p className="mt-0.5">{selected.unavailableReason?.[language]}</p>
@@ -283,7 +283,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                   type="button"
                   data-testid="bank-play-note"
                   onClick={playSingleReference}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('soundLibrary.instruments.playNote')}</span>
@@ -331,7 +331,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
 
               {/* Velocity selector */}
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                <span className="text-slate-600 dark:text-slate-400 font-medium">
                   {t('soundLibrary.instruments.intensityLabel')}:
                 </span>
                 {([
@@ -345,7 +345,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                     onClick={() => setDynamicVel(opt.v)}
                     className={`px-2 py-1 rounded-md font-mono font-bold cursor-pointer ${
                       dynamicVel === opt.v
-                        ? 'bg-sky-600 text-white'
+                        ? 'bg-sky-700 text-white'
                         : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -391,11 +391,11 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                   ) : unavail ? (
                     <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
                   ) : (
-                    <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                   <span>{familyLabel(item.family)}</span>
                   <span className="font-mono tabular-nums">
                     MIDI {item.minMidi}–{item.maxMidi}
@@ -409,7 +409,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                     </span>
                   ) : (
                     <>
-                      <span className="truncate text-slate-500 dark:text-slate-400">
+                      <span className="truncate text-slate-600 dark:text-slate-400">
                         {item.driver}
                       </span>
                       <span
@@ -418,7 +418,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : st?.status === 'loading'
                               ? 'text-sky-700 dark:text-sky-400'
-                              : 'text-slate-400 dark:text-slate-500'
+                              : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {st?.status === 'ready'
@@ -440,7 +440,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
         {/* Custom Published JSON Instrument Manifests */}
         {publishedCustom.length > 0 && (
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
               {t('soundLibrary.instruments.customManifestsHeading')} ({publishedCustom.length})
             </h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -455,7 +455,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                   <p className="text-slate-600 dark:text-slate-400">
                     {familyLabel(cm.manifest.family)} · {Object.keys(cm.manifest.samples).length} muestras · {cm.manifest.license}
                   </p>
-                  <p className="text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-slate-600 dark:text-slate-400 truncate">
                     {cm.manifest.author}
                   </p>
                 </div>

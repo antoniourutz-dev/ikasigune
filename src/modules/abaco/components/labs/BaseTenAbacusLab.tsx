@@ -121,7 +121,7 @@ export function BaseTenAbacusLab() {
                       ))}
                     </div>
                   ))}
-                  {hundreds === 0 && <span className="text-xs text-slate-400">0 placas</span>}
+                  {hundreds === 0 && <span className="text-xs text-slate-500 dark:text-slate-400">0 placas</span>}
                 </div>
               </div>
 
@@ -131,7 +131,7 @@ export function BaseTenAbacusLab() {
                   <span>Decenas (10)</span>
                   <span
                     className={`font-mono tabular-nums ${
-                      tens >= 10 ? 'text-amber-700 font-bold' : 'text-[#059669]'
+                      tens >= 10 ? 'text-amber-700 font-bold' : 'text-[#047857]'
                     }`}
                   >
                     {tens}
@@ -149,7 +149,7 @@ export function BaseTenAbacusLab() {
                       }`}
                     />
                   ))}
-                  {tens === 0 && <span className="text-xs text-slate-400">0 barras</span>}
+                  {tens === 0 && <span className="text-xs text-slate-500 dark:text-slate-400">0 barras</span>}
                 </div>
               </div>
 
@@ -177,7 +177,7 @@ export function BaseTenAbacusLab() {
                       }`}
                     />
                   ))}
-                  {ones === 0 && <span className="text-xs text-slate-400">0 cubos</span>}
+                  {ones === 0 && <span className="text-xs text-slate-500 dark:text-slate-400">0 cubos</span>}
                 </div>
               </div>
             </div>
@@ -287,7 +287,7 @@ export function BaseTenAbacusLab() {
                 [
                   { idx: 0, label: 'Millares (UM)', mult: 1000, color: 'bg-[#7C3AED]' },
                   { idx: 1, label: 'Centenas (C)', mult: 100, color: 'bg-[#2563EB]' },
-                  { idx: 2, label: 'Decenas (D)', mult: 10, color: 'bg-[#059669]' },
+                  { idx: 2, label: 'Decenas (D)', mult: 10, color: 'bg-[#047857]' },
                   { idx: 3, label: 'Unidades (U)', mult: 1, color: 'bg-[#D97706]' },
                 ] as const
               ).map((row) => {

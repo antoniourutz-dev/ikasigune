@@ -253,6 +253,9 @@ export interface CampusCopy {
   loading: {
     subject: string;
   };
+  a11y: {
+    skipToContent: string;
+  };
 }
 
 export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
@@ -394,6 +397,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     loading: {
       subject: 'Abriendo aula…',
     },
+    a11y: {
+      skipToContent: 'Saltar al contenido',
+    },
   },
   eu: {
     nav: {
@@ -533,6 +539,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     loading: {
       subject: 'Gela irekitzen…',
     },
+    a11y: {
+      skipToContent: 'Joan edukira',
+    },
   },
   en: {
     nav: {
@@ -671,6 +680,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     },
     loading: {
       subject: 'Opening studio…',
+    },
+    a11y: {
+      skipToContent: 'Skip to content',
     },
   },
 };

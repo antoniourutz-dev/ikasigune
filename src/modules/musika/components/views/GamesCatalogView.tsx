@@ -103,7 +103,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
               onClick={() => setFilter(tab.id)}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                 filter === tab.id
-                  ? 'bg-[#B4691E] text-white shadow-xs'
+                  ? 'bg-[#A25E18] text-white shadow-xs'
                   : 'text-[#7A420E] dark:text-[#E5C69D] hover:bg-[#F2E2C4] dark:hover:bg-[#312519]'
               }`}
             >
@@ -126,7 +126,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
               onClick={() => setFilter(isSelected ? 'all' : targetFilter)}
               className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition cursor-pointer ${
                 isSelected
-                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A2016] ring-1 ring-[#B4691E]/30'
+                  ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A2016] ring-1 ring-[#A25E18]/30'
                   : 'border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FFFDF9] dark:bg-[#181410] hover:border-[#C98944]'
               }`}
             >
@@ -191,7 +191,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                     {item.isArcade && (
                       <>
-                        <span className="font-bold text-[#B4691E] dark:text-[#F0B469]">
+                        <span className="font-bold text-[#A25E18] dark:text-[#F0B469]">
                           {t('games.arcadeTag')}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -235,7 +235,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
                 type="button"
                 data-testid={`play-game-${item.id}`}
                 onClick={() => onLaunchGame(item.defaultConfig)}
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-bold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-sm font-bold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>{t('games.play')}</span>

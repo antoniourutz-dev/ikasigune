@@ -321,7 +321,7 @@ export const VirtualPiano: React.FC = () => {
                 >
                   <span className="text-xs font-bold leading-none">{label}</span>
                   {showKeyHints && wk.pcKey && (
-                    <span className="text-[10px] font-mono text-slate-400 mt-1">
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">
                       {wk.pcKey}
                     </span>
                   )}
@@ -357,12 +357,12 @@ export const VirtualPiano: React.FC = () => {
                   }}
                   className={`absolute top-0 h-[60%] z-10 rounded-b-md flex flex-col justify-end items-center pb-2 transition-colors shadow-md cursor-pointer ${
                     isDown
-                      ? 'bg-sky-600 text-white'
+                      ? 'bg-sky-700 text-white'
                       : 'bg-slate-900 hover:bg-slate-800 text-slate-200'
                   }`}
                 >
                   {showKeyHints && bk.pcKey && (
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                       {bk.pcKey}
                     </span>
                   )}

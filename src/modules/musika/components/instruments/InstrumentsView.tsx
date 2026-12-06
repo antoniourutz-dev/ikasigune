@@ -95,7 +95,7 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.orkestra}</span>
           </button>
 
@@ -109,7 +109,7 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Piano className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Piano className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.piano}</span>
           </button>
 
@@ -123,7 +123,7 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <BookOpen className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{tabCopy.catalog}</span>
           </button>
         </div>
@@ -207,10 +207,10 @@ export const InstrumentsView: React.FC<{ initialTab?: InstrumentsTabId }> = ({
                             {inst.origin[language]}
                           </dd>
                         </div>
-                        <div className="text-slate-500 dark:text-slate-400">
-                          {inst.characteristics[language]}
-                        </div>
                       </dl>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        {inst.characteristics[language]}
+                      </p>
                     </div>
 
                     <div className="space-y-2">

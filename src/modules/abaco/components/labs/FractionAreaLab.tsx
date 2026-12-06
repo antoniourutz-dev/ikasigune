@@ -155,7 +155,7 @@ export function FractionAreaLab() {
             <div>
               <div className="flex items-center justify-between text-sm mb-2">
                 <span className="font-semibold text-slate-900">
-                  Barra B · <span className="font-mono text-[#059669]">{numB}/{denB}</span>
+                  Barra B · <span className="font-mono text-[#047857]">{numB}/{denB}</span>
                 </span>
                 <span className="text-xs font-mono tabular-nums text-slate-500">
                   {(valB * 100).toFixed(1)}% · decimal {valB.toFixed(2)}
@@ -398,7 +398,7 @@ export function FractionAreaLab() {
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#059669]">Barra B ({numB}/{denB})</div>
+              <div className="text-xs font-semibold text-[#047857]">Barra B ({numB}/{denB})</div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <label htmlFor="lab-numB" className="text-slate-700 font-medium">Numerador B</label>

@@ -243,7 +243,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Brain className="w-4 h-4 text-[#059669]" aria-hidden="true" />
+                    <Brain className="w-4 h-4 text-[#047857]" aria-hidden="true" />
                     Cálculo Mental Sin Prisa (M03 · Sin reloj)
                   </div>
                   <p className="text-xs text-slate-600 mt-1">
@@ -300,7 +300,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#232033]">
-                    <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                    <Zap className="w-4 h-4 text-amber-700" aria-hidden="true" />
                     Rayo de Tablas (2–10 · 60 s)
                   </div>
                   <p className="text-xs text-[#58536B] mt-1">
@@ -341,7 +341,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
               <div>
                 <div className="text-xs text-slate-500">Combo</div>
                 <div className="inline-flex items-center gap-1 font-mono text-lg font-bold text-amber-700 tabular-nums">
-                  <Flame className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                  <Flame className="w-4 h-4 text-amber-700" aria-hidden="true" />
                   ×{multiplier} ({combo})
                 </div>
               </div>
@@ -351,7 +351,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
               {mode === 'mental' ? (
                 <div className="text-right">
                   <div className="text-xs text-slate-500">Ritmo</div>
-                  <div className="text-sm font-semibold text-[#059669]">
+                  <div className="text-sm font-semibold text-[#047857]">
                     Sin cronómetro · Comprensión
                   </div>
                 </div>
@@ -469,7 +469,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
       {phase === 'results' && (
         <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-8 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 mx-auto">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 mx-auto">
             <Trophy className="w-8 h-8" aria-hidden="true" />
           </div>
 

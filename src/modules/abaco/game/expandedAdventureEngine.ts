@@ -47,7 +47,7 @@ export const MARKET_ORDERS: MarketOrder[] = [
     priceCents: 350,
     paidCents: 500,
     changeCents: 150,
-    accentHex: '#0EA5E9',
+    accentHex: '#0369A1',
     hint: 'De 3,50 € hasta 4,00 € van 50 céntimos; de 4 € a 5 € va 1 €. Total: 1,50 €.',
   },
   {
@@ -58,7 +58,7 @@ export const MARKET_ORDERS: MarketOrder[] = [
     priceCents: 420,
     paidCents: 500,
     changeCents: 80,
-    accentHex: '#EA580C',
+    accentHex: '#C2410C',
     hint: '¿Cuánto falta desde 20 céntimos hasta 100 céntimos (1 €)? Faltan 80 céntimos (50c + 20c + 10c).',
   },
   {
@@ -80,7 +80,7 @@ export const MARKET_ORDERS: MarketOrder[] = [
     priceCents: 230,
     paidCents: 500,
     changeCents: 270,
-    accentHex: '#059669',
+    accentHex: '#047857',
     hint: 'De 2,30 € a 3,00 € faltan 70 céntimos (50c + 20c), y de 3 € a 5 € faltan 2 €. Total: 2,70 €.',
   },
   {

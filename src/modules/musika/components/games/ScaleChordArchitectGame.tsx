@@ -365,7 +365,7 @@ export const ScaleChordArchitectGame: React.FC<{
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   mode === m.id
-                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    ? 'bg-[#A25E18] text-white shadow-xs'
                     : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
@@ -383,7 +383,7 @@ export const ScaleChordArchitectGame: React.FC<{
             {promptTitle}
           </h2>
           {mode === 'scale' && challenge.scaleType && (
-            <p className="text-xs font-mono text-[#B4691E] dark:text-[#F3C46B]">
+            <p className="text-xs font-mono text-[#A25E18] dark:text-[#F3C46B]">
               {t('architect.formulaLabel')}: {SCALE_DEFINITIONS[challenge.scaleType].formula}
             </p>
           )}
@@ -427,7 +427,7 @@ export const ScaleChordArchitectGame: React.FC<{
                 onClick={playBuilt}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+                <Volume2 className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
                 <span>{t('architect.playBuilt')}</span>
               </button>
               {!checked && (
@@ -458,7 +458,7 @@ export const ScaleChordArchitectGame: React.FC<{
               const isSel = selectedKeySig === ks.vexKey;
               const isRight = ks.vexKey === challenge.keySig?.vexKey;
               let cls =
-                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E]';
+                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#A25E18]';
               if (checked) {
                 if (isRight) {
                   cls =
@@ -499,7 +499,7 @@ export const ScaleChordArchitectGame: React.FC<{
                       else if (isExpected) cls = 'bg-emerald-100 text-emerald-900';
                       else if (isSel) cls = 'bg-rose-500 text-white';
                     } else if (isSel) {
-                      cls = 'bg-[#B4691E] text-white';
+                      cls = 'bg-[#A25E18] text-white';
                     }
                     return (
                       <button
@@ -524,7 +524,7 @@ export const ScaleChordArchitectGame: React.FC<{
                       (bk.whiteIndex + 1) * whiteWidthPct - whiteWidthPct * 0.34;
                     let cls = 'bg-[#2B1E14] hover:bg-[#3F2B1D] text-[#EAD8BC]';
                     if (checked) {
-                      if (isExpected && isSel) cls = 'bg-emerald-600 text-white';
+                      if (isExpected && isSel) cls = 'bg-emerald-700 text-white';
                       else if (isExpected) cls = 'bg-emerald-400 text-slate-950';
                       else if (isSel) cls = 'bg-rose-600 text-white';
                     } else if (isSel) {
@@ -558,7 +558,7 @@ export const ScaleChordArchitectGame: React.FC<{
                   type="button"
                   disabled={selectedMidis.length === 0}
                   onClick={handleCheckBuild}
-                  className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   {t('games.checkAnswer')}
                 </button>
@@ -608,7 +608,7 @@ export const ScaleChordArchitectGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

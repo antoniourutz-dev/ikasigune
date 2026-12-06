@@ -573,7 +573,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
             <span className={`text-[11px] font-bold uppercase tracking-wider ${palette.tagText}`}>
               {hintLabel}
             </span>
-            <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+            <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
               {stations.length} lugares
             </span>
           </div>

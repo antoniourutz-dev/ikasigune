@@ -44,6 +44,7 @@ import { LabView, type LabTabId } from './components/lab/LabView';
 import { SoundLibraryView } from './components/library/SoundLibraryView';
 import { ProgressView } from './components/views/ProgressView';
 import { GameRunner } from './components/games/GameRunner';
+import { scrollBehavior } from '../../campus/motion';
 import { DoinuTutorView } from './components/views/DoinuTutorView';
 import { getDoinuSkill } from './logic/doinuCompetencies';
 import { doinuDueSkills } from './logic/doinuTutor';
@@ -229,7 +230,7 @@ function AppContent() {
     if(nextSection==='tutor')setTutorSkill(undefined);
     setSection(nextSection);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const openStudio = (
@@ -258,7 +259,7 @@ function AppContent() {
       setLabTab('rhythmLab');
       setSection('lab');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const launchGame = (config: GameLaunchConfig) => {
@@ -267,11 +268,11 @@ function AppContent() {
     setActiveGame(config);
     setSection('games');
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const launchTutorGame=(config:GameLaunchConfig,skillId:string)=>{
-    musikaMidiEngine.stop();audioEngine.stopAll();setTutorSkill(skillId);setSection('tutor');setActiveGame(config);setMobileMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'});
+    musikaMidiEngine.stop();audioEngine.stopAll();setTutorSkill(skillId);setSection('tutor');setActiveGame(config);setMobileMenuOpen(false);window.scrollTo({top:0,behavior:scrollBehavior()});
   };
 
   const toggleMute = () => {
@@ -447,7 +448,7 @@ function AppContent() {
           <button
             type="button"
             onClick={() => navigate('progress')}
-            className="w-full p-3 rounded-xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] text-left hover:border-[#B4691E] transition-colors cursor-pointer"
+            className="w-full p-3 rounded-xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] text-left hover:border-[#A25E18] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
               <span className="text-slate-800 dark:text-slate-200">
@@ -457,7 +458,7 @@ function AppContent() {
             </div>
             <div className="mt-1.5 h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
               <div
-                className="h-full bg-[#B4691E] dark:bg-[#E09B4B]"
+                className="h-full bg-[#A25E18] dark:bg-[#E09B4B]"
                 style={{ width: `${levelInfo.percent}%` }}
               />
             </div>
@@ -468,7 +469,7 @@ function AppContent() {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-[#181410] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
+      <section aria-label="MusikaLab" className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-[#181410] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
         <button
           type="button"
           onClick={() => navigate('home')}
@@ -501,7 +502,7 @@ function AppContent() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-      </header>
+      </section>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (

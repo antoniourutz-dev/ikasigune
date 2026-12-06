@@ -269,7 +269,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
                   </strong>
                 </span>
                 {streak >= 2 && (
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600 tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-700 tabular-nums">
                     <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
                     {streak}×
                   </span>

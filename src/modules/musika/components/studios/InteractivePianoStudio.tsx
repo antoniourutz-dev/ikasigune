@@ -480,7 +480,7 @@ export const InteractivePianoStudio: React.FC = () => {
             onClick={() => {
               void handleTogglePlay();
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white cursor-pointer"
           >
             {isPlaying ? (
               <>
@@ -523,7 +523,7 @@ export const InteractivePianoStudio: React.FC = () => {
             ))}
           </select>
 
-          <span className="hidden xl:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="hidden xl:inline text-[11px] font-medium text-slate-600 dark:text-slate-400">
             {c.difficulty[song.difficulty]}
           </span>
         </div>
@@ -532,7 +532,7 @@ export const InteractivePianoStudio: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Separate Hands */}
           <div className="flex items-center gap-1">
-            <Hand className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            <Hand className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" aria-hidden="true" />
             <div className="inline-flex rounded-lg bg-[#FAF3E6] dark:bg-[#241C13] p-0.5 border border-[#EBDCB8]/70 dark:border-[#3B2E1E]">
               {([
                 { id: 'both' as const, label: c.handBoth },
@@ -608,7 +608,7 @@ export const InteractivePianoStudio: React.FC = () => {
             aria-pressed={loopEnabled}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
               loopEnabled
-                ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] text-[#965414] dark:text-[#F0B469]'
+                ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#A25E18] text-[#965414] dark:text-[#F0B469]'
                 : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -652,7 +652,7 @@ export const InteractivePianoStudio: React.FC = () => {
                   .join(' + ')}
               </span>
             ) : (
-              <span className="text-slate-500 dark:text-slate-400 truncate max-w-md">
+              <span className="text-slate-600 dark:text-slate-400 truncate max-w-md">
                 {waitMode ? `${c.notesHit}: ${notesHitCount}/${activeNotes.length}` : c.keyboardHint}
               </span>
             )}
@@ -788,7 +788,7 @@ export const InteractivePianoStudio: React.FC = () => {
                   )}
                   <span
                     className={`text-[10px] font-bold leading-none ${
-                      isC ? 'text-[#965414]' : ''
+                      isC && !pressed && !guidedHand ? 'text-[#965414]' : ''
                     }`}
                   >
                     {formatNoteName(wk.note, notation, isC)}

@@ -307,7 +307,7 @@ export function CampusHomeView({
                       <h3 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
                         {subject.appName}
                       </h3>
-                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         {guardian.name} · {subject.supportedLanguages.map((l) => l.toUpperCase()).join('/')}
                       </span>
                     </div>
@@ -317,7 +317,7 @@ export function CampusHomeView({
                     </p>
 
                     {/* Clean unboxed highlights metadata (zero pills) */}
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {subject.highlights[language].join(' · ')}
                     </p>
                   </div>
@@ -334,7 +334,7 @@ export function CampusHomeView({
                             className={`inline-flex items-center gap-1 font-medium ${
                               snap.dailyMission.completedToday
                                 ? 'text-[#3F5F22] dark:text-[#A9CE7A]'
-                                : 'text-slate-500 dark:text-slate-400'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             {snap.dailyMission.completedToday ? (
@@ -406,7 +406,7 @@ export function CampusHomeView({
                   />
                 ))}
               </div>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {summary.activeCompanions.map((c) => c.name).join(' · ')}
               </span>
             </div>
@@ -487,13 +487,13 @@ export function CampusHomeView({
                 <Trophy className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {copy.home.statsTotalXp}
                 </p>
                 <p className="font-display text-xl font-bold text-slate-950 tabular-nums dark:text-white">
                   {summary.totalXp} XP
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                   {summary.campusRank.title}
                 </p>
               </div>
@@ -504,13 +504,13 @@ export function CampusHomeView({
                 <Flame className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {copy.home.statsStreak}
                 </p>
                 <p className="font-display text-xl font-bold text-slate-950 tabular-nums dark:text-white">
                   {summary.activeStreakDays} {copy.home.daysUnit}
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                   {summary.displayName}
                 </p>
               </div>
@@ -521,13 +521,13 @@ export function CampusHomeView({
                 <Target className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {copy.home.statsMissions}
                 </p>
                 <p className="font-display text-xl font-bold text-slate-950 tabular-nums dark:text-white">
                   {summary.completedDailyMissionsCount} / {summary.totalDailyMissionsCount}
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                   {summary.completedDailyMissionsCount === summary.totalDailyMissionsCount
                     ? copy.home.dailyDone
                     : copy.home.dailyPending}
@@ -541,7 +541,7 @@ export function CampusHomeView({
                   <Award className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                     {copy.home.statsAchievements}
                   </p>
                   <p className="font-display text-xl font-bold text-slate-950 tabular-nums dark:text-white">
@@ -605,7 +605,7 @@ export function CampusHomeView({
                       <Layers className="h-4 w-4" aria-hidden="true" />
                       <span>{copy.home.roadmapKicker}</span>
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400">
+                    <span className="text-slate-600 dark:text-slate-400">
                       {copy.home.plannedStatus}
                     </span>
                   </div>

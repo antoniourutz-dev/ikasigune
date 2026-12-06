@@ -55,7 +55,7 @@ export const ORCHESTRA_FAMILIES: {
   {
     id: 'strings',
     name: { es: 'Cuerdas', eu: 'Harizkoak', en: 'Strings' },
-    colorHex: '#B4691E',
+    colorHex: '#A25E18',
     description: {
       es: 'Producen sonido al frotar con arco o pulsar sus cuerdas tensadas.',
       eu: 'Arkuarekin igurtziz edo hariak pultsatuz sortzen dute soinua.',

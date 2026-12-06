@@ -321,7 +321,7 @@ export const EnvironmentalSoundBankPanel: React.FC<EnvironmentalSoundBankPanelPr
               onClick={() => nextQuestion(dim)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 dimension === dim
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-700 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -341,7 +341,7 @@ export const EnvironmentalSoundBankPanel: React.FC<EnvironmentalSoundBankPanelPr
               type="button"
               onClick={() => playQuestionSound('A')}
               disabled={loadingId === 'q-A'}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
             >
               {loadingId === 'q-A' ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -445,7 +445,7 @@ export const EnvironmentalSoundBankPanel: React.FC<EnvironmentalSoundBankPanelPr
             onClick={() => setCategory(cat)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               category === cat
-                ? 'bg-sky-600 text-white'
+                ? 'bg-sky-700 text-white'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
             }`}
           >
@@ -534,7 +534,7 @@ export const EnvironmentalSoundBankPanel: React.FC<EnvironmentalSoundBankPanelPr
                     type="button"
                     onClick={() => handlePlayCatalogEntry(entry)}
                     disabled={loadingId === entry.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {loadingId === entry.id ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -584,7 +584,7 @@ export const EnvironmentalSoundBankPanel: React.FC<EnvironmentalSoundBankPanelPr
                   type="button"
                   onClick={() => handlePlayUploadedAsset(asset)}
                   disabled={loadingId === asset.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer shrink-0"
                 >
                   {loadingId === asset.id ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

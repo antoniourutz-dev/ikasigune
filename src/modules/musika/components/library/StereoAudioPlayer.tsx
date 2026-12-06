@@ -140,7 +140,7 @@ export const StereoAudioPlayer: React.FC<StereoAudioPlayerProps> = ({ asset }) =
         <button
           type="button"
           onClick={togglePlay}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
         >
           {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           <span>{isPlaying ? t('falling.pause') : t('lab.play')}</span>
@@ -207,7 +207,7 @@ export const StereoAudioPlayer: React.FC<StereoAudioPlayerProps> = ({ asset }) =
             onClick={() => setLoopEnabled((v) => !v)}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
               loopEnabled
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-emerald-700 text-white'
                 : 'border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -224,7 +224,7 @@ export const StereoAudioPlayer: React.FC<StereoAudioPlayerProps> = ({ asset }) =
               onClick={() => setRate(r)}
               className={`px-2 py-1 rounded font-mono font-semibold cursor-pointer ${
                 rate === r
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-700 text-white'
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >

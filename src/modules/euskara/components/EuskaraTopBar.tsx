@@ -70,7 +70,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
+    <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Zone 1: Brand Identity */}
         <button
@@ -158,7 +158,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             {progress.soundEnabled ? (
               <Volume2 className="h-4 w-4" />
             ) : (
-              <VolumeX className="h-4 w-4 text-zinc-400" />
+              <VolumeX className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
             )}
           </button>
 
@@ -177,6 +177,6 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           </button>
         </div>
       </div>
-    </header>
+    </section>
   );
 };

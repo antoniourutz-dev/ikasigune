@@ -155,7 +155,7 @@ export const MelodyDetectiveGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -180,7 +180,7 @@ export const MelodyDetectiveGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -212,7 +212,7 @@ export const MelodyDetectiveGame: React.FC<{
               type="button"
               disabled={isPlaying}
               onClick={() => playMelody('sabotaged')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('detective.playSabotaged')}</span>
@@ -244,10 +244,10 @@ export const MelodyDetectiveGame: React.FC<{
               const isCulprit = idx === puzzle.sabotagedIndex;
 
               let cls =
-                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E]';
+                'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#A25E18]';
               if (isPlayingNow && !isAnswered) {
                 cls =
-                  'bg-[#FAF1DF] dark:bg-[#3A281A] border-[#B4691E] text-[#8A4F17] dark:text-[#F3C46B] scale-[1.02]';
+                  'bg-[#FAF1DF] dark:bg-[#3A281A] border-[#A25E18] text-[#8A4F17] dark:text-[#F3C46B] scale-[1.02]';
               }
               if (isAnswered) {
                 if (isCulprit) {
@@ -322,7 +322,7 @@ export const MelodyDetectiveGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

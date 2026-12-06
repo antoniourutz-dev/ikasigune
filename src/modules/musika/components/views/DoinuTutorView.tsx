@@ -6,6 +6,7 @@ import type { GameLaunchConfig, UserProgress } from '../../types/music';
 import { DOINU_DOMAINS, DOINU_SKILLS, DOINU_TOLERANCE, getDoinuSkill, type DoinuDomain } from '../../logic/doinuCompetencies';
 import { doinuDueSkills, doinuPrerequisite, doinuStatus, normalizeDoinu } from '../../logic/doinuTutor';
 import { getTodayDateString } from '../../store/progressLogic';
+import { scrollBehavior } from '../../../../campus/motion';
 
 const card='rounded-2xl border border-[#EBDCB8] bg-white p-4 sm:p-5 dark:border-[#3B2E1E] dark:bg-[#181410]';
 const button='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#965414] px-4 py-2 text-sm font-bold text-white hover:bg-[#7D450F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#965414]';
@@ -24,7 +25,7 @@ export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
  const future=state.entries.filter(e=>e.dueDay>day).sort((a,b)=>a.dueDay.localeCompare(b.dueDay));
  const fmt=(d:string)=>new Intl.DateTimeFormat(language==='eu'?'eu-ES':language==='en'?'en-GB':'es-ES',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  const status=(id:string)=>{const s=doinuStatus(state.entries.find(e=>e.skillId===id),day);return s==='unobserved'?t('Por explorar','Aztertzeke','Not yet observed'):s==='due'?t('Repaso pendiente','Errepasatzeko','Review due'):s==='retention'?t('Evidencia de retención','Atxikipen-ebidentzia','Retention evidence'):t('En aprendizaje','Ikasten','Learning');};
- const select=(id:string)=>{setSelected(id);window.scrollTo({top:0,behavior:'smooth'});};
+ const select=(id:string)=>{setSelected(id);window.scrollTo({top:0,behavior: scrollBehavior()});};
  return <div className="space-y-4">
   <button type="button" className={secondary} onClick={onBack}><ArrowLeft size={16}/>{t('Volver a música','Musikara itzuli','Back to music')}</button>
   <section className={card}>

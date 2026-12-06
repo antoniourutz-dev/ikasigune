@@ -303,7 +303,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               }}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                 activity === actId
-                  ? 'border-sky-500 bg-sky-600 text-white'
+                  ? 'border-sky-500 bg-sky-700 text-white'
                   : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
@@ -336,7 +336,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 onClick={() =>
                   midiSnap.isPlaying ? musikaMidiEngine.pause() : void musikaMidiEngine.play()
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>{midiSnap.isPlaying ? t('falling.pause') : t('soundLibrary.listening.playMusicogram')}</span>
@@ -422,7 +422,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 onClick={() =>
                   midiSnap.isPlaying ? musikaMidiEngine.pause() : void musikaMidiEngine.play()
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>{midiSnap.isPlaying ? t('falling.pause') : t('soundLibrary.listening.startAccompaniment')}</span>
@@ -495,7 +495,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => void playComparisonVersion('original')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>{t('soundLibrary.listening.listenVersionA')}</span>
@@ -530,7 +530,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => void playQuizAudio()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" />
                   <span>{t('soundLibrary.listening.playExcerpt')}</span>

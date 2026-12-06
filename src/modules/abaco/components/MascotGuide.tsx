@@ -360,7 +360,7 @@ export function MascotGuide({
                           }`}
                         >
                           <span>{stage.shortLabel}</span>
-                          <span className="text-[11px] text-slate-400">({stage.ageRange})</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">({stage.ageRange})</span>
                         </button>
                       );
                     })}
@@ -414,7 +414,7 @@ export function MascotGuide({
                 <button
                   type="button"
                   onClick={handleNextRiddle}
-                  className="px-3 py-1 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg max-w-full whitespace-normal"
+                  className="px-3 py-1 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg max-w-full whitespace-normal"
                 >
                   Otro reto
                 </button>
@@ -464,7 +464,7 @@ export function MascotGuide({
                     {equipped ? (
                       <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
                     ) : !unlocked ? (
-                      <Lock className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
+                      <Lock className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                     ) : null}
                   </div>
                   <div className="text-[11px] text-slate-500 leading-tight line-clamp-2">

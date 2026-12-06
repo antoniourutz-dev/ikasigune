@@ -44,7 +44,7 @@ export function PythagorasGeoLab() {
             <span className="text-xs text-slate-500">Relación de áreas cuadradas</span>
             <div className="font-mono text-xl font-bold text-slate-900 tabular-nums mt-0.5">
               {a}² + {b}² = {a * a} + {b * b} = <span className="text-[#2563EB]">{cSquared}</span>
-              <span className="text-slate-400 mx-2">⇒</span>
+              <span className="text-slate-500 dark:text-slate-400 mx-2">⇒</span>
               c = {isIntegerTriple ? Math.round(c) : c.toFixed(2)}
             </div>
           </div>

@@ -512,7 +512,7 @@ export function AnswerOption({
     >
       <span className="flex items-center gap-2 min-w-0 text-left">
         {resolvedShortcut && (
-          <span className="hidden sm:inline font-mono text-xs font-bold text-slate-400 shrink-0">
+          <span className="hidden sm:inline font-mono text-xs font-bold text-slate-500 shrink-0">
             [{resolvedShortcut}]
           </span>
         )}

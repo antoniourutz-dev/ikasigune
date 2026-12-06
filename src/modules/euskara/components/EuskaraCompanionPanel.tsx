@@ -372,7 +372,7 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                         <div className="flex w-full items-center justify-between gap-2">
                           <EuskaraAccessoryBadge accessory={acc.id} className="h-9 w-9" />
                           {!unlocked ? (
-                            <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                            <Lock className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                           ) : equipped ? (
                             <CheckCircle2 className="h-4 w-4 text-[#0F7E86]" />
                           ) : (
