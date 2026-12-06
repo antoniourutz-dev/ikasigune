@@ -488,7 +488,7 @@ export function StudentPanelView({
       </section>
 
       <LearningProfilePanel context={hoyPlan.director} language={language}/>
-      <ProfessionalCampusPreview language={language}/>
+      {import.meta.env.VITE_CAMPUS_PROFESSIONAL_DEMO === 'true' && <ProfessionalCampusPreview language={language}/>}
 
       {/* 1b. Visual Learning Insights: 7-Day Activity Chart + Subject XP Balance */}
       <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]" aria-label={copy.panel.weeklyTitle}>
