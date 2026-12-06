@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { BIRA_MISSIONS, BIRA_GRAMMAR, BIRA_CURRICULUM, type GrammarCard } from '../data/biraCurriculum';
 import { BIRA_LAB, LAB_TOPICS, LAB_GROUPS, LAB_MECHANICS, type LabExercise } from '../data/biraLab';
 import { BIRA_BANK, BIRA_BANK_PRACTICE, BIRA_BANK_CHECKS, bankMeta, type BankExercise } from '../data/biraBank';
@@ -114,11 +115,11 @@ export const CATALOG_CACHE_KEY='ikasigune:bira:approved-catalog:v1';
 export type CatalogStorage=Pick<Storage,'getItem'|'setItem'>;
 type RemoteOptions={url:string;key:string;storage:CatalogStorage;fetcher?:typeof fetch;timeoutMs?:number};
 export async function fetchApprovedRelease(options:RemoteOptions):Promise<CatalogRelease>{
+ const url=new URL(options.url);
+ if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.username||url.password||url.pathname!=='/'||url.search||url.hash||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(options.key))throw Error('Invalid public catalog configuration');
  let cached:CatalogRelease|undefined;
  try{const raw=options.storage.getItem(CATALOG_CACHE_KEY);if(raw)cached=validateRelease(JSON.parse(raw));}catch{/* Corrupt cache cannot be used. */}
  try{
-  const url=new URL(options.url);
-  if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.username||url.password||url.pathname!=='/'||url.search||url.hash||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(options.key))throw Error('Invalid public catalog configuration');
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),options.timeoutMs??4500);
   try{
    const response=await (options.fetcher??fetch)(new URL('/rest/v1/bira_catalog_release?channel=eq.stable&select=revision,payload',url),{headers:{apikey:options.key,Accept:'application/json'},cache:'no-store',signal:controller.signal});
@@ -137,7 +138,17 @@ export async function fetchApprovedRelease(options:RemoteOptions):Promise<Catalo
 export async function prepareBiraCatalog(){
  if(import.meta.env?.VITE_BIRA_CATALOG_MODE!=='remote')return;
  if(active)return;
- const release=await fetchApprovedRelease({url:import.meta.env.VITE_BIRA_SUPABASE_URL??'',key:import.meta.env.VITE_BIRA_SUPABASE_PUBLISHABLE_KEY??'',storage:window.localStorage});
+ const release=await fetchApprovedRelease({url:import.meta.env.VITE_BIRA_SUPABASE_URL??'',key:import.meta.env.VITE_BIRA_SUPABASE_PUBLISHABLE_KEY??'',storage:profileStorage});
+ // A cache from another device may be older than a restored progress record.
+ // Block this load before the progress store normalizes and persists it.
+ const saved=profileStorage.getItem('euskara_gunea_progress_v1');
+ if(saved){
+  let parsed:unknown;try{parsed=JSON.parse(saved);}catch{/* Existing progress recovery is unchanged. */}
+  if(isObject(parsed)&&isObject(parsed.biraLearning)&&isObject(parsed.biraLearning.lab)&&isObject(parsed.biraLearning.lab.items)){
+   const known=new Set(release.items.filter(r=>r.kind==='lab_practice').map(r=>r.id));
+   if(Object.keys(parsed.biraLearning.lab.items).some(key=>!known.has(key)))throw Error('Matching catalog required to preserve saved exercises');
+  }
+ }
  installRelease(release);
 }
 export function currentBiraRelease(){return active?.revision;}

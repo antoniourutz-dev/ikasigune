@@ -13,7 +13,7 @@ const intake:unknown=JSON.parse(readFileSync(intakeFile,'utf8'));
 if(!Array.isArray(intake)||intake.length===0||intake.length>250)throw Error('Expected 1–250 candidate records');
 const items=[...base.items];const notes:{kind:string;id:string;note:string}[]=[];
 for(const entry of intake){
- if(!entry||!['grammar','lab_practice'].includes(entry.kind)||!entry.payload||typeof entry.payload.id!=='string'||!entry.source||!['drive','hitzbira','sustrai','original'].includes(entry.source.type)||typeof entry.source.locator!=='string'||!entry.source.locator.trim()||typeof entry.source.rights!=='string'||!entry.source.rights.trim())throw Error('Missing candidate payload or source/rights declaration');
+ if(!entry||!['grammar','lab_practice'].includes(entry.kind)||!entry.payload||typeof entry.payload.id!=='string'||!entry.source||!['drive','hitzbira','sustrai','original'].includes(entry.source.type)||typeof entry.source.locator!=='string'||!entry.source.locator.trim()||entry.source.locator.length>2000||typeof entry.source.rights!=='string'||!entry.source.rights.trim()||entry.source.rights.length>2000)throw Error('Missing candidate payload or source/rights declaration');
  const row:CatalogRow={kind:entry.kind,id:entry.payload.id,ordinal:items.filter(i=>i.kind===entry.kind).length,payload:entry.payload};
  items.push(row);
  notes.push({kind:row.kind,id:row.id,note:JSON.stringify(entry.source)});

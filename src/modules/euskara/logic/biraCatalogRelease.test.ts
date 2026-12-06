@@ -4,7 +4,6 @@ import { embeddedRuntimeRows, validateRelease, fetchApprovedRelease, CATALOG_CAC
 
 const make=(rev='a'.repeat(40)):CatalogRelease=>({schemaVersion:1,revision:rev,items:JSON.parse(JSON.stringify(embeddedRuntimeRows()))});
 const addition=(r:CatalogRelease):CatalogRow=>{
- const base=r.items.find(x=>x.kind==='lab_practice')!;
  return {kind:'lab_practice',ordinal:r.items.filter(x=>x.kind==='lab_practice').length,id:'remote-test-reinforce',payload:{
   id:'remote-test-reinforce',version:1,mechanic:'cloze',topic:'izan',title:['Osatu','Completa','Complete'],prompt:['Osatu','Completa','Complete'],hint:['Gogoratu','Recuerda','Recall'],feedback:['Ni naiz','Ni naiz','Ni naiz'],cardId:'izan-singular',format:'fill',fields:[{id:'one',label:'Ni Ane ___.',accepted:['naiz']}],bank:{level:'A1',missionId:'kaixo-bira',role:'reinforce',difficulty:1,competency:'gramatika',concept:'izan',source:['bira:original-test']}
  }};
@@ -29,4 +28,5 @@ test('remote fetch caches approved release, rejects unpublished/invalid catalog 
  const empty:typeof fetch=async()=>new Response('[]');
  map.clear();await assert.rejects(()=>fetchApprovedRelease({...config,fetcher:empty}),/No approved release/);
  map.set(CATALOG_CACHE_KEY,'invalid');await assert.rejects(()=>fetchApprovedRelease({...config,fetcher:offline}),/offline/);
+ map.set(CATALOG_CACHE_KEY,JSON.stringify(r));await assert.rejects(()=>fetchApprovedRelease({...config,key:'sb_secret_example',fetcher:offline}),/Invalid public catalog configuration/);
 });

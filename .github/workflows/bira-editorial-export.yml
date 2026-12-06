@@ -1,9 +1,10 @@
-name: Bira editorial export
+name: Bira editorial export validation
 on:
   push:
     branches: [feat/bira-guided-learning]
     paths:
       - 'scripts/bira-catalog-export.ts'
+      - 'scripts/bira-catalog-candidate.ts'
       - 'src/modules/euskara/data/bira*.ts'
       - '.github/workflows/bira-editorial-export.yml'
   workflow_dispatch:
@@ -13,10 +14,6 @@ jobs:
   export:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        chunk: [mission0, mission1, mission2, mission3, mission4, mission5, grammar, practice0, practice1, practice2, practice3, checks, story, small, metadata]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,5 +23,11 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - name: Export authored catalog partition
-        run: node --import tsx scripts/bira-catalog-export.ts "${{ matrix.chunk }}"
+      - name: Validate export counts without logging content
+        run: node --import tsx scripts/bira-catalog-export.ts summary
+      - name: Exercise candidate generator with synthetic reinforcement
+        run: |
+          node --import tsx scripts/bira-catalog-export.ts runtime-json 38bfafec47f07e417a3afed863e0cf63686ed02f > "$RUNNER_TEMP/base-release.json"
+          node --import tsx scripts/bira-catalog-candidate.ts "$RUNNER_TEMP/base-release.json" tests/fixtures/bira-intake-example.json > "$RUNNER_TEMP/candidate.sql"
+          test -s "$RUNNER_TEMP/candidate.sql"
+          echo "Structured candidate generation passed; no database writes."
