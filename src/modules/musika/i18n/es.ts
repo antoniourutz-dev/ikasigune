@@ -21,6 +21,7 @@ export const es = {
     instruments: 'Instrumentos',
     lab: 'Laboratorio',
     library: 'Biblioteca sonora',
+    libraryShort: 'Sonidos',
     progress: 'Progreso',
   },
   home: {

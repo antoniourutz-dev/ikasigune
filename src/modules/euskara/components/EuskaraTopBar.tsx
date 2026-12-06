@@ -18,6 +18,12 @@ import {
 } from '../logic/progressStore';
 import type { EuskaraProgress, EuskaraViewId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+import {
+  SUBJECT_ACTION_BUTTON,
+  SubjectBar,
+  subjectPrimaryButton,
+  type SubjectNavItem,
+} from '../../../campus/ui/SubjectChrome';
 
 interface EuskaraTopBarProps {
   activeView: EuskaraViewId;
@@ -31,6 +37,7 @@ interface EuskaraTopBarProps {
 const NAV_ITEMS: {
   id: EuskaraViewId;
   labelEu: string;
+  shortEu?: string;
   labelEs: string;
   labelEn: string;
   icon: React.FC<{ className?: string }>;
@@ -39,9 +46,34 @@ const NAV_ITEMS: {
   { id: 'munduak', labelEu: 'Munduak', labelEs: 'Mundos', labelEn: 'Worlds', icon: MapIcon },
   { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
   { id: 'tailerra', labelEu: 'Tailerra', labelEs: 'Taller', labelEn: 'Lab', icon: Sliders },
-  { id: 'irakurmena', labelEu: 'Irakurmena', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
-  { id: 'aurrerapena', labelEu: 'Aurrerapena', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
+  { id: 'irakurmena', labelEu: 'Irakurmena', shortEu: 'Irakurri', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
+  { id: 'aurrerapena', labelEu: 'Aurrerapena', shortEu: 'Aurrera', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
 ];
+
+/**
+ * Section names stay in Basque (immersion); in English mode they switch to
+ * English, and the Spanish or English meaning is always in the tooltip.
+ */
+export function getEuskaraNavItems(lang: SupportLanguage): SubjectNavItem<EuskaraViewId>[] {
+  return NAV_ITEMS.map((item) => ({
+    id: item.id,
+    icon: item.icon,
+    label: lang === 'en' ? item.labelEn : item.labelEu,
+    shortLabel: lang === 'en' ? undefined : item.shortEu,
+    title:
+      lang === 'es'
+        ? `${item.labelEu} (${item.labelEs})`
+        : lang === 'en'
+          ? `${item.labelEu} (${item.labelEn})`
+          : item.labelEu,
+  }));
+}
+
+const LANGUAGE_LABEL: Record<SupportLanguage, string> = {
+  eu: 'Laguntza hizkuntza',
+  es: 'Idioma de ayuda',
+  en: 'Help language',
+};
 
 export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
   activeView,
@@ -72,88 +104,37 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
 
   return (
-    <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Zone 1: Brand Identity */}
-        <button
-          type="button"
-          onClick={() => onNavigate('hasiera')}
-          className="flex shrink-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85"
-        >
+    <SubjectBar
+      themeKey="euskara"
+      label="Euskara Gunea"
+      onBrandClick={() => onNavigate('hasiera')}
+      brand={
+        <>
           <EuskaraCompanionAvatar
             companionId={progress.selectedCompanion}
             accessory={progress.equippedAccessory}
             size="xs"
           />
-          <div className="leading-tight">
-            <div className="font-display text-sm font-bold tracking-tight text-zinc-900 whitespace-nowrap">
-              Euskara Gunea{' '}
-              <span className="hidden font-sans text-xs font-medium text-[#0B636A] lg:inline">
-                · {worldName}
-              </span>
-            </div>
-            <div className="hidden text-[11px] font-medium text-[#0B636A] sm:block whitespace-nowrap tabular-nums">
+          <span className="leading-tight">
+            <span className="block font-display text-sm font-bold tracking-tight whitespace-nowrap sm:text-base">
+              Euskara Gunea
+              <span className="hidden font-sans text-xs font-medium text-[#0B636A] lg:inline dark:text-[#6FD3D8]"> · {worldName}</span>
+            </span>
+            <span className="hidden text-[11px] font-medium text-[#0B6870] whitespace-nowrap tabular-nums sm:block dark:text-[#6FD3D8]">
               Lv. {levelInfo.level} · {progress.xp} XP · ★ {worldStars}/{TOTAL_EUSKARA_CHAPTER_STARS}
-            </div>
-          </div>
-        </button>
-
-        {/* Zone 2: Primary Navigation (Desktop/Tablet) */}
-        <nav
-          aria-label="Euskara Gunea"
-          className="hidden items-center gap-1 md:flex"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id;
-            const label =
-              lang === 'eu' ? item.labelEu : lang === 'en' ? item.labelEn : item.labelEu;
-            const titleTooltip =
-              lang === 'es'
-                ? `${item.labelEu} (${item.labelEs})`
-                : lang === 'en'
-                  ? `${item.labelEu} (${item.labelEn})`
-                  : item.labelEu;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                title={titleTooltip}
-                onClick={() => onNavigate(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'bg-[#0F7E86] text-white shadow-xs'
-                    : 'text-zinc-600 hover:bg-[#EBF6F6] hover:text-[#0B636A]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: Sound toggle + Daily Challenge CTA */}
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate('aurrerapena')}
-            aria-label="Aurrerapena"
-            className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
-              activeView === 'aurrerapena'
-                ? 'border-[#0F7E86] bg-[#0F7E86] text-white'
-                : 'border-zinc-200 bg-white text-zinc-700'
-            }`}
-          >
-            <Trophy className="h-3.5 w-3.5 shrink-0" />
-            <span>{progress.xp}</span>
-          </button>
-
+            </span>
+          </span>
+        </>
+      }
+      items={getEuskaraNavItems(lang)}
+      activeId={activeView}
+      onNavigate={onNavigate}
+      actions={
+        <>
           <div
             role="group"
-            aria-label={lang === 'eu' ? 'Laguntza hizkuntza' : lang === 'en' ? 'Help language' : 'Idioma de ayuda'}
-            className="inline-flex shrink-0 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold"
+            aria-label={LANGUAGE_LABEL[lang]}
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
           >
             {(['eu', 'es', 'en'] as const).map((id) => (
               <button
@@ -161,8 +142,10 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                 type="button"
                 aria-pressed={lang === id}
                 onClick={() => onSelectSupportLang(id)}
-                className={`rounded-md px-2 py-1 uppercase transition-colors ${
-                  lang === id ? 'bg-emerald-700 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+                className={`h-full rounded-md px-2 uppercase transition-colors cursor-pointer ${
+                  lang === id
+                    ? 'bg-[#0F7E86] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-300'
                 }`}
               >
                 {id}
@@ -173,32 +156,32 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            aria-label={progress.soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
-            title={progress.soundEnabled ? 'Soinua aktibatuta' : 'Soinua isilduta'}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-[#94CDD1] hover:text-[#0F7E86]"
+            aria-label={progress.soundEnabled ? 'Soinua isildu' : 'Soinua aktibatu'}
+            aria-pressed={!progress.soundEnabled}
+            className={SUBJECT_ACTION_BUTTON}
           >
             {progress.soundEnabled ? (
-              <Volume2 className="h-4 w-4" />
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
 
           <button
             type="button"
             onClick={onStartDaily}
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+            aria-label={dailyCtaLabel}
+            className={
               dailyDoneToday
-                ? 'border border-[#CCE6E7] bg-[#EBF6F6] text-[#0B636A] hover:bg-[#DCF0F1]'
-                : 'bg-[#0F7E86] text-white shadow-xs hover:bg-[#0B636A]'
-            }`}
+                ? 'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#CCE6E7] bg-[#EBF6F6] px-2 text-xs font-semibold text-[#0B6870] transition-colors hover:bg-[#D9EEEE] cursor-pointer'
+                : subjectPrimaryButton('euskara')
+            }
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">{dailyCtaLabel}</span>
-            <span className="sm:hidden">Erronka</span>
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">{dailyCtaLabel}</span>
           </button>
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    />
   );
 };

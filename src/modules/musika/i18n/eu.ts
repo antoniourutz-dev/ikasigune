@@ -28,6 +28,7 @@ export const eu: TranslationTree = {
     instruments: 'Instrumentuak',
     lab: 'Laborategia',
     library: 'Soinu-liburutegia',
+    libraryShort: 'Soinuak',
     progress: 'Aurrerapena',
   },
   home: {
