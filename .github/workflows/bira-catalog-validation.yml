@@ -72,7 +72,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-hitzbira-account-bridge.sql
   account_smoke:
     name: Live isolated account smoke
-    if: (github.event_name == 'workflow_dispatch' && inputs.account_smoke != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/bira-hitzbira-labs' && github.event.head_commit.message == 'Verify live isolated IkasiGune account gateway') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Enable optional IkasiGune accounts in production')
+    if: (github.event_name == 'workflow_dispatch' && inputs.account_smoke != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/bira-hitzbira-labs' && github.event.head_commit.message == 'Verify live isolated IkasiGune account gateway') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.event.head_commit.message == 'Enable optional IkasiGune accounts in production' || github.event.head_commit.message == 'Enable HitzBira account reuse in production'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
