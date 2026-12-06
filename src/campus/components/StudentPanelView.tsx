@@ -317,7 +317,11 @@ export function StudentPanelView({
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                  {language === 'eu' ? 'Zehaztasuna' : language === 'en' ? 'Accuracy' : 'Precisión'}
+                  {language === 'eu'
+                    ? 'Saiakeren zehaztasuna'
+                    : language === 'en'
+                    ? 'Attempt accuracy'
+                    : 'Precisión intentos'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
                   {hoyPlan.masteryEvidence.overallAccuracyPercent !== null
@@ -350,6 +354,15 @@ export function StudentPanelView({
                 </p>
               </div>
             </div>
+            {summary.hasLegacyMathAccuracy && (
+              <p className="mt-2.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                {language === 'eu'
+                  ? 'Aurreko saio batzuek ez zituzten tarteko hutsak jasotzen; saio berriek benetako saiakera bakoitza neurtzen dute.'
+                  : language === 'en'
+                  ? 'Some earlier adventure records did not track intermediate mistakes; new sessions measure every attempt accurately.'
+                  : 'Algunas aventuras guardadas antes no medían fallos intermedios; las nuevas sesiones registran cada intento real.'}
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl border border-stone-200/90 bg-stone-50/75 p-4 dark:border-slate-800 dark:bg-slate-950/60">

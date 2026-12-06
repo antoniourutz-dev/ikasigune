@@ -22,11 +22,24 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  AnswerOption,
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
 interface ProportionObservatoryGameProps {
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
 }
@@ -39,12 +52,14 @@ export function ProportionObservatoryGame({
   soundEnabled,
   onToggleSound,
 }: ProportionObservatoryGameProps) {
-  const chapter = getAdventureChapterById('observatorio-proporciones');
+  const meta = getCanonicalAdventureMeta('observatorio-proporciones');
+  const chapter = meta.chapter;
   const [missionIndex, setMissionIndex] = useState(0);
   const [mission, setMission] = useState<ObservatoryMission>(() =>
     generateObservatoryMission(0)
   );
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [localMuted, setLocalMuted] = useState(false);
   const muted = soundEnabled !== undefined ? !soundEnabled : localMuted;
@@ -90,6 +105,7 @@ export function ProportionObservatoryGame({
     setMissionIndex(0);
     setMission(m0);
     setMistakes(0);
+    setHintsUsed(0);
     setShowHint(false);
     setLocked(false);
     setWrongChoice(null);
@@ -131,9 +147,17 @@ export function ProportionObservatoryGame({
         window.setTimeout(() => {
           if (nextIdx >= TOTAL_MISSIONS) {
             const stars = calculateAdventureStars(mistakes);
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'observatorio-proporciones',
+              challengesCompleted: TOTAL_MISSIONS,
+              totalChallenges: TOTAL_MISSIONS,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
             setStatus('VICTORY');
             gameSfx.victory(muted);
-            onComplete(stars, chapter.xpReward, TOTAL_MISSIONS);
+            onComplete(stars, chapter.xpReward, TOTAL_MISSIONS, summary.metrics);
           } else {
             gameSfx.success(muted);
             setMissionIndex(nextIdx);
@@ -154,7 +178,7 @@ export function ProportionObservatoryGame({
         });
       }
     },
-    [locked, status, mission, muted, missionIndex, mistakes, onComplete, chapter.xpReward]
+    [locked, status, mission, muted, missionIndex, mistakes, hintsUsed, onComplete, chapter.xpReward]
   );
 
   useEffect(() => {
@@ -344,29 +368,30 @@ export function ProportionObservatoryGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la Ciudadela"
-            eyebrow="Capítulo 4 (11–13 años) · Reto óptico de precisión 2D"
-            eyebrowColorClass="text-[#7C3AED]"
+            chapterId="observatorio-proporciones"
             title={chapter.title}
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="inline-flex items-center gap-1 text-[#7C3AED]">
+                <span className="inline-flex items-center gap-1 text-[#4B456B]">
                   <Telescope className="w-3.5 h-3.5" aria-hidden="true" />
                   Prisma {Math.min(missionIndex + 1, TOTAL_MISSIONS)}/{TOTAL_MISSIONS}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
                 <span className="text-slate-700">Ajustes: {mistakes}</span>
               </>
             }
           />
 
-          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-            <div className="relative bg-slate-950">
+          <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl overflow-hidden shadow-xs">
+            <div className="relative bg-[#27223B]">
               <canvas
                 ref={canvasRef}
                 width={880}
@@ -376,72 +401,82 @@ export function ProportionObservatoryGame({
               />
             </div>
 
-        <div className="p-5 sm:p-6 bg-white border-t border-slate-200 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-[#7C3AED]">{mission.category}</div>
-              <p className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                {mission.prompt}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowHint((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors self-start shrink-0 whitespace-nowrap"
-            >
-              <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
-              {showHint ? 'Ocultar estrategia' : 'Estrategia de Ku'}
-            </button>
-          </div>
+            <div className="p-5 sm:p-6 bg-[#FFFDF9] border-t border-[#DCD9EA] space-y-4">
+              <GameProgress
+                guardian="ku"
+                current={status === 'VICTORY' ? TOTAL_MISSIONS : missionIndex}
+                total={TOTAL_MISSIONS}
+                label="Prismas calibrados"
+                rightText={`${Math.min(missionIndex + 1, TOTAL_MISSIONS)}/${TOTAL_MISSIONS}`}
+              />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {mission.choices.map((choice, idx) => {
-              const isWrong = wrongChoice === choice;
-              return (
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-xs font-bold text-[#58527A]">{mission.category}</div>
+                  <p className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                    {mission.prompt}
+                  </p>
+                </div>
                 <button
-                  key={`${mission.id}-${choice}`}
                   type="button"
-                  disabled={locked || status !== 'PLAYING'}
-                  onClick={() => handleAnswer(choice)}
-                  className={`min-h-[54px] py-3.5 px-3 rounded-xl font-mono text-lg font-extrabold transition-all border-b-[3px] active:border-b-0 active:translate-y-[2px] flex items-center justify-center gap-2 tabular-nums whitespace-nowrap ${
-                    isWrong
-                      ? 'bg-rose-50 text-rose-700 border-rose-300 ring-1 ring-rose-300'
-                      : 'bg-white hover:bg-violet-50 text-slate-900 border-violet-400 ring-1 ring-violet-200'
-                  }`}
+                  onClick={() => {
+                    setShowHint((v) => {
+                      if (!v) setHintsUsed((h) => h + 1);
+                      return !v;
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors self-start shrink-0 whitespace-nowrap cursor-pointer"
                 >
-                  <span className="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    [{idx + 1}]
-                  </span>
-                  <span>{choice}</span>
+                  <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
+                  {showHint ? 'Ocultar estrategia' : 'Estrategia de Ku'}
                 </button>
-              );
-            })}
-          </div>
+              </div>
 
-          <div
-            className={`rounded-xl px-4 py-3 text-sm font-medium ${
-              feedback.kind === 'ok'
-                ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                : feedback.kind === 'retry'
-                ? 'bg-amber-50 text-amber-950 border border-amber-200'
-                : 'bg-slate-50 text-slate-700 border border-slate-200'
-            }`}
-          >
-            <strong className="font-bold">Ku:</strong>{' '}
-            {showHint && feedback.kind === 'idle' ? mission.hint : feedback.text}
+              <HintPanel guardian="ku" open={showHint} hint={mission.hint} />
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {mission.choices.map((choice, idx) => {
+                  const isWrong = wrongChoice === choice;
+                  const isHit = locked && choice === mission.answer;
+                  return (
+                    <AnswerOption
+                      key={`${mission.id}-${choice}`}
+                      guardian="ku"
+                      label={
+                        <span className="font-mono text-lg font-extrabold tabular-nums">
+                          {choice}
+                        </span>
+                      }
+                      shortcut={String(idx + 1)}
+                      state={isHit ? 'correct' : isWrong ? 'wrong' : 'idle'}
+                      disabled={locked || status !== 'PLAYING'}
+                      onClick={() => handleAnswer(choice)}
+                      className="justify-center"
+                    />
+                  );
+                })}
+              </div>
+
+              <GameFeedback
+                guardian="ku"
+                kind={feedback.kind === 'ok' ? 'success' : feedback.kind === 'retry' ? 'retry' : 'info'}
+                text={feedback.text}
+              />
+            </div>
           </div>
-        </div>
-      </div>
 
           <GameVictoryModal
+            chapterId="observatorio-proporciones"
             open={status === 'VICTORY'}
-            eyebrow="¡6 prismas calibrados!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Arquitecto de la Ciudadela!"
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#7C3AED"
-            borderClass="border-violet-400"
+            challengesCompleted={TOTAL_MISSIONS}
+            totalChallenges={TOTAL_MISSIONS}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             replayLabel="Calibrar de nuevo"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}

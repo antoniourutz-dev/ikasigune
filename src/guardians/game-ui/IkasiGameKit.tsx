@@ -557,6 +557,12 @@ export interface GameResultsProps {
   stars: 0 | 1 | 2 | 3;
   xpEarned: number;
   rewardTitle?: string;
+  /** Completed challenges text separated from attempt accuracy (e.g. "6 de 6 retos") */
+  challengesSummary?: string;
+  /** Honest attempt-based accuracy summary (e.g. "Precisión: 86% (6/7 intentos)") */
+  accuracySummary?: string;
+  /** Context-aware pedagogical message from the guardian */
+  guardianMessage?: string;
   replayLabel?: string;
   restartLabel?: string;
   backLabel?: string;
@@ -576,6 +582,9 @@ export function GameResults({
   stars,
   xpEarned,
   rewardTitle,
+  challengesSummary,
+  accuracySummary,
+  guardianMessage,
   replayLabel,
   restartLabel,
   backLabel = 'Volver al mapa',
@@ -643,6 +652,27 @@ export function GameResults({
           </>
         )}
       </p>
+
+      {(challengesSummary || accuracySummary) && (
+        <div
+          data-testid="game-results-metrics"
+          className={`rounded-2xl border ${theme.borderClass} ${theme.softSurfaceClass} px-3.5 py-2.5 text-xs text-slate-700 space-y-0.5 tabular-nums`}
+        >
+          {challengesSummary && (
+            <p className="font-semibold text-slate-900">{challengesSummary}</p>
+          )}
+          {accuracySummary && <p className="text-slate-600">{accuracySummary}</p>}
+        </div>
+      )}
+
+      {guardianMessage && (
+        <p
+          data-testid="game-results-guardian-message"
+          className={`mx-auto max-w-sm text-xs leading-relaxed font-medium ${theme.textAccentClass}`}
+        >
+          {guardianMessage}
+        </p>
+      )}
 
       {resolvedExtra && <div className="pt-1">{resolvedExtra}</div>}
 

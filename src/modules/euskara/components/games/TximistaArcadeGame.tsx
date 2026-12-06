@@ -8,6 +8,7 @@ import {
   GameShell,
   WorldTransition,
 } from '../../../../guardians/game-ui/IkasiGameKit';
+import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import {
   buildTximistaPrompt,
@@ -282,6 +283,21 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
             subtitle={`${t('Asmatutakoak', 'Aciertos', 'Correct')}: ${correct}/${attempted} · ${t('Bolada onena', 'Mejor racha', 'Best streak')}: ${bestStreak}`}
             stars={summary?.stars ?? 0}
             xpEarned={summary?.xpEarned ?? 0}
+            guardianMessage={
+              summary
+                ? getContextualGuardianFeedback({
+                    guardian: 'bira',
+                    skill: 'declensions',
+                    outcome:
+                      summary.stars >= 2
+                        ? 'success'
+                        : summary.stars === 1
+                          ? 'partial'
+                          : 'retry',
+                    language: lang,
+                  })
+                : undefined
+            }
             rewardTitle={summary?.isNewRecord ? t('Errekor berria', 'Nuevo récord', 'New record') : undefined}
             onRestart={startRun}
             onBack={onExit}

@@ -21,11 +21,18 @@ import {
   detectSwipeDirection,
   mapPointerToCanvasCoords,
 } from '../../utils/responsiveLayout';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import {
+  GameFeedback,
+  GameProgress,
+  HintPanel,
+} from '../../../../guardians/game-ui/IkasiGameKit';
 import {
   GameHudHeader,
   GameStageFrame,
   GameVictoryModal,
 } from './GameResponsiveShell';
+import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 import {
   FloatingPopup,
   SparkParticle,
@@ -40,7 +47,12 @@ interface MazeTreasureGameProps {
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number, solvedCount: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    solvedCount: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
 }
 
 const TOTAL_CRYSTALS = 5;
@@ -52,7 +64,8 @@ export function MazeTreasureGame({
   onBackToMap,
   onComplete,
 }: MazeTreasureGameProps) {
-  const chapter = getAdventureChapterById('laberinto-tesoro');
+  const meta = getCanonicalAdventureMeta('laberinto-tesoro');
+  const chapter = meta.chapter;
   const [pos, setPos] = useState<GridPoint>(START_POS);
   const [trail, setTrail] = useState<GridPoint[]>([START_POS]);
   const [questIndex, setQuestIndex] = useState(0);
@@ -159,10 +172,18 @@ export function MazeTreasureGame({
         const nextIndex = questIndex + 1;
         if (nextIndex >= TOTAL_CRYSTALS) {
           const stars = calculateAdventureStars(hintsUsed);
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'laberinto-tesoro',
+            challengesCompleted: TOTAL_CRYSTALS,
+            totalChallenges: TOTAL_CRYSTALS,
+            mistakes: 0,
+            hintsUsed,
+            stars,
+          });
           setStatus('VICTORY');
           gameSfx.victory(muted);
-          setKiboMsg('¡Increíble! Conseguiste los 5 cristales del templo con tu brújula matemática.');
-          onComplete(stars, chapter.xpReward, TOTAL_CRYSTALS);
+          setKiboMsg('¡Increíble! Conseguiste los 5 cristales del valle con tu brújula matemática.');
+          onComplete(stars, chapter.xpReward, TOTAL_CRYSTALS, summary.metrics);
         } else {
           gameSfx.success(muted);
           const nextQ = generateMazeQuest(nextIndex, nextPos);
@@ -221,12 +242,12 @@ export function MazeTreasureGame({
       const boardSize = cellSize * MAZE_GRID_SIZE;
 
       const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, '#064E3B');
-      bg.addColorStop(1, '#065F46');
+      bg.addColorStop(0, '#373250');
+      bg.addColorStop(1, '#4B456B');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = '#047857';
+      ctx.fillStyle = '#58527A';
       ctx.beginPath();
       ctx.roundRect(padLeft - 14, padTop - 14, boardSize + 28, boardSize + 28, 18);
       ctx.fill();
@@ -242,16 +263,16 @@ export function MazeTreasureGame({
           ctx.fillStyle = isCurrent
             ? '#FEF3C7'
             : isAdj
-            ? '#ECFDF5'
-            : isEven
-            ? '#F5F5F4'
-            : '#E7E5E4';
+              ? '#EDE9F8'
+              : isEven
+                ? '#FAF8F3'
+                : '#EFECE3';
           ctx.beginPath();
           ctx.roundRect(sx + 2, sy + 2, cellSize - 4, cellSize - 4, 8);
           ctx.fill();
 
           if (isAdj) {
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+            ctx.strokeStyle = 'rgba(88, 82, 122, 0.55)';
             ctx.lineWidth = 2;
             ctx.stroke();
           }
@@ -435,31 +456,39 @@ export function MazeTreasureGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Mapa de la isla"
-            eyebrow="Capítulo 2 · Exploración en mapa 2D"
-            eyebrowColorClass="text-[#047857]"
+            chapterId="laberinto-tesoro"
             title={chapter.title}
-            borderClass="border-2 border-[#EEDFC8]"
             muted={muted}
             onToggleMute={handleToggleMute}
             onBackToMap={onBackToMap}
+            onRestart={handleRestart}
             isFocusMode={isFocusMode}
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-emerald-900">
+                <span className="text-[#4B456B]">
                   Cristales {collected.length}/{TOTAL_CRYSTALS}
                 </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-emerald-900">
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-[#4B456B]">
                   ({pos.x}, {pos.y})
                 </span>
               </>
             }
           />
 
+          <GameProgress
+            guardian="ku"
+            current={status === 'VICTORY' ? TOTAL_CRYSTALS : collected.length}
+            total={TOTAL_CRYSTALS}
+            label="Cristales recuperados"
+            rightText={`${collected.length}/${TOTAL_CRYSTALS}`}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            <div className="lg:col-span-7 relative bg-[#064E3B] border-2 border-emerald-700 rounded-2xl overflow-hidden flex items-center justify-center p-2">
+            <div className="lg:col-span-7 relative bg-[#373250] border border-[#DCD9EA] rounded-2xl overflow-hidden flex items-center justify-center p-2 shadow-xs">
               <canvas
                 ref={canvasRef}
                 width={410}
@@ -474,24 +503,27 @@ export function MazeTreasureGame({
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border-2 border-[#EEDFC8] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-2xs">
               <div className="space-y-3.5">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#047857]">
-                    <span>Cristal {Math.min(questIndex + 1, TOTAL_CRYSTALS)} de {TOTAL_CRYSTALS}</span>
-                    <span>{quest.kind === 'coordenada' ? 'Coordenadas (x, y)' : 'Brújula N/S/E/O'}</span>
+                  <div className="flex items-center justify-between text-xs font-bold text-[#58527A]">
+                    <span>
+                      Cristal {Math.min(questIndex + 1, TOTAL_CRYSTALS)} de {TOTAL_CRYSTALS}
+                    </span>
+                    <span>
+                      {quest.kind === 'coordenada' ? 'Coordenadas (x, y)' : 'Brújula N/S/E/O'}
+                    </span>
                   </div>
                   <p className="font-display text-base sm:text-lg font-bold text-slate-900 leading-snug">
                     {quest.clue}
                   </p>
                 </div>
 
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-900">
-                    <Compass className="w-4 h-4 text-[#047857]" aria-hidden="true" />
+                <div className="bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl p-3 space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#373250]">
+                    <Compass className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
                     <span>Radar de energía: {radar.label}</span>
                   </div>
-                  <p className="text-xs text-emerald-800">{kiboMsg}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -504,7 +536,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(0, 1)}
                       aria-label="Mover al Norte"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer"
                     >
                       <ArrowUp className="w-4 h-4" aria-hidden="true" />
                       Norte
@@ -515,19 +547,19 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(-1, 0)}
                       aria-label="Mover al Oeste"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                       Oeste
                     </button>
-                    <div className="min-h-[48px] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-mono text-xs font-bold text-slate-700 tabular-nums">
+                    <div className="min-h-[48px] rounded-xl bg-[#F5F4FA] border border-[#DCD9EA] flex items-center justify-center font-mono text-xs font-bold text-[#373250] tabular-nums">
                       ({pos.x},{pos.y})
                     </div>
                     <button
                       type="button"
                       onClick={() => moveBy(1, 0)}
                       aria-label="Mover al Este"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer"
                     >
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       Este
@@ -538,7 +570,7 @@ export function MazeTreasureGame({
                       type="button"
                       onClick={() => moveBy(0, -1)}
                       aria-label="Mover al Sur"
-                      className="min-h-[48px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white border-b-[3px] border-emerald-800 active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all"
+                      className="min-h-[48px] py-2 px-3 rounded-xl bg-[#58527A] hover:bg-[#484266] text-white border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] flex flex-col items-center justify-center text-xs font-bold transition-all cursor-pointer"
                     >
                       <ArrowDown className="w-4 h-4" aria-hidden="true" />
                       Sur
@@ -548,7 +580,7 @@ export function MazeTreasureGame({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="pt-3 border-t border-[#ECEAF3] space-y-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -559,29 +591,29 @@ export function MazeTreasureGame({
                       setShowHint(false);
                     }
                   }}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors"
+                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#4B456B] bg-[#F0EFF6] hover:bg-[#E4E1F0] border border-[#DCD9EA] rounded-xl transition-colors cursor-pointer"
                 >
-                  <Lightbulb className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                  <Lightbulb className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
                   {showHint ? 'Ocultar pista del radar' : 'Iluminar casilla con pista de Ku'}
                 </button>
-                {showHint && (
-                  <p className="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                    {quest.hint}
-                  </p>
-                )}
+                <HintPanel guardian="ku" open={showHint} hint={quest.hint} />
+                <GameFeedback guardian="ku" text={kiboMsg} />
               </div>
             </div>
           </div>
 
           <GameVictoryModal
+            chapterId="laberinto-tesoro"
             open={status === 'VICTORY'}
-            eyebrow="¡Tesoro encontrado!"
+            eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡5 cristales recuperados!"
             stars={earnedStars}
             xpEarned={chapter.xpReward}
             rewardTitle={chapter.rewardTitle}
-            accentHex="#059669"
-            borderClass="border-emerald-300"
+            challengesCompleted={TOTAL_CRYSTALS}
+            totalChallenges={TOTAL_CRYSTALS}
+            mistakes={0}
+            hintsUsed={hintsUsed}
             replayLabel="Explorar de nuevo"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
