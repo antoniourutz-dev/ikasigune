@@ -112,7 +112,6 @@ export class MusikaMidiEngine {
   private playOriginAudioTime = 0;
   private playOriginSongSec = 0;
   private lastScheduledSongSec = -0.001;
-  private scheduledVoiceCount = 0;
 
   private listeners = new Set<MidiSnapshotListener>();
 
@@ -355,7 +354,6 @@ export class MusikaMidiEngine {
     this.playOriginSongSec = startOrigSec;
     this.playOriginAudioTime = ctx.currentTime + 0.05;
     this.lastScheduledSongSec = startOrigSec - 0.001;
-    this.scheduledVoiceCount = 0;
     this.isPlaying = true;
     this.emit();
 
@@ -413,7 +411,6 @@ export class MusikaMidiEngine {
     );
 
     const hasSolo = this.tracks.some((tr) => tr.solo);
-    const maxPoly = musikaAudioEngine.getMaxPolyphony();
 
     for (const note of this.parsedNotes) {
       if (note.timeSec <= this.lastScheduledSongSec) continue;
@@ -422,11 +419,7 @@ export class MusikaMidiEngine {
       const track = this.tracks[note.trackIndex];
       if (!track) continue;
       const enabled = hasSolo ? track.solo : !track.muted;
-      if (!enabled) continue;
-
-      if (this.scheduledVoiceCount >= maxPoly) {
-        this.scheduledVoiceCount = Math.max(0, this.scheduledVoiceCount - 4);
-      }
+      if (!enabled || track.volume <= 0) continue;
 
       const audioTime =
         this.playOriginAudioTime + (note.timeSec - this.playOriginSongSec) * scale;
@@ -456,7 +449,6 @@ export class MusikaMidiEngine {
           velocity,
         });
       }
-      this.scheduledVoiceCount++;
     }
 
     this.lastScheduledSongSec = Math.max(this.lastScheduledSongSec, windowEndOrig);

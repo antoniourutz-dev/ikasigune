@@ -1,9 +1,7 @@
 import type * as Tone from 'tone';
 import {
-  CacheStorage,
   DrumMachine,
   ElectricPiano,
-  HttpStorage,
   Mallet,
   Mellotron,
   Smolken,
@@ -12,10 +10,10 @@ import {
   type LoadProgress,
   type NoteEvent,
   type Smplr,
-  type Storage,
 } from 'smplr';
 import type { MusicalNote, RhythmEvent } from '../types/music';
 import { noteToToneString } from '../music/theory';
+import { audioResourcePolicy, idleEvictionKeys, LoadQueue, NoteBudget, ReliableSampleStorage, SAMPLE_CACHE_NAME } from './audioResources';
 import {
   computeTuningDetuneCents,
   DEFAULT_A4_HZ,
@@ -73,17 +71,6 @@ type LoadedSmplrInstance = Smplr & {
   getGroupNames?: () => string[];
   disconnect?: () => void;
 };
-
-function createSampleStorage(): Storage {
-  try {
-    if (typeof window !== 'undefined' && 'caches' in window) {
-      return CacheStorage('musikalab-samples-v1');
-    }
-  } catch {
-    // Fallback to HTTP storage when CacheStorage is restricted
-  }
-  return HttpStorage;
-}
 
 /**
  * Generates a natural stereo concert-hall impulse response buffer for Web Audio ConvolverNode.
@@ -162,7 +149,14 @@ export class MusikaAudioEngine {
   private convolver: ConvolverNode | null = null;
   private masterGain: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
-  private storage: Storage = createSampleStorage();
+  private readonly policy = audioResourcePolicy(typeof navigator === 'undefined'
+    ? undefined : (navigator as Navigator & { deviceMemory?: number }).deviceMemory);
+  private storage = new ReliableSampleStorage(this.policy.requestsAtOnce);
+  private bankQueue = new LoadQueue(this.policy.banksAtOnce);
+  private readonly noteBudget = new NoteBudget(this.policy.notes);
+  private sampleGeneration = 0;
+  private clearTask: Promise<void> | null = null;
+  private retryAfter = new Map<AudioInstrumentId, number>();
 
   private loadedInstances = new Map<AudioInstrumentId, LoadedSmplrInstance>();
   private loadingPromises = new Map<
@@ -170,6 +164,7 @@ export class MusikaAudioEngine {
     Promise<LoadedSmplrInstance | null>
   >();
   private envInstances = new Map<string, LoadedSmplrInstance>();
+  private envLoadingPromises = new Map<string, Promise<LoadedSmplrInstance | null>>();
   private activeBufferSources = new Set<AudioBufferSourceNode>();
   private activeClickSources = new Set<OscillatorNode>();
   // Invalidate audio requests that are still awaiting a sample download or decoding.
@@ -185,7 +180,7 @@ export class MusikaAudioEngine {
   private a4Hz = DEFAULT_A4_HZ;
   private tempoBpm = 96;
   private isMuted = false;
-  private maxPolyphony = 32;
+  private maxPolyphony = this.policy.notes;
   private lastError: { instrumentId: AudioInstrumentId; message: string } | null = null;
   private instrumentStates: Record<AudioInstrumentId, InstrumentRuntimeState>;
 
@@ -367,8 +362,10 @@ export class MusikaAudioEngine {
    * Never substitutes a missing/failed recording with an artificial oscillator.
    */
   async preloadInstrument(
-    id: AudioInstrumentId
+    id: AudioInstrumentId,
+    options?: { automatic?: boolean }
   ): Promise<LoadedSmplrInstance | null> {
+    if (this.clearTask) return null;
     const entry = getCatalogEntry(id);
 
     if (entry.availability === 'unavailable' || entry.driver === 'unavailable') {
@@ -388,6 +385,8 @@ export class MusikaAudioEngine {
 
     const existing = this.loadedInstances.get(id);
     if (existing) {
+      this.loadedInstances.delete(id);
+      this.loadedInstances.set(id, existing);
       return existing;
     }
 
@@ -396,9 +395,19 @@ export class MusikaAudioEngine {
       return inflight;
     }
 
-    const loadTask = (async (): Promise<LoadedSmplrInstance | null> => {
+    if (options?.automatic && (this.retryAfter.get(id) ?? 0) > Date.now()) return null;
+
+    const generation = this.sampleGeneration;
+    const storage = this.storage;
+    // Create/resume the audio context from the original user gesture.
+    const started = this.ensureStarted();
+    void started.catch(() => {});
+    const loadTask = this.bankQueue.run(async (): Promise<LoadedSmplrInstance | null> => {
+      let inst: LoadedSmplrInstance | undefined;
       try {
-        const ctx = await this.ensureStarted();
+        if (generation !== this.sampleGeneration) return null;
+        const ctx = await started;
+        if (generation !== this.sampleGeneration) return null;
         const dest = this.instrumentBus ?? ctx.destination;
 
         this.instrumentStates[id] = {
@@ -409,8 +418,10 @@ export class MusikaAudioEngine {
         this.emit();
 
         const onLoadProgress = (p: LoadProgress) => {
+          if (generation !== this.sampleGeneration) return;
           const pct =
             p.total > 0 ? Math.min(99, Math.round((p.loaded / p.total) * 100)) : 50;
+          if (this.instrumentStates[id].progress === Math.max(8, pct)) return;
           this.instrumentStates[id] = {
             status: 'loading',
             progress: Math.max(8, pct),
@@ -419,12 +430,11 @@ export class MusikaAudioEngine {
           this.emit();
         };
 
-        let inst: LoadedSmplrInstance;
-
         if (entry.driver === 'SplendidGrandPiano') {
           inst = SplendidGrandPiano(ctx, {
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 105,
             decayTime: 0.45,
             onLoadProgress,
@@ -433,7 +443,8 @@ export class MusikaAudioEngine {
           inst = ElectricPiano(ctx, {
             instrument: entry.smplrInstrument,
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 105,
             onLoadProgress,
           });
@@ -441,7 +452,8 @@ export class MusikaAudioEngine {
           inst = Mellotron(ctx, {
             instrument: entry.smplrInstrument,
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 104,
             onLoadProgress,
           });
@@ -449,7 +461,8 @@ export class MusikaAudioEngine {
           inst = Smolken(ctx, {
             instrument: entry.smplrInstrument,
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 108,
             onLoadProgress,
           });
@@ -457,7 +470,8 @@ export class MusikaAudioEngine {
           inst = Mallet(ctx, {
             instrument: entry.smplrInstrument,
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 108,
             onLoadProgress,
           });
@@ -465,7 +479,8 @@ export class MusikaAudioEngine {
           inst = DrumMachine(ctx, {
             instrument: entry.smplrInstrument,
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 105,
             onLoadProgress,
           });
@@ -474,13 +489,19 @@ export class MusikaAudioEngine {
             instrument: entry.smplrInstrument,
             kit: entry.smplrKit ?? 'MusyngKite',
             destination: dest,
-            storage: this.storage,
+            storage,
+            maxVoices: this.policy.voicesPerBank,
             volume: 104,
             onLoadProgress,
           });
         }
 
-        await inst.load;
+        await inst.ready;
+        if (generation !== this.sampleGeneration) {
+          inst.dispose();
+          return null;
+        }
+        this.retryAfter.delete(id);
 
         if (entry.driver === 'DrumMachine') {
           this.resolveDrumSamples(inst);
@@ -498,6 +519,9 @@ export class MusikaAudioEngine {
         this.emit();
         return inst;
       } catch (err) {
+        try { inst?.dispose(); } catch { /* Failed or already disposed. */ }
+        if (generation !== this.sampleGeneration) return null;
+        this.retryAfter.set(id, Date.now() + 5000);
         const msg =
           err instanceof Error
             ? err.message
@@ -512,11 +536,13 @@ export class MusikaAudioEngine {
         this.emit();
         return null;
       } finally {
-        this.loadingPromises.delete(id);
+        if (generation === this.sampleGeneration) this.loadingPromises.delete(id);
       }
-    })();
+    });
 
     this.loadingPromises.set(id, loadTask);
+    this.instrumentStates[id] = { status: 'loading', progress: 0, cached: false };
+    this.emit();
     return loadTask;
   }
 
@@ -561,6 +587,25 @@ export class MusikaAudioEngine {
   }
 
   /**
+   * Reserve global overlapping note slots before passing work to smplr.
+   * Each bank additionally enforces an actual sample-voice cap.
+   */
+  private startSample(inst: LoadedSmplrInstance, event: NoteEvent): boolean {
+    if (this.isMuted) return false;
+    const opts = typeof event === 'object' ? event : { note: event };
+    const now = this.ctx?.currentTime ?? 0;
+    const token = this.noteBudget.reserve(now, opts.time ?? now, Math.max(0.06, opts.duration ?? 1) + 0.15);
+    if (!token) return false;
+    try {
+      inst.start(event);
+      return true;
+    } catch {
+      this.noteBudget.release(token);
+      return false;
+    }
+  }
+
+  /**
    * Plays a single real sampled note.
    * Supports both rich PlayNoteOptions and legacy (note, duration, timbre, time) call signature.
    */
@@ -591,7 +636,7 @@ export class MusikaAudioEngine {
         };
 
     const targetInstId = opts.instrument ?? this.activeInstrument;
-    const inst = await this.preloadInstrument(targetInstId);
+    const inst = await this.preloadInstrument(targetInstId, { automatic: true });
     if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!inst) return false;
 
@@ -603,14 +648,13 @@ export class MusikaAudioEngine {
     );
     const velocity = opts.velocity ?? entry.velocityRange.default;
 
-    inst.start(
+    return this.startSample(inst, 
       this.buildSmplrEvent(note, {
         durationSec,
         velocity,
         time: opts.time,
       })
     );
-    return true;
   }
 
   /**
@@ -659,16 +703,17 @@ export class MusikaAudioEngine {
     );
     const startTime = opts.time ?? this.ctx.currentTime + 0.01;
 
+    let allScheduled = true;
     for (const n of notes) {
-      inst.start(
+      allScheduled = this.startSample(inst, 
         this.buildSmplrEvent(n, {
           durationSec,
           velocity: polyVel,
           time: startTime,
         })
-      );
+      ) && allScheduled;
     }
-    return true;
+    return allScheduled;
   }
 
   /**
@@ -707,16 +752,17 @@ export class MusikaAudioEngine {
 
     const startAudioTime = this.ctx.currentTime + 0.04;
 
+    let allScheduled = !this.isMuted;
     notes.forEach((n, idx) => {
       const offsetSec = idx * stepSec;
       if (!this.isMuted) {
-        inst.start(
+        allScheduled = this.startSample(inst, 
           this.buildSmplrEvent(n, {
             durationSec,
             velocity,
             time: startAudioTime + offsetSec,
           })
-        );
+        ) && allScheduled;
       }
 
       const uiTid = window.setTimeout(() => {
@@ -731,7 +777,7 @@ export class MusikaAudioEngine {
     }, Math.round((notes.length * stepSec + 0.14) * 1000));
     this.activeTimeouts.push(doneTid);
 
-    return true;
+    return allScheduled;
   }
 
   async playScale(
@@ -817,6 +863,7 @@ export class MusikaAudioEngine {
     const baseTime = this.ctx.currentTime + 0.05;
     let cursorSec = 0;
 
+    let allScheduled = !this.isMuted;
     events.forEach((ev, idx) => {
       const durSec = Math.max(0.08, ev.beats * beatSec);
       const startAt = baseTime + cursorSec;
@@ -825,13 +872,13 @@ export class MusikaAudioEngine {
       if (!this.isMuted && ev.note !== null) {
         const list = Array.isArray(ev.note) ? ev.note : [ev.note];
         for (const n of list) {
-          inst.start(
+          allScheduled = this.startSample(inst, 
             this.buildSmplrEvent(n, {
               durationSec: durSec * 0.92,
               velocity: vel,
               time: startAt,
             })
-          );
+          ) && allScheduled;
         }
       }
 
@@ -849,7 +896,7 @@ export class MusikaAudioEngine {
     }, Math.round((cursorSec + 0.16) * 1000));
     this.activeTimeouts.push(doneTid);
 
-    return true;
+    return allScheduled;
   }
 
   /**
@@ -885,31 +932,32 @@ export class MusikaAudioEngine {
     const baseTime = this.ctx.currentTime + 0.06;
     let cursorBeats = 0;
 
+    let allScheduled = !this.isMuted;
     progression.forEach((bar, barIdx) => {
       const barStartSec = baseTime + cursorBeats * beatSec;
 
       if (!this.isMuted) {
         // Bass note on beat 1
-        inst.start(
+        allScheduled = this.startSample(inst, 
           this.buildSmplrEvent(bar.bass, {
             durationSec: bar.beats * beatSec * 0.92,
             velocity: 88,
             time: barStartSec,
           })
-        );
+        ) && allScheduled;
 
         // Chord comping on beats 1 and 3 (or 2 & 3 for waltz)
         const chordHits = bar.beats === 3 ? [1, 2] : [0, 2];
         for (const h of chordHits) {
           if (h < bar.beats) {
             for (const n of bar.chord) {
-              inst.start(
+              allScheduled = this.startSample(inst, 
                 this.buildSmplrEvent(n, {
                   durationSec: beatSec * 0.95,
                   velocity: 74,
                   time: barStartSec + h * beatSec,
                 })
-              );
+              ) && allScheduled;
             }
           }
         }
@@ -919,17 +967,17 @@ export class MusikaAudioEngine {
           for (let b = 0; b < bar.beats; b++) {
             const t = barStartSec + b * beatSec;
             if (b === 0 && this.drumSampleMap.kick) {
-              drums.start({ note: this.drumSampleMap.kick, velocity: 92, time: t });
+              allScheduled = this.startSample(drums, { note: this.drumSampleMap.kick, velocity: 92, time: t }) && allScheduled;
             } else if ((b === 1 || b === 3) && bar.beats === 4 && this.drumSampleMap.snare) {
-              drums.start({ note: this.drumSampleMap.snare, velocity: 78, time: t });
+              allScheduled = this.startSample(drums, { note: this.drumSampleMap.snare, velocity: 78, time: t }) && allScheduled;
             }
             if (this.drumSampleMap.hihat) {
-              drums.start({ note: this.drumSampleMap.hihat, velocity: 64, time: t });
-              drums.start({
+              allScheduled = this.startSample(drums, { note: this.drumSampleMap.hihat, velocity: 64, time: t }) && allScheduled;
+              allScheduled = this.startSample(drums, {
                 note: this.drumSampleMap.hihat,
                 velocity: 48,
                 time: t + beatSec * 0.5,
-              });
+              }) && allScheduled;
             }
           }
         }
@@ -949,7 +997,7 @@ export class MusikaAudioEngine {
     }, Math.round((cursorBeats * beatSec + 0.2) * 1000));
     this.activeTimeouts.push(doneTid);
 
-    return true;
+    return allScheduled;
   }
 
   async playInterval(
@@ -966,20 +1014,21 @@ export class MusikaAudioEngine {
     if (!inst || !this.ctx) return false;
 
     const now = this.ctx.currentTime + 0.02;
-    inst.start(this.buildSmplrEvent(n1, { durationSec: 0.58, velocity: 92, time: now }));
-    inst.start(
+    let allScheduled = true;
+    allScheduled = this.startSample(inst, this.buildSmplrEvent(n1, { durationSec: 0.58, velocity: 92, time: now })) && allScheduled;
+    allScheduled = this.startSample(inst, 
       this.buildSmplrEvent(n2, { durationSec: 0.58, velocity: 92, time: now + 0.55 })
-    );
+    ) && allScheduled;
 
     if (harmonicAfter) {
-      inst.start(
+      allScheduled = this.startSample(inst, 
         this.buildSmplrEvent(n1, { durationSec: 1.05, velocity: 84, time: now + 1.2 })
-      );
-      inst.start(
+      ) && allScheduled;
+      allScheduled = this.startSample(inst, 
         this.buildSmplrEvent(n2, { durationSec: 1.05, velocity: 84, time: now + 1.2 })
-      );
+      ) && allScheduled;
     }
-    return true;
+    return allScheduled;
   }
 
   /**
@@ -991,19 +1040,18 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (this.isMuted) return false;
     const generation = this.playbackGeneration;
-    const drums = await this.preloadInstrument('drums');
+    const drums = await this.preloadInstrument('drums', { automatic: true });
     if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!drums) return false;
 
     const sampleName = this.drumSampleMap[track];
     if (!sampleName) return false;
 
-    drums.start({
+    return this.startSample(drums, {
       note: sampleName,
       velocity: track === 'hihat' ? 76 : 98,
       time,
     });
-    return true;
   }
 
   /**
@@ -1048,7 +1096,7 @@ export class MusikaAudioEngine {
       countInBeats?: number;
       onEventIndex?: (idx: number) => void;
       onCountIn?: (beat: number) => void;
-      onDone?: () => void;
+      onDone?: (success: boolean) => void;
     }
   ): Promise<void> {
     this.clearScheduledTimeouts();
@@ -1058,6 +1106,8 @@ export class MusikaAudioEngine {
       this.preloadInstrument('drums'),
     ]);
     if (generation !== this.playbackGeneration) return;
+    if (!drums || !this.drumSampleMap.clave) { options?.onDone?.(false); return; }
+    let allScheduled = !this.isMuted;
 
     const beatSec = 60 / Math.max(40, bpm);
     const countIn = options?.countInBeats ?? 0;
@@ -1078,11 +1128,11 @@ export class MusikaAudioEngine {
       const offsetSec = patternBaseOffsetSec + ev.beatOffset * beatSec;
       const playAt = baseTime + offsetSec;
       if (!ev.isRest && !this.isMuted && drums && this.drumSampleMap.clave) {
-        drums.start({
+        allScheduled = this.startSample(drums, {
           note: this.drumSampleMap.clave,
           velocity: 102,
           time: playAt,
-        });
+        }) && allScheduled;
       }
 
       const tid = window.setTimeout(() => {
@@ -1094,7 +1144,7 @@ export class MusikaAudioEngine {
     const totalBeats = events.reduce((sum, e) => sum + e.beats, 0);
     const doneTid = window.setTimeout(() => {
       options?.onEventIndex?.(-1);
-      options?.onDone?.();
+      options?.onDone?.(allScheduled && !this.isMuted);
     }, Math.round((patternBaseOffsetSec + totalBeats * beatSec + 0.16) * 1000));
     this.activeTimeouts.push(doneTid);
   }
@@ -1108,26 +1158,28 @@ export class MusikaAudioEngine {
     const preferred: AudioInstrumentId = this.loadedInstances.has('xylophone')
       ? 'xylophone'
       : 'piano';
-    const inst = await this.preloadInstrument(preferred);
+    const inst = this.loadedInstances.get(preferred); // Optional feedback must not download a whole bank.
     if (generation !== this.playbackGeneration || this.isMuted) return;
     if (!inst || !this.ctx) return;
 
     const now = this.ctx.currentTime + 0.01;
     if (correct) {
-      inst.start(this.buildSmplrEvent('C5', { durationSec: 0.18, velocity: 78, time: now }));
-      inst.start(
+      this.startSample(inst, this.buildSmplrEvent('C5', { durationSec: 0.18, velocity: 78, time: now }));
+      this.startSample(inst, 
         this.buildSmplrEvent('G5', { durationSec: 0.35, velocity: 82, time: now + 0.11 })
       );
     } else {
-      inst.start(this.buildSmplrEvent('F3', { durationSec: 0.18, velocity: 72, time: now }));
-      inst.start(
+      this.startSample(inst, this.buildSmplrEvent('F3', { durationSec: 0.18, velocity: 72, time: now }));
+      this.startSample(inst, 
         this.buildSmplrEvent('E3', { durationSec: 0.3, velocity: 70, time: now + 0.12 })
       );
     }
   }
 
   setMaxPolyphony(limit: number): void {
+    if (!Number.isFinite(limit)) return;
     this.maxPolyphony = Math.max(8, Math.min(64, Math.round(limit)));
+    this.noteBudget.setLimit(this.maxPolyphony);
     this.emit();
   }
 
@@ -1142,8 +1194,7 @@ export class MusikaAudioEngine {
     const inst = this.loadedInstances.get(id);
     if (inst) {
       try {
-        inst.stop();
-        inst.disconnect?.();
+        inst.dispose();
       } catch {
         // Ignore teardown errors
       }
@@ -1152,7 +1203,7 @@ export class MusikaAudioEngine {
         this.instrumentStates[id] = {
           status: 'idle',
           progress: 0,
-          cached: true,
+          cached: false,
         };
       }
       this.emit();
@@ -1163,40 +1214,41 @@ export class MusikaAudioEngine {
    * Clears both RAM-loaded sample banks and browser CacheStorage sample cache.
    */
   async clearSampleCache(): Promise<void> {
-    this.stopAll();
-    this.loadedInstances.forEach((inst) => {
-      try {
-        inst.disconnect?.();
-      } catch {
-        // ignore
+    if (this.clearTask) return this.clearTask;
+    const clear = Promise.resolve().then(async () => {
+      this.sampleGeneration++;
+      this.stopAll();
+      const oldStorage = this.storage;
+      this.loadedInstances.forEach(inst => { try { inst.dispose(); } catch { /* Already disposed. */ } });
+      this.envInstances.forEach(inst => { try { inst.dispose(); } catch { /* Already disposed. */ } });
+      this.loadedInstances.clear();
+      this.envInstances.clear();
+      this.loadingPromises.clear();
+      this.envLoadingPromises.clear();
+      this.retryAfter.clear();
+      this.drumSampleMap = {};
+      this.lastError = null;
+      for (const entry of SOUND_CATALOG) {
+        this.instrumentStates[entry.id] = {
+          status: entry.availability === 'unavailable' ? 'unavailable' : 'idle',
+          progress: 0,
+          cached: false,
+        };
       }
-    });
-    this.loadedInstances.clear();
-    this.envInstances.forEach((inst) => {
+      await oldStorage.close();
       try {
-        inst.disconnect?.();
-      } catch {
-        // ignore
-      }
+        if (typeof caches !== 'undefined') await caches.delete(SAMPLE_CACHE_NAME);
+      } catch { /* CacheStorage may be unavailable in private browsing. */ }
+      this.storage = new ReliableSampleStorage(this.policy.requestsAtOnce);
+      this.bankQueue = new LoadQueue(this.policy.banksAtOnce);
     });
-    this.envInstances.clear();
-
-    for (const entry of SOUND_CATALOG) {
-      this.instrumentStates[entry.id] = {
-        status: entry.availability === 'unavailable' ? 'unavailable' : 'idle',
-        progress: 0,
-        cached: false,
-      };
-    }
-
+    this.clearTask = clear;
     try {
-      if (typeof window !== 'undefined' && 'caches' in window) {
-        await window.caches.delete('musikalab-samples-v1');
-      }
-    } catch {
-      // Ignore restricted cache environments
+      await clear;
+    } finally {
+      this.clearTask = null;
+      this.emit();
     }
-    this.emit();
   }
 
   /**
@@ -1207,33 +1259,56 @@ export class MusikaAudioEngine {
     smplrName: string,
     opts?: { midi?: number; durationSec?: number; velocity?: number }
   ): Promise<boolean> {
-    if (this.isMuted) return false;
+    if (this.isMuted || this.clearTask) return false;
     const generation = this.playbackGeneration;
-    try {
-      const ctx = await this.ensureStarted();
-      const dest = this.instrumentBus ?? ctx.destination;
-      let inst = this.envInstances.get(smplrName);
-      if (!inst) {
+    const inst = await this.preloadSoundEffect(smplrName);
+    if (!inst || generation !== this.playbackGeneration || this.isMuted) return false;
+    return this.startSample(inst, {
+      note: opts?.midi ?? 60,
+      velocity: Math.max(1, Math.min(127, Math.round(opts?.velocity ?? 96))),
+      duration: opts?.durationSec ?? 1.8,
+    });
+  }
+
+  private preloadSoundEffect(name: string): Promise<LoadedSmplrInstance | null> {
+    const existing = this.envInstances.get(name);
+    if (existing) {
+      this.envInstances.delete(name);
+      this.envInstances.set(name, existing);
+      return Promise.resolve(existing);
+    }
+    const inflight = this.envLoadingPromises.get(name);
+    if (inflight) return inflight;
+    const generation = this.sampleGeneration;
+    const storage = this.storage;
+    const started = this.ensureStarted();
+    void started.catch(() => {});
+    const task = this.bankQueue.run(async () => {
+      let inst: LoadedSmplrInstance | undefined;
+      try {
+        const ctx = await started;
+        if (generation !== this.sampleGeneration) return null;
         inst = Soundfont(ctx, {
-          instrument: smplrName,
+          instrument: name,
           kit: 'MusyngKite',
-          destination: dest,
-          storage: this.storage,
+          destination: this.instrumentBus ?? ctx.destination,
+          storage,
+          maxVoices: this.policy.voicesPerBank,
           volume: 105,
         });
-        await inst.load;
-        this.envInstances.set(smplrName, inst);
+        await inst.ready;
+        if (generation !== this.sampleGeneration) { inst.dispose(); return null; }
+        this.envInstances.set(name, inst);
+        return inst;
+      } catch {
+        try { inst?.dispose(); } catch { /* Already disposed. */ }
+        return null;
+      } finally {
+        if (generation === this.sampleGeneration) this.envLoadingPromises.delete(name);
       }
-      if (generation !== this.playbackGeneration || this.isMuted) return false;
-      inst.start({
-        note: opts?.midi ?? 60,
-        velocity: Math.max(1, Math.min(127, Math.round(opts?.velocity ?? 96))),
-        duration: opts?.durationSec ?? 1.8,
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    });
+    this.envLoadingPromises.set(name, task);
+    return task;
   }
 
   /**
@@ -1261,6 +1336,8 @@ export class MusikaAudioEngine {
       this.activeBufferSources.add(src);
       src.onended = () => {
         this.activeBufferSources.delete(src);
+        src.disconnect();
+        gainNode.disconnect();
       };
 
       const start = Math.max(0, opts?.startSec ?? 0);
@@ -1287,14 +1364,15 @@ export class MusikaAudioEngine {
     const inst = this.loadedInstances.get(instrumentId);
     if (!inst) return false;
     const detune = computeTuningDetuneCents(this.a4Hz);
-    inst.start({
+    this.loadedInstances.delete(instrumentId);
+    this.loadedInstances.set(instrumentId, inst);
+    return this.startSample(inst, {
       note: Math.max(21, Math.min(108, Math.round(midi))),
       velocity: Math.max(1, Math.min(127, Math.round(opts.velocity))),
       duration: Math.max(0.06, opts.durationSec),
       detune: detune !== 0 ? detune : undefined,
       time: opts.time,
     });
-    return true;
   }
 
   clearScheduledTimeouts(): void {
@@ -1306,6 +1384,7 @@ export class MusikaAudioEngine {
 
   stopAll(): void {
     this.playbackGeneration++;
+    this.noteBudget.clear();
     this.clearScheduledTimeouts();
     this.activeClickSources.forEach((osc) => {
       try { osc.stop(); } catch { /* Already stopped. */ }
@@ -1333,6 +1412,15 @@ export class MusikaAudioEngine {
       }
     });
     this.activeBufferSources.clear();
+    // Only trim when playback has explicitly stopped: orchestras and MIDI pieces
+    // may legitimately need more simultaneous banks than the idle memory budget.
+    for (const id of idleEvictionKeys(this.loadedInstances.keys(), this.policy.idleBanks, new Set<AudioInstrumentId>(['piano', 'drums', this.activeInstrument]))) {
+      this.evictInstrument(id);
+    }
+    for (const name of idleEvictionKeys(this.envInstances.keys(), this.policy.idleEffects, new Set<string>())) {
+      try { this.envInstances.get(name)?.dispose(); } catch { /* Already disposed. */ }
+      this.envInstances.delete(name);
+    }
   }
 }
 

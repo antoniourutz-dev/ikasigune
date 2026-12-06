@@ -92,21 +92,21 @@ export const RhythmDictationGame: React.FC<{
     setIsPlaying(true);
     void audioEngine.playRhythmPattern(targetEvents,84,{
       countInBeats:capacity,
-      onDone:()=>{const snap=audioEngine.getSnapshot();if(!snap.muted&&snap.masterVolume>0&&snap.contextState==='running'&&snap.instruments.drums?.status==='ready')heardTarget.current=targetBlocks;setIsPlaying(false);},
+      onDone:(success)=>{const snap=audioEngine.getSnapshot();if(success&&!snap.muted&&snap.masterVolume>0&&snap.contextState==='running'&&snap.instruments.drums?.status==='ready')heardTarget.current=targetBlocks;setIsPlaying(false);},
     }).catch(()=>setIsPlaying(false));
   };
 
   const playAttempt = () => {
     if (userEvents.length === 0) return;
     setIsPlaying(true);
-    audioEngine.playRhythmPattern(userEvents, 84, {
+    void audioEngine.playRhythmPattern(userEvents, 84, {
       countInBeats: 0,
       onEventIndex: (idx) => setActiveEventIdx(idx),
       onDone: () => {
         setActiveEventIdx(-1);
         setIsPlaying(false);
       },
-    });
+    }).catch(() => { setActiveEventIdx(-1); setIsPlaying(false); });
   };
 
   const handleCheck = () => {
