@@ -13,6 +13,7 @@ export interface MusicSource {
 }
 /** Editorial discovery registry; NOT a publication or bulk-download allowlist. */
 export const MUSIC_SOURCES: readonly MusicSource[] = [
+  { id: 'opentiles', name: 'OpenTiles score catalogue', kind: 'scores', url: 'https://github.com/KunalGehlot/OpenTiles/tree/main/catalogue', declaredLicense: 'CC0-1.0 (catalogue scores only)', review: 'item_review', editorialUse: 'Original simplified public-domain arrangements with per-piece provenance and upstream review; verify Spanish rights, exact asset and local music QA. Application code has a separate license.' },
   {
     "id": "vcsl",
     "name": "Versilian Community Sample Library",

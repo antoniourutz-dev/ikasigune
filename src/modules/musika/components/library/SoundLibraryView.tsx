@@ -23,11 +23,12 @@ import { EnvironmentalSoundBankPanel } from './EnvironmentalSoundBankPanel';
 import { MediaManagerPanel } from './MediaManagerPanel';
 import { useI18n } from '../../i18n';
 import { RepertoireImportPanel } from './RepertoireImportPanel';
+import { SharedCatalogPanel } from './SharedCatalogPanel';
 import type { ReadingPractice } from '../../library/repertoirePractice';
 import type { InteractivePianoSong } from '../../logic/interactivePianoLogic';
 import type { RhythmLabPreset } from '../../logic/rhythmLabLogic';
 
-type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager' | 'repertoire';
+type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager' | 'repertoire' | 'shared';
 interface Props {
   onPiano: (song: InteractivePianoSong)=>void;
   onReading: (practice: ReadingPractice)=>void;
@@ -36,7 +37,7 @@ interface Props {
 
 export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) => {
   const { t, language } = useI18n();
-  const [activeTab, setActiveTab] = useState<LibraryTabId>('instruments');
+  const [activeTab, setActiveTab] = useState<LibraryTabId>('shared');
   const [selectedWorkId, setSelectedWorkId] = useState<string>(CLASSICAL_WORKS[0].id);
   const [mediaAssets, setMediaAssets] = useState<StoredMediaAsset[]>([]);
   const [customManifests, setCustomManifests] = useState<StoredInstrumentManifest[]>([]);
@@ -69,11 +70,12 @@ export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) 
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
+    { id: 'shared', label: language === 'eu' ? 'Liburutegi komuna' : language === 'en' ? 'Shared library' : 'Biblioteca común', icon: Library },
     { id: 'instruments', label: t('soundLibrary.tabs.instruments'), icon: Piano },
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
-    { id: 'repertoire', label: language === 'eu' ? 'Errepertorioa' : language === 'en' ? 'Repertoire' : 'Repertorio', icon: Library },
+    { id: 'repertoire', label: language === 'eu' ? 'Nire fitxategiak' : language === 'en' ? 'My files' : 'Mis archivos', icon: Library },
     { id: 'manager', label: t('soundLibrary.tabs.manager'), icon: FolderCog },
   ];
 
@@ -127,6 +129,7 @@ export const SoundLibraryView: React.FC<Props> = ({onPiano,onReading,onRhythm}) 
 
       {/* Active Panel */}
       <div>
+        {activeTab === 'shared' && <SharedCatalogPanel onPiano={onPiano} onReading={onReading} onRhythm={onRhythm} />}
         {activeTab === 'instruments' && (
           <InstrumentBankPanel
             customManifests={customManifests}

@@ -23,7 +23,7 @@ test('pilot score candidates contain the expected 30 measures and complete two-h
       }
       assert.equal(cursor,w.totalMeasures*w.timeSignature.numerator);
     }
-    const xml=readFileSync('public'+w.musicXml.url,'utf8');
+    const xml=readFileSync('docs/musika/catalog/assets/legacy/'+w.id+'.musicxml','utf8');
     const summary=parseMusicXmlSummary(xml);
     assert.equal(summary.noteCount,w.trackBlueprints!.reduce((sum,t)=>sum+t.notes.length,0));
     assert.equal(summary.timeSignature,w.timeSignature.numerator+'/4');

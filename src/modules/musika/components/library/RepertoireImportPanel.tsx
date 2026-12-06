@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { useI18n } from '../../i18n';
 import { PILOT_REPERTOIRE } from '../../library/pilotRepertoire';
+import { MUSIKA_CATALOG_PREVIEW } from '../../library/sharedCatalog';
 import { IMPORT_LIMITS } from '../../library/repertoireImport';
 import { openRepertoireLibrary,type LocalRights,type RepertoireRecord,type RepertoirePayload } from '../../library/repertoireDb';
 import { getPianoPractice,getReadingPractice,getRhythmPractices,type ReadingPractice } from '../../library/repertoirePractice';
@@ -103,10 +104,10 @@ export const RepertoireImportPanel:React.FC<Props>=({onPiano,onReading,onRhythm}
       <h2 className="text-xl font-bold">{tr('Repertorio y lotes','Errepertorioa eta sortak','Repertoire and batches')}</h2>
       <p className="text-sm text-slate-600 dark:text-slate-400">{tr('Importa MusicXML sin comprimir o MIDI estándar. Cada original queda en este perfil como borrador hasta la revisión. El uso local no equivale a autorización de publicación comercial.','Inportatu konprimitu gabeko MusicXML edo MIDI estandarra. Jatorrizkoak profil honetako zirriborroak dira berrikusi arte. Tokiko erabilera ez da argitalpen komertzialerako baimena.','Import uncompressed MusicXML or standard MIDI. Originals remain drafts in this profile until review. Local use does not authorize commercial publication.')}</p>
       <input type="file" multiple accept=".musicxml,.xml,.mid,.midi" disabled={busy} aria-label={tr('Importar lote','Sorta inportatu','Import batch')} onChange={e=>{const files=Array.from(e.currentTarget.files||[]);e.currentTarget.value='';importFiles(files);}} className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-sky-700 file:px-3 file:py-2 file:text-white"/>
-      <div className="flex flex-wrap gap-2">
+      {MUSIKA_CATALOG_PREVIEW && <div className="flex flex-wrap gap-2">
         <button type="button" className={BUTTON} disabled={busy} onClick={()=>importExamples(false)}>{tr('Importar 5 partituras piloto','5 partitura pilotu inportatu','Import 5 pilot scores')}</button>
         <button type="button" className={BUTTON} disabled={busy} onClick={()=>importExamples(true)}>{tr('Importar funk · Groove MIDI','Funk inportatu · Groove MIDI','Import funk · Groove MIDI')}</button>
-      </div>
+      </div>}
       <p className="text-xs text-slate-500">{tr('100 archivos / lote · 20 MiB / lote · 2 MiB / archivo · 500 recursos por perfil','100 fitxategi / sorta · 20 MiB / sorta · 2 MiB / fitxategi · 500 baliabide profileko','100 files / batch · 20 MiB / batch · 2 MiB / file · 500 resources per profile')}</p>
       {busy&&<p role="status" className="text-sm">{tr('Procesando…','Prozesatzen…','Processing…')}</p>}
       {!!messages.length&&<div role="log" className="max-h-40 overflow-auto rounded-lg bg-slate-50 dark:bg-slate-950 p-3 text-xs space-y-1">{messages.map((m,i)=><p key={i}>{m}</p>)}</div>}

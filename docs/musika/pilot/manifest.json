@@ -13,7 +13,7 @@
       "sourceEditionLicense": "Public Domain (typesetter declaration)",
       "editor": "Allen Garvin",
       "originalPath": "docs/musika/pilot/sources/pilot-bwv115.ly",
-      "musicXmlPath": "public/musika/pilot/pilot-bwv115.musicxml",
+      "musicXmlPath": "docs/musika/catalog/assets/legacy/pilot-bwv115.musicxml",
       "measures": 4,
       "noteCount": 20,
       "voiceNoteCounts": [
@@ -36,7 +36,7 @@
       "sourceEditionLicense": "Public Domain (typesetter declaration)",
       "editor": "Allen Garvin",
       "originalPath": "docs/musika/pilot/sources/pilot-bwv116.ly",
-      "musicXmlPath": "public/musika/pilot/pilot-bwv116.musicxml",
+      "musicXmlPath": "docs/musika/catalog/assets/legacy/pilot-bwv116.musicxml",
       "measures": 8,
       "noteCount": 63,
       "voiceNoteCounts": [
@@ -59,7 +59,7 @@
       "sourceEditionLicense": "Public Domain (typesetter declaration)",
       "editor": "Steven McDougall",
       "originalPath": "docs/musika/pilot/sources/pilot-bwv119.ly",
-      "musicXmlPath": "public/musika/pilot/pilot-bwv119.musicxml",
+      "musicXmlPath": "docs/musika/catalog/assets/legacy/pilot-bwv119.musicxml",
       "measures": 4,
       "noteCount": 35,
       "voiceNoteCounts": [
@@ -82,7 +82,7 @@
       "sourceEditionLicense": "Public Domain (typesetter declaration)",
       "editor": "Allen Garvin",
       "originalPath": "docs/musika/pilot/sources/pilot-bwv126.ly",
-      "musicXmlPath": "public/musika/pilot/pilot-bwv126.musicxml",
+      "musicXmlPath": "docs/musika/catalog/assets/legacy/pilot-bwv126.musicxml",
       "measures": 8,
       "noteCount": 70,
       "voiceNoteCounts": [
@@ -105,7 +105,7 @@
       "sourceEditionLicense": "Public Domain (typesetter declaration)",
       "editor": "Nicolas Morant",
       "originalPath": "docs/musika/pilot/sources/pilot-mozart-k2.ly",
-      "musicXmlPath": "public/musika/pilot/pilot-mozart-k2.musicxml",
+      "musicXmlPath": "docs/musika/catalog/assets/legacy/pilot-mozart-k2.musicxml",
       "measures": 6,
       "noteCount": 33,
       "voiceNoteCounts": [
@@ -120,11 +120,12 @@
     }
   ],
   "groove": {
-    "status": "not_imported",
+    "status": "one_midi_candidate_staged",
     "url": "https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip",
     "sha256": "651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e",
     "license": "CC BY 4.0",
-    "reason": "Official download unavailable in current environment"
+    "reason": "Full archive unavailable; one verified mirror fixture staged, see groove-source.md.",
+    "pilotPath": "docs/musika/catalog/assets/legacy/groove-funk-138.mid"
   },
   "freepats": {
     "status": "candidate_not_imported",

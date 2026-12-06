@@ -22,7 +22,7 @@ test('MIDI import preserves ticks, note duration and velocity and rejects unsupp
   assert.throws(()=>importRepertoire('test.mxl',new Uint8Array([1])));
 });
 test('real Groove fixture retains percussion and produces explicitly simplified grids',()=>{
-  const bytes=readFileSync('public/musika/pilot/groove-funk-138.mid');
+  const bytes=readFileSync('docs/musika/catalog/assets/legacy/groove-funk-138.mid');
   const p=importRepertoire('groove-funk-138.mid',new Uint8Array(bytes));
   assert.equal(p.tracks.filter(t=>t.percussion).length,1);
   assert.equal(p.metrics.notes,410);

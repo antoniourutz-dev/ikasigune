@@ -1219,7 +1219,7 @@ export const CLASSICAL_WORKS: ClassicalWork[] = [
       },
     ],
   },
-  ...PILOT_REPERTOIRE,
+  ...(import.meta.env?.DEV || import.meta.env?.VITE_MUSIKA_CATALOG_PREVIEW === '1' ? PILOT_REPERTOIRE : []),
 ];
 
 export function getClassicalWorkById(id: string): ClassicalWork | undefined {

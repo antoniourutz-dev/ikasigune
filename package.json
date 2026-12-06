@@ -4,12 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "dev": "node scripts/build-musika-catalog.mjs --preview && vite --port=3000 --host=0.0.0.0",
+    "build": "node scripts/build-musika-catalog.mjs && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
+    "test": "node --test scripts/musika-catalog.test.mjs && tsx --test src/campus/*.test.ts src/modules/*/*/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
