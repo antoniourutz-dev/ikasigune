@@ -18,7 +18,7 @@ const section='rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-4 sm:p-6 shado
 const button='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#CFE7E6] bg-white px-3 py-2 text-sm font-bold text-[#0B666D] hover:bg-[#E9F5F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86] disabled:opacity-50';
 const primary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B666D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86] disabled:opacity-50';
 const field='w-full rounded-xl border border-[#CFE7E6] bg-white p-3 text-base text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86]';
-const worlds=[['kostaldea','Itsasaldea · A1–A2'],['basoa','Basoa · A2–B1'],['plaza','Plaza · B2'],['gailurra','Gailurra · C1']] as const;
+const worlds=[['kostaldea','Itsasaldea'],['basoa','Basoa'],['plaza','Plaza'],['gailurra','Gailurra']] as const;
 function modes(t:T):{id:PracticeMode;label:string;desc:string}[]{return [
   {id:'write',label:t('Idatzi','Escribir','Write'),desc:t('Idatzi adizkia edo forma.','Recupera la forma sin opciones.','Recall the form without choices.')},
   {id:'context',label:t('Osatu esaldia','Completar frase','Complete sentence'),desc:t('Bete hutsunea jatorrizko esaldian.','Completa un ejemplo del banco.','Fill a gap in a source example.')},

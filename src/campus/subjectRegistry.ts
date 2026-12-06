@@ -161,26 +161,33 @@ export const SUBJECT_REGISTRY: SubjectModuleDefinition[] = [
       en: 'Basque (Euskara)',
     },
     ageRange: {
-      es: 'A1 → C1 (EGA)',
-      eu: 'A1 → C1 (EGA)',
-      en: 'Levels A1–C1',
+      es: 'Aprende con Bira',
+      eu: 'Ikasi Birarekin',
+      en: 'Learn with Bira',
     },
     summary: {
-      es: '4 mundos ilustrados con 12 juegos interactivos desde A1 hasta C1/EGA: puentes 2D, sopa de letras, Tximista 60s, bertsolaritza y 7 lecturas junto a Bira.',
-      eu: '4 mundu ilustratu eta 12 jolas A1etik C1/EGA mailaraino: 2D zubiak, hitz-zopa, Tximista 60s, bertsolaritza eta 7 irakurmen Birarekin.',
-      en: '4 illustrated Basque worlds and 12 games from A1 to C1/EGA: 2D crossings, word search, Tximista 60s arcade, bertsolaritza, and 7 readings with Bira.',
+      es: 'Aprende euskera con Bira en aventuras guiadas, cuatro mundos, juegos, lecturas y un cuaderno de gramática.',
+      eu: 'Ikasi euskara Birarekin: abentura gidatuak, lau mundu, jolasak, irakurgaiak eta gramatika-koadernoa.',
+      en: 'Learn Basque with Bira through guided adventures, four worlds, games, readings and a grammar notebook.',
     },
     highlights: {
-      es: ['4 mundos · 12 juegos', 'Nivel hasta C1 / EGA', 'Taller y 7 lecturas'],
-      eu: ['4 mundu · 12 jolas', 'C1 / EGA mailaraino', 'Tailerra eta 7 irakurmen'],
-      en: ['4 worlds · 12 games', 'Up to C1 / EGA level', 'Lab & 7 readings'],
+      es: ['4 mundos · 12 juegos', 'Recorrido guiado', 'Taller y 7 lecturas'],
+      eu: ['4 mundu · 12 jolas', 'Ibilbide gidatua', 'Tailerra eta 7 irakurmen'],
+      en: ['4 worlds · 12 games', 'Guided pathway', 'Lab & 7 readings'],
     },
     supportedLanguages: ['eu', 'es', 'en'],
     storageKeys: ['euskara_gunea_progress_v1'],
     icon: BookOpen,
     image: CAMPUS_MEDIA.euskaraWorld,
     theme: SUBJECT_CHROMATIC_THEMES.euskara,
-    loader: () => import('../modules/euskara/App'),
+    loader: async () => {
+      if(import.meta.env.VITE_BIRA_CATALOG_MODE==='remote'){
+        const {prepareBiraCatalog}=await import('../modules/euskara/logic/biraCatalogRelease');
+        try{await prepareBiraCatalog();}
+        catch{return import('../modules/euskara/components/BiraCatalogUnavailable');}
+      }
+      return import('../modules/euskara/App');
+    },
     readProgress: (todayKey, language) =>
       buildEuskaraSnapshot(safeReadLocalJson('euskara_gunea_progress_v1'), todayKey, language),
   },

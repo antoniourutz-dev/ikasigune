@@ -1,3 +1,4 @@
+import { emptyBiraLearning, normalizeBiraLearning } from './biraLearning';
 import { profileStorage } from '../../../campus/localProfiles';
 import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyBasics';
 import type {
@@ -25,13 +26,14 @@ const LEVEL_TITLES = [
   { eu: 'Irakurle Kuriosoa', es: 'Lector Curioso', en: 'Curious Reader' },
   { eu: 'Euskara Bidelaria', es: 'Viajero del Euskera', en: 'Basque Pathfinder' },
   { eu: 'Bertsozale Gaztea', es: 'Versificador Joven', en: 'Young Verse Crafter' },
-  { eu: 'B2 Hizlari Arina', es: 'Orador Fluido (B2)', en: 'Fluent Speaker (B2)' },
-  { eu: 'EGA Berridazle Fina', es: 'Estilista EGA (C1)', en: 'EGA Stylist (C1)' },
-  { eu: 'Euskara Maisu Gorena (C1)', es: 'Maestro Supremo de Euskera (C1)', en: 'Grand Basque Master (C1)' },
+  { eu: 'Hizlari Arina', es: 'Orador Fluido', en: 'Fluent Speaker' },
+  { eu: 'Berridazle Fina', es: 'Estilista', en: 'Stylist' },
+  { eu: 'Euskara Maisu Gorena', es: 'Maestro Supremo de Euskera', en: 'Grand Basque Master' },
 ];
 
 export function createInitialEuskaraProgress(): EuskaraProgress {
   return {
+    biraLearning: emptyBiraLearning(),
     studentName: 'Ikaslea',
     selectedLevel: 'hasiberriak',
     supportLanguage: 'es',
@@ -390,8 +392,8 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
       titleEs: 'Pasos del Recorrido',
       titleEn: 'Curriculum Steps',
       descEu: 'Osatu 3 ikasgai Ibilbidean (E01–E15).',
-      descEs: 'Completa 3 unidades en la Ruta A1–C1 (E01–E15).',
-      descEn: 'Complete 3 lessons in the A1–C1 pathway (E01–E15).',
+      descEs: 'Completa tres actividades del recorrido anterior.',
+      descEn: 'Complete three activities from the earlier path.',
       unlocked: progress.completedUnitIds.length >= 3,
       progressLabel: `${Math.min(3, progress.completedUnitIds.length)} / 3`,
     },
@@ -445,12 +447,12 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
     },
     {
       id: 'c1-gailurra',
-      titleEu: 'C1 Gailurreko Maisua',
-      titleEs: 'Conquistador C1 · EGA',
-      titleEn: 'C1 · EGA Summit Master',
-      descEu: 'Ebatzi 8 erronka Gailur Akademikoan (Berridazketak, Esapideak edo C1 Aditzak).',
-      descEs: 'Resuelve 8 retos de nivel C1 / EGA (Berridazketak, Modismos o Verbos C1).',
-      descEn: 'Solve 8 C1 / EGA challenges (Rewrites, Idioms, or Advanced Verbs).',
+      titleEu: 'Gailurreko Maisua',
+      titleEs: 'Conquistador',
+      titleEn: 'Summit Master',
+      descEu: 'Ebatzi 8 erronka Gailur Akademikoan (Berridazketak, Esapideak edo Aditzak).',
+      descEs: 'Resuelve 8 retos de (Berridazketak, Modismos o Verbos).',
+      descEn: 'Solve 8 challenges (Rewrites, Idioms, or Advanced Verbs).',
       unlocked: progress.c1ChallengesSolved >= 8,
       progressLabel: `${Math.min(8, progress.c1ChallengesSolved)} / 8`,
     },
@@ -507,6 +509,7 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
   return {
     ...fallback,
     ...parsed,
+    biraLearning: normalizeBiraLearning(parsed.biraLearning),
     studentName:
       typeof parsed.studentName === 'string' && parsed.studentName.trim()
         ? parsed.studentName.trim()

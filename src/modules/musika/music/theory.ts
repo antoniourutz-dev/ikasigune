@@ -771,11 +771,12 @@ export interface MelodyDetectiveRound {
 
 export function generateMelodyDetectiveRound(
   clef: ClefType,
-  level: 1 | 2 | 3
+  level: 1 | 2 | 3,
+  rng:()=>number=Math.random
 ): MelodyDetectiveRound {
   const pool = getNotePoolForClef(clef, 1).filter((n) => n.accidental === '');
   // Build a pleasant 4-note conjunct melody
-  const startIdx = Math.floor(Math.random() * pool.length);
+  const startIdx = Math.floor(rng() * pool.length);
   const writtenNotes: MusicalNote[] = [pool[startIdx]];
   let currentIdx = startIdx;
 
@@ -783,23 +784,23 @@ export function generateMelodyDetectiveRound(
     const stepChoices = [-2, -1, 1, 2].filter(
       (d) => currentIdx + d >= 0 && currentIdx + d < pool.length
     );
-    const delta = stepChoices[Math.floor(Math.random() * stepChoices.length)];
+    const delta = stepChoices[Math.floor(rng() * stepChoices.length)];
     currentIdx += delta;
     writtenNotes.push(pool[currentIdx]);
   }
 
-  const sabotagedIndex = Math.floor(Math.random() * 4);
+  const sabotagedIndex = Math.floor(rng() * 4);
   const original = writtenNotes[sabotagedIndex];
   const shiftSemitones =
     level === 1
-      ? Math.random() > 0.5
+      ? rng() > 0.5
         ? 4
         : -4
       : level === 2
-        ? Math.random() > 0.5
+        ? rng() > 0.5
           ? 2
           : -2
-        : Math.random() > 0.5
+        : rng() > 0.5
           ? 1
           : -1;
 

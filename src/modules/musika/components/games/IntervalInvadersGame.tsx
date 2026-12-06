@@ -13,7 +13,8 @@ import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { GameShell } from './GameShell';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena } from '../../games/musicSocial';
 
 const MAX_HEARTS = 3;
 const TOTAL_WAVES = 3;
@@ -51,7 +52,8 @@ export const IntervalInvadersGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, language } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [instrument, setInstrument] = useState<AudioInstrumentId>('piano');
   const [showVisualHint, setShowVisualHint] = useState(config.level !== 3);
@@ -93,6 +95,8 @@ export const IntervalInvadersGame: React.FC<{
   const lasersRef = useRef<LaserBeam[]>([]);
   const lastFrameRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const signalTimer=useRef<number|null>(null);
+  useEffect(()=>()=>{if(signalTimer.current!==null)window.clearTimeout(signalTimer.current);},[]);
 
   const sparksRef = useRef<ExplosionSpark[]>(
     Array.from({ length: 72 }, () => ({
@@ -167,6 +171,7 @@ export const IntervalInvadersGame: React.FC<{
 
   const finishGame = useCallback(
     (victory: boolean) => {
+      if (phaseRef.current==='gameover') return;
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -180,6 +185,8 @@ export const IntervalInvadersGame: React.FC<{
         category: 'ear',
         score: destroyedRef.current,
         total,
+        arenaPoints:scoreRef.current,
+        arenaVictory:victory,
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
         practicedConcepts: [
@@ -210,6 +217,7 @@ export const IntervalInvadersGame: React.FC<{
       waveQueueRef.current = createWaveQueue(waveRef.current);
     }
 
+    if(totalSpawnedRef.current>0)arena?.event({kind:'enemy',index:totalSpawnedRef.current});
     const archetype = waveQueueRef.current.shift()!;
     seedRef.current += 1;
     totalSpawnedRef.current += 1;
@@ -222,7 +230,7 @@ export const IntervalInvadersGame: React.FC<{
     activeEnemyRef.current = enemy;
     syncHud();
     playEnemySignal(enemy);
-  }, [finishGame, playEnemySignal, syncHud]);
+  }, [finishGame, playEnemySignal, syncHud,arena]);
 
   const drawFrame = useCallback((dt: number) => {
     const canvas = canvasRef.current;
@@ -455,11 +463,13 @@ export const IntervalInvadersGame: React.FC<{
   );
 
   const startGame = useCallback(() => {
+    if(arena&&phaseRef.current!=='title')return;
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     audioEngine.stopAll();
     void audioEngine.preloadInstrument(instrumentRef.current);
 
     waveRef.current = 1;
+    if(arena){seedRef.current=arena.seed;nextIdRef.current=1;}
     waveQueueRef.current = createWaveQueue(1);
     scoreRef.current = 0;
     heartsRef.current = MAX_HEARTS;
@@ -478,7 +488,7 @@ export const IntervalInvadersGame: React.FC<{
 
     lastFrameRef.current = performance.now();
     rafRef.current = requestAnimationFrame(loop);
-  }, [loop, spawnNextEnemy]);
+  }, [loop, spawnNextEnemy,arena]);
 
   const fireWeapon = useCallback(
     (answerId: string) => {
@@ -517,7 +527,8 @@ export const IntervalInvadersGame: React.FC<{
           destroyedRef.current += 1;
         } else {
           // Boss shield shattered -> play new challenge signal!
-          window.setTimeout(() => playEnemySignal(activeEnemyRef.current), 260);
+          if(signalTimer.current!==null)window.clearTimeout(signalTimer.current);
+          signalTimer.current=window.setTimeout(()=>{if(phaseRef.current==='playing'&&activeEnemyRef.current===enemy)playEnemySignal(enemy);},260);
         }
         syncHud();
       } else {
@@ -696,8 +707,10 @@ export const IntervalInvadersGame: React.FC<{
         language={language}
         onExitFocus={focus.exitFocus}
         onSkipCountdown={focus.skipCountdown}
+        focusHeaderControls={arena&&phase==='playing'?<button type="button" className="rounded-lg bg-[#8A4F17] px-3 py-2 text-xs font-bold text-white" onClick={()=>playEnemySignal(activeEnemyRef.current)}>{t('arcade.replaySignal')}</button>:undefined}
       >
       <div className="space-y-2.5 w-full">
+        {arena&&phase==='playing'&&!focus.isFocused&&<button type="button" className="rounded-lg bg-[#8A4F17] px-3 py-2 text-xs font-bold text-white" onClick={()=>playEnemySignal(activeEnemyRef.current)}>{t('arcade.replaySignal')}</button>}
         {/* Compact Single-Row Doinu Acoustic Chamber HUD */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#2B1E14] border border-[#5A3E28] text-[#FDF6E9] tabular-nums shadow-sm">
           <div className="flex items-center gap-4 text-xs sm:text-sm">
@@ -791,14 +804,14 @@ export const IntervalInvadersGame: React.FC<{
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
                 </button>
-                <button
+                {!arena&&<button
                   type="button"
                   onClick={startGame}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
-                </button>
+                </button>}
               </div>
             </div>
           )}

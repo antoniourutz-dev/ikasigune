@@ -173,9 +173,9 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
           {(
             [
               { id: 'all', label: t(`Guztiak (${READING_PASSAGES.length})`, `Todas (${READING_PASSAGES.length})`, `All (${READING_PASSAGES.length})`) },
-              { id: 'a1-a2', label: 'A1–A2 · Hasiberriak & Esploratzaileak' },
-              { id: 'b1', label: 'B1 · Bidelariak' },
-              { id: 'b2-c1', label: 'B2–C1 · Adituak & Maisuak (EGA)' },
+              { id: 'a1-a2', label: t('Egunerokoa','Vida cotidiana','Everyday life') },
+              { id: 'b1', label: t('Istorioak','Historias','Stories') },
+              { id: 'b2-c1', label: t('Kultura eta ideiak','Cultura e ideas','Culture and ideas') },
             ] as const
           ).map((tab) => (
             <button
@@ -212,7 +212,7 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
                     <span className="font-bold text-[#0B666D]">
-                      {lvl.labelEu} ({lvl.code}) · {passage.location}
+                      {lvl.labelEu} · {passage.location}
                     </span>
                     {done && (
                       <span className="inline-flex items-center gap-1 text-[#0F7E86]">
