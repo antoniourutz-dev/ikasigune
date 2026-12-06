@@ -1,3 +1,4 @@
+import { BIRA_BANK_PRACTICE, BIRA_BANK_CHECKS } from '../src/modules/euskara/data/biraBank.ts';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -173,7 +174,7 @@ try{
       // invalid, assisted and corrected responses, over both viewport sizes.
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('12 ejercicios',{exact:true}).waitFor();
+      await page.getByText('28 ejercicios',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-catalog.png',fullPage:true});
       const card=title=>page.getByRole('button').filter({hasText:title});
       const open=async(title)=>{await card(title).click();await check(title);};
@@ -193,6 +194,14 @@ try{
       const field=label=>page.getByRole('textbox',{name:label,exact:true});
       const selectRow=(label,value)=>page.getByRole('combobox',{name:label,exact:true}).selectOption(value);
       const pieces=async(labels)=>{for(const label of labels)await button(label).click();};
+      await button('Comprobar: Preguntas con nor').click();
+      await check('Comprueba lo aprendido');
+      await page.getByText('Completa primero estas dos actividades de preparación.',{exact:true}).waitFor();
+      assert.equal(await button('Guardar respuesta').count(),0);
+      await backLab();
+      await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('discover');
+      await page.getByText('4 ejercicios',{exact:true}).waitFor();
+      await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('all');
       await page.getByRole('combobox',{name:'Tipo de ejercicio',exact:true}).selectOption('order');
       await page.getByText('1 ejercicios',{exact:true}).waitFor();
       await open('La presentación de Ane');
@@ -274,18 +283,78 @@ try{
       await field('Tu respuesta').fill('Nor da?');
       await correct();
       await backLab();
-      await page.getByText('12/12',{exact:true}).waitFor();
+      await page.getByText('12/28',{exact:true}).waitFor();
+      await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
+      await page.getByText('16 ejercicios',{exact:true}).waitFor();
+      await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
+      const solveBank=async(item,wrong=false)=>{
+        switch(item.format){
+          case 'choice':{
+            const option=item.options.find(o=>wrong?o.id!==item.correct:o.id===item.correct);
+            await page.getByRole('radio',{name:option.label[1],exact:true}).check();break;
+          }
+          case 'write':await field('Tu respuesta').fill(wrong?'___':item.accepted[0]);break;
+          case 'fill':for(const f of item.fields)await field(f.label).fill(wrong?'___':f.accepted[0]);break;
+          case 'select':for(const row of item.rows)await selectRow(row.label,row.expected);break;
+          case 'order':await pieces(item.solutions[0].map(id=>item.tokens.find(t=>t.id===id).label));break;
+        }
+      };
+      // Exercise all additional learning items without changing the historical scores.
+      for(const item of BIRA_BANK_PRACTICE){
+        await open(item.title[1]);
+        await solveBank(item);
+        await correct();
+        await backLab();
+      }
+      await page.getByText('28/28',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
       await page.getByText('No hay ejercicios con esos filtros.',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
+      // Independent checks, with one intentional wrong first response and resume.
+      const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora'};
+      for(const [topic,label] of Object.entries(topicLabels)){
+        await button('Comprobar: '+label).click();
+        await check('Comprueba lo aprendido');
+        const items=BIRA_BANK_CHECKS.filter(item=>item.topic===topic);
+        for(let i=0;i<items.length;i++){
+          const item=items[i];
+          await heading(item.title[1]).waitFor();
+          await solveBank(item,topic==='nor'&&i===0);
+          await button('Guardar respuesta').click();
+          if(i===0){
+            await heading(items[1].title[1]).waitFor();
+            assert.equal(await page.getByText('aciertos en comprobación',{exact:false}).count(),0);
+            if(topic==='nor'){
+              await page.reload();
+              await page.getByRole('button').filter({hasText:'Laboratorio de ejercicios'}).click();
+              await button('Comprobar: '+label).click();
+              await heading(items[1].title[1]).waitFor();
+            }
+          }
+        }
+        await page.getByText((topic==='nor'?'1':'2')+'/2 aciertos en comprobación',{exact:true}).waitFor();
+        if(topic==='nor'){
+          await button('Consultar regla').click();
+          await check('Mi cuaderno de gramática');
+          await heading('Preguntar quién es alguien').waitFor();
+          await button('Volver').click();
+          await check('Comprueba lo aprendido');
+          await page.getByText('1/2 aciertos en comprobación',{exact:true}).waitFor();
+          await page.screenshot({path:screenshots+'/'+name+'-bank-check.png',fullPage:true});
+        }
+        await backLab();
+      }
       await button('Volver al tutor de Bira').click();
       await check('Refuerza con Bira');
       await page.getByText('Hay 1 ejercicios de lectura con errores registrados en el laboratorio.',{exact:true}).waitFor();
+      await page.locator('article').filter({has:heading('Preguntar quién es alguien')}).getByText(/1 errores en comprobación/).waitFor();
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('12/12',{exact:true}).waitFor();
+      await page.getByText('28/28',{exact:true}).waitFor();
       const labLearning=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
-      assert.equal(Object.keys(labLearning.lab.items).length,12);
+      assert.equal(Object.keys(labLearning.lab.items).length,28);
+      assert.deepEqual(labLearning.checks.topics.nor.map(row=>row.correct),[false,true]);
+      assert.equal(Object.keys(labLearning.checks.topics).length,4);
       assert.deepEqual(labLearning.missions,extension.missions);
       assert.deepEqual(labLearning.reading,extension.reading);
       assert.deepEqual(labLearning.practice,extension.practice);
@@ -296,12 +365,12 @@ try{
       await page.reload();
       await page.getByRole('button').filter({hasText:'Laboratorio de ejercicios'}).click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('12/12',{exact:true}).waitFor();
+      await page.getByText('28/28',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-completed.png',fullPage:true});
       const review=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning.missions['kaixo-bira'].review);
       assert.deepEqual(review.records.map(x=>x.correct),[true,false,true]);
       assert.equal(errors.length,0,errors.join('\n'));
-      console.log(name+': guided mission, grammar, reading, tutor, all twelve laboratory activities, persistence and layout checks passed');
+      console.log(name+': guided mission, grammar, reading, tutor, all 28 learning activities, four independent checks, persistence and layout checks passed');
     }catch(error){
       await page.screenshot({path:screenshots+'/'+name+'-failure.png',fullPage:true}).catch(()=>{});
       throw error;
