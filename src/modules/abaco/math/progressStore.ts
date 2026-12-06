@@ -1,4 +1,5 @@
 import { AgeTrackId, TOPICS, TopicId } from './curriculum';
+import { emptyKu, normalizeKu, type KuState } from './kuTutor';
 import {
   DAILY_CHALLENGE_XP,
   computeNextDailyStreak,
@@ -52,6 +53,7 @@ export interface SessionRecord {
 
 export interface StudentProgress {
   schemaVersion?: number;
+  kuTutor?: KuState;
   studentName: string;
   onboardingCompleted: boolean;
   viewMode: ViewMode;
@@ -126,6 +128,7 @@ export function createInitialProgress(): StudentProgress {
 
   return {
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    kuTutor: emptyKu(),
     studentName: 'Estudiante',
     onboardingCompleted: false,
     viewMode: 'alumno',
@@ -859,6 +862,7 @@ export function migrateAbacoProgress(raw: unknown): StudentProgress {
     ...fallback,
     ...parsed,
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    kuTutor: normalizeKu(parsed.kuTutor),
     xp: safeXp,
     totalSolved: safeSolved,
     totalAttempted: safeAttempted,

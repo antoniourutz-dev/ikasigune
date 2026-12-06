@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getKuQuestions } from '../modules/abaco/math/kuCompetencies';
+import { applyKuObservation } from '../modules/abaco/math/kuTutor';
 import { TOPICS } from '../modules/abaco/math/curriculum';
 import { normalizeAbacoProgress, normalizeMusikaProgress } from './studentAggregator';
 import { normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
@@ -124,4 +126,23 @@ test('finished daily missions do not create compulsory extra work; a mission nee
   c.music.completedDailyDates=[D];assert.equal(blockEvidence(b,c),1);
   c.math.completedDailyDates=[D];c.basque.completedDailyDates=[D];
   assert.deepEqual(buildDirectorSession(c).blocks,[]);
+});
+
+test('Kimu schedules Ku reviews, completes them from new written tutor attempts and avoids early repetition',()=>{
+  const c=ctx();weakMath(c);
+  const items=getKuQuestions(topic.id);assert.ok(items.length>=4);
+  c.math.kuTutor=applyKuObservation(c.math.kuTutor,{topicId:topic.id,day:D,mode:'choice',correct:false,assisted:false});
+  const p=buildDirectorSession(c);
+  const b=p.blocks.find(b=>b.subject==='matematicas')!;
+  assert.equal(b.kind,'ku-review');assert.equal(b.reason,'scheduled');assert.equal(b.target,3);
+  assert.equal(describeBlock(b,c,'es').href,'#/matematicas?view=tutor&topic='+topic.id);
+  c.math.topics[topic.id].attempted+=10;
+  assert.equal(blockEvidence(b,c),0);
+  for(const item of items.slice(0,3))c.math.kuTutor=applyKuObservation(c.math.kuTutor,{topicId:topic.id,day:D,mode:'tutor',questionId:item.id,correct:true,assisted:false});
+  assert.equal(blockEvidence(b,c),3);
+  assert.deepEqual(normalizeDirectorSession(p,c),p);
+  assert.equal(buildDirectorSession(c).blocks.find(b=>b.subject==='matematicas')?.kind,'mission');
+  const tomorrow={...c,today:'2026-12-07'};
+  assert.equal(blockEvidence(b,tomorrow),0);
+  assert.equal(buildDirectorSession(tomorrow).blocks.find(b=>b.subject==='matematicas')?.kind,'ku-review');
 });
