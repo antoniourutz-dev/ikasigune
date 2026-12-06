@@ -22,6 +22,23 @@ async function send(action,fields={},useCookie=true){
  const data=await r.json();return {status:r.status,data};
 }
 try{
+ // Git integration builds concurrently with CI. Probe only an empty session
+ // until the official rewrite is serving JSON. Do not retry registration.
+ if(endpoint.includes('ikasigune.vercel.app')){
+  stage='production readiness';
+  let ready=false;
+  for(let i=0;i<24;i++){
+   try{
+    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://ikasigune.vercel.app'},body:'{"action":"session"}',redirect:'error',signal:AbortSignal.timeout(5000)});
+    if(r.ok&&/no-store/i.test(r.headers.get('cache-control')??'')){
+      const v=await r.json();if(v?.ok===true&&v.account===null){ready=true;break;}
+    }
+   }catch{/* old deployment or transient network error */}
+   await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+  if(!ready)throw Error('Production account endpoint not ready');
+  console.log('Production rewrite ready.');
+ }
  let r=await send('register',{username,password,adult:true},false);
  if(r.status!==200||!r.data.ok||!r.data.account||!r.data.recovery)throw Error('registration failed, HTTP '+r.status);
  created=true;
