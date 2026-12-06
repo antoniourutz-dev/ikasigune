@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "revision": 1,
+  "collections": [
+    {
+      "id": "melody-steps",
+      "title": {
+        "es": "Escalera melódica",
+        "eu": "Melodia-mailak",
+        "en": "Melodic steps"
+      },
+      "goal": {
+        "es": "Escucha, sigue las notas y reconoce el movimiento ascendente y descendente.",
+        "eu": "Entzun, jarraitu notak eta bereizi goranzko eta beheranzko mugimenduak.",
+        "en": "Listen, follow the notes and recognize ascending and descending motion."
+      },
+      "tags": [
+        "melody",
+        "reading",
+        "pitch"
+      ],
+      "resources": [
+        {
+          "id": "melody-steps-audio",
+          "revision": 1,
+          "file": "melody-steps-audio-r1.wav",
+          "format": "wav",
+          "origin": "synthetic_audio",
+          "title": {
+            "es": "Modelo sonoro",
+            "eu": "Soinu-eredua",
+            "en": "Audio model"
+          },
+          "sizeBytes": 153644,
+          "sha256": "46e7e8b7ab883449c348a4c4c79c9751ffbc4d81f2c1497fd1eb64f7be765924",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        },
+        {
+          "id": "melody-steps-midi",
+          "revision": 1,
+          "file": "melody-steps-midi-r1.mid",
+          "format": "mid",
+          "origin": "midi",
+          "title": {
+            "es": "Archivo MIDI",
+            "eu": "MIDI fitxategia",
+            "en": "MIDI file"
+          },
+          "sizeBytes": 116,
+          "sha256": "52a4086ea7bea95920a56f82b79893dadeb073ac2b0625d556b3a526990b9f66",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        },
+        {
+          "id": "melody-steps-score",
+          "revision": 1,
+          "file": "melody-steps-score-r1.musicxml",
+          "format": "musicxml",
+          "origin": "score",
+          "title": {
+            "es": "Partitura MusicXML",
+            "eu": "MusicXML partitura",
+            "en": "MusicXML score"
+          },
+          "sizeBytes": 1620,
+          "sha256": "9e01a7d23899a7993c8bb3e9c74042a3f06a9581d67aa5f89636d9d26930c254",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        }
+      ]
+    },
+    {
+      "id": "triple-beat",
+      "title": {
+        "es": "Tres tiempos",
+        "eu": "Hiru pultsu",
+        "en": "Three beats"
+      },
+      "goal": {
+        "es": "Marca el primer pulso de cada compás y compara los dos grupos de tres notas.",
+        "eu": "Markatu konpas bakoitzeko lehen pultsua eta alderatu hiru notako bi taldeak.",
+        "en": "Mark the first beat of each measure and compare the two groups of three notes."
+      },
+      "tags": [
+        "rhythm",
+        "meter",
+        "reading"
+      ],
+      "resources": [
+        {
+          "id": "triple-beat-audio",
+          "revision": 1,
+          "file": "triple-beat-audio-r1.wav",
+          "format": "wav",
+          "origin": "synthetic_audio",
+          "title": {
+            "es": "Modelo sonoro",
+            "eu": "Soinu-eredua",
+            "en": "Audio model"
+          },
+          "sizeBytes": 128044,
+          "sha256": "d4bafd0e2d502cc3fb7cb170251a6a810aaaafbb1abcebe736a97ce7bb0c411c",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        },
+        {
+          "id": "triple-beat-midi",
+          "revision": 1,
+          "file": "triple-beat-midi-r1.mid",
+          "format": "mid",
+          "origin": "midi",
+          "title": {
+            "es": "Archivo MIDI",
+            "eu": "MIDI fitxategia",
+            "en": "MIDI file"
+          },
+          "sizeBytes": 98,
+          "sha256": "ee713305a71f85a5988c37a03f927177cf86bca429c2a973f1f70e95809184da",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        },
+        {
+          "id": "triple-beat-score",
+          "revision": 1,
+          "file": "triple-beat-score-r1.musicxml",
+          "format": "musicxml",
+          "origin": "score",
+          "title": {
+            "es": "Partitura MusicXML",
+            "eu": "MusicXML partitura",
+            "en": "MusicXML score"
+          },
+          "sizeBytes": 1408,
+          "sha256": "a9a5649ff857077055207e985ea913f261e7edba1fdaeef4cd9ef1687b6cdfdb",
+          "rights": {
+            "kind": "original",
+            "credit": "IkasiGune — material didáctico generado",
+            "license": "Material original para uso en IkasiGune"
+          }
+        }
+      ]
+    }
+  ]
+}

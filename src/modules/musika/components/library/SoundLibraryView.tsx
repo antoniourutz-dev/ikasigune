@@ -21,13 +21,15 @@ import { ClassicalLibraryPanel } from './ClassicalLibraryPanel';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import { EnvironmentalSoundBankPanel } from './EnvironmentalSoundBankPanel';
 import { MediaManagerPanel } from './MediaManagerPanel';
+import { SharedLibraryPanel } from './SharedLibraryPanel';
+import { sharedLabels } from '../../library/sharedLabels';
 import { useI18n } from '../../i18n';
 
-type LibraryTabId = 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager';
+type LibraryTabId = 'shared' | 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager';
 
 export const SoundLibraryView: React.FC = () => {
-  const { t } = useI18n();
-  const [activeTab, setActiveTab] = useState<LibraryTabId>('instruments');
+  const { t, language } = useI18n();
+  const [activeTab, setActiveTab] = useState<LibraryTabId>('shared');
   const [selectedWorkId, setSelectedWorkId] = useState<string>(CLASSICAL_WORKS[0].id);
   const [mediaAssets, setMediaAssets] = useState<StoredMediaAsset[]>([]);
   const [customManifests, setCustomManifests] = useState<StoredInstrumentManifest[]>([]);
@@ -60,11 +62,12 @@ export const SoundLibraryView: React.FC = () => {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
+    { id: 'shared', label: sharedLabels.tab[language], icon: Library },
     { id: 'instruments', label: t('soundLibrary.tabs.instruments'), icon: Piano },
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
-    { id: 'manager', label: t('soundLibrary.tabs.manager'), icon: FolderCog },
+    { id: 'manager', label: sharedLabels.personal[language], icon: FolderCog },
   ];
 
   return (
@@ -117,6 +120,8 @@ export const SoundLibraryView: React.FC = () => {
 
       {/* Active Panel */}
       <div>
+        {activeTab === 'shared' && <SharedLibraryPanel />}
+
         {activeTab === 'instruments' && (
           <InstrumentBankPanel
             customManifests={customManifests}
