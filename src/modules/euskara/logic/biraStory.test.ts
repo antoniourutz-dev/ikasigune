@@ -17,8 +17,8 @@ function solution(item:typeof STORY_CHAPTERS[number]['questions'][number]['exerc
   }
 }
 test('story has unique chapter and question ids, linked source evidence, valid model solutions and grammar',()=>{
-  assert.equal(STORY_CHAPTERS.length,6);
-  assert.equal(new Set(STORY_CHAPTERS.flatMap(c=>c.questions.map(q=>q.exercise.id))).size,18);
+  assert.equal(STORY_CHAPTERS.length,10);
+  assert.equal(new Set(STORY_CHAPTERS.flatMap(c=>c.questions.map(q=>q.exercise.id))).size,30);
   for(const chapter of STORY_CHAPTERS){
     assert.ok(chapter.grammarIds.every(id=>BIRA_GRAMMAR.some(card=>card.id===id)));
     for(const q of chapter.questions){
@@ -63,4 +63,17 @@ test('story normalization preserves legacy prologue, adventure, review and other
   assert.equal(JSON.stringify(legacy),before);
   assert.equal(normalizeBiraLearning({...emptyBiraLearning(),story}).story,undefined);
   assert.equal(normalizeStory({version:1,chapters:{[STORY_CHAPTERS[1].id]:{version:1,records:[],help:false}}},true)?.chapters[STORY_CHAPTERS[1].id],undefined);
+});
+
+test('appending plaza chapters preserves the completed forest prefix and opens the first plaza chapter',()=>{
+  let state:ReturnType<typeof submitStoryAnswer>|undefined;
+  for(const chapter of STORY_CHAPTERS.slice(0,6)){
+    for(const question of chapter.questions)state=submitStoryAnswer(state,true,chapter.id,question.exercise.id,solution(question.exercise));
+  }
+  const old=JSON.parse(JSON.stringify(state));
+  const restored=normalizeStory(old,true);
+  assert.deepEqual(restored,old);
+  assert.equal(nextStoryChapter(restored,true)?.id,'erloju-handia');
+  assert.equal(storyStatus(restored,true,'azokako-mahaia').unlocked,false);
+  assert.equal(storyStatus(restored,true,'erloju-handia').unlocked,true);
 });

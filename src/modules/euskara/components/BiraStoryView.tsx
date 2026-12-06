@@ -18,7 +18,7 @@ const panel='rounded-2xl border border-[#CCE6E7] bg-white p-4 shadow-sm sm:p-6';
 const layout='mx-auto max-w-3xl space-y-4 px-4 py-6 pb-24 sm:px-6 md:pb-12';
 type Props={progress:EuskaraProgress;onNavigate:BiraNavigation;onChange:(state:BiraLearningState)=>void;focusId?:string};
 function storyTitle(lang:SupportLanguage){return copy(BIRA_STORY.title,lang);}
-function Cover({world='kostaldea'}:{world?:'kostaldea'|'basoa'}){const scene=EUSKARA_WORLDS.find(w=>w.id===world)??coast;return scene?<img src={scene.mapImage} alt="" className="aspect-[16/7] w-full rounded-xl object-cover"/>:null;}
+function Cover({world='kostaldea'}:{world?:'kostaldea'|'basoa'|'plaza'}){const scene=EUSKARA_WORLDS.find(w=>w.id===world)??coast;return scene?<img src={scene.mapImage} alt="" className="aspect-[16/7] w-full rounded-xl object-cover"/>:null;}
 export function BiraStoryEntry({progress,onNavigate}:Pick<Props,'progress'|'onNavigate'>){
   const lang=progress.supportLanguage,ready=readingStatus(progress.biraLearning).complete;
   const raw=progress.biraLearning?.story;
@@ -81,7 +81,7 @@ function ChapterView({progress,onNavigate,onChange,chapter}:Props&{chapter:Story
     <section className={panel+' space-y-3'}>
       <p className="text-xs font-bold text-[#0B636A]">{storyTitle(lang)} · {i+1}/{STORY_CHAPTERS.length}</p>
       <h1 ref={titleRef} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{copy(chapter.title,lang)}</h1>
-      {(i===0||chapter.world==='basoa')&&<Cover world={chapter.world}/>}
+      {(i===0||chapter.world)&&<Cover world={chapter.world}/>}
       <div lang="eu" className="space-y-3 rounded-xl bg-[#F0F7F6] p-4 text-base leading-relaxed sm:text-lg">
         {chapter.paragraphs.map(p=><p key={p.id} data-paragraph={p.id} className={evidence.includes(p.id)?'rounded bg-[#D0E8E1] ring-2 ring-[#0F7E86] p-1':''}>{p.text}</p>)}
       </div>

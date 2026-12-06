@@ -4,7 +4,7 @@ import type { LabExercise } from './biraLab';
 
 export type StoryParagraph={id:string;text:string};
 export type StoryQuestion={exercise:LabExercise;evidence:string[];skill:'detail'|'speaker'|'sequence'|'context'};
-export type StoryChapter={id:string;version:number;missionId:'kaixo-bira';world?:'kostaldea'|'basoa';title:Copy;genre:Copy;teaser:Copy;paragraphs:StoryParagraph[];glosses:{word:string;meaning:Copy}[];questions:StoryQuestion[];ending:Copy;grammarIds:string[];practiceTopic:LabTopic;internalDifficulty:1|2|3};
+export type StoryChapter={id:string;version:number;missionId:'kaixo-bira';world?:'kostaldea'|'basoa'|'plaza';title:Copy;genre:Copy;teaser:Copy;paragraphs:StoryParagraph[];glosses:{word:string;meaning:Copy}[];questions:StoryQuestion[];ending:Copy;grammarIds:string[];practiceTopic:LabTopic;internalDifficulty:1|2|3};
 const bi=(s:string):Copy=>[s,s,s];
 const base=(id:string,prompt:Copy,feedback:Copy)=>({id,version:1,topic:'irakurmena' as const,title:prompt,prompt,hint:feedback,feedback});
 function choice(id:string,prompt:Copy,options:string[],correct:number,evidence:string[],feedback:Copy,skill:StoryQuestion['skill']='detail'):StoryQuestion{
@@ -116,5 +116,70 @@ export const STORY_CHAPTERS:StoryChapter[]=[
     ],
     ending:['Zergatik dago pista erlojuaren ondoan? Herriko plazak erantzuna gordetzen du.','¿Por qué está la pista junto al reloj? La plaza guarda la respuesta.','Why is the clue next to the clock? The village square holds the answer.'],
     grammarIds:['nora-helmuga','non-egon'],practiceTopic:'nora'},
+
+  {id:'erloju-handia',version:1,missionId:'kaixo-bira',world:'plaza',title:['Erloju handia','El gran reloj','The big clock'],genre:['Ipuina eta elkarrizketa','Relato y diálogo','Story and dialogue'],internalDifficulty:2,
+    teaser:['Lau lagunak herriko plazara iritsi dira.','Los cuatro amigos llegan a la plaza del pueblo.','The four friends arrive at the village square.'],
+    paragraphs:[
+      {id:'p1',text:'Lide, Peru, Bira eta Maddi plazan daude. Erloju handi bat dago plazaren erdian.'},
+      {id:'p2',text:'Emakume bat dago erlojuaren ondoan. Emakumea: Egun on! Nondik zatozte? Bira: Basotik gatoz.'},
+      {id:'p3',text:'Emakumea: Maite naiz. Ni portutik nator. Zuen gutuna ikusi nahi dut.'},
+      {id:'p4',text:'Maitek gutuneko marrazkia ikusi du. Maite: Begira, mapa hau ez da osoa. Azokan beste mapa bat dago.'},
+    ],
+    glosses:[{word:'erdian',meaning:['Erdiko lekuan','En el centro','In the middle']},{word:'nondik zatozte?',meaning:['Abiapuntuari buruz galdetzeko','¿De dónde venís?','Where do you come from?']},{word:'basotik',meaning:['Basoa da abiapuntua','Del bosque','From the forest']},{word:'osoa',meaning:['Zati guztiak dituena','Completo/a','Complete']},{word:'azokan',meaning:['Azoka egiten den lekuan','En el mercado','At the market']}],
+    questions:[
+      choice('clock-origin',['Nondik datoz lau lagunak?','¿De dónde vienen los cuatro amigos?','Where do the four friends come from?'],['Portutik','Basotik','Liburutegitik'],1,['p2'],['Birak dio: Basotik gatoz.','Bira dice: venimos del bosque.','Bira says: we come from the forest.']),
+      fill('clock-maite',['Osatu Maiteren erantzuna.','Completa la frase de Maite.','Complete Maite’s sentence.'],'Ni ___ nator.',['portutik'],['p3'],['Maitek dio: Ni portutik nator.','Maite dice: vengo del puerto.','Maite says: I come from the harbour.']),
+      choice('clock-missing',['Non dago beste mapa?','¿Dónde está el otro mapa?','Where is the other map?'],['Etxean','Kutxan','Azokan'],2,['p4'],['Maitek dio: Azokan beste mapa bat dago.','Maite dice: hay otro mapa en el mercado.','Maite says: there is another map at the market.']),
+    ],
+    ending:['Azokako mahai batean hainbat gauza daude. Zein mapa bilatu behar dute?','En una mesa del mercado hay varios objetos. ¿Qué mapa tienen que encontrar?','Several objects lie on a market table. Which map must they find?'],
+    grammarIds:['nondik-jatorria','erakusleak-hau'],practiceTopic:'nondik'},
+  {id:'azokako-mahaia',version:1,missionId:'kaixo-bira',world:'plaza',title:['Azokako mahaia','La mesa del mercado','The market table'],genre:['Elkarrizketa','Diálogo','Dialogue'],internalDifficulty:2,
+    teaser:['Azokan, Jon saltzailea laguntzeko prest dago.','Jon, el vendedor del mercado, está dispuesto a ayudar.','Jon, the market seller, is ready to help.'],
+    paragraphs:[
+      {id:'p1',text:'Jon: Kaixo! Hemen daude mapak eta liburuak. Gutunak beste mahaian daude.'},
+      {id:'p2',text:'Lide: Nire poltsa hemen dago. Peru, zure mapa poltsan dago.'},
+      {id:'p3',text:'Maddi: Maite plazan dago. Haren liburua hemen dago, mahai gainean.'},
+      {id:'p4',text:'Jon: Mapa hau berria da. Beste mapa zahar bat ere badago. Bira: Mapa zaharra bilatzen dugu!'},
+    ],
+    glosses:[{word:'saltzailea',meaning:['Gauzak saltzen dituen pertsona','Vendedor/a','Seller']},{word:'mapak',meaning:['Mapa bat baino gehiago','Los mapas','The maps']},{word:'poltsa',meaning:['Gauzak eramateko ontzia','Bolsa','Bag']},{word:'zahar',meaning:['Ez berria','Antiguo/a','Old']},{word:'bilatu',meaning:['Aurkitu nahian ibili','Buscar','Look for']}],
+    questions:[
+      choice('market-books',['Zer dago lehen mahaian?','¿Qué hay en la primera mesa?','What is on the first table?'],['Mapak eta liburuak','Gutunak bakarrik','Giltzak eta erlojuak'],0,['p1'],['Jonek dio: Hemen daude mapak eta liburuak.','Jon dice: aquí están los mapas y los libros.','Jon says: the maps and books are here.']),
+      choice('market-owner',['Norena da poltsa?','¿De quién es la bolsa?','Whose bag is it?'],['Maddirena','Perurena','Liderena'],2,['p2'],['Lidek dio: Nire poltsa hemen dago.','Lide dice: mi bolsa está aquí.','Lide says: my bag is here.'],'speaker'),
+      fill('market-book',['Osatu Maddiren esaldia.','Completa la frase de Maddi.','Complete Maddi’s sentence.'],'___ liburua hemen dago.',['Haren'],['p3'],['Maddik Maiteri buruz dio: Haren liburua hemen dago.','Maddi dice sobre Maite: su libro está aquí.','Maddi says about Maite: her book is here.']),
+    ],
+    ending:['Mapa zaharrean hiru giltza marraztuta daude. Zertarako dira?','En el mapa antiguo aparecen tres llaves dibujadas. ¿Para qué sirven?','Three keys are drawn on the old map. What are they for?'],
+    grammarIds:['noren-izenlagunak','artikulua-nor','izenondoak-deskribatu'],practiceTopic:'noren'},
+  {id:'hiru-giltzak',version:1,missionId:'kaixo-bira',world:'plaza',title:['Hiru giltzak','Las tres llaves','The three keys'],genre:['Mezua eta elkarrizketa','Mensaje y diálogo','Message and dialogue'],internalDifficulty:3,
+    teaser:['Mapak hiru giltzen sekretua gordetzen du.','El mapa guarda el secreto de tres llaves.','The map holds the secret of three keys.'],
+    paragraphs:[
+      {id:'p1',text:'Mapan hau dago idatzita: «Hiru giltza daude: giltza urdin bat eta bi giltza gorri».'},
+      {id:'p2',text:'Jon: Nik giltza urdin bat dut. Begira, giltza hau txikia da.'},
+      {id:'p3',text:'Maite: Nik bi giltza gorri ditut. Peru, giltza hori hartu dezakezu.'},
+      {id:'p4',text:'Lide: Begira, han ate bat dago. Ate hura handia da. Bira: Giltza urdina probatuko dugu.'},
+    ],
+    glosses:[{word:'giltza',meaning:['Atea irekitzeko tresna','Llave','Key']},{word:'hiru',meaning:['3','Tres','Three']},{word:'ditut',meaning:['Nik, gauza bat baino gehiago','Tengo (varios objetos)','I have (plural objects)']},{word:'gorri',meaning:['Kolore bat','Rojo','Red']},{word:'probatu',meaning:['Saiatu ea balio duen','Probar','Try']}],
+    questions:[
+      choice('keys-number',['Zenbat giltza ageri dira mapan?','¿Cuántas llaves aparecen en el mapa?','How many keys appear on the map?'],['Bi','Hiru','Lau'],1,['p1'],['Mapan: hiru giltza daude.','En el mapa: hay tres llaves.','On the map: there are three keys.']),
+      fill('keys-maite',['Osatu Maiteren esaldia.','Completa la frase de Maite.','Complete Maite’s sentence.'],'Nik bi giltza gorri ___.',['ditut'],['p3'],['Maitek dio: Nik bi giltza gorri ditut.','Maite dice: tengo dos llaves rojas.','Maite says: I have two red keys.']),
+      choice('keys-door',['Nolakoa da urruneko atea?','¿Cómo es la puerta que está lejos?','What is the door in the distance like?'],['Txikia','Berria','Handia'],2,['p4'],['Lidek dio: Ate hura handia da.','Lide dice: aquella puerta es grande.','Lide says: that door over there is big.']),
+    ],
+    ending:['Giltza urdinak atea ireki du. Barruan eskutitz bat dago.','La llave azul abre la puerta. Dentro hay una carta.','The blue key opens the door. Inside there is a letter.'],
+    grammarIds:['ukan-edutea','zenbakiak-bat-hamar','erakusleak-hau'],practiceTopic:'ukan'},
+  {id:'dorrea-sekretua',version:1,missionId:'kaixo-bira',world:'plaza',title:['Dorreko sekretua','El secreto de la torre','The secret of the tower'],genre:['Ipuina eta oharra','Relato y nota','Story and note'],internalDifficulty:3,
+    teaser:['Atearen atzean, azken mapa aurki dezakete.','Tras la puerta pueden encontrar el último mapa.','Behind the door they may find the final map.'],
+    paragraphs:[
+      {id:'p1',text:'Atearen atzean gela txiki bat dago. Gelan mahai zahar bat eta bi aulki daude.'},
+      {id:'p2',text:'Mahai gainean kutxa berde bat dago. Lide: Kutxa hau ez da handia, baina polita da.'},
+      {id:'p3',text:'Kutxan ohar bat eta mapa berri bat daude. Oharrean hau dago: «Mendiko dorre zaharrera joan. Han, Bira, zure istorioa hasiko da».'},
+      {id:'p4',text:'Bira: Nire istorioa? Peru: Bai! Gu zure lagunak gara. Elkarrekin mendira goaz!'},
+    ],
+    glosses:[{word:'gela',meaning:['Etxe bateko barruko lekua','Habitación','Room']},{word:'aulki',meaning:['Esertzeko tresna','Silla','Chair']},{word:'berde',meaning:['Kolore bat','Verde','Green']},{word:'oharra',meaning:['Mezu laburra','Nota','Note']},{word:'dorre',meaning:['Eraikin garaia','Torre','Tower']},{word:'elkarrekin',meaning:['Batera','Juntos','Together']}],
+    questions:[
+      choice('tower-room',['Zer dago gelan?','¿Qué hay en la habitación?','What is in the room?'],['Mahai zahar bat eta bi aulki','Hiru aulki eta erloju bat','Mapa bat eta zuhaitz bat'],0,['p1'],['Gelan mahai zahar bat eta bi aulki daude.','En la habitación hay una mesa antigua y dos sillas.','There is an old table and two chairs in the room.']),
+      fill('tower-box',['Osatu kutxaren deskribapena.','Completa la descripción de la caja.','Complete the description of the box.'],'Mahai gainean kutxa ___ bat dago.',['berde'],['p2'],['Kutxa berde bat dago.','Hay una caja verde.','There is a green box.']),
+      {exercise:{...base('tower-order',['Ordenatu gertakariak testuaren arabera.','Ordena los hechos según el texto.','Order the events according to the text.'],['Gela ikusi, oharra aurkitu eta mendira joatea erabaki dute.','Ven la habitación, encuentran la nota y deciden ir a la montaña.','They see the room, find the note and decide to go to the mountain.']),mechanic:'rebuild',format:'order',tokens:[{id:'decision',label:'Peru: Elkarrekin mendira goaz!'},{id:'room',label:'Atearen atzean gela txiki bat dago.'},{id:'note',label:'Kutxan ohar bat dago.'}],solutions:[['room','note','decision']]},evidence:['p1','p3','p4'],skill:'sequence'},
+    ],
+    ending:['Zergatik dio oharrak Biraren istorioa mendian hasiko dela? Lagunek gailurrera joan nahi dute.','¿Por qué dice la nota que la historia de Bira comienza en la montaña? Los amigos quieren llegar a la cima.','Why does the note say Bira’s story begins in the mountains? The friends want to reach the summit.'],
+    grammarIds:['izenondoak-deskribatu','artikulua-nor','zenbakiak-bat-hamar'],practiceTopic:'izenondoak'},
 ];
 export function getStoryChapter(id:string|undefined){return STORY_CHAPTERS.find(c=>c.id===id);}

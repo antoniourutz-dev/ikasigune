@@ -427,22 +427,22 @@ try{
         }
         await page.getByText('3/3 aciertos de comprensión',{exact:true}).waitFor();
       }
-      await button('Nora? — ¿Adónde?').click();
+      await button('Adjetivos — ¿Cómo es?').click();
       await check('Mi cuaderno de gramática');
-      await heading('Nora? — ¿Adónde?').waitFor();
+      await heading('Adjetivos — ¿Cómo es?').waitFor();
       await button('Volver').click();
-      await check('La segunda pista');
+      await check('El secreto de la torre');
       await page.getByText('La continuación está en preparación.',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-story-end.png',fullPage:true});
       const storyLearning=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
       assert.deepEqual(storyLearning.story.chapters.gutuna.records.map(row=>row.correct),[false,true,true]);
       assert.equal(storyLearning.story.chapters.gutuna.records[0].helpBeforeAnswer,true);
-      assert.equal(Object.keys(storyLearning.story.chapters).length,6);
+      assert.equal(Object.keys(storyLearning.story.chapters).length,10);
       const {story:storyEvidence,...oldEvidence}=storyLearning;
       assert.deepEqual(oldEvidence,labLearning);
       await button('Volver a la historia').click();
       await check('La carta misteriosa del puerto');
-      assert.equal(await button('Releer').count(),6);
+      assert.equal(await button('Releer').count(),10);
       await page.reload();
       await button('Abrir tutor de Bira').click();
       await check('Refuerza con Bira');
