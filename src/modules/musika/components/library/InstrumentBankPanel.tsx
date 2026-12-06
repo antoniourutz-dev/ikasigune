@@ -23,6 +23,7 @@ import { midiNumberToMusicalNote } from '../../audio/MusikaMidiEngine';
 import { formatNoteName } from '../../music/theory';
 import type { StoredInstrumentManifest } from '../../library/mediaDb';
 import { useI18n } from '../../i18n';
+import { getInstrumentAudit } from '../../library/musicSourceRegistry';
 
 interface InstrumentBankPanelProps {
   customManifests: StoredInstrumentManifest[];
@@ -64,6 +65,12 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
   );
 
   const selected = getCatalogEntry(selectedId);
+  const audit = getInstrumentAudit(selectedId);
+  const originLabel = audit?.origin === 'general_midi_sample_bank'
+    ? { es: 'Banco General MIDI (timbre aproximado)', eu: 'General MIDI bankua (hurbileko tinbrea)', en: 'General MIDI bank (approximate timbre)' }
+    : audit?.origin === 'unavailable'
+      ? { es: 'Muestras no disponibles', eu: 'Laginak ez daude erabilgarri', en: 'Samples unavailable' }
+      : { es: 'Instrumento muestreado', eu: 'Lagin bidezko instrumentua', en: 'Sampled instrument' };
   const runtime = snap.instruments[selectedId];
   const isUnavailable = selected.availability === 'unavailable';
   const isDrums = selected.driver === 'DrumMachine';
@@ -220,7 +227,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
                   MIDI {selected.minMidi}–{selected.maxMidi} ({formatNoteName(midiNumberToMusicalNote(selected.referenceMidi), notation, true)} · {selected.referenceFrequencyHz.toFixed(2)} Hz)
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className={audit?.sourceReview === 'open' ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-semibold text-amber-700 dark:text-amber-400'}>
                   {selected.license}
                 </span>
               </div>
@@ -230,6 +237,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {selected.sampleDescriptor} · {selected.author}
               </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{originLabel[language]} · {language === 'eu' ? 'Entzumen bidezko kalitate-proba egiteko' : language === 'en' ? 'Listening QA pending' : 'Calidad sonora pendiente de prueba auditiva'}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
