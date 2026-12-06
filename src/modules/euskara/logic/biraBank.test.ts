@@ -20,12 +20,12 @@ function prepared(topic:typeof LAB_TOPICS[number]['id']){
   for(const item of bankPreparation(topic))lab=submitLab(lab,item.id,solution(item)).state;
   return lab!;
 }
-test('bank covers all fourteen concepts with source-linked discovery, practice, reinforcement and separate checks',()=>{
-  assert.equal(BIRA_BANK.length,84);
-  assert.equal(BIRA_BANK_PRACTICE.length,56);
-  assert.equal(BIRA_BANK_CHECKS.length,28);
-  assert.equal(BIRA_LAB.length,68);
-  assert.equal(new Set([...BIRA_LAB,...BIRA_BANK_CHECKS].map(e=>e.id)).size,96);
+test('bank covers all twenty-two concepts with source-linked discovery, practice, reinforcement and separate checks',()=>{
+  assert.equal(BIRA_BANK.length,132);
+  assert.equal(BIRA_BANK_PRACTICE.length,88);
+  assert.equal(BIRA_BANK_CHECKS.length,44);
+  assert.equal(BIRA_LAB.length,100);
+  assert.equal(new Set([...BIRA_LAB,...BIRA_BANK_CHECKS].map(e=>e.id)).size,144);
   for(const item of BIRA_BANK){
     const meta=bankMeta(item);
     assert.equal(meta.concept,item.topic);
@@ -68,7 +68,7 @@ test('checks open after both preparations and cannot skip or overwrite initial r
   assert.equal(biraRecommendations(learning)[0].checkErrors,1);
   assert.deepEqual(learning.lab,lab);
 });
-test('all fourteen checks finish using versioned records; invalid and stale records do not count',()=>{
+test('all twenty-two checks finish using versioned records; invalid and stale records do not count',()=>{
   let checks:ReturnType<typeof submitBankCheck>|undefined;
   for(const {id} of LAB_TOPICS){
     const lab=prepared(id);
@@ -76,7 +76,7 @@ test('all fourteen checks finish using versioned records; invalid and stale reco
     assert.equal(bankCheckStatus(lab,checks,id).complete,true);
     assert.equal(bankCheckErrors(checks,id),0);
   }
-  assert.equal(Object.keys(checks!.topics).length,14);
+  assert.equal(Object.keys(checks!.topics).length,22);
   const malformed=normalizeBankChecks({version:1,topics:{nor:[{itemId:'bank-nor-check-context',itemVersion:0,correct:true}]}});
   assert.deepEqual(malformed?.topics,{});
   assert.deepEqual(normalizeBankChecks({version:0,topics:{}}),undefined);
@@ -95,8 +95,16 @@ test('plaza grammar cards accumulate after practice without changing old evidenc
   for(const id of ids){const item=getLabExercise(id)!;lab=submitLab(lab,id,solution(item)).state;}
   const state=normalizeBiraLearning({...emptyBiraLearning(),lab});
   const cards=notebookCards(state);
-  assert.equal(cards.length,12);
+  assert.equal(cards.length,20);
   assert.equal(cards.filter(card=>card.studied).length,7);
   assert.equal(Object.keys(state.missions).length,0);
   assert.equal(new Set(BIRA_LAB.map(item=>item.title[1])).size,BIRA_LAB.length);
+});
+
+test('all eight summit rules accumulate from successful practice, independently of prior missions',()=>{
+ let lab:LabState|undefined;
+ for(const id of ["summit-agent-discover","summit-neg-discover","summit-question-discover","summit-company-discover","summit-recipient-discover","summit-habit-discover","summit-past-discover","summit-link-discover"]){const item=getLabExercise(id)!;lab=submitLab(lab,id,solution(item)).state;}
+ const state=normalizeBiraLearning({...emptyBiraLearning(),lab});
+ assert.equal(notebookCards(state).filter(card=>card.studied).length,8);
+ assert.equal(Object.keys(state.missions).length,0);
 });

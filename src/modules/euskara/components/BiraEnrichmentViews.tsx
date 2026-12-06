@@ -1,3 +1,4 @@
+import { SUMMIT_TOPICS } from '../data/biraSummit';
 import { PLAZA_TOPICS } from '../data/biraPlaza';
 import { FOREST_TOPICS } from '../data/biraForest';
 import { storyRecommendations } from '../logic/biraStory';
@@ -33,7 +34,7 @@ export function BiraTutorPanel({progress,onNavigate,compact=false}:Props&{compac
   const storyRecs=storyRecommendations(progress.biraLearning?.story,reading.complete);
   const labReading=labSummary(progress.biraLearning?.lab,'irakurmena');
   const readingCheckErrors=bankCheckErrors(progress.biraLearning?.checks,'irakurmena');
-  const extraGrammarRecs=[...FOREST_TOPICS,...PLAZA_TOPICS].map(topic=>({topic,lab:labSummary(progress.biraLearning?.lab,topic.id),errors:bankCheckErrors(progress.biraLearning?.checks,topic.id)})).filter(r=>r.lab.errors+r.errors>0).sort((a,b)=>b.errors-a.errors||b.lab.needsReview-a.lab.needsReview);
+  const extraGrammarRecs=[...FOREST_TOPICS,...PLAZA_TOPICS,...SUMMIT_TOPICS].map(topic=>({topic,lab:labSummary(progress.biraLearning?.lab,topic.id),errors:bankCheckErrors(progress.biraLearning?.checks,topic.id)})).filter(r=>r.lab.errors+r.errors>0).sort((a,b)=>b.errors-a.errors||b.lab.needsReview-a.lab.needsReview);
   return <section className={panel+' space-y-4'}>
     <div className="flex items-start gap-3"><Sparkles className="h-5 w-5 shrink-0 text-[#0F7E86]" aria-hidden="true"/><div><p className="text-xs font-bold uppercase tracking-wide text-[#0B636A]">Bira tutorea</p><h2 className="text-lg font-bold">{tr(lang,'Zure hurrengo urratsa','Tu siguiente paso','Your next step')}</h2><p className="mt-1 text-sm text-slate-600">{tr(lang,'Zure erantzunetan eta kontsultetan oinarrituta.','A partir de tus respuestas y consultas registradas.','Based on your recorded responses and help visits.')}</p></div></div>
     {recs.length===0&&readingErrors===0&&labReading.errors===0&&readingCheckErrors===0&&storyRecs.length===0&&extraGrammarRecs.length===0&&<p className="rounded-xl bg-[#F0F7F6] p-3 text-sm">{tr(lang,'Oraindik ez dago indartzeko gai zehatzik. Praktikatu nahi duzuna.','Todavía no hay una dificultad concreta registrada. Puedes elegir qué practicar.','No specific difficulty is recorded yet. Choose what to practise.')}</p>}

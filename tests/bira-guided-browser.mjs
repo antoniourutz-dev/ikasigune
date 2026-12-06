@@ -175,7 +175,7 @@ try{
       // invalid, assisted and corrected responses, over both viewport sizes.
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('68 ejercicios',{exact:true}).waitFor();
+      await page.getByText('100 ejercicios',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-catalog.png',fullPage:true});
       const card=title=>page.getByRole('button').filter({has:page.getByText(title,{exact:true})});
       const open=async(title)=>{await card(title).click();await check(title);};
@@ -201,7 +201,7 @@ try{
       assert.equal(await button('Guardar respuesta').count(),0);
       await backLab();
       await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('discover');
-      await page.getByText('14 ejercicios',{exact:true}).waitFor();
+      await page.getByText('22 ejercicios',{exact:true}).waitFor();
       await page.getByRole('combobox',{name:'Objetivo',exact:true}).selectOption('all');
       await page.getByRole('combobox',{name:'Tipo de ejercicio',exact:true}).selectOption('order');
       await page.getByText('1 ejercicios',{exact:true}).waitFor();
@@ -284,9 +284,9 @@ try{
       await field('Tu respuesta').fill('Nor da?');
       await correct();
       await backLab();
-      await page.getByText('12/68',{exact:true}).waitFor();
+      await page.getByText('12/100',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
-      await page.getByText('56 ejercicios',{exact:true}).waitFor();
+      await page.getByText('88 ejercicios',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
       const solveBank=async(item,wrong=false)=>{
         switch(item.format){
@@ -307,12 +307,12 @@ try{
         await correct();
         await backLab();
       }
-      await page.getByText('68/68',{exact:true}).waitFor();
+      await page.getByText('100/100',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).check();
       await page.getByText('No hay ejercicios con esos filtros.',{exact:true}).waitFor();
       await page.getByRole('checkbox',{name:'Solo pendientes o para reforzar',exact:true}).uncheck();
       // Independent checks, with one intentional wrong first response and resume.
-      const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora','izan-plurala':'Izan en plural',non:'Non? — ¿Dónde?',nora:'Nora? — ¿Adónde?',"nondik":"Nondik? — ¿De dónde?","noren":"Nire, zure, haren — Pertenencia","artikulua":"Artículo: -a y -ak","erakusleak":"Hau, hori, hura — Demostrativos","ukan":"Ukan — Tener","zenbakiak":"Números del uno al diez","izenondoak":"Adjetivos — ¿Cómo es?"};
+      const topicLabels={agurrak:'Saludos',izan:'Izan: naiz, zara, da',nor:'Preguntas con nor',irakurmena:'Comprensión lectora','izan-plurala':'Izan en plural',non:'Non? — ¿Dónde?',nora:'Nora? — ¿Adónde?',"nondik":"Nondik? — ¿De dónde?","noren":"Nire, zure, haren — Pertenencia","artikulua":"Artículo: -a y -ak","erakusleak":"Hau, hori, hura — Demostrativos","ukan":"Ukan — Tener","zenbakiak":"Números del uno al diez","izenondoak":"Adjetivos — ¿Cómo es?","nor-nork":"Nor-Nork — Acciones","ezezkoa":"Oraciones negativas","zer-nork":"Zer? Nork? — Preguntar por acciones","norekin":"Norekin? — Compañía","nori":"Nori? — Destinatario","orainaldia":"Presente habitual","lehenaldia":"Pasado — Contar acontecimientos","lokailuak":"Eta, baina, edo — Conectar ideas"};
       for(const [topic,label] of Object.entries(topicLabels)){
         await button('Comprobar: '+label).click();
         await check('Comprueba lo aprendido');
@@ -351,11 +351,11 @@ try{
       await page.locator('article').filter({has:heading('Preguntar quién es alguien')}).getByText(/1 errores en comprobación/).waitFor();
       await button('Abrir laboratorio').click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('68/68',{exact:true}).waitFor();
+      await page.getByText('100/100',{exact:true}).waitFor();
       const labLearning=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
-      assert.equal(Object.keys(labLearning.lab.items).length,68);
+      assert.equal(Object.keys(labLearning.lab.items).length,100);
       assert.deepEqual(labLearning.checks.topics.nor.map(row=>row.correct),[false,true]);
-      assert.equal(Object.keys(labLearning.checks.topics).length,14);
+      assert.equal(Object.keys(labLearning.checks.topics).length,22);
       assert.deepEqual(labLearning.missions,extension.missions);
       assert.deepEqual(labLearning.reading,extension.reading);
       assert.deepEqual(labLearning.practice,extension.practice);
@@ -366,7 +366,7 @@ try{
       await page.reload();
       await page.getByRole('button').filter({hasText:'Laboratorio de ejercicios'}).click();
       await check('Laboratorio de ejercicios');
-      await page.getByText('68/68',{exact:true}).waitFor();
+      await page.getByText('100/100',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-completed.png',fullPage:true});
       // Serialized story: sequential chapters, support, incomplete reload,
       // text-based explanations, grammar return and preservation of old evidence.
@@ -451,7 +451,7 @@ try{
       const review=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning.missions['kaixo-bira'].review);
       assert.deepEqual(review.records.map(x=>x.correct),[true,false,true]);
       assert.equal(errors.length,0,errors.join('\n'));
-      console.log(name+': guided mission, grammar, reading, tutor, all 68 learning activities, fourteen independent checks, story chapters, persistence and layout checks passed');
+      console.log(name+': guided mission, grammar, reading, tutor, all 100 learning activities, twenty-two independent checks, story chapters, persistence and layout checks passed');
     }catch(error){
       await page.screenshot({path:screenshots+'/'+name+'-failure.png',fullPage:true}).catch(()=>{});
       throw error;

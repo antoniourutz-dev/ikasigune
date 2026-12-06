@@ -1,10 +1,11 @@
+import { SUMMIT_TOPICS, type SummitTopic } from './biraSummit';
 import { PLAZA_TOPICS, type PlazaTopic } from './biraPlaza';
 import { FOREST_TOPICS, type ForestTopic } from './biraForest';
 import { BIRA_BANK_PRACTICE } from './biraBank';
 import type { Copy } from './biraCurriculum';
 import type { BiraTopicId } from './biraEnrichment';
 
-export type LabTopic = BiraTopicId|'irakurmena'|ForestTopic|PlazaTopic;
+export type LabTopic = BiraTopicId|'irakurmena'|ForestTopic|PlazaTopic|SummitTopic;
 export const LAB_MECHANICS = [
   {id:'order',title:['Esaldiak ordenatu','Ordenar frases','Order sentences'] as Copy},
   {id:'cloze',title:['Hutsuneak bete','Completar huecos','Fill in the blanks'] as Copy},
@@ -25,6 +26,7 @@ export const LAB_TOPICS:{id:LabTopic;title:Copy}[]=[
   {id:'irakurmena',title:['Irakurmena','Comprensión lectora','Reading comprehension']},
   ...FOREST_TOPICS,
   ...PLAZA_TOPICS,
+  ...SUMMIT_TOPICS,
 ];
 type Base={id:string;version:number;mechanic:LabMechanic;topic:LabTopic;title:Copy;prompt:Copy;model?:string;passage?:string[];hint:Copy;feedback:Copy;cardId?:string};
 type Token={id:string;label:string};

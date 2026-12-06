@@ -1,3 +1,4 @@
+import { SUMMIT_GRAMMAR } from './biraSummit';
 import { PLAZA_GRAMMAR } from './biraPlaza';
 import { FOREST_GRAMMAR } from './biraForest';
 import type { SupportLanguage, EuskaraWorldId } from '../types';
@@ -32,6 +33,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
   },
   ...FOREST_GRAMMAR,
   ...PLAZA_GRAMMAR,
+  ...SUMMIT_GRAMMAR,
 ];
 export type BiraPhase = 'discover'|'practice'|'apply';
 export const BIRA_PHASES: {id:BiraPhase;title:Copy}[] = [
