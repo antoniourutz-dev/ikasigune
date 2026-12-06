@@ -34,3 +34,10 @@ Autorrevisión no ciega; no equivale a aprobación independiente del conjunto.
 - Tras el primer fallo se ofrece una pista contextual; el modelo o explicación completa aparece tras resolver o a partir del segundo error.
 - El repaso aplaza las correcciones hasta terminar sus tres ítems, para evitar que una respuesta anterior revele la siguiente. Su informe muestra correcciones por ítem y separa una consulta al cuaderno registrada del resultado de la primera respuesta. No garantiza ausencia de ayuda externa.
 - No se añaden aventuras ni se alteran respuestas válidas, IDs, estados históricos o versión 4. Las mejoras de presentación no reinician el progreso.
+
+## BIRA-06 — Refuerzo y comprensión escrita
+- Se mantiene la aventura existente (versión 4) y sus registros. No se amplía escucha ni expresión oral. Se incorpora una lectura vinculada, disponible después de completar la aventura, con tres mensajes y tres preguntas, vocabulario de consulta y justificación al finalizar.
+- Se añade un tutor de reglas deterministas: detecta errores al primer intento, errores del repaso y consultas registradas por tema (saludos, izan, preguntas con nor). No infiere una competencia general ni un nivel; el refuerzo no borra evidencia histórica.
+- Ocho ejercicios de refuerzo separados de evaluación (dos de saludos, tres de izan, tres de nor). Una práctica puede repetirse sin cambiar el resultado original; su estado se normaliza con el progreso local. No se guardan las respuestas libres.
+- El cuaderno permite abrir la ficha exacta desde un error y regresar a la actividad anterior. Desde las fichas se puede abrir práctica asociada. Las consultas y la navegación a ayuda durante ejercicios se mantienen como ayuda observada, no garantía de independencia absoluta.
+- El material nuevo es de autoría propia, adaptado al mismo contexto de la misión. Revisión lingüística/pedagógica independiente pendiente. No se modifica la base editorial ni se sincroniza progreso remoto.

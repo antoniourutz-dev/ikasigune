@@ -1,5 +1,7 @@
+import { BiraReadingEntry, BiraTutorPanel, type BiraNavigation } from './BiraEnrichmentViews';
+import { TOPIC_BY_STEP, BIRA_TOPICS, getBiraTopic } from '../data/biraEnrichment';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Headphones, Map, Mic, Play, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Headphones, Lightbulb, Map, Mic, Play, Search, Sparkles } from 'lucide-react';
 import { BIRA_CURRICULUM, BIRA_GRAMMAR, FIRST_BIRA_MISSION, BIRA_PHASES, copy, type DialogueLine, type BiraStep, type Copy, type GrammarCard } from '../data/biraCurriculum';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import { advanceBiraStep, isQuestion, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, biraReviewHelpIds, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
@@ -7,7 +9,7 @@ import { stopBasqueSpeech } from '../logic/soundFx';
 import type { EuskaraProgress, EuskaraViewId, EuskaraWorldId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
 
-type Navigation = (view:EuskaraViewId)=>void;
+type Navigation = BiraNavigation;
 const m=FIRST_BIRA_MISSION;
 const coast=EUSKARA_WORLDS.find(w=>w.id===m.world);
 const primary='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-3 text-sm font-bold text-white hover:bg-[#0B636A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F7E86]';
@@ -61,6 +63,8 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}
       </div>
     </div>
     <MissionCard progress={progress} onNavigate={onNavigate}/>
+    <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
+    <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
     <div className="grid gap-3 sm:grid-cols-2">{links.map(({id,title,description,icon:Icon})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={panel+' flex items-start gap-3 text-left hover:border-[#0F7E86]'}>
       <Icon className="h-5 w-5 shrink-0 text-[#0F7E86]" aria-hidden="true"/><span><span className="block font-bold text-slate-900">{copy(title,lang)}</span><span className="mt-1 block text-sm text-slate-600">{copy(description,lang)}</span></span>
     </button>)}</div>
@@ -92,11 +96,12 @@ function GrammarCardContent({card,lang}:{card:GrammarCard;lang:SupportLanguage})
     <p className="text-sm text-slate-600">{copy(card.contrast,lang)}</p>
   </div>;
 }
-export function BiraGrammarNotebook({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:Navigation}){
+export function BiraGrammarNotebook({progress,onNavigate,focusId,returnView='abentura',returnFocus}:{progress:EuskaraProgress;onNavigate:Navigation;focusId?:string;returnView?:EuskaraViewId;returnFocus?:string}){
   const lang=progress.supportLanguage,[query,setQuery]=useState(''),[onlyStudied,setOnlyStudied]=useState(false);
   const all=notebookCards(stateOf(progress));
+  const [selectedCard,setSelectedCard]=useState(focusId&&all.some(c=>c.id===focusId)?focusId:undefined);
   const q=query.toLocaleLowerCase().trim();
-  const cards=all.filter(card=>(!onlyStudied||card.studied)&&(!q||[...card.title,...card.category,...card.rule,...card.examples.map(e=>e.eu)].join(' ').toLocaleLowerCase().includes(q)));
+  const cards=all.filter(card=>(!selectedCard||card.id===selectedCard)&&(!onlyStudied||card.studied)&&(!q||[...card.title,...card.category,...card.rule,...card.examples.map(e=>e.eu)].join(' ').toLocaleLowerCase().includes(q)));
   return <div className={layout}>
     <header><p className="text-xs font-bold uppercase tracking-wider text-[#0B636A]">Biraren koadernoa</p><h1 className="font-display text-2xl font-bold">{tr(lang,'Nire gramatika','Mi cuaderno de gramática','My grammar notebook')}</h1><p className="mt-2 text-sm text-slate-600">{tr(lang,'Abenturetan landutako gakoak hemen geratuko dira.','Las reglas trabajadas en las aventuras se quedan aquí para poder consultarlas cuando quieras.','Rules practised in adventures stay here for you to look up whenever you want.')}</p></header>
     <div className={panel+' space-y-3'}>
@@ -104,9 +109,10 @@ export function BiraGrammarNotebook({progress,onNavigate}:{progress:EuskaraProgr
       <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2"><Search className="h-4 w-4 text-slate-500"/><input className="min-w-0 flex-1 bg-transparent py-1 text-sm outline-none" value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr(lang,'Bilatu arau edo adibide bat','Buscar regla o ejemplo','Find a rule or example')} aria-label={tr(lang,'Bilatu','Buscar','Search')}/></label>
       <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={onlyStudied} onChange={e=>setOnlyStudied(e.target.checked)}/>{tr(lang,'Landutakoak bakarrik','Solo las trabajadas','Studied only')}</label>
     </div>
+    {selectedCard&&<button type="button" className={secondary} onClick={()=>{setSelectedCard(undefined);setQuery('');setOnlyStudied(false);}}>{tr(lang,'Ikusi gramatika guztia','Ver toda la gramática','See all grammar')}</button>}
     {cards.length===0&&<p className={panel}>{tr(lang,'Ez dago emaitzarik.','No hay fichas que coincidan.','No matching cards.')}</p>}
-    <div className="grid gap-3 md:grid-cols-2">{cards.map(card=><article key={card.id} className={panel+' space-y-3'}><div className="flex items-center justify-between gap-2 text-xs"><span className="font-bold text-[#0B636A]">{copy(card.category,lang)}</span><span className="text-slate-500">{card.studied?tr(lang,'Landuta','Trabajada','Studied'):tr(lang,'Ikusteko','Por descubrir','To discover')}</span></div><GrammarCardContent card={card} lang={lang}/></article>)}</div>
-    <button className={secondary} type="button" onClick={()=>onNavigate('abentura')}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli abenturara','Volver a la aventura','Return to adventure')}</button>
+    <div className="grid gap-3 md:grid-cols-2">{cards.map(card=><article key={card.id} className={panel+' space-y-3'}><div className="flex items-center justify-between gap-2 text-xs"><span className="font-bold text-[#0B636A]">{copy(card.category,lang)}</span><span className="text-slate-500">{card.studied?tr(lang,'Landuta','Trabajada','Studied'):tr(lang,'Ikusteko','Por descubrir','To discover')}</span></div><GrammarCardContent card={card} lang={lang}/>{BIRA_TOPICS.find(t=>t.cardId===card.id)&&<button className={secondary} type="button" onClick={()=>onNavigate('bira-praktika',BIRA_TOPICS.find(t=>t.cardId===card.id)!.id)}>{tr(lang,'Praktikatu araua','Practicar esta regla','Practise this rule')}</button>}</article>)}</div>
+    <button className={secondary} type="button" onClick={()=>onNavigate(returnView,returnFocus)}><ArrowLeft className="h-4 w-4"/>{returnView==='abentura'?tr(lang,'Itzuli abenturara','Volver a la aventura','Return to adventure'):tr(lang,'Itzuli','Volver','Back')}</button>
   </div>;
 }
 function AdventurePhases({step,lang}:{step:BiraStep;lang:SupportLanguage}){
@@ -194,6 +200,8 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
         <h2 className="font-bold text-slate-900">{tr(lang,'Gogoratu','Repasar','Review')}</h2>
         {review.available||review.complete?<button type="button" className={primary} onClick={()=>onNavigate('gogoratu')}>{review.complete?tr(lang,'Ikusi errepasoa','Ver repaso','See review'):tr(lang,'Hasi errepasoa','Empezar repaso','Start review')}</button>:<p className="text-sm text-slate-600">{tr(lang,'Bihar berriro landuko ditugu egoera berriak.','Mañana podrás repasar con situaciones nuevas.','Tomorrow you can review with new situations.')}</p>}
       </section>
+      <BiraReadingEntry progress={progress} onNavigate={onNavigate}/>
+      <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
       <p className="text-xs text-slate-500">{tr(lang,'Hurrengo abentura prestatzen ari gara.','La siguiente aventura está en preparación. Puedes seguir practicando en los mundos y el taller.','The next adventure is in preparation. Keep practising in the worlds and lab.')}</p>
     </section></div>;
   }
@@ -208,6 +216,7 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
       {step.kind==='grammar'&&card&&<><GrammarCardContent card={card} lang={lang}/><p className="text-xs text-[#0B636A]">{tr(lang,'Gako hau zure koadernoan gordeko da.','Esta regla quedará guardada en tu cuaderno.','This rule will be saved in your notebook.')}</p></>}
       {step.kind==='speak'&&<><p className="flex items-center gap-2 text-sm text-slate-700"><Mic className="h-5 w-5 shrink-0 text-[#0B636A]"/>{copy(step.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.model}</p></>}
       {isQuestion(step)?<QuestionActivity key={step.id} step={step} evidence={status.currentEvidence} lang={lang} onSubmit={(value,mode)=>onChange(submitBiraAnswer(raw,m.id,step.id,value,mode))} onContinue={next} transcriptRevealed={biraTranscriptRevealed(raw,m.id,step.id)} onRevealTranscript={()=>onChange(markBiraTranscript(raw,m.id))}/>:<button className={primary} type="button" onClick={next}>{step.kind==='speak'?tr(lang,'Amaitu ahozko praktika','Terminar práctica oral','Finish speaking practice'):tr(lang,'Jarraitu','Continuar','Continue')}<ArrowRight className="h-4 w-4"/></button>}
+      {isQuestion(step)&&status.currentEvidence?.passed===false&&getBiraTopic(TOPIC_BY_STEP[step.id])?.cardId&&<button type="button" className={secondary} onClick={()=>onNavigate('gramatika',getBiraTopic(TOPIC_BY_STEP[step.id])?.cardId)}><Lightbulb className="h-4 w-4"/>{tr(lang,'Ikusi arau hau','Consultar esta regla','Look up this rule')}</button>}
     </section>
     <button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}><BookOpen className="h-4 w-4"/>{tr(lang,'Kontsultatu nire gramatika','Consultar mi gramática','Look up my grammar')}</button>
     <p className="text-center text-xs text-slate-500">{tr(lang,'Aurrerapena gailu honetan gordetzen da.','Tu avance se guarda en este dispositivo.','Your progress is saved on this device.')}</p>
@@ -230,9 +239,10 @@ export function BiraReviewView({progress,onNavigate,onChange}:{progress:EuskaraP
         <p className="text-sm text-slate-600">{tr(lang,'Errepaso bakarra da, ez mailaren egiaztagiria.','Es una comprobación puntual de recuerdo, no una acreditación de nivel.','This is a single recall check, not a proficiency certificate.')}</p>
         <div className="space-y-2">{review.items.map((task,i)=>{const correct=review.records[i]?.correct;return <article key={task.id} className={'rounded-xl border p-3 '+(correct?'border-[#B8DAD0] bg-[#F0F7F6]':'border-amber-200 bg-amber-50')}>
           <p className="text-xs font-bold">{correct?tr(lang,'Ongi','Correcto','Correct'):tr(lang,'Berrikusi','Para repasar','Review this')}{helpIds.includes(task.id)?' · '+tr(lang,'Laguntza erregistratuta','Consulta registrada','Help recorded'):''}</p>
-          <p className="mt-1 text-sm font-semibold">{copy(task.prompt,lang)}</p><p lang="eu" className="mt-2 text-lg font-bold text-[#0B636A]">{task.correct}</p><p className="text-sm text-slate-600">{copy(task.feedback,lang)}</p>
+          <p className="mt-1 text-sm font-semibold">{copy(task.prompt,lang)}</p><p lang="eu" className="mt-2 text-lg font-bold text-[#0B636A]">{task.correct}</p><p className="text-sm text-slate-600">{copy(task.feedback,lang)}</p>{!correct&&getBiraTopic(TOPIC_BY_STEP[task.id])?.cardId&&<button type="button" className={secondary+' mt-2'} onClick={()=>onNavigate('gramatika',getBiraTopic(TOPIC_BY_STEP[task.id])?.cardId)}>{tr(lang,'Ikusi arau hau','Consultar esta regla','Look up this rule')}</button>}
         </article>;})}</div>
         <button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}>{tr(lang,'Nire gramatika','Mi gramática','My grammar')}</button>
+        <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
       </div>:item?<form className="space-y-3" onSubmit={e=>{e.preventDefault();if(answer.trim()){onChange(submitBiraReview(raw,m.id,item.id,answer));setAnswer('');}}}>
         <p className="text-xs font-bold text-[#0B636A]">{review.records.length+1}/{review.items.length}</p>
         <p className="text-sm">{copy(item.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#F0F7F6] p-4 text-xl font-bold">{item.sentence}</p>

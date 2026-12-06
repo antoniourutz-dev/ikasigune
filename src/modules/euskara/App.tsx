@@ -1,3 +1,4 @@
+import { BiraTutorView, BiraReadingView, BiraReadingEntry, BiraPracticeView } from './components/BiraEnrichmentViews';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook, BiraReviewView } from './components/BiraLearningViews';
 import { markBiraHelp, markBiraReviewHelp, biraReviewStatus, type BiraLearningState } from './logic/biraLearning';
@@ -47,6 +48,9 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'ibilbidea',
   'abentura',
   'gogoratu',
+  'bira-tutorea',
+  'bira-irakurri',
+  'bira-praktika',
   'gramatika',
   'tailerra',
   'irakurmena',
@@ -145,6 +149,9 @@ export default function EuskaraApp() {
     if (params.get('world') || params.get('chapter')) return 'munduak';
     return 'hasiera';
   });
+  const [biraFocus,setBiraFocus]=useState<string|undefined>(undefined);
+  const [grammarReturn,setGrammarReturn]=useState<EuskaraViewId>('abentura');
+  const [grammarReturnFocus,setGrammarReturnFocus]=useState<string|undefined>(undefined);
   const [pendingWorld, setPendingWorld] = useState<EuskaraWorldId | null>(
     () => (readEuskaraHashParams().get('world') as EuskaraWorldId | null) ?? null
   );
@@ -222,11 +229,13 @@ export default function EuskaraApp() {
     []
   );
 
-  const handleNavigate = (view: EuskaraViewId) => {
-    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra')) {
+  const handleNavigate = (view: EuskaraViewId,focusId?:string) => {
+    if(view==='gramatika'&&activeView!=='gramatika') {setGrammarReturn(activeView);setGrammarReturnFocus(biraFocus);}
+    setBiraFocus(focusId);
+    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea')) {
       setProgress(prev=>({...prev,biraLearning:markBiraReviewHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
     }
-    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra')) {
+    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea')) {
       setProgress(prev=>({...prev,biraLearning:markBiraHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
     }
     setStartWithReview(false);
@@ -370,8 +379,12 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'gramatika' && (
-          <BiraGrammarNotebook progress={progress} onNavigate={handleNavigate} />
+          <BiraGrammarNotebook key={biraFocus??'all'} progress={progress} onNavigate={handleNavigate} focusId={biraFocus} returnView={grammarReturn} returnFocus={grammarReturnFocus} />
         )}
+
+        {activeView === 'bira-tutorea' && <BiraTutorView progress={progress} onNavigate={handleNavigate}/>}
+        {activeView === 'bira-irakurri' && <BiraReadingView progress={progress} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
+        {activeView === 'bira-praktika' && <BiraPracticeView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
 
         {activeView === 'tailerra' && (
           <GrammarWorkshopView
@@ -384,10 +397,10 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'irakurmena' && (
-          <ReadingCornerView
+          <><div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6"><BiraReadingEntry progress={progress} onNavigate={handleNavigate}/></div><ReadingCornerView
             progress={progress}
             onCompleteReading={handleCompleteReading}
-          />
+          /></>
         )}
 
         {activeView === 'aurrerapena' && (
