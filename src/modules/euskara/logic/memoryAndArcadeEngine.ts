@@ -17,6 +17,7 @@ import type {
   VerbDrill,
 } from '../types';
 import { shuffleArray } from './euskaraEngine';
+import { buildCatalogGameRounds, catalogPrompt, catalogHint } from './catalogGameAdapter';
 
 export interface MemoryCard {
   cardId: string;
@@ -95,9 +96,17 @@ export function computeComboMultiplier(streak: number): 1 | 2 | 3 | 4 {
 export function buildTximistaPrompt(
   lang: SupportLanguage,
   rng: () => number = Math.random,
-  excludeIds: ReadonlySet<string> = new Set()
+  excludeIds: ReadonlySet<string> = new Set(),
+  catalogPilot = false
 ): TximistaPrompt {
   const bucket = Math.floor(rng() * 4);
+  if (catalogPilot && (bucket===0||bucket===1)) {
+    const rounds = buildCatalogGameRounds('plaza',bucket===0?'declension':'aux',excludeIds.size+1,{allowPilot:true,rng});
+    const round = rounds.find(r=>!excludeIds.has(r.item.id));
+    if (round) return {id:round.item.id,tag:round.item.kind==='declension'?round.item.promptParts[0]:round.item.label,
+      promptEu:catalogPrompt(round.item,lang)+' → _____',hintText:catalogHint(round.item,lang),
+      correctOption:round.item.answer,options:round.options,isC1:false};
+  }
 
   if (bucket === 0) {
     const pool = DECLENSION_CHALLENGES.filter((c) => !excludeIds.has(c.id));
