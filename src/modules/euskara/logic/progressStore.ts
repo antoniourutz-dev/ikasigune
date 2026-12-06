@@ -1,3 +1,4 @@
+import { profileStorage } from '../../../campus/localProfiles';
 import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyBasics';
 import type {
   EuskaraAccessoryId,
@@ -607,7 +608,7 @@ export function normalizeEuskaraProgress(raw: unknown): EuskaraProgress {
 export function loadEuskaraProgress(): EuskaraProgress {
   if (typeof window === 'undefined') return createInitialEuskaraProgress();
   try {
-    const raw = window.localStorage.getItem(EUSKARA_STORAGE_KEY);
+    const raw = profileStorage.getItem(EUSKARA_STORAGE_KEY);
     // Euskara Gunea always starts in Basque; the learner changes it with its own selector.
     if (!raw) return createInitialEuskaraProgress();
     return normalizeEuskaraProgress(JSON.parse(raw));
@@ -619,7 +620,7 @@ export function loadEuskaraProgress(): EuskaraProgress {
 export function saveEuskaraProgress(progress: EuskaraProgress): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(EUSKARA_STORAGE_KEY, JSON.stringify(progress));
+    profileStorage.setItem(EUSKARA_STORAGE_KEY, JSON.stringify(progress));
     window.dispatchEvent(new Event('ikasigune:prefs-changed'));
   } catch {
     // Ignore storage quota issues safely

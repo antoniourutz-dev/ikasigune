@@ -1,0 +1,60 @@
+name: Bira catalog validation
+on:
+  push:
+    branches:
+      - feat/bira-hitzbira-labs
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Catalog and existing regression tests
+        run: npm run test
+      - name: TypeScript validation
+        if: always()
+        run: npm run lint
+      - name: Production build
+        if: always()
+        run: npm run build
+  campus_permissions:
+    name: Campus permissions (disposable PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: campus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d campus_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: local-ci-only
+      PGDATABASE: campus_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify permissions and report revision contract
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/candidate-schema.sql
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-permissions.sql

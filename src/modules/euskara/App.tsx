@@ -11,6 +11,7 @@ import { EuskaraProgressView } from './components/EuskaraProgressView';
 import { EuskaraTopBar } from './components/EuskaraTopBar';
 import { EuskaraWorldsHub } from './components/EuskaraWorldsHub';
 import { GrammarWorkshopView } from './components/GrammarWorkshopView';
+import { clearReview } from './logic/biraReviewStore';
 import { ReadingCornerView } from './components/ReadingCornerView';
 import {
   EUSKARA_ACCESSORIES,
@@ -163,6 +164,8 @@ export default function EuskaraApp() {
     if (readInitialAutostart()) return 'eguneko-erronka';
     return (readEuskaraHashParams().get('chapter') as EuskaraChapterId | null) ?? null;
   });
+  const [startWithReview,setStartWithReview]=useState(()=>readEuskaraHashParams().get('review')==='1');
+  const [exploreForm,setExploreForm]=useState<string|undefined>(()=>readEuskaraHashParams().get('form')??undefined);
   const [pendingCategory, setPendingCategory] = useState<VocabCategoryId | 'all'>('all');
   const [milestone, setMilestone] = useState<EuskaraMilestoneNotice | null>(null);
 
@@ -183,6 +186,8 @@ export default function EuskaraApp() {
     };
     const onHashDeepLink = () => {
       const params = readEuskaraHashParams();
+      setStartWithReview(params.get('view')==='tailerra'&&params.get('review')==='1');
+      setExploreForm(params.get('view')==='tailerra'?params.get('form')??undefined:undefined);
       if (params.get('daily') === '1' || params.get('autostart') === '1') {
         stopBasqueSpeech();
         setPendingChapter('eguneko-erronka');
@@ -227,6 +232,8 @@ export default function EuskaraApp() {
   );
 
   const handleNavigate = (view: EuskaraViewId) => {
+    setStartWithReview(false);
+    setExploreForm(undefined);
     stopBasqueSpeech();
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -346,6 +353,8 @@ export default function EuskaraApp() {
   };
 
   const handleResetProgress = () => {
+    clearReview();
+    setStartWithReview(false);
     stopBasqueSpeech();
     setMilestone(null);
     setProgress(createInitialEuskaraProgress());
@@ -391,6 +400,7 @@ export default function EuskaraApp() {
                 setPendingWorld(null);
                 setPendingChapter(null);
               }}
+              onOpenReinforcement={()=>{stopBasqueSpeech();setExploreForm(undefined);setStartWithReview(true);setActiveView('tailerra');window.scrollTo({top:0,behavior: scrollBehavior()});}}
               onCompleteSession={handleCompleteSession}
             />
           </div>
@@ -406,6 +416,9 @@ export default function EuskaraApp() {
 
         {activeView === 'tailerra' && (
           <GrammarWorkshopView
+            key={startWithReview?'bira-review:'+(exploreForm??''):'bira-workshop'}
+            exploreForm={startWithReview?exploreForm:undefined}
+            startWithReview={startWithReview}
             progress={progress}
             onExploreWorkshop={handleExploreWorkshop}
           />
