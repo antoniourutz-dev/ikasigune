@@ -221,7 +221,10 @@ try{
       await backLab();
       await open('Pronombre y verbo');
       await selectRow('Ni','naiz');
-      assert.equal(await page.getByRole('combobox',{name:'Zu',exact:true}).locator('option[value="naiz"]').isDisabled(),true);
+      // Wait for React to commit the disabled option and assert its native HTML state.
+      const duplicateOption=page.getByRole('combobox',{name:'Zu',exact:true}).locator('option[value="naiz"][disabled]');
+      await duplicateOption.waitFor({state:'attached'});
+      assert.equal(await duplicateOption.evaluate(option=>option.disabled),true);
       await selectRow('Zu','zara');
       await selectRow('Bera','da');
       await correct();
