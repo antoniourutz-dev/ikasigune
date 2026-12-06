@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BiraCatalogLab } from './BiraCatalogLab';
+import { BiraPracticeStudio } from './BiraPracticeStudio';
 import { Award, BookMarked, CheckCircle2, Search, Sliders, Table2, Volume2 } from 'lucide-react';
 import { C1_MOODS_REFERENCE_TABLE, NOR_NORI_NORK_TABLE } from '../data/c1AndWorldsContent';
 import { VERB_REFERENCE_TABLE } from '../data/grammarAndReadings';
@@ -17,6 +18,7 @@ import type { BasqueCaseId, EuskaraProgress, VocabCategoryId } from '../types';
 
 interface GrammarWorkshopViewProps {
   progress: EuskaraProgress;
+  startWithReview?:boolean;
   onExploreWorkshop: (workshopId: string) => void;
 }
 
@@ -29,13 +31,14 @@ const CASES: { id: BasqueCaseId; label: string; question: string }[] = [
   { id: 'norekin', label: 'NOREKIN', question: 'Norekin?' },
 ];
 
-type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia' | 'hitzbira-pilot';
+type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia' | 'hitzbira-pilot' | 'hitzbira-practice';
 
 export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   progress,
+  startWithReview=false,
   onExploreWorkshop,
 }) => {
-  const [activeTab, setActiveTab] = useState<WorkshopTab>('deklinabidea');
+  const [activeTab, setActiveTab] = useState<WorkshopTab>(startWithReview?'hitzbira-practice':'deklinabidea');
   const [selectedStemIdx, setSelectedStemIdx] = useState(0);
   const [selectedCase, setSelectedCase] = useState<BasqueCaseId>('non');
   const [activeVerbRowIdx, setActiveVerbRowIdx] = useState(0);
@@ -129,6 +132,11 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     icon: Award,
                   },
                   {
+                    id: 'hitzbira-practice',
+                    label: t('Errefortzua · Proba','Refuerzo · Piloto','Review · Pilot'),
+                    icon: CheckCircle2,
+                  },
+                  {
                     id: 'hitzbira-pilot',
                     label: t('HitzBira · Proba', 'HitzBira · Piloto', 'HitzBira · Pilot'),
                     icon: Table2,
@@ -175,6 +183,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
         </div>
       </section>
 
+      {activeTab === 'hitzbira-practice' && <BiraPracticeStudio progress={progress}/>}
       {activeTab === 'hitzbira-pilot' && <BiraCatalogLab lang={lang} soundOn={soundOn} />}
 
       {/* TAB 1: Interactive Declension Machine */}
