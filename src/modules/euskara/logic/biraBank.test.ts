@@ -4,7 +4,7 @@ import { BIRA_BANK,BIRA_BANK_CHECKS,BIRA_BANK_PRACTICE,bankMeta,BANK_SOURCE_NOTE
 import { BIRA_LAB,LAB_TOPICS,getLabExercise,type LabExercise } from '../data/biraLab';
 import { evaluateLabExercise,submitLab,type LabAnswer,type LabState } from './biraLab';
 import { bankCheckStatus,submitBankCheck,normalizeBankChecks,bankCheckErrors,bankTopicCoverage,nextBankPractice } from './biraBank';
-import { emptyBiraLearning,normalizeBiraLearning } from './biraLearning';
+import { emptyBiraLearning,normalizeBiraLearning,notebookCards } from './biraLearning';
 import { biraRecommendations } from './biraEnrichment';
 function solution(e:LabExercise):LabAnswer{
   switch(e.format){
@@ -87,4 +87,16 @@ test('next practice begins with discovery, prioritizes recorded errors and never
   assert.equal(nextBankPractice(lab,'agurrak')?.id,'bank-agur-ref-night');
   const correct=submitLab(lab,'bank-agur-ref-night','Gabon!').state;
   assert.equal(nextBankPractice(correct,'agurrak')?.id,'bank-agur-discover');
+});
+
+test('plaza grammar cards accumulate after practice without changing old evidence',()=>{
+  let lab:LabState|undefined;
+  const ids=['plaza-origin-discover','plaza-poss-discover','plaza-article-discover','plaza-demo-discover','plaza-have-discover','plaza-number-discover','plaza-adj-discover'];
+  for(const id of ids){const item=getLabExercise(id)!;lab=submitLab(lab,id,solution(item)).state;}
+  const state=normalizeBiraLearning({...emptyBiraLearning(),lab});
+  const cards=notebookCards(state);
+  assert.equal(cards.length,12);
+  assert.equal(cards.filter(card=>card.studied).length,7);
+  assert.equal(Object.keys(state.missions).length,0);
+  assert.equal(new Set(BIRA_LAB.map(item=>item.title[1])).size,BIRA_LAB.length);
 });

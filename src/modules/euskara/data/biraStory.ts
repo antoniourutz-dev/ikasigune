@@ -155,7 +155,7 @@ export const STORY_CHAPTERS:StoryChapter[]=[
       {id:'p1',text:'Mapan hau dago idatzita: «Hiru giltza daude: giltza urdin bat eta bi giltza gorri».'},
       {id:'p2',text:'Jon: Nik giltza urdin bat dut. Begira, giltza hau txikia da.'},
       {id:'p3',text:'Maite: Nik bi giltza gorri ditut. Peru, giltza hori hartu dezakezu.'},
-      {id:'p4',text:'Lide: Begira, han ate bat dago. Ate hura handia da. Bira: Giltza urdina probatuko dugu.'},
+      {id:'p4',text:'Lide: Begira, han, erloju-dorrean, ate bat dago. Ate hura handia da. Bira: Giltza urdina probatuko dugu.'},
     ],
     glosses:[{word:'giltza',meaning:['Atea irekitzeko tresna','Llave','Key']},{word:'hiru',meaning:['3','Tres','Three']},{word:'ditut',meaning:['Nik, gauza bat baino gehiago','Tengo (varios objetos)','I have (plural objects)']},{word:'gorri',meaning:['Kolore bat','Rojo','Red']},{word:'probatu',meaning:['Saiatu ea balio duen','Probar','Try']}],
     questions:[
@@ -163,7 +163,7 @@ export const STORY_CHAPTERS:StoryChapter[]=[
       fill('keys-maite',['Osatu Maiteren esaldia.','Completa la frase de Maite.','Complete Maite’s sentence.'],'Nik bi giltza gorri ___.',['ditut'],['p3'],['Maitek dio: Nik bi giltza gorri ditut.','Maite dice: tengo dos llaves rojas.','Maite says: I have two red keys.']),
       choice('keys-door',['Nolakoa da urruneko atea?','¿Cómo es la puerta que está lejos?','What is the door in the distance like?'],['Txikia','Berria','Handia'],2,['p4'],['Lidek dio: Ate hura handia da.','Lide dice: aquella puerta es grande.','Lide says: that door over there is big.']),
     ],
-    ending:['Giltza urdinak atea ireki du. Barruan eskutitz bat dago.','La llave azul abre la puerta. Dentro hay una carta.','The blue key opens the door. Inside there is a letter.'],
+    ending:['Giltza urdinarekin atea ireki dute. Barruan eskutitz bat dago.','Han abierto la puerta con la llave azul. Dentro hay una carta.','They opened the door with the blue key. Inside there is a letter.'],
     grammarIds:['ukan-edutea','zenbakiak-bat-hamar','erakusleak-hau'],practiceTopic:'ukan'},
   {id:'dorrea-sekretua',version:1,missionId:'kaixo-bira',world:'plaza',title:['Dorreko sekretua','El secreto de la torre','The secret of the tower'],genre:['Ipuina eta oharra','Relato y nota','Story and note'],internalDifficulty:3,
     teaser:['Atearen atzean, azken mapa aurki dezakete.','Tras la puerta pueden encontrar el último mapa.','Behind the door they may find the final map.'],

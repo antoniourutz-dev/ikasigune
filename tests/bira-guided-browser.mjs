@@ -177,7 +177,7 @@ try{
       await check('Laboratorio de ejercicios');
       await page.getByText('68 ejercicios',{exact:true}).waitFor();
       await page.screenshot({path:screenshots+'/'+name+'-lab-catalog.png',fullPage:true});
-      const card=title=>page.getByRole('button').filter({hasText:title});
+      const card=title=>page.getByRole('button').filter({has:page.getByText(title,{exact:true})});
       const open=async(title)=>{await card(title).click();await check(title);};
       const backLab=async()=>{
         await button('Volver al laboratorio').click();
