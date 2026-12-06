@@ -31,7 +31,10 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import { useAdventureLifetime, type AdventureSocialRun } from './adventureSocial';
+
 interface LighthouseBeaconGameProps {
+  arena?: AdventureSocialRun;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
@@ -50,7 +53,10 @@ export function LighthouseBeaconGame({
   onToggleSound,
   onBackToMap,
   onComplete,
+  arena,
 }: LighthouseBeaconGameProps) {
+  const {later}=useAdventureLifetime();
+  const transitionRef=useRef(false);
   const meta = getCanonicalAdventureMeta('faro-isla');
   const chapter = meta.chapter;
   const [waveIndex, setWaveIndex] = useState(0);
@@ -121,6 +127,7 @@ export function LighthouseBeaconGame({
   }, []);
 
   const handleRestart = useCallback(() => {
+    transitionRef.current=false;
     const w0 = generateLighthouseWave(0);
     setWaveIndex(0);
     setWave(w0);
@@ -145,9 +152,10 @@ export function LighthouseBeaconGame({
 
   const handleAnswer = useCallback(
     (choice: string) => {
-      if (locked || status !== 'PLAYING') return;
+      if (locked || status !== 'PLAYING' || (arena && transitionRef.current)) return;
 
       if (choice === wave.answer) {
+        transitionRef.current=true;
         const nextStreak = streak + 1;
         setLocked(true);
         setWrongChoice(null);
@@ -185,7 +193,8 @@ export function LighthouseBeaconGame({
               : `¡Bzzzt de luz! ${choice} era perfecto. ¡La nube se transformó en luciérnagas doradas!`,
         });
 
-        window.setTimeout(() => {
+        later(() => {
+          arena?.onStep(nextIdx);
           if (nextIdx >= TOTAL_WAVES) {
             const stars = calculateAdventureStars(mistakes);
             const summary = buildAdventureMetricsSummary({
@@ -201,6 +210,7 @@ export function LighthouseBeaconGame({
             onComplete(stars, chapter.xpReward, TOTAL_WAVES, summary.metrics);
           } else {
             gameSfx.success(muted);
+            transitionRef.current=false;
             setWaveIndex(nextIdx);
             setWave(generateLighthouseWave(nextIdx));
             setLocked(false);
@@ -220,7 +230,7 @@ export function LighthouseBeaconGame({
         });
       }
     },
-    [locked, status, wave, streak, muted, waveIndex, mistakes, hintsUsed, onComplete, chapter.xpReward]
+    [locked, status, wave, streak, muted, waveIndex, mistakes, hintsUsed, onComplete, chapter.xpReward,arena,later]
   );
 
   useEffect(() => {
@@ -535,7 +545,7 @@ export function LighthouseBeaconGame({
 
           <GameVictoryModal
             chapterId="faro-isla"
-            open={status === 'VICTORY'}
+            open={!arena && status === 'VICTORY'}
             eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Faro del Valle Iluminado!"
             stars={earnedStars}
