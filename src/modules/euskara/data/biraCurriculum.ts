@@ -50,7 +50,7 @@ export type BiraMission = {
 // group. All explanations, fictional dialogues and activities below are newly authored.
 // No private draft definitions, account data, keys or records are exposed.
 export const BIRA_MISSIONS: BiraMission[] = [{
-  id: 'kaixo-bira', version: 3, level: 'A1', world: 'kostaldea',
+  id: 'kaixo-bira', version: 4, level: 'A1', world: 'kostaldea',
   title: ['Kaixo, Bira!', 'Kaixo, Bira!', 'Kaixo, Bira!'],
   goal: ['Agurtu, zeure burua aurkeztu eta nor den galdetu.', 'Saludar, presentarte y preguntar quién es alguien.', 'Greet someone, introduce yourself and ask who they are.'],
   prerequisites: [],
@@ -66,14 +66,14 @@ export const BIRA_MISSIONS: BiraMission[] = [{
       vocab: [
         {eu:'Kaixo!',gloss:['Agurra','¡Hola!','Hello!']},
         {eu:'Egun on!',gloss:['Goizeko agurra','¡Buenos días!','Good morning!']},
-        {eu:'Agur!',gloss:['Agurra','¡Adiós!','Goodbye!']},
+        {eu:'Agur!',gloss:['Agurra (hemen, agurtzean alde egiteko)','¡Adiós! (en esta escena)','Goodbye! (in this scene)']},
         {eu:'Eskerrik asko!',gloss:['Eskerrak emateko','¡Gracias!','Thank you!']},
         {eu:'ni / zu',gloss:['Izenordainak','yo / tú','I / you']},
       ] },
     {id:'izan',kind:'grammar',title:['Hizkuntzaren giltza','La clave de las frases','The key to the sentences'],cardId:'izan-singular'},
     {id:'hello',kind:'choice',title:['Agurtu Bira','Saluda a Bira','Greet Bira'],
-      prompt:['Bira iritsi da eta kaixo esan dizu. Zer erantzungo diozu?','Bira acaba de llegar y te dice «Kaixo!». ¿Cómo le respondes?','Bira has just arrived and says “Kaixo!”. How do you reply?'],sentence:'Bira: Kaixo!',
-      options:['Agur!','Kaixo!','Eskerrik asko!'],correct:'Kaixo!',
+      prompt:['Bira iritsi da eta «Kaixo!» esan dizu. Zein aukerarekin itzuliko diozu agurra?','Bira acaba de llegar y te dice «Kaixo!». ¿Con qué opción le devuelves el saludo?','Bira has just arrived and says “Kaixo!”. Which option returns the greeting?'],sentence:'Bira: Kaixo!',
+      options:['Nor zara?','Kaixo!','Eskerrik asko!'],correct:'Kaixo!',
       feedback:['Kaixo! agurtzeko erabiltzen dugu.','Kaixo! se usa para saludar.','Kaixo! is used to greet someone.']},
     {id:'first-recall',kind:'write',title:['Osatu esaldia','Completa la frase','Complete the sentence'],
       prompt:['Idatzi falta den adizkia.','Escribe la forma verbal que falta.','Write the missing verb form.'],sentence:'Ni Leire ___.',correct:'naiz',

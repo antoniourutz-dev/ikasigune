@@ -23,7 +23,7 @@ test('cannot skip or mark a question complete without a valid answer',()=>{
   assert.equal(missionStatus(state,m.id).index,2);
   state=submitBiraAnswer(state,m.id,'hello','Kaixo!','recall');
   assert.equal(missionStatus(state,m.id).currentEvidence,undefined);
-  state=submitBiraAnswer(state,m.id,'hello','Agur!','recognition');
+  state=submitBiraAnswer(state,m.id,'hello','Nor zara?','recognition');
   assert.equal(missionStatus(state,m.id).currentEvidence?.passed,false);
   state=advanceBiraStep(state,m.id,'hello');
   assert.equal(missionStatus(state,m.id).index,2);

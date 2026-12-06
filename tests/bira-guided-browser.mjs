@@ -50,7 +50,7 @@ try{
       await check('La clave de las frases');
       await next();
       await check('Saluda a Bira');
-      await choose('Agur!');
+      await choose('Nor zara?');
       await page.getByText('Inténtalo otra vez.',{exact:true}).waitFor();
       assert.equal(await button('Continuar').count(),0);
       await choose('Kaixo!');
