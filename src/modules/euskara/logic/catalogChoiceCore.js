@@ -25,9 +25,10 @@ function distractorGroup(item) {
  * @param {()=>number} rng
  * @param {(value:string)=>string} normalize
  * @param {(item:CatalogPracticeItem,value:string)=>boolean} accepts
+ * @param {((item:CatalogPracticeItem)=>number)|undefined} [priority]
  * @returns {CatalogChoiceRound[]}
  */
-export function buildChoiceRounds(pool,count,rng,normalize,accepts) {
+export function buildChoiceRounds(pool,count,rng,normalize,accepts,priority) {
   const groups = new Map();
   for (const item of pool) {
     const key=distractorGroup(item);
@@ -37,7 +38,9 @@ export function buildChoiceRounds(pool,count,rng,normalize,accepts) {
   }
   const rounds=[];
   const used=new Set();
-  for (const item of shuffled(pool,rng)) {
+  const candidates=shuffled(pool,rng);
+  if(priority)candidates.sort((a,b)=>priority(b)-priority(a));
+  for (const item of candidates) {
     if (rounds.length>=count) break;
     const prompt=JSON.stringify([item.kind,item.label,item.promptParts]);
     if (used.has(prompt)||!normalize(item.answer)) continue;
