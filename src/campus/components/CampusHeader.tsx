@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, GraduationCap, Menu, Search, User, X } from 'lucide-react';
+import { ArrowRight, Gamepad2, GraduationCap, Menu, Search, User, X } from 'lucide-react';
 import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
@@ -9,6 +9,7 @@ import type { CampusCopy, CampusLanguage } from '../i18n';
 import {
   type CampusRoute,
   getActiveSubjects,
+  isActiveSubjectRoute,
   routeToHref,
 } from '../subjectRegistry';
 import type { ActiveSubjectId } from '../studentAggregator';
@@ -36,7 +37,7 @@ export function CampusHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const activeSubjects = getActiveSubjects();
-  const isInsideSubject = route !== 'inicio' && route !== 'panel';
+  const isInsideSubject = isActiveSubjectRoute(route);
 
   const activeThemeKey: SubjectThemeKey =
     route === 'matematicas'
@@ -61,6 +62,7 @@ export function CampusHeader({
       href: routeToHref(subj.slug as CampusRoute),
       themeKey: subj.theme.id,
     })),
+    { id: 'arena', label: copy.nav.arena, href: routeToHref('arena'), themeKey: 'campus' },
     { id: 'panel', label: copy.nav.studentPanel, href: routeToHref('panel'), themeKey: 'campus' },
   ];
 
@@ -92,7 +94,7 @@ export function CampusHeader({
       />
 
       <div
-        className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-2 sm:gap-4 md:h-16 lg:gap-8`}
+        className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-2 sm:gap-3 md:h-16 xl:gap-5`}
       >
         {/* Zone 1: Single-line brand wordmark */}
         <a
@@ -101,11 +103,11 @@ export function CampusHeader({
           className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-lg text-slate-950 transition-colors hover:text-[#3F5F22] dark:text-white dark:hover:text-[#A9CE7A] whitespace-nowrap"
         >
           <span
-            className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${activeTheme.softBorderClass} ${activeTheme.softSurfaceClass}`}
+            className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors max-[374px]:hidden ${activeTheme.softBorderClass} ${activeTheme.softSurfaceClass}`}
           >
             <GraduationCap className={`h-4 w-4 ${activeTheme.accentTextClass}`} aria-hidden="true" />
           </span>
-          <span className="font-display text-lg font-bold tracking-tight sm:text-xl">
+          <span className="font-display text-base font-bold tracking-tight sm:text-xl">
             IkasiGune
           </span>
         </a>
@@ -113,7 +115,7 @@ export function CampusHeader({
         {/* Zone 2: Clean typographic single-line navigation links (tablet & desktop) */}
         <nav
           aria-label={copy.nav.campusNavLabel}
-          className="hidden h-full lg:flex items-center gap-6 lg:gap-8"
+          className="hidden h-full xl:flex items-center gap-4 2xl:gap-6"
         >
           {navLinks.map((item) => {
             const isCurrent = route === item.id;
@@ -129,6 +131,7 @@ export function CampusHeader({
                     : 'font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
+                {item.id==='arena'&&<Gamepad2 className="mr-1.5 h-4 w-4" aria-hidden="true"/>}
                 {item.label}
                 {isCurrent && (
                   <span
@@ -142,7 +145,8 @@ export function CampusHeader({
         </nav>
 
         {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
-        <div className="flex min-w-0 items-center gap-2 shrink-0">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 shrink-0">
+          <a href={routeToHref('arena')} onClick={()=>setMobileOpen(false)} aria-label={copy.nav.arena} aria-current={route==='arena'?'page':undefined} title={copy.nav.arena} className={'inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl border px-2 text-sm font-semibold xl:hidden '+(route==='arena'?'border-[#4B6E2A] bg-[#F0F6E9] text-[#3F5F22] dark:bg-[#243023] dark:text-[#A9CE7A]':'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300')}><Gamepad2 className="h-4 w-4" aria-hidden="true"/><span className="hidden sm:inline">{copy.nav.arena}</span></a>
           <button
             type="button"
             onClick={() => {
@@ -154,7 +158,7 @@ export function CampusHeader({
             className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+            <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 xl:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
               ⌘K
             </kbd>
           </button>
@@ -184,7 +188,7 @@ export function CampusHeader({
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileOpen}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 xl:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -197,7 +201,7 @@ export function CampusHeader({
 
       {/* Responsive drawer menu below the desktop breakpoint */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 xl:hidden dark:border-slate-800 dark:bg-slate-900">
           <nav aria-label={copy.nav.campusNavLabel} className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isCurrent = route === item.id;
@@ -214,7 +218,7 @@ export function CampusHeader({
                       : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-2">{item.id==='arena'&&<Gamepad2 className="h-4 w-4" aria-hidden="true"/>}{item.label}</span>
                   <ArrowRight className="h-4 w-4 opacity-60" aria-hidden="true" />
                 </a>
               );
