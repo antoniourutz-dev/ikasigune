@@ -32,7 +32,10 @@ import {
   updateAndDrawParticles,
 } from './kiboCanvasSprite';
 
+import { useAdventureLifetime, type AdventureSocialRun } from './adventureSocial';
+
 interface BridgeJumpGameProps {
+  arena?: AdventureSocialRun;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
@@ -51,13 +54,16 @@ export function BridgeJumpGame({
   onToggleSound,
   onBackToMap,
   onComplete,
+  arena,
 }: BridgeJumpGameProps) {
+  const {later}=useAdventureLifetime();
+  const transitionRef=useRef(false);
   const meta = getCanonicalAdventureMeta('puente-tablas');
   const chapter = meta.chapter;
   const [difficulty, setDifficulty] = useState<BridgeDifficultyMode>('aventura');
   const [stepIndex, setStepIndex] = useState(0);
   const [challenge, setChallenge] = useState<BridgeStepChallenge>(() =>
-    generateBridgeStep(0, 'aventura')
+    arena?.bridgeStep?.(0, 'aventura') ?? generateBridgeStep(0, 'aventura')
   );
   const [mistakes, setMistakes] = useState(0);
   const [hintsUsed, setHintsUsed] = useState(0);
@@ -124,6 +130,7 @@ export function BridgeJumpGame({
   }, []);
 
   const startFreshRun = useCallback((mode: BridgeDifficultyMode) => {
+    transitionRef.current=false;
     const first = generateBridgeStep(0, mode);
     setDifficulty(mode);
     setStepIndex(0);
@@ -165,7 +172,7 @@ export function BridgeJumpGame({
 
   const handleChoose = useCallback(
     (choice: number, choiceIdx: number) => {
-      if (locked || status !== 'PLAYING') return;
+      if (locked || status !== 'PLAYING' || (arena && transitionRef.current)) return;
 
       const pillarPositions = [
         { x: 344, y: 268 },
@@ -175,6 +182,7 @@ export function BridgeJumpGame({
       const targetPillar = pillarPositions[choiceIdx] ?? pillarPositions[1];
 
       if (choice === challenge.answer) {
+        transitionRef.current=true;
         const nextStreak = streak + 1;
         setLocked(true);
         setWrongChoice(null);
@@ -217,7 +225,8 @@ export function BridgeJumpGame({
               : `Precisión exacta: ${challenge.expression.replace('?', String(choice))}. Avanzamos al siguiente tramo.`,
         });
 
-        window.setTimeout(() => {
+        later(() => {
+          arena?.onStep(nextStep);
           gameSfx.success(muted);
           if (nextStep >= TOTAL_STEPS) {
             const earnedStars = calculateAdventureStars(mistakes);
@@ -233,7 +242,8 @@ export function BridgeJumpGame({
             gameSfx.victory(muted);
             onComplete(earnedStars, bonusXp, TOTAL_STEPS, summary.metrics);
           } else {
-            const nextChallenge = generateBridgeStep(nextStep, difficulty);
+            const nextChallenge = arena?.bridgeStep?.(nextStep,difficulty) ?? generateBridgeStep(nextStep, difficulty);
+            transitionRef.current=false;
             setStepIndex(nextStep);
             setChallenge(nextChallenge);
             setLocked(false);
@@ -272,7 +282,7 @@ export function BridgeJumpGame({
         });
       }
     },
-    [locked, status, challenge, streak, muted, stepIndex, difficulty, chapter.xpReward, mistakes, hintsUsed, onComplete]
+    [locked, status, challenge, streak, muted, stepIndex, difficulty, chapter.xpReward, mistakes, hintsUsed, onComplete, arena, later]
   );
 
   useEffect(() => {
@@ -632,7 +642,7 @@ export function BridgeJumpGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <div
+                {!arena && <div
                   role="tablist"
                   aria-label="Dificultad del puente"
                   className="inline-flex items-center gap-1 p-0.5 bg-[#F0EFF6] border border-[#DCD9EA] rounded-lg font-sans"
@@ -663,7 +673,7 @@ export function BridgeJumpGame({
                   >
                     Desafío
                   </button>
-                </div>
+                </div>}
                 <span className="inline-flex items-center gap-1 text-[#58527A]">
                   <Flame className="w-3.5 h-3.5" aria-hidden="true" />
                   {streak}
@@ -759,7 +769,7 @@ export function BridgeJumpGame({
 
           <GameResults
             guardian="ku"
-            open={status === 'VICTORY'}
+            open={!arena && status === 'VICTORY'}
             eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Ku cruzó El Puente de las Tablas!"
             stars={earnedStars}

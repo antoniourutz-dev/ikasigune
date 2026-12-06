@@ -132,7 +132,7 @@ test('Low real mastery surfaces genuine reinforcement items and separates master
   assert.equal(plan.recommendedGame.levelLabel, 'Etapa: Constructores');
 });
 
-test('Euskara C1 track (maisuak) resolves to CEFR Nivel C1 recommendation', () => {
+test('Euskara internal advanced track recommends the summit without exposing CEFR', () => {
   const rawAbaco = { xp: 500, completedDailyDates: [FIXED_DATE] };
   const rawMusika = { xp: 500, dailyCompletedDates: [FIXED_DATE] };
   const rawEuskara = {
@@ -155,8 +155,9 @@ test('Euskara C1 track (maisuak) resolves to CEFR Nivel C1 recommendation', () =
 
   assert.equal(plan.focusSubjectId, 'euskara');
   assert.equal(plan.recommendedGame.guardianId, 'bira');
-  assert.equal(plan.recommendedGame.levelLabel, 'Nivel C1');
-  assert.match(plan.recommendedGame.gameTitle, /Gailur Akademikoa.*C1/i);
+  assert.equal(plan.recommendedGame.levelLabel, 'Mundo de Bira');
+  assert.match(plan.recommendedGame.gameTitle, /Gailur Akademikoa/i);
+  assert.doesNotMatch(plan.recommendedGame.gameTitle, /\b(?:A1|A2|B1|B2|C1|EGA)\b/);
   assert.equal(plan.recommendedGame.href, '#/euskara?view=munduak&world=gailurra');
 });
 

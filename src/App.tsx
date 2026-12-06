@@ -41,6 +41,7 @@ import { CampusFooter } from './campus/components/CampusFooter';
 import type { StudentPanelView as StudentPanelViewComponent } from './campus/components/StudentPanelView';
 import type { CampusCommandSearch as CampusCommandSearchComponent } from './campus/components/CampusCommandSearch';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
+import { CampusAccountPanel } from './campus/components/CampusAccountPanel';
 
 const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
 
@@ -339,6 +340,8 @@ export default function App() {
         lastVisitedSubject={lastVisitedSubject}
         onOpenSearch={() => setSearchOpen(true)}
       />
+
+      {window.location.origin==='https://ikasigune.vercel.app' && <CampusAccountPanel language={language}/>}
 
       <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
 
