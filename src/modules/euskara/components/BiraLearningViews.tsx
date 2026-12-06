@@ -108,7 +108,7 @@ export function BiraGrammarNotebook({progress,onNavigate}:{progress:EuskaraProgr
 }
 type QuestionStep=Extract<BiraStep,{kind:'choice'|'write'|'listen'}>;
 function QuestionActivity({step,evidence,lang,onSubmit,onContinue}:{step:QuestionStep;evidence?:StepEvidence;lang:SupportLanguage;onSubmit:(value:string,mode:EvidenceMode)=>void;onContinue:()=>void}){
-  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(false),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
+  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
   useEffect(()=>{
     if(step.kind!=='listen'||typeof window==='undefined'||!('speechSynthesis' in window))return;
     const update=()=>setVoiceAvailable(window.speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith('eu')));
@@ -127,7 +127,7 @@ function QuestionActivity({step,evidence,lang,onSubmit,onContinue}:{step:Questio
   };
   const passed=evidence?.passed===true;
   const canAnswer=step.kind!=='listen'||heard||transcript;
-  const mode:EvidenceMode=step.kind==='listen'?(transcript?'reading':'listening'):step.kind==='write'?'recall':'recognition';
+  const mode:EvidenceMode=step.kind==='listen'?(transcript||evidence?.mode==='reading'?'reading':'listening'):step.kind==='write'?'recall':'recognition';
   const feedback=evidence?(passed?tr(lang,'Oso ondo!','¡Muy bien!','Well done!'):tr(lang,'Saiatu berriro.','Inténtalo otra vez.','Try again.')):null;
   return <div className="space-y-4">
     <p className="text-sm text-slate-700">{copy(step.prompt,lang)}</p>
@@ -138,7 +138,7 @@ function QuestionActivity({step,evidence,lang,onSubmit,onContinue}:{step:Questio
       {transcript&&<p lang="eu" className="font-semibold text-[#0B636A]">{step.audioText}</p>}
     </div>}
     {!passed&&<form className="space-y-3" onSubmit={e=>{e.preventDefault();if(answer.trim()&&canAnswer){onSubmit(answer,mode);setAnswer('');}}}>
-      {step.kind==='write'?<label className="block text-sm font-semibold text-slate-700">{tr(lang,'Zure erantzuna','Tu respuesta','Your answer')}<input lang="eu" autoComplete="off" maxLength={120} className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-lg focus:border-[#0F7E86]" value={answer} onChange={e=>setAnswer(e.target.value)} /></label>:<fieldset disabled={!canAnswer} className="grid gap-2"><legend className="sr-only">{tr(lang,'Aukeratu erantzuna','Elige la respuesta','Choose an answer')}</legend>{step.options.map(option=><label key={option} className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-semibold '+(answer===option?'border-[#0F7E86] bg-[#E8F4F1]':'border-slate-200 bg-white')}><input name={step.id} type="radio" checked={answer===option} onChange={()=>setAnswer(option)} value={option}/><span lang="eu">{option}</span></label>)}</fieldset>}
+      {step.kind==='write'?<label className="block text-sm font-semibold text-slate-700">{tr(lang,'Zure erantzuna','Tu respuesta','Your answer')}<input lang="eu" autoComplete="off" maxLength={120} className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-lg focus:border-[#0F7E86]" value={answer} onChange={e=>setAnswer(e.target.value)} autoCorrect="off" spellCheck={false} autoCapitalize="none" /></label>:<fieldset disabled={!canAnswer} className="grid gap-2"><legend className="sr-only">{tr(lang,'Aukeratu erantzuna','Elige la respuesta','Choose an answer')}</legend>{step.options.map(option=><label key={option} className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-semibold '+(answer===option?'border-[#0F7E86] bg-[#E8F4F1]':'border-slate-200 bg-white')}><input name={step.id} type="radio" checked={answer===option} onChange={()=>setAnswer(option)} value={option}/><span lang="eu">{option}</span></label>)}</fieldset>}
       <button type="submit" className={primary} disabled={!answer.trim()||!canAnswer}>{tr(lang,'Egiaztatu','Comprobar','Check')}</button>
     </form>}
     {feedback&&<div role="status" className={'rounded-xl border p-3 text-sm '+(passed?'border-[#A8D4C1] bg-[#EFF9F2]':'border-amber-200 bg-amber-50')}><p className="font-bold">{feedback}</p><p className="mt-1">{copy(step.feedback,lang)}</p></div>}
@@ -173,6 +173,7 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
       {step.kind==='speak'&&<><p className="flex items-center gap-2 text-sm text-slate-700"><Mic className="h-5 w-5 shrink-0 text-[#0B636A]"/>{copy(step.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.model}</p></>}
       {isQuestion(step)?<QuestionActivity key={step.id} step={step} evidence={status.currentEvidence} lang={lang} onSubmit={(value,mode)=>onChange(submitBiraAnswer(raw,m.id,step.id,value,mode))} onContinue={next}/>:<button className={primary} type="button" onClick={next}>{step.kind==='speak'?tr(lang,'Amaitu ahozko praktika','Terminar práctica oral','Finish speaking practice'):tr(lang,'Jarraitu','Continuar','Continue')}<ArrowRight className="h-4 w-4"/></button>}
     </section>
+    <button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}><BookOpen className="h-4 w-4"/>{tr(lang,'Kontsultatu nire gramatika','Consultar mi gramática','Look up my grammar')}</button>
     <p className="text-center text-xs text-slate-500">{tr(lang,'Aurrerapena gailu honetan gordetzen da.','Tu avance se guarda en este dispositivo.','Your progress is saved on this device.')}</p>
   </div>;
 }

@@ -163,7 +163,7 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
-            <span>{t('Jolasetan landutako hitzak', 'Palabras practicadas en juegos', 'Words practised in games'')}</span>
+            <span>{t('Jolasetan landutako hitzak', 'Palabras practicadas en juegos', 'Words practised in games')}</span>
             <Sparkles className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">

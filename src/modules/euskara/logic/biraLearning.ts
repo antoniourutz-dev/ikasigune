@@ -89,7 +89,7 @@ export function submitBiraAnswer(raw:unknown, missionId:string, stepId:string, r
   const correct=answerKey(response)===answerKey(step.correct);
   const previous=status.currentEvidence;
   return put(raw,missionId,{stepId,attempts:Math.min(999,(previous?.attempts??0)+1),firstCorrect:previous?.firstCorrect??correct,
-    passed:correct,confirmed:false,mode:previous?.mode??mode});
+    passed:correct,confirmed:false,mode:step.kind==='listen'&&(previous?.mode==='reading'||mode==='reading')?'reading':mode});
 }
 export function notebookCards(raw:unknown) {
   const state=normalizeBiraLearning(raw);

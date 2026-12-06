@@ -21,7 +21,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
   {
     id: 'nor-galdera', category: ['Galderak', 'Preguntas', 'Questions'],
     title: ['Nor zara?', 'Preguntar quién es alguien', 'Asking who someone is'],
-    rule: ['Nor galde-hitza pertsona baten nortasuna galdetzeko erabiltzen dugu. Nor zara? — Ane naiz.', 'Nor pregunta por una persona. Nor zara? significa «¿Quién eres?». Puedes responder «Ane naiz».', 'Nor asks about a person. Nor zara? means “Who are you?”. You can reply “Ane naiz”.'],
+    rule: ['Nor galde-hitza pertsona bat nor den galdetzeko erabiltzen dugu. Nor zara? — Ane naiz.', 'Nor pregunta por una persona. Nor zara? significa «¿Quién eres?». Puedes responder «Ane naiz».', 'Nor asks about a person. Nor zara? means “Who are you?”. You can reply “Ane naiz”.'],
     examples: [
       { eu: 'Nor zara? — Iker naiz.', translation: ['Nor zara? — Iker naiz.', '¿Quién eres? — Soy Iker.', 'Who are you? — I am Iker.'] },
       { eu: 'Nor da? — Bera Ane da.', translation: ['Nor da? — Ane da.', '¿Quién es? — Es Ane.', 'Who is it? — It is Ane.'] },
@@ -48,9 +48,9 @@ export type BiraMission = {
 // group. All explanations, fictional dialogues and activities below are newly authored.
 // No private draft definitions, account data, keys or records are exposed.
 export const BIRA_MISSIONS: BiraMission[] = [{
-  id: 'kaixo-bira', version: 1, level: 'A1', world: 'kostaldea',
+  id: 'kaixo-bira', version: 2, level: 'A1', world: 'kostaldea',
   title: ['Kaixo, Bira!', 'Kaixo, Bira!', 'Kaixo, Bira!'],
-  goal: ['Agurtu, aurkeztu eta nor den galdetu.', 'Saludar, presentarte y preguntar quién es alguien.', 'Greet someone, introduce yourself and ask who they are.'],
+  goal: ['Agurtu, zeure burua aurkeztu eta nor den galdetu.', 'Saludar, presentarte y preguntar quién es alguien.', 'Greet someone, introduce yourself and ask who they are.'],
   prerequisites: [],
   source: {
     catalog: 'editorial_lexical_groups/ez-a1a2-a1-nor-naiz',
@@ -59,7 +59,7 @@ export const BIRA_MISSIONS: BiraMission[] = [{
   },
   steps: [
     { id: 'arrival', kind: 'learn', title: ['Ongi etorri!', '¡Bienvenido al puerto!', 'Welcome to the harbour!'],
-      story: ['Bira: Kaixo! Bira naiz.','Ane: Egun on! Ane naiz.','Bira: Nor zara?'],
+      story: ['Bira: Kaixo! Bira naiz. Eta zu, nor zara?','Ane: Egun on! Ane naiz.','Bira: Pozten naiz, Ane!','Ane: Agur, Bira!'],
       help: ['Irakurri elkarrizketa eta begiratu hitz berriei.','Lee el diálogo. Hoy conoceremos a los personajes del puerto.','Read the dialogue. Today we will meet the harbour characters.'],
       vocab: [
         {eu:'Kaixo!',gloss:['Agurra','¡Hola!','Hello!']},
@@ -70,8 +70,8 @@ export const BIRA_MISSIONS: BiraMission[] = [{
       ] },
     {id:'izan',kind:'grammar',title:['Hizkuntzaren giltza','La clave de las frases','The key to the sentences'],cardId:'izan-singular'},
     {id:'hello',kind:'choice',title:['Agurtu Bira','Saluda a Bira','Greet Bira'],
-      prompt:['Zein da agurra?','¿Qué puedes decir al encontrarte con Bira?','What can you say when you meet Bira?'],sentence:'Bira: …',
-      options:['Kaixo!','Nor?','Ni'],correct:'Kaixo!',
+      prompt:['Bira iritsi da eta kaixo esan dizu. Zer erantzungo diozu?','Bira acaba de llegar y te dice «Kaixo!». ¿Cómo le respondes?','Bira has just arrived and says “Kaixo!”. How do you reply?'],sentence:'Bira: Kaixo!',
+      options:['Agur!','Kaixo!','Eskerrik asko!'],correct:'Kaixo!',
       feedback:['Kaixo! agurtzeko erabiltzen dugu.','Kaixo! se usa para saludar.','Kaixo! is used to greet someone.']},
     {id:'first-recall',kind:'write',title:['Osatu esaldia','Completa la frase','Complete the sentence'],
       prompt:['Idatzi falta den adizkia.','Escribe la forma verbal que falta.','Write the missing verb form.'],sentence:'Ni Leire ___.',correct:'naiz',
