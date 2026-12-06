@@ -9,7 +9,7 @@ begin
 end $$;
 set local role service_role;
 do $$
-declare u text:='ci_test_'+substr(replace(gen_random_uuid()::text,'-',''),1,12);
+declare u text:='ci_test_'||substr(replace(gen_random_uuid()::text,'-',''),1,12);
  salt text:=repeat('a',32); verifier text:=repeat('b',64); recovery text:=repeat('c',64);
  tok text:=repeat('d',64); tok2 text:=repeat('e',64); tok3 text:=repeat('f',64);
  v jsonb; uid uuid;
