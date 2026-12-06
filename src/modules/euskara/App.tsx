@@ -11,6 +11,7 @@ import { EuskaraProgressView } from './components/EuskaraProgressView';
 import { EuskaraTopBar } from './components/EuskaraTopBar';
 import { EuskaraWorldsHub } from './components/EuskaraWorldsHub';
 import { GrammarWorkshopView } from './components/GrammarWorkshopView';
+import { clearReview } from './logic/biraReviewStore';
 import { ReadingCornerView } from './components/ReadingCornerView';
 import {
   EUSKARA_ACCESSORIES,
@@ -152,6 +153,7 @@ export default function EuskaraApp() {
     if (readInitialAutostart()) return 'eguneko-erronka';
     return (readEuskaraHashParams().get('chapter') as EuskaraChapterId | null) ?? null;
   });
+  const [startWithReview,setStartWithReview]=useState(false);
   const [pendingCategory, setPendingCategory] = useState<VocabCategoryId | 'all'>('all');
   const [milestone, setMilestone] = useState<EuskaraMilestoneNotice | null>(null);
 
@@ -216,6 +218,7 @@ export default function EuskaraApp() {
   );
 
   const handleNavigate = (view: EuskaraViewId) => {
+    setStartWithReview(false);
     stopBasqueSpeech();
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -333,6 +336,8 @@ export default function EuskaraApp() {
   };
 
   const handleResetProgress = () => {
+    clearReview();
+    setStartWithReview(false);
     stopBasqueSpeech();
     setMilestone(null);
     setProgress(createInitialEuskaraProgress());
@@ -378,6 +383,7 @@ export default function EuskaraApp() {
                 setPendingWorld(null);
                 setPendingChapter(null);
               }}
+              onOpenReinforcement={()=>{stopBasqueSpeech();setStartWithReview(true);setActiveView('tailerra');window.scrollTo({top:0,behavior:'smooth'});}}
               onCompleteSession={handleCompleteSession}
             />
           </div>
@@ -393,6 +399,7 @@ export default function EuskaraApp() {
 
         {activeView === 'tailerra' && (
           <GrammarWorkshopView
+            startWithReview={startWithReview}
             progress={progress}
             onExploreWorkshop={handleExploreWorkshop}
           />
