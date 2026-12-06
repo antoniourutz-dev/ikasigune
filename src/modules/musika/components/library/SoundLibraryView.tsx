@@ -43,13 +43,17 @@ export const SoundLibraryView: React.FC = () => {
     setCustomManifests(manifests);
   }, []);
 
+  // Do not load personal binary assets when opening the shared editorial catalog.
   useEffect(() => {
-    void refreshStorage();
-    return () => {
-      musikaMidiEngine.stop();
-      musikaAudioEngine.stopAll();
-    };
-  }, [refreshStorage]);
+    if (activeTab === 'instruments' || activeTab === 'classical' || activeTab === 'environmental' || activeTab === 'manager') {
+      void refreshStorage();
+    }
+  }, [activeTab, refreshStorage]);
+
+  useEffect(() => () => {
+    musikaMidiEngine.stop();
+    musikaAudioEngine.stopAll();
+  }, []);
 
   const switchTab = (next: LibraryTabId) => {
     musikaMidiEngine.stop();
