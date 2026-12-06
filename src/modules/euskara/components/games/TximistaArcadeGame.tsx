@@ -16,6 +16,8 @@ import {
   type TximistaPrompt,
 } from '../../logic/memoryAndArcadeEngine';
 import { euskaraSfx } from '../../logic/soundFx';
+import { checkCatalogAnswer } from '../../logic/hitzbiraCatalog';
+import { recordReviewAttempt } from '../../logic/biraReviewStore';
 import type { EuskaraProgress } from '../../types';
 import type { EuskaraSessionResultPayload } from '../EuskaraGamesHub';
 
@@ -132,7 +134,8 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   const handleAnswer = (choice: string) => {
     if (phase !== 'playing' || answerLockedRef.current || finishedRef.current) return;
     answerLockedRef.current = true;
-    const isHit = choice === prompt.correctOption;
+    const isHit = prompt.catalogItem?checkCatalogAnswer(prompt.catalogItem,choice):choice === prompt.correctOption;
+    if(prompt.catalogItem)recordReviewAttempt(prompt.catalogItem,isHit,'plaza');
     setAttempted((a) => a + 1);
 
     if (isHit) {
