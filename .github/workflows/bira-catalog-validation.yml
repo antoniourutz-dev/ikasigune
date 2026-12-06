@@ -67,6 +67,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -c 'create schema extensions; create extension pgcrypto with schema extensions; grant usage on schema extensions to service_role;'
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/isolated-accounts.sql
           psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-isolated-accounts.sql
+          psql -v ON_ERROR_STOP=1 -c 'create table public.hb_registered_accounts(user_id uuid primary key,username text not null unique,email text not null unique,enabled boolean not null); grant select on public.hb_registered_accounts to service_role;'
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/hitzbira-account-bridge.sql
+          psql -v ON_ERROR_STOP=1 -f docs/professional-campus/test-hitzbira-account-bridge.sql
   account_smoke:
     name: Live isolated account smoke
     if: (github.event_name == 'workflow_dispatch' && inputs.account_smoke != 'none') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/bira-hitzbira-labs' && github.event.head_commit.message == 'Verify live isolated IkasiGune account gateway') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Enable optional IkasiGune accounts in production')

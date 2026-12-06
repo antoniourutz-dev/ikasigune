@@ -1,8 +1,8 @@
 import { campusLoginEmail } from './campusLogin';
 export type AccountAction='register'|'login'|'recover'|'delete'|'session'|'logout';
-export type CampusAccount={id:string;username:string};
+export type CampusAccount={id:string;username:string;provider?:'hitzbira'};
 export type AccountResult={ok:true;account:CampusAccount|null;recovery?:string}|{ok:false;code:'invalid'|'credentials'|'limited'|'unavailable'};
-export type AccountRequest={action:AccountAction;username?:string;password?:string;adult?:boolean;recovery?:string};
+export type AccountRequest={action:AccountAction;username?:string;password?:string;adult?:boolean;recovery?:string;provider?:'campus'};
 export function validAccountPassword(value:string){return value.length>=12&&new TextEncoder().encode(value).length<=128&&!value.includes('\u0000');}
 export type AccountFormFields={username:string;password:string;confirm:string;recovery:string;adult:boolean};
 export type AccountFormIssue='username-required'|'username-format'|'password-required'|'password-format'|'password-confirm'|'adult-required'|'recovery-format';
@@ -11,7 +11,7 @@ export function validateAccountForm(action:AccountAction,fields:AccountFormField
  if(!fields.username.trim())return 'username-required';
  if(!campusLoginEmail(fields.username))return 'username-format';
  if(!fields.password)return 'password-required';
- if(!validAccountPassword(fields.password))return 'password-format';
+ if(action==='login'?(new TextEncoder().encode(fields.password).length>128||fields.password.includes('\u0000')):!validAccountPassword(fields.password))return 'password-format';
  if((action==='register'||action==='recover')&&fields.password!==fields.confirm)return 'password-confirm';
  if(action==='register'&&!fields.adult)return 'adult-required';
  if(action==='recover'&&!/^[a-fA-F0-9]{64}$/.test(fields.recovery.trim()))return 'recovery-format';
@@ -28,8 +28,10 @@ export function normalizeAccountResponse(raw:unknown):AccountResult{
  if(!a||typeof a!=='object')return invalid;
  const obj=a as Record<string,unknown>;
  if(typeof obj.id!=='string'||!/^[a-f0-9-]{36}$/.test(obj.id)||typeof obj.username!=='string'||campusLoginEmail(obj.username)!==obj.username+'@hitzbira.app')return invalid;
+ if(obj.provider!==undefined&&obj.provider!=='hitzbira')return invalid;
+ if(obj.provider==='hitzbira'&&r.recovery!==undefined)return invalid;
  if(r.recovery!==undefined&&(typeof r.recovery!=='string'||!/^[a-f0-9]{64}$/.test(r.recovery)))return invalid;
- return {ok:true,account:{id:obj.id,username:obj.username},...(typeof r.recovery==='string'?{recovery:r.recovery}:{})};
+ return {ok:true,account:{id:obj.id,username:obj.username,...(obj.provider==='hitzbira'?{provider:'hitzbira' as const}:{})},...(typeof r.recovery==='string'?{recovery:r.recovery}:{})};
 }
 export async function accountRequest(body:AccountRequest,request:typeof fetch=fetch):Promise<AccountResult>{
  try{

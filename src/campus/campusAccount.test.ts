@@ -40,3 +40,12 @@ test('registration gives specific feedback instead of a silent disabled submit',
  assert.equal(validateAccountForm('recover',{...valid,recovery:'a'.repeat(64)}),null);
  assert.equal(validateAccountForm('logout',empty),null);
 });
+
+test('shared account responses keep the provider and never accept a recovery code',()=>{
+ const shared={...account,provider:'hitzbira'};
+ assert.deepEqual(normalizeAccountResponse({ok:true,account:shared}),{ok:true,account:shared});
+ assert.deepEqual(normalizeAccountResponse({ok:true,account:shared,recovery:'a'.repeat(64)}),{ok:false,code:'unavailable'});
+ const fields={username:'izar',password:'legacy123',confirm:'',recovery:'',adult:false};
+ assert.equal(validateAccountForm('login',fields),null);
+ assert.equal(validateAccountForm('register',fields),'password-format');
+});

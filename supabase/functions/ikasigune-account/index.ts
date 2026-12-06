@@ -1,6 +1,6 @@
-export {};
+import { createHitzbiraBridge } from './hitzbiraBridge.ts';
 declare const Deno:{env:{get(name:string):string|undefined};serve(handler:(req:Request)=>Promise<Response>):unknown};
-// Isolated app-specific account gateway. No Supabase Auth users or JWTs.
+// Isolated app-specific account gateway. Existing HitzBira identities can sign in; no shared JWT reaches the browser.
 const ORIGIN='https://ikasigune.vercel.app';
 const COOKIE='__Host-ikasigune_session';
 const BASE=Deno.env.get('SUPABASE_URL')??'';
@@ -8,6 +8,10 @@ const LEGACY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
 let SECRET='';
 try{SECRET=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')??'{}').default??'';}catch{/* legacy fallback */}
 const encoder=new TextEncoder();
+const shared=createHitzbiraBridge({
+ base:BASE,anon:Deno.env.get('SUPABASE_ANON_KEY')??'',
+ adminHeaders:{apikey:LEGACY,Authorization:'Bearer '+LEGACY,Accept:'application/json'}
+});
 const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const randomHex=(n:number)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(s))));
@@ -27,7 +31,7 @@ function cookie(req:Request){
  const token=matches[0].slice(COOKIE.length+1);
  return /^[a-f0-9]{64}$/.test(token)?token:null;
 }
-async function rpc(name:'prepare'|'finish'|'session',body:Record<string,unknown>){
+async function rpc(name:'prepare'|'finish'|'session'|'hitzbira',body:Record<string,unknown>){
  if(!BASE||(!SECRET&&!LEGACY))throw Error('config');
  const headers:Record<string,string>={apikey:SECRET||LEGACY,'Content-Type':'application/json',Accept:'application/json'};
  if(!SECRET)headers.Authorization='Bearer '+LEGACY;
@@ -36,6 +40,9 @@ async function rpc(name:'prepare'|'finish'|'session',body:Record<string,unknown>
  const data=await response.json();
  if(!data||typeof data.ok!=='boolean')throw Error('response');
  return data;
+}
+function sharedRpc(action:'lookup'|'open'|'session',username:string|null=null,userId:string|null=null,tokenHash:string|null=null,currentHash:string|null=null){
+ return rpc('hitzbira',{p_action:action,p_username:username,p_user_id:userId,p_token_hash:tokenHash,p_current_hash:currentHash});
 }
 async function readBody(req:Request):Promise<Record<string,unknown>|null>{
  if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return null;
@@ -59,17 +66,36 @@ Deno.serve(async(req:Request)=>{
    if(!currentHash)return reply(200,{ok:true,account:null},null);
    const result=await rpc('session',{p_action:action,p_token_hash:currentHash});
    if(action==='logout')return reply(200,{ok:true,account:null},null);
-   return result.ok?reply(200,{ok:true,account:result.account}):reply(200,{ok:true,account:null},null);
+   if(result.ok)return reply(200,{ok:true,account:result.account});
+   const linked=await sharedRpc('session',null,null,currentHash);
+   if(linked.ok&&await shared.current(linked.account.id,linked.account.username))return reply(200,{ok:true,account:linked.account});
+   // No linked identity or it was revoked: clear only the campus session.
+   await rpc('session',{p_action:'logout',p_token_hash:currentHash});
+   return reply(200,{ok:true,account:null},null);
   }
   if(action!=='register'&&action!=='login'&&action!=='recover'&&action!=='delete')return reply(400,{ok:false,code:'invalid'});
   const username=typeof b.username==='string'?b.username.trim().toLowerCase():'';
   const password=typeof b.password==='string'?b.password:'';
-  if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)||password.length<12||encoder.encode(password).length>128||password.includes('\u0000'))return reply(400,{ok:false,code:'invalid'});
+  if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)||!password.length||encoder.encode(password).length>128||password.includes('\u0000'))return reply(400,{ok:false,code:'invalid'});
+  if(action!=='login'&&password.length<12)return reply(400,{ok:false,code:'invalid'});
   if(action==='register'&&b.adult!==true)return reply(400,{ok:false,code:'invalid'});
   const proof=typeof b.recovery==='string'?b.recovery.trim().toLowerCase():'';
   if(action==='recover'&&!/^[a-f0-9]{64}$/.test(proof)||action==='delete'&&!currentHash)return reply(400,{ok:false,code:'invalid'});
   const prepared=await rpc('prepare',{p_action:action,p_username:username});
   if(!prepared.ok)return reply(prepared.limited?429:400,{ok:false,code:prepared.limited?'limited':'invalid'});
+  if(action==='register'||action==='login'){
+   const existing=await sharedRpc('lookup',username);
+   if(!existing.ok)throw Error('identity lookup');
+   if(action==='register'&&existing.reserved)return reply(400,{ok:false,code:'credentials'});
+   if(action==='login'&&existing.reserved&&b.provider!=='campus'){
+    const identity=await shared.authenticate(username,password);
+    if(!identity)return reply(400,{ok:false,code:'credentials'});
+    const token=randomHex(32);
+    const opened=await sharedRpc('open',username,identity.id,await sha(token),currentHash);
+    return opened.ok?reply(200,{ok:true,account:opened.account},token):reply(400,{ok:false,code:'credentials'});
+   }
+  }
+  if(password.length<12)return reply(400,{ok:false,code:'credentials'});
   if(typeof prepared.salt!=='string'||!/^[a-f0-9]{32}$/.test(prepared.salt))throw Error('salt');
   const salt=prepared.salt;
   const verifier=await derive(password,salt);
