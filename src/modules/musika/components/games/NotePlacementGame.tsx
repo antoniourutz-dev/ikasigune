@@ -119,6 +119,7 @@ export const NotePlacementGame: React.FC<{
         total: TOTAL_ROUNDS,
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
+        doinuCapture: {level:config.level??1},
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });

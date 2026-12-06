@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { applyTutorAttempt, emptyTutor } from '../modules/euskara/logic/biraTutor';
+import { resolveCatalogItem } from '../modules/euskara/logic/catalogContexts';
 import {
   buildHoyConKimuPlan,
   normalizeHoySessionStorage,
@@ -178,4 +180,37 @@ test('Guided session storage normalizes stale dates, filters invalid IDs, and to
 
   const removed = toggleGuidedSessionStep(added, 'situarse');
   assert.deepEqual(removed.completedSteps, ['descubrir']);
+});
+
+test('Hoy con Kimu recommends scheduled Bira practice without altering official mastery or rewards',()=>{
+  const summary=makeSummary({});
+  const item=resolveCatalogItem('aux:0|1|ni');assert.ok(item);
+  const state=applyTutorAttempt(emptyTutor(),item,false,'choice',FIXED_DATE);
+  const params={summary,language:'es' as const,todayKey:FIXED_DATE};
+  const base=buildHoyConKimuPlan(params);
+  const plan=buildHoyConKimuPlan({...params,rawBiraTutor:state});
+  assert.equal(plan.focusSubjectId,'euskara');
+  assert.equal(plan.studyToday.href,'#/euskara?view=tailerra&review=1');
+  assert.ok(plan.reinforceItems.some(r=>r.id==='euskara:bira-due'&&r.detail.includes('1 formas pendientes')));
+  assert.equal(plan.guidedSessionSteps.find(s=>s.id==='practicar')?.href,plan.studyToday.href);
+  assert.deepEqual(plan.masteryEvidence,base.masteryEvidence);
+  assert.deepEqual(plan.gameRewards,base.gameRewards);
+  assert.equal(plan.pendingMissionsCount,base.pendingMissionsCount);
+  const recovered=applyTutorAttempt(state,item,true,'recall',FIXED_DATE);
+  assert.ok(!buildHoyConKimuPlan({...params,rawBiraTutor:recovered}).reinforceItems.some(r=>r.id==='euskara:bira-due'));
+  assert.ok(buildHoyConKimuPlan({...params,todayKey:'2026-12-06',rawBiraTutor:recovered}).reinforceItems.some(r=>r.id==='euskara:bira-due'));
+});
+
+test('Bira review has a guaranteed recommendation slot without crowding out other subjects',()=>{
+  const rawAbaco={totalAttempted:9,totalSolved:3,topics:{fracciones:{attempted:3,solved:1,mastery:30},sumas:{attempted:3,solved:1,mastery:30},restas:{attempted:3,solved:1,mastery:30}}};
+  const summary=makeSummary({rawAbaco});
+  const item=resolveCatalogItem('decl:etxe:NON:sg');assert.ok(item);
+  const tutor=applyTutorAttempt(emptyTutor(),item,false,'choice',FIXED_DATE);
+  const plan=buildHoyConKimuPlan({summary,rawAbaco,rawBiraTutor:tutor,language:'es',todayKey:FIXED_DATE});
+  assert.equal(plan.focusSubjectId,'matematicas');
+  assert.equal(plan.reinforceItems.length,3);
+  assert.equal(plan.reinforceItems[2].id,'euskara:bira-due');
+  const legacy={version:1,sourceCommit:tutor.sourceCommit,entries:[{id:item.id,misses:1,lastAt:0}]};
+  const migrated=buildHoyConKimuPlan({summary,rawAbaco,rawBiraReview:legacy,language:'es',todayKey:FIXED_DATE});
+  assert.ok(migrated.reinforceItems.some(r=>r.id==='euskara:bira-due'));
 });
