@@ -117,3 +117,18 @@ export function useI18n(): I18nContextValue {
   }
   return ctx;
 }
+
+/** Local game preferences, without writing the learner profile or changing document theme. */
+export function MusicArenaI18nProvider({children,language}:{children:React.ReactNode;language:Language}){
+ const value=useMemo<I18nContextValue>(()=>{
+  const dict=DICTIONARIES[language] as unknown as Record<string,unknown>;
+  return {language,notation:'latin',theme:typeof document!=='undefined'&&document.documentElement.classList.contains('dark')?'dark':'light',
+   setLanguage:()=>{},setNotation:()=>{},setTheme:()=>{},toggleTheme:()=>{},
+   t:(path,vars)=>{
+    let value=resolvePath(dict,path);
+    if(vars)for(const [k,v] of Object.entries(vars))value=value.split('{{'+k+'}}').join(String(v));
+    return value;
+   }};
+ },[language]);
+ return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}

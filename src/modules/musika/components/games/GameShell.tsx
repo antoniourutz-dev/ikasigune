@@ -1,8 +1,9 @@
+import { useMusicArena } from '../../games/musicSocial';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, Loader2, RotateCcw, Star } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
-import { WorldTransition } from '../../../../guardians/game-ui/IkasiGameKit';
+import { GameSocialHudContext,WorldTransition } from '../../../../guardians/game-ui/IkasiGameKit';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { getWorldName } from '../../../../guardians/worldThemes';
 import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
@@ -52,6 +53,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   children,
 }) => {
   const { t, language } = useI18n();
+  const arena=useMusicArena(),socialHud=React.useContext(GameSocialHudContext);
   const [audioSnap, setAudioSnap] = useState<AudioEngineSnapshot>(() =>
     musikaAudioEngine.getSnapshot()
   );
@@ -77,6 +79,7 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto space-y-3">
+      {arena&&socialHud}
       {/* Subtle 2.5D Doinu Acoustic Amphitheater Context Banner */}
       <WorldTransition
         guardian="doinu"
@@ -97,7 +100,7 @@ export const GameShell: React.FC<GameShellProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF] dark:bg-[#231B13] text-[#7A420E] dark:text-[#F0B469] hover:bg-[#F3E3C5] dark:hover:bg-[#2E2318] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t('games.backToGames')}</span>
+            <span>{arena?'Arena':t('games.backToGames')}</span>
           </button>
           <div className="flex items-center gap-2.5 min-w-0">
             <GuardianAvatar guardian="doinu" size={34} className="hidden sm:inline-flex shrink-0" />
@@ -125,7 +128,7 @@ export const GameShell: React.FC<GameShellProps> = ({
               {t('home.dailyChallenge')}
             </span>
           )}
-          <button
+          {!arena&&<button
             type="button"
             onClick={() => {
               audioEngine.stopAll();
@@ -135,7 +138,7 @@ export const GameShell: React.FC<GameShellProps> = ({
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t('games.restart')}</span>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -181,7 +184,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       )}
 
       {/* Compact Config Toolbar */}
-      {controls && !summary && (
+      {controls && !summary && !arena && (
         <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E]">
           {controls}
         </div>

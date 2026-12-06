@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/ikasigune-account",
+      "destination": "https://awdajwrzxceqazmaorxc.supabase.co/functions/v1/ikasigune-account"
+    }
+  ]
+}

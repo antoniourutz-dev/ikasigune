@@ -1,3 +1,4 @@
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import {
@@ -30,6 +31,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
@@ -37,7 +39,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
 
   const [levelScope, setLevelScope] = useState<EuskaraLevelId | 'all'>(progress.selectedLevel);
   const [deck, setDeck] = useState<MemoryCard[]>(() =>
-    buildMemoryDeck(progress.selectedLevel, lang, PAIR_COUNT)
+    buildMemoryDeck(progress.selectedLevel,lang,PAIR_COUNT,arena?biraRng(arena.seed,'memory'):Math.random,!!arena)
   );
   const [flippedIds, setFlippedIds] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
@@ -46,6 +48,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   const [lastMatchToast, setLastMatchToast] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ xpEarned: number; stars: 0 | 1 | 2 | 3; moves: number } | null>(null);
   const timerRef = useRef<number | null>(null);
+  const flippedRef=useRef<string[]>([]),matchedRef=useRef<string[]>([]),lockedRef=useRef(false),movesRef=useRef(0);
 
   useEffect(() => {
     return () => {
@@ -54,6 +57,8 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   }, []);
 
   const startFresh = (nextLevel: EuskaraLevelId | 'all' = levelScope) => {
+    if(arena)return;
+    flippedRef.current=[];matchedRef.current=[];lockedRef.current=false;movesRef.current=0;
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     euskaraSfx.tap(soundOn);
     setLevelScope(nextLevel);
@@ -67,20 +72,20 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
   };
 
   const handleCardClick = (card: MemoryCard) => {
-    if (locked || summary) return;
-    if (matchedPairIds.includes(card.pairId)) return;
-    if (flippedIds.includes(card.cardId)) return;
+    if (locked || lockedRef.current || summary) return;
+    if (matchedRef.current.includes(card.pairId)) return;
+    if (flippedRef.current.includes(card.cardId)) return;
 
     euskaraSfx.tap(soundOn);
     if (card.side === 'eu') {
       speakBasqueText(card.speakEu, soundOn);
     }
 
-    const nextFlipped = [...flippedIds, card.cardId];
-    setFlippedIds(nextFlipped);
+    const nextFlipped = [...flippedRef.current, card.cardId];
+    flippedRef.current=nextFlipped;setFlippedIds(nextFlipped);
 
     if (nextFlipped.length === 2) {
-      const nextMoves = moves + 1;
+      const nextMoves = ++movesRef.current;
       setMoves(nextMoves);
       const [firstId, secondId] = nextFlipped;
       const firstCard = deck.find((c) => c.cardId === firstId);
@@ -89,12 +94,15 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
       if (firstCard && secondCard && firstCard.pairId === secondCard.pairId) {
         euskaraSfx.correct(soundOn);
         speakBasqueText(firstCard.speakEu, soundOn);
-        const nextMatched = [...matchedPairIds, firstCard.pairId];
+        arena?.event({kind:'attempt',index:nextMoves,success:true});
+        const nextMatched = [...matchedRef.current, firstCard.pairId];
+        matchedRef.current=nextMatched;flippedRef.current=[];
         setMatchedPairIds(nextMatched);
         setFlippedIds([]);
         setLastMatchToast(`${firstCard.speakEu} — ${firstCard.side === 'target' ? firstCard.text : secondCard.text}`);
 
         if (nextMatched.length === PAIR_COUNT) {
+          lockedRef.current=true;
           const stars: 1 | 2 | 3 = nextMoves <= 8 ? 3 : nextMoves <= 11 ? 2 : 1;
           const res = onCompleteSession({
             mode: 'azoka-bikoteak',
@@ -110,9 +118,11 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           setSummary({ xpEarned: res.xpEarned, stars: res.stars, moves: nextMoves });
         }
       } else {
-        setLocked(true);
+        lockedRef.current=true;setLocked(true);
         euskaraSfx.retry(soundOn);
         timerRef.current = window.setTimeout(() => {
+          arena?.event({kind:'attempt',index:nextMoves,success:false});
+          flippedRef.current=[];lockedRef.current=false;
           setFlippedIds([]);
           setLocked(false);
         }, 720);
@@ -163,7 +173,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           />
 
           {/* Compact Filter & Shuffle Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-2.5">
+          {!arena&&<div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-2.5">
             <select
               aria-label={t('Maila', 'Nivel', 'Level')}
               value={levelScope}
@@ -186,7 +196,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
               <RotateCcw className="h-3.5 w-3.5" />
               {t('Nahastu', 'Barajar', 'Shuffle')}
             </button>
-          </div>
+          </div>}
 
           {lastMatchToast && !summary && (
             <div className="flex items-center justify-between gap-2">
@@ -264,7 +274,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
 
           <GameResults
             guardian="bira"
-            open={Boolean(summary)}
+            open={!arena&&Boolean(summary)}
             eyebrow="Itsasaldeko Herria · Azoka"
             title={t('Azoka osatuta!', '¡Tablero completado!', 'Board cleared!')}
             subtitle={

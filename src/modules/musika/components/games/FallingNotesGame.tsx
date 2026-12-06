@@ -12,7 +12,8 @@ import { audioEngine, type AudioInstrumentId } from '../../audio/audioEngine';
 import { GameShell } from './GameShell';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
-import { useProgress } from '../../store/progressContext';
+import { useGameRecordActivity } from '../../store/progressContext';
+import { useMusicArena,musicRng } from '../../games/musicSocial';
 
 const FALLING_INSTRUMENTS: { id: AudioInstrumentId; label: string }[] = [
   { id: 'marimba', label: 'Marimba' },
@@ -57,7 +58,8 @@ export const FallingNotesGame: React.FC<{
   onExit: () => void;
 }> = ({ config, onExit }) => {
   const { t, language, notation, theme } = useI18n();
-  const { recordActivity } = useProgress();
+  const arena=useMusicArena();
+  const recordActivity=useGameRecordActivity();
 
   const [clef, setClef] = useState<ClefType>(config.clef ?? 'treble');
   const [speed, setSpeed] = useState<SpeedPreset>(
@@ -122,6 +124,7 @@ export const FallingNotesGame: React.FC<{
   }, [pool]);
 
   const finishRound = useCallback(() => {
+    if(phaseRef.current==='done')return;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -184,7 +187,8 @@ export const FallingNotesGame: React.FC<{
   const spawnNote = useCallback(() => {
     if (spawnedRef.current >= TOTAL_NOTES) return;
     const list = poolRef.current;
-    const note = list[Math.floor(Math.random() * list.length)];
+    const rng=arena?musicRng(arena.seed,spawnedRef.current):Math.random;
+    const note = list[Math.floor(rng() * list.length)];
     const lanes = [0.22, 0.5, 0.78];
     const laneX = lanes[spawnedRef.current % lanes.length];
     itemsRef.current.push({
@@ -195,7 +199,7 @@ export const FallingNotesGame: React.FC<{
       y: -52,
     });
     spawnedRef.current += 1;
-  }, []);
+  }, [arena]);
 
   const drawScene = useCallback(() => {
     const canvas = canvasRef.current;
@@ -442,8 +446,11 @@ export const FallingNotesGame: React.FC<{
     rafRef.current = requestAnimationFrame(step);
   }, [stopLoop, spawnNote, drawScene, finishRound, notation]);
 
+  const aliveRef=useRef(true);
+  useEffect(()=>{aliveRef.current=true;return()=>{aliveRef.current=false;};},[]);
   const beginFallingLive = useCallback(async () => {
     await audioEngine.ensureStarted();
+    if(!aliveRef.current)return;
     if (phaseRef.current === 'idle') {
       spawnAccumRef.current = SPAWN_INTERVAL_MS[speedRef.current];
     }

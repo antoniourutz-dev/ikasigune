@@ -39,7 +39,10 @@ import {
   GameVictoryModal,
 } from './GameResponsiveShell';
 
+import { useAdventureLifetime, type AdventureSocialRun } from './adventureSocial';
+
 interface ParabolicCannonGameProps {
+  arena?: AdventureSocialRun;
   onComplete: (
     stars: 1 | 2 | 3,
     xpEarned: number,
@@ -87,7 +90,10 @@ export function ParabolicCannonGame({
   onBackToMap,
   soundEnabled,
   onToggleSound,
+  arena,
 }: ParabolicCannonGameProps) {
+  const {later,frame}=useAdventureLifetime();
+  const transitionRef=useRef(false);
   const [missionIndex, setMissionIndex] = useState(0);
   const mission = PARABOLIC_MISSIONS[missionIndex];
 
@@ -171,6 +177,7 @@ export function ParabolicCannonGame({
   }, []);
 
   const handleRestart = () => {
+    transitionRef.current=false;
     setFinished(false);
     setAttempts(0);
     setMistakes(0);
@@ -184,7 +191,8 @@ export function ParabolicCannonGame({
   };
 
   const handleLaunch = useCallback(() => {
-    if (isFiring || finished) return;
+    if (isFiring || finished || transitionRef.current) return;
+    transitionRef.current=true;
     const evaluation = evaluateParabolaShot(mission, a, h, k);
     setAttempts((prev) => prev + 1);
     setIsFiring(true);
@@ -247,7 +255,7 @@ export function ParabolicCannonGame({
       });
 
       if (t < 1) {
-        requestAnimationFrame(stepFlight);
+        frame(stepFlight);
         return;
       }
 
@@ -284,7 +292,8 @@ export function ParabolicCannonGame({
         gameSfx.combo(nextStreak, !soundEnabled);
         setFeedback({ kind: 'success', text: evaluation.feedback });
 
-        window.setTimeout(() => {
+        later(() => {
+          arena?.onStep(missionIndex+1);
           if (missionIndex + 1 >= PARABOLIC_MISSIONS.length) {
             const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
             const xp = 115 + stars * 20;
@@ -302,6 +311,7 @@ export function ParabolicCannonGame({
             gameSfx.victory(!soundEnabled);
             onComplete(stars, xp, summary.metrics);
           } else {
+            transitionRef.current=false;
             loadMission(missionIndex + 1);
           }
         }, 1250);
@@ -333,11 +343,12 @@ export function ParabolicCannonGame({
         );
         gameSfx.gentleRetry(!soundEnabled);
         setFeedback({ kind: 'retry', text: evaluation.feedback });
+        transitionRef.current=false;
         setIsFiring(false);
       }
     };
 
-    requestAnimationFrame(stepFlight);
+    frame(stepFlight);
   }, [
     a,
     finished,
@@ -352,6 +363,7 @@ export function ParabolicCannonGame({
     onComplete,
     soundEnabled,
     streak,
+    arena,later,frame,
   ]);
 
   // Pointer drag on canvas to move vertex (h, k) directly!
@@ -977,7 +989,7 @@ export function ParabolicCannonGame({
           </div>
 
           <GameVictoryModal
-            open={finished}
+            open={!arena && finished}
             chapterId="canon-parabolico"
             challengesCompleted={PARABOLIC_MISSIONS.length}
             totalChallenges={PARABOLIC_MISSIONS.length}
