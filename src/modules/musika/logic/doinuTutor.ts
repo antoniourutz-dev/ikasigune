@@ -1,8 +1,9 @@
+import { appendLearningObservation, normalizeLearningTrace, type LearningMode, type LearningTrace } from '../../../campus/learningTrace';
 import { DOINU_SKILLS, getDoinuSkill, normalizeDoinuTiming, extractDoinuEvidence, type DoinuTiming, type DoinuSessionInput } from './doinuCompetencies';
 import type { UserProgress } from '../types/music';
 export const DOINU_INTERVALS=[0,1,3,7,14,30] as const;
 export type DoinuStage=0|1|2|3|4|5;
-export type DoinuEntry={skillId:string;sessions:number;successfulSessions:number;questions:number;correct:number;lastScore:number;lastDay:string;lastCreditDay:string|null;stage:DoinuStage;dueDay:string;timing?:DoinuTiming};
+export type DoinuEntry={trace?:LearningTrace;skillId:string;sessions:number;successfulSessions:number;questions:number;correct:number;lastScore:number;lastDay:string;lastCreditDay:string|null;stage:DoinuStage;dueDay:string;timing?:DoinuTiming};
 export type DoinuState={version:1;entries:DoinuEntry[]};
 const count=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?Math.min(v,999999):0;
 export function validMusicDay(v:unknown):v is string{
@@ -24,9 +25,14 @@ export function normalizeDoinu(raw:unknown):DoinuState{
    const validTiming=timing&&'perform:'+timing.patternId===e.skillId?timing:undefined;
    if(skill.domain==='performance'&&!validTiming)continue;
    const entry:DoinuEntry={skillId:e.skillId,sessions,successfulSessions,questions:count(e.questions),correct:Math.min(count(e.questions),count(e.correct)),lastScore:Math.min(100,count(e.lastScore)),lastDay:e.lastDay,lastCreditDay,stage,dueDay:e.dueDay,...(validTiming?{timing:validTiming}:{})};
+   const trace=normalizeLearningTrace(e.trace,entry.lastDay,[modeForSkill(entry.skillId)]);if(trace)entry.trace=trace;
    const old=rows.get(e.skillId);if(!old||entry.lastDay>old.lastDay)rows.set(e.skillId,entry);
  }
  return {version:1,entries:[...rows.values()]};
+}
+function modeForSkill(id:string):LearningMode{
+ const d=getDoinuSkill(id)?.domain;
+ return d==='ear'?'listening':d==='rhythm'?'dictation':d==='performance'?'timing':d==='theory'?'theory':'reading';
 }
 export function applyDoinuSession(raw:unknown,input:DoinuSessionInput,day:string):DoinuState{
  const state=normalizeDoinu(raw);
@@ -44,6 +50,7 @@ export function applyDoinuSession(raw:unknown,input:DoinuSessionInput,day:string
    if(e.lastCreditDay!==day){e.stage=Math.min(5,e.stage+1) as DoinuStage;e.lastCreditDay=day;e.dueDay=addMusicDays(day,DOINU_INTERVALS[e.stage]);}
    else e.dueDay=addMusicDays(day,1);
  }
+ e.trace=appendLearningObservation(old?.trace,day,modeForSkill(e.skillId),evidence.success,e.stage>0&&e.lastCreditDay===day&&old?.lastCreditDay!==day,old?.lastDay??null,[modeForSkill(e.skillId)]);
  return {version:1,entries:[e,...state.entries.filter(x=>x.skillId!==e.skillId)]};
 }
 export function doinuDueSkills(progress:UserProgress,day:string){

@@ -1,3 +1,4 @@
+import { appendLearningObservation, normalizeLearningTrace, KU_MODES, type LearningTrace } from '../../../campus/learningTrace';
 /** Versioned, browser-local topic evidence. Official XP and mastery stay separate. */
 import { TOPICS, type TopicId, type AgeTrackId } from './curriculum';
 import { KU_PATTERN_LABELS, KU_PREREQUISITES, getKuQuestions, hasKuDiagnostic, type KuPattern } from './kuCompetencies';
@@ -6,7 +7,7 @@ import type { StudentProgress } from './progressStore';
 export const KU_INTERVALS=[0,1,3,7,14,30] as const;
 export type KuStage=0|1|2|3|4|5;
 type PatternEvidence=Partial<Record<KuPattern,string[]>>;
-export type KuEntry={topicId:TopicId;attempts:number;firstCorrect:number;assisted:number;written:number;tutorAttempts:number;tutorCorrect:number;lastDay:string;lastTutorDay:string|null;stage:KuStage;dueDay:string|null;lastCreditDay:string|null;cleanDay:string|null;cleanIds:string[];recentIds:string[];patterns:PatternEvidence};
+export type KuEntry={trace?:LearningTrace;topicId:TopicId;attempts:number;firstCorrect:number;assisted:number;written:number;tutorAttempts:number;tutorCorrect:number;lastDay:string;lastTutorDay:string|null;stage:KuStage;dueDay:string|null;lastCreditDay:string|null;cleanDay:string|null;cleanIds:string[];recentIds:string[];patterns:PatternEvidence};
 export type KuState={version:1;entries:KuEntry[]};
 export type KuObservation={topicId:TopicId;day:string;mode:'choice'|'written'|'tutor';correct:boolean;assisted:boolean;questionId?:string;pattern?:KuPattern|null};
 const ids=new Set(TOPICS.map(t=>t.id));
@@ -33,6 +34,7 @@ export function normalizeKu(raw:unknown):KuState{
     for(const key of Object.keys(KU_PATTERN_LABELS) as KuPattern[]){const matches=validIds(v.patterns?.[key],8);if(matches.length)patterns[key]=matches;}
     const e:KuEntry={...base,attempts:n,firstCorrect:Math.min(n,count(v.firstCorrect)),assisted:Math.min(n,count(v.assisted)),written:Math.min(n,count(v.written)),tutorAttempts,tutorCorrect,lastTutorDay:lastTutor,stage,
       dueDay:hasKuDiagnostic(v.topicId)?(kuValidDay(v.dueDay)?v.dueDay:v.lastDay):null,lastCreditDay:credit,cleanDay,cleanIds:cleanDay?validIds(v.cleanIds,2):[],recentIds:validIds(v.recentIds,24),patterns};
+    const trace=normalizeLearningTrace(v.trace,e.lastDay,KU_MODES);if(trace)e.trace=trace;
     if(!map.has(e.topicId)||map.get(e.topicId)!.lastDay<e.lastDay)map.set(e.topicId,e);
   }
   return {version:1,entries:[...map.values()]};
@@ -70,6 +72,7 @@ export function applyKuObservation(raw:unknown,o:KuObservation):KuState{
       e.cleanIds=[];
     }
   }
+  e.trace=appendLearningObservation(old.trace,o.day,o.assisted?'guided':o.mode==='tutor'?'retrieval':o.mode,o.correct,e.stage>0&&e.lastCreditDay===o.day&&old.lastCreditDay!==o.day,old.attempts?old.lastDay:null,KU_MODES);
   return {version:1,entries:[e,...s.entries.filter(x=>x.topicId!==e.topicId)]};
 }
 export function kuDueTopics(progress:StudentProgress,day:string):KuEntry[]{

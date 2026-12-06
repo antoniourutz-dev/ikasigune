@@ -1,3 +1,4 @@
+import { appendLearningObservation, normalizeLearningTrace, BIRA_MODES, type LearningTrace } from '../../../campus/learningTrace';
 import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import { CATALOG_PROVENANCE, findAuxiliary, getDeclension, auxiliaryPractice, isHika, SYNTHETIC_FORMS, syntheticPractice } from './hitzbiraCatalog';
 import { resolveCatalogItem } from './catalogContexts';
@@ -12,7 +13,7 @@ export const DAILY_REVIEW_LIMIT=5;
 const MAX_ENTRIES=1200;
 type Stage=0|1|2|3|4|5;
 export type TutorMode='choice'|'recall';
-export type TutorEntry={id:string;stage:Stage;dueDay:string;lastDay:string;lastCreditDay:string|null;lastRecallDay:string|null;misses:number;choiceAttempts:number;choiceCorrect:number;recallAttempts:number;recallCorrect:number};
+export type TutorEntry={trace?:LearningTrace;id:string;stage:Stage;dueDay:string;lastDay:string;lastCreditDay:string|null;lastRecallDay:string|null;misses:number;choiceAttempts:number;choiceCorrect:number;recallAttempts:number;recallCorrect:number};
 export type TutorState={version:2;sourceCommit:string;entries:TutorEntry[]};
 export function emptyTutor():TutorState{return {version:2,sourceCommit:CATALOG_PROVENANCE.sourceCommit,entries:[]};}
 export function validDay(value:unknown):value is string {
@@ -37,6 +38,7 @@ export function normalizeTutor(raw:unknown):TutorState {
     // Do not restore an advanced stage without corresponding recall evidence.
     const stage=(credit&&lastRecall&&lastRecall>=credit?Math.min(e.stage,recallCorrect):0) as Stage;
     const row:TutorEntry={id:e.id,stage,dueDay:stage===e.stage?e.dueDay:e.lastDay,lastDay:e.lastDay,lastCreditDay:credit,lastRecallDay:lastRecall,misses:count(e.misses),choiceAttempts:count(e.choiceAttempts),choiceCorrect:Math.min(count(e.choiceCorrect),count(e.choiceAttempts)),recallAttempts,recallCorrect};
+    const trace=normalizeLearningTrace(e.trace,row.lastDay,BIRA_MODES);if(trace)row.trace=trace;
     const old=map.get(row.id);if(!old||row.lastDay>old.lastDay)map.set(row.id,row);
   }
   return {...emptyTutor(),entries:[...map.values()].slice(0,MAX_ENTRIES)};
@@ -77,6 +79,7 @@ export function applyTutorAttempt(state:TutorState,item:CatalogPracticeItem,corr
     }
   }
   // An early recall or successful multiple-choice does not postpone a scheduled review.
+  next.trace=appendLearningObservation(previous.trace,day,mode==='recall'?'retrieval':'choice',correct,next.stage>0&&next.lastCreditDay===day&&previous.lastCreditDay!==day,(previous.choiceAttempts||previous.recallAttempts)?previous.lastDay:null,BIRA_MODES);
   const entries=[next,...clean.entries.filter(e=>e.id!==item.id)];
   // Prefer keeping due/weak items and most recently seen evidence if capacity is reached.
   if(entries.length>MAX_ENTRIES)entries.sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||b.lastDay.localeCompare(a.lastDay));
