@@ -88,7 +88,8 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
   const [state,setState]=useState(readReview);
   const [world,setWorld]=useState<EuskaraWorldId>(selectedLevel==='hasiberriak'?'kostaldea':selectedLevel==='esploratzaileak'||selectedLevel==='bidelariak'?'basoa':selectedLevel==='adituak'?'plaza':'gailurra');
   const [mode,setMode]=useState<PracticeMode>('write');
-  const [task,setTask]=useState<{item:CatalogPracticeItem;mode:PracticeMode;serial:number}|null>(null);
+  const [task,setTask]=useState<{item:CatalogPracticeItem;mode:PracticeMode;serial:number;track:'review'|'free'}|null>(null);
+  const taskAnchor=useRef<HTMLDivElement>(null);
   const serial=useRef(0);
   const recommendations=getRecommendations(state);
   const skills=reviewSkills(state);
@@ -101,22 +102,25 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
     return [...gamePool(world,'declension',options),...gamePool(world,'aux',options),
       ...getWorldPracticePool(world,'synthetic',options).filter(i=>!i.promptParts.some(p=>/^(hi|hik)(?:$|\s)/.test(p)))];
   },[world,selectedLevel]);
-  const start=(item:CatalogPracticeItem,requested:PracticeMode)=>{
+  const candidates=useMemo(()=>pool.filter(i=>supportsPractice(i,mode)),[pool,mode]);
+  useEffect(()=>{if(task)taskAnchor.current?.scrollIntoView({block:'start',behavior:'smooth'});},[task?.serial]);
+  const start=(item:CatalogPracticeItem,requested:PracticeMode,track:'review'|'free'='free')=>{
     const actual=supportsPractice(item,requested)?requested:'write';
     setMode(actual);
-    setTask({item,mode:actual,serial:++serial.current});
+    setTask({item,mode:actual,serial:++serial.current,track});
   };
   const next=()=>{
-    const review=getRecommendations(readReview());
-    const matching=review.filter(r=>supportsPractice(r.item,mode));
-    const rec=matching.find(r=>r.item.id!==task?.item.id)??matching[0];
-    if(rec){start(rec.item,mode);return;}
-    const candidates=pool.filter(i=>supportsPractice(i,mode));
+    if(task?.track==='review'){
+      const review=getRecommendations(readReview());
+      const matching=review.filter(r=>supportsPractice(r.item,mode));
+      const rec=matching.find(r=>r.item.id!==task.item.id)??matching[0];
+      if(rec){start(rec.item,mode,'review');return;}
+    }
     const different=candidates.filter(i=>i.id!==task?.item.id);
     const eligible=different.length?different:candidates;
     if(eligible.length)start(eligible[Math.floor(Math.random()*eligible.length)],mode);else setTask(null);
   };
-  const available=pool.filter(i=>supportsPractice(i,mode)).length;
+  const available=candidates.length;
   return <div className="space-y-4">
     <section className={section}>
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#0B666D]">Bira · Errefortzua</p><h2 className="mt-1 text-2xl font-bold">{t('Nire hurrengo pausoa','Mi siguiente paso','My next step')}</h2><p className="mt-2 text-sm text-slate-600">{t('Jolasetako akatsetatik ikasi.','Practica las formas que te han costado en los juegos.','Practise the forms that were difficult in the games.')}</p></div><div className="rounded-xl bg-[#E9F5F4] px-4 py-3 text-center"><p className="text-2xl font-bold text-[#0B666D]">{recommendations.length}</p><p className="text-xs font-semibold">{t('Berrikusteko','Por reforzar','To review')}</p></div></div>
@@ -124,7 +128,7 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
       {recommendations.length===0?<div className="mt-4 rounded-xl border border-[#CFE7E6] p-4 text-sm text-slate-600"><CheckCircle2 size={18} className="inline mr-2 text-[#0B666D]"/>{t('Ez dago berrikusteko formarik. Hasi praktikatzen edo probatu munduetako jolasak.','No tienes formas pendientes. Practica aquí o juega con el banco piloto de los mundos.','No pending forms. Practise here or try the world games with the pilot bank.')}</div>:<>
         <h3 className="mt-5 text-sm font-bold text-slate-800">{t('Lehentasunak','Prioridades de refuerzo','Review priorities')}</h3>
         <div className="mt-2 flex flex-wrap gap-2">{skills.slice(0,4).map(s=><span key={s.skill} className="rounded-lg bg-[#E9F5F4] px-3 py-2 text-xs font-bold text-[#0B666D]">{s.skill} · {s.pending}</span>)}</div>
-        <div className="mt-3 divide-y divide-[#CFE7E6] rounded-xl border border-[#CFE7E6]">{recommendations.slice(0,5).map(r=><div key={r.item.id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0 flex-1"><p className="text-sm font-bold">{catalogPrompt(r.item,lang)}</p><p className="text-xs text-slate-500">{r.entry.misses} {t('akats','errores','mistakes')} · {r.entry.correctStreak}/2 {t('asmatuta','aciertos posteriores','later correct')}</p></div><button type="button" className={button} onClick={()=>start(r.item,contextFor(r.item)?'context':'write')}>{t('Landu','Reforzar','Review')}<ArrowRight size={15}/></button></div>)}</div>
+        <div className="mt-3 divide-y divide-[#CFE7E6] rounded-xl border border-[#CFE7E6]">{recommendations.slice(0,5).map(r=><div key={r.item.id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0 flex-1"><p className="text-sm font-bold">{catalogPrompt(r.item,lang)}</p><p className="text-xs text-slate-500">{r.entry.misses} {t('akats','errores','mistakes')} · {r.entry.correctStreak}/2 {t('asmatuta','aciertos posteriores','later correct')}</p></div><button type="button" className={button} onClick={()=>start(r.item,contextFor(r.item)?'context':'write','review')}>{t('Landu','Reforzar','Review')}<ArrowRight size={15}/></button></div>)}</div>
         <button type="button" className="mt-3 text-xs text-slate-500 underline" onClick={()=>{if(window.confirm(t('Proba-historiala ezabatu?','¿Borrar el historial piloto de refuerzo?','Clear the pilot review history?'))){setState(clearReview());setTask(null);}}}>{t('Ezabatu proba-historiala','Borrar historial piloto','Clear pilot history')}</button>
       </>}
     </section>
@@ -132,9 +136,9 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
       <div className="flex items-center gap-2"><BookOpen size={20} className="text-[#0B666D]"/><h3 className="text-lg font-bold">{t('Praktika librea','Práctica libre','Free practice')}</h3></div>
       <label className="mt-3 block text-sm font-bold">{t('Mundua','Mundo','World')}<select value={world} className={field+' mt-1'} onChange={e=>{setWorld(e.target.value as EuskaraWorldId);setTask(null);}}>{worlds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{modes(t).map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={'rounded-xl border p-3 text-left '+(mode===m.id?'border-[#0F7E86] bg-[#E9F5F4]':'border-[#CFE7E6] bg-white')} onClick={()=>{setMode(m.id);setTask(null);}}><strong className="text-sm text-[#0B666D]">{m.label}</strong><p className="mt-1 text-xs text-slate-600">{m.desc}</p></button>)}</div>
-      <button type="button" className={primary+' mt-4'} disabled={!available} onClick={()=>{const candidates=pool.filter(i=>supportsPractice(i,mode));if(candidates.length)start(candidates[Math.floor(Math.random()*candidates.length)],mode);}}>{t('Hasi praktikatzen','Empezar práctica','Start practice')}<ArrowRight size={16}/></button>
+      <button type="button" className={primary+' mt-4'} disabled={!available} onClick={()=>{if(candidates.length)start(candidates[Math.floor(Math.random()*candidates.length)],mode);}}>{t('Hasi praktikatzen','Empezar práctica','Start practice')}<ArrowRight size={16}/></button>
       {!available&&<p className="mt-2 text-xs text-slate-600">{t('Ez dago modalitate horretarako eredurik.','No hay modelos para esta modalidad en el mundo seleccionado.','No models for this mode in the selected world.')}</p>}
     </section>
-    {task&&<Exercise key={task.serial} item={task.item} mode={task.mode} lang={lang} soundOn={soundOn} t={t} onRecorded={setState} onNext={next}/>}
+    {task&&<div ref={taskAnchor} className="scroll-mt-24"><Exercise key={task.serial} item={task.item} mode={task.mode} lang={lang} soundOn={soundOn} t={t} onRecorded={setState} onNext={next}/></div>}
   </div>;
 }
