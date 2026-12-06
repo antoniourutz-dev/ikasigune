@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Volume2 } from 'lucide-react';
+import { contextFor,filledContext } from '../logic/catalogContexts';
 import { AUXILIARY_FORMS, DECLENSION_CASES, DECLENSION_MODELS, DECLENSION_SOURCES, DETERMINATIONS,
   ROLE_LABELS, SYNTHETIC_FORMS, VERB_MODES, VERB_SYSTEMS, auxiliaryPractice, checkCatalogAnswer,
   getDeclension, selectAuxiliary, syntheticPractice } from '../logic/hitzbiraCatalog';
@@ -61,6 +62,7 @@ export function BiraCatalogLab({lang,soundOn,initialKind='declension'}: Props & 
   const synRows=useMemo(()=>SYNTHETIC_FORMS.filter(r=>r.lemma===syntheticLemma&&r.mode===syntheticMode),[syntheticLemma,syntheticMode]);
   const synSelected=synRows.find(r=>r.id===syntheticId)??synRows[0];
   const selected=kind==='declension'?declSelected:kind==='aux'?(auxSelected?auxiliaryPractice(auxSelected):undefined):(synSelected?syntheticPractice(synSelected):undefined);
+  const example=selected?contextFor(selected):undefined;
   const choose=(k:typeof kind)=>{setKind(k);setPractice(false);};
   return <div className="space-y-4">
     <section className={box}>
@@ -98,6 +100,7 @@ export function BiraCatalogLab({lang,soundOn,initialKind='declension'}: Props & 
       {!practice&&<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="bg-zinc-50"><th className="p-3">{t('Pertsona','Persona','Person')}</th><th className="p-3">NOR</th><th className="p-3">Aditza</th></tr></thead><tbody>{synRows.map(r=><tr key={r.id} className="border-b border-zinc-100"><td className="p-3">{r.person}</td><td className="p-3">{r.obj==='sg'?'hura':r.obj==='pl'?'haiek':'—'}</td><td className="p-2"><button className={r.id===synSelected?.id?'rounded-lg bg-emerald-100 p-2 font-bold':'rounded-lg p-2 hover:bg-zinc-100'} onClick={()=>setSyntheticId(r.id)}>{r.form}</button></td></tr>)}</tbody></table></div>}
       {synSelected?.sourceUrl&&<p className="mt-3 text-xs"><a className="underline" href={synSelected.sourceUrl} target="_blank" rel="noreferrer">{synSelected.source??'HitzBira'}</a></p>}
     </section>}
+    {!practice&&selected&&example&&<section className={box}><p className="text-xs font-bold uppercase text-emerald-800">{t('Testuingurua','En contexto','In context')}</p><p className="mt-2 text-lg font-bold">{filledContext(selected,example)}</p><p className="mt-2 text-xs text-zinc-500">{example.origin??'HitzBira'} · {t('Proba-adibidea','Ejemplo piloto','Pilot example')}</p></section>}
     {practice&&selected&&<Practice key={selected.id} item={selected} soundOn={soundOn} t={t}/>}
     {!selected&&<p className="text-sm">{t('Ez dago forma erabilgarririk.','No hay formas disponibles.','No forms available.')}</p>}
     <p className="text-xs text-zinc-500">{AUXILIARY_FORMS.length} aditz laguntzaile · {SYNTHETIC_FORMS.length} aditz trinko · {DECLENSION_MODELS.length} paradigma · HitzBira</p>
