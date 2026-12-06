@@ -33,7 +33,17 @@ La comprobación aislada del motor sobre la instantánea ha simulado 700 sesione
 - `BiraPracticeStudio.tsx`: escritura sin opciones, completar frases, transformar formas, reconstruir modelos, práctica libre por mundo y refuerzo de los errores registrados.
 - `catalogContexts.test.ts`: comprueba los 462 ejemplos, las transformaciones, los juegos contextualizados y el ciclo de refuerzo.
 
-El historial se conserva únicamente en el navegador (mismo perfil local) y puede borrarse desde Refuerzo o al restablecer el progreso de euskera. Consultar una solución o reconstruir un modelo no cuenta como acierto gramatical. No se ha implementado todavía el repaso espaciado ni una evaluación pedagógica independiente de las frases.
+El historial se conserva únicamente en el navegador (mismo perfil local) y puede borrarse desde el tutor o al restablecer el progreso de euskera. Consultar una solución o reconstruir un modelo no cuenta como acierto gramatical. Sigue pendiente una evaluación pedagógica independiente de las frases.
+
+## Tutor adaptativo v2
+
+- `biraTutor.ts`: planificación determinista por fecha local, intervalos de 1, 3, 7, 14 y 30 días; un avance de etapa como máximo por forma y día, solo después de recuperación escrita en una fecha programada. Los aciertos de selección aportan evidencia de reconocimiento, no avanzan la etapa. Los fallos reinician la etapa y hacen que la forma vuelva a estar pendiente.
+- Migración conservadora de errores v1 no resueltos a etapa cero. No se infieren aciertos escritos ni recuperaciones espaciadas a partir del historial antiguo. Las dos aciertos de v1 dejan de ser criterio de retirada del tutor; v1 se conserva para compatibilidad interna.
+- Competencias agrupadas por caso/determinación, sistema/modo verbal o lema/tiempo sintético: se muestran formas observadas, formas recuperadas en al menos dos días de repaso y pendientes. La señal provisional de retención requiere al menos dos formas, 60% de las observadas con etapa >= 2 y ninguna pendiente hoy. No equivale al dominio de la competencia ni al nivel MCER.
+- Prerrequisitos orientativos: singular antes de plural/mugagabea, NON antes de locativos direccionales, presente antes de otros modos/tiempos y sistemas sencillos antes de NOR-NORI-NORK. Se comprueba una forma real relacionada si falta evidencia; no se bloquea el acceso al contenido. El bloque de hoy tiene hasta cinco tareas únicas, conserva las pendientes y permite otro bloque.
+- `BiraPracticeStudio.tsx` muestra el calendario, el siguiente repaso, las competencias observadas y la práctica libre. Solo las tareas escritas sin mostrar la solución aportan recuperación; la reconstrucción de un modelo mostrado y la consulta de tablas no cuentan.
+- Hoy con Kimu consume el plan del mismo navegador y reserva un hueco de refuerzo si hay formas vencidas o previstas para hoy. No desplaza una necesidad ya detectada de matemáticas o música ni modifica XP, dominio oficial o misiones. El acceso `#/euskara?view=tailerra&review=1` abre el tutor.
+- El historial v2 guarda IDs de formas, contadores y fechas, sin texto libre, nombres ni datos de Supabase. Límite local de 1200 formas; se priorizan las pendientes si se alcanza. No hay sincronización entre dispositivos ni perfiles múltiples. Las reglas pedagógicas y umbrales son piloto, no validados científicamente para esta población.
 
 ## Puerta de publicación
 

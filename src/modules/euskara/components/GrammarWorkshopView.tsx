@@ -133,7 +133,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   },
                   {
                     id: 'hitzbira-practice',
-                    label: t('Errefortzua · Proba','Refuerzo · Piloto','Review · Pilot'),
+                    label: t('Tutorea · Proba','Tutor · Piloto','Tutor · Pilot'),
                     icon: CheckCircle2,
                   },
                   {

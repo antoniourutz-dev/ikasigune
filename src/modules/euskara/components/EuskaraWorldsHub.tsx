@@ -23,7 +23,8 @@ import {
   getTotalEuskaraChapterStars,
 } from '../logic/progressStore';
 import { euskaraSfx } from '../logic/soundFx';
-import { getRecommendations, readReview } from '../logic/biraReviewStore';
+import { buildTutorPlan, readTutor } from '../logic/biraTutor';
+import { getTodayDateKey as getTutorDateKey } from '../../abaco/math/dailyChallenge';
 import type {
   EuskaraChapterId,
   EuskaraProgress,
@@ -178,7 +179,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   const totalStars = getTotalEuskaraChapterStars(progress);
   const todayKey = getTodayDateKey();
   const dailyDoneToday = progress.completedDailyDates.includes(todayKey);
-  const pendingReviewCount=getRecommendations(readReview()).length;
+  const tutorToday=getTutorDateKey();
+  const pendingReviewCount=buildTutorPlan(readTutor(tutorToday),tutorToday).dueCount;
 
   const handleExitGame = () => {
     euskaraSfx.tap(soundOn);
@@ -350,7 +352,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         <p className="mt-1 text-xs text-slate-600">{t('Zubia, erreka, Tximista eta Aditz-Gailurra. Proba-saioek ez dute aurrerapen ofiziala aldatzen.','Puente, río, Tximista y cumbre verbal. Las sesiones piloto no modifican el progreso oficial.','Bridge, river, Lightning and Verb Summit. Pilot sessions do not affect official progress.')}</p>
       </div>
 
-      {onOpenReinforcement&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-3"><div><p className="text-sm font-bold text-[#0B666D]">{t('Bira · Nire hurrengo pausoa','Bira · Mi siguiente paso','Bira · My next step')}</p><p className="mt-1 text-xs text-slate-600">{pendingReviewCount?pendingReviewCount+' '+t('forma berrikusteko','formas por reforzar','forms to review'):t('Jolastu eta ikasitakoa landu.','Juega y refuerza lo aprendido.','Play and reinforce what you learn.')}</p></div><button type="button" className="rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white" onClick={onOpenReinforcement}>{t('Errefortzua','Ir al refuerzo','Go to review')}</button></div>}
+      {onOpenReinforcement&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-4 py-3"><div><p className="text-sm font-bold text-[#0B666D]">{t('Bira · Nire hurrengo pausoa','Bira · Mi siguiente paso','Bira · My next step')}</p><p className="mt-1 text-xs text-slate-600">{pendingReviewCount?pendingReviewCount+' '+t('gaur berrikusteko','formas para repasar hoy','forms due today'):t('Jolastu eta ikasitakoa landu.','Juega y refuerza lo aprendido.','Play and reinforce what you learn.')}</p></div><button type="button" className="rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white" onClick={onOpenReinforcement}>{t('Tutorea','Ir al tutor','Go to tutor')}</button></div>}
       {/* Compact 4-Region Switcher Strip */}
       <div
         role="tablist"

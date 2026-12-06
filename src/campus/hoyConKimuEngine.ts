@@ -7,6 +7,7 @@
  */
 
 import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { BIRA_TUTOR_KEY, buildTutorPlan, migrateTutor, normalizeTutor, skillLabel } from '../modules/euskara/logic/biraTutor';
 import { TOPICS } from '../modules/abaco/math/curriculum';
 import {
   getAdventureChaptersByWorld,
@@ -228,6 +229,8 @@ export function buildHoyConKimuPlan(params: {
   rawAbaco?: unknown;
   rawMusika?: unknown;
   rawEuskara?: unknown;
+  rawBiraTutor?: unknown;
+  rawBiraReview?: unknown;
   language: CampusLanguage;
   todayKey?: string;
 }): HoyConKimuPlan {
@@ -236,6 +239,8 @@ export function buildHoyConKimuPlan(params: {
     rawAbaco,
     rawMusika,
     rawEuskara,
+    rawBiraTutor,
+    rawBiraReview,
     language,
     todayKey = getTodayDateKey(),
   } = params;
@@ -395,7 +400,23 @@ export function buildHoyConKimuPlan(params: {
     });
   }
 
-  const trimmedReinforce = reinforceItems.slice(0, 3);
+  // Local pilot retention evidence is a recommendation, not official mastery or XP.
+  const tutor=rawBiraTutor==null?migrateTutor(rawBiraReview,todayKey):normalizeTutor(rawBiraTutor);
+  const biraPlan=buildTutorPlan(tutor,todayKey);
+  const biraHref='#/euskara?view=tailerra&review=1';
+  const firstBiraTask=biraPlan.tasks.find(task=>task.reason==='due');
+  const biraReview: ReinforceItem|undefined=firstBiraTask?{
+    id:'euskara:bira-due',
+    subjectId:'euskara',guardianId:'bira',
+    title:language==='eu'?'Bira · Gaurko errepasoa':language==='en'?'Bira · Today’s review':'Bira · Repaso de hoy',
+    detail:(language==='eu'?biraPlan.dueCount+' forma gaur berrikusteko':language==='en'?biraPlan.dueCount+' forms due today':biraPlan.dueCount+' formas pendientes hoy')+' · '+skillLabel(firstBiraTask.item,language)+' · '+(language==='eu'?'Proba':language==='en'?'Pilot':'Piloto'),
+    durationLabel:'~3–5 min',href:biraHref,
+  }:undefined;
+  // Preserve the existing focus of another subject when it already needs support,
+  // but guarantee one of the three visible slots for due Bira reviews.
+  const trimmedReinforce=biraReview
+    ?[...reinforceItems.filter(r=>r.id!=='euskara:precision').slice(0,2),biraReview]
+    :reinforceItems.slice(0,3);
 
   // 3. Determine Primary Focus Subject for Today
   const pendingMissions = summary.dailyMissions.filter((m) => !m.completedToday);
@@ -486,6 +507,10 @@ export function buildHoyConKimuPlan(params: {
     language,
   });
 
+  if(biraReview&&focusSubjectId==='euskara'){
+    const practice=guidedSessionSteps.find(s=>s.id==='practicar');
+    if(practice){practice.href=biraHref;practice.prompt=language==='eu'?'Gaur programatutako formak landu Bira tutorearekin.':language==='en'?'Practise the forms scheduled for today with Bira’s tutor.':'Practica las formas programadas para hoy con el tutor de Bira.';}
+  }
   return {
     todayKey,
     focusSubjectId,
@@ -995,6 +1020,8 @@ export function buildHoyConKimuFromStorage(
     rawAbaco: safeReadLocalJson('abaco_vivo_progress_v1'),
     rawMusika: safeReadLocalJson('musikalab_progress_v1'),
     rawEuskara: safeReadLocalJson('euskara_gunea_progress_v1'),
+    rawBiraTutor: safeReadLocalJson(BIRA_TUTOR_KEY),
+    rawBiraReview: safeReadLocalJson('ikasigune_bira_pilot_review_v1'),
     language,
     todayKey,
   });

@@ -1,3 +1,4 @@
+import { recordTutorAttempt, clearTutor } from './biraTutor';
 import { CATALOG_PROVENANCE } from './hitzbiraCatalog';
 import { resolveCatalogItem } from './catalogContexts';
 import type { CatalogPracticeItem } from './hitzbiraCatalogTypes';
@@ -37,12 +38,14 @@ export function readReview():ReviewState{
   try{return normalizeReview(JSON.parse(window.localStorage.getItem(BIRA_REVIEW_KEY)??'null'));}catch{return emptyReview();}
 }
 export function recordReviewAttempt(item:CatalogPracticeItem,correct:boolean,origin:AttemptOrigin):ReviewState{
+  recordTutorAttempt(item,correct,origin==='laboratory'?'recall':'choice');
   const next=applyReviewAttempt(readReview(),item,correct,origin);
   try{window.localStorage.setItem(BIRA_REVIEW_KEY,JSON.stringify(next));}catch{/* local storage optional */}
   return next;
 }
 export function clearReview():ReviewState{
   try{window.localStorage.removeItem(BIRA_REVIEW_KEY);}catch{/* local storage optional */}
+  clearTutor();
   return emptyReview();
 }
 export type ReviewRecommendation={entry:ReviewEntry;item:CatalogPracticeItem;skill:string};

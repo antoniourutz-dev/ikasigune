@@ -153,7 +153,7 @@ export default function EuskaraApp() {
     if (readInitialAutostart()) return 'eguneko-erronka';
     return (readEuskaraHashParams().get('chapter') as EuskaraChapterId | null) ?? null;
   });
-  const [startWithReview,setStartWithReview]=useState(false);
+  const [startWithReview,setStartWithReview]=useState(()=>readEuskaraHashParams().get('review')==='1');
   const [pendingCategory, setPendingCategory] = useState<VocabCategoryId | 'all'>('all');
   const [milestone, setMilestone] = useState<EuskaraMilestoneNotice | null>(null);
 
@@ -174,6 +174,7 @@ export default function EuskaraApp() {
     };
     const onHashDeepLink = () => {
       const params = readEuskaraHashParams();
+      setStartWithReview(params.get('view')==='tailerra'&&params.get('review')==='1');
       if (params.get('daily') === '1' || params.get('autostart') === '1') {
         stopBasqueSpeech();
         setPendingChapter('eguneko-erronka');
@@ -399,6 +400,7 @@ export default function EuskaraApp() {
 
         {activeView === 'tailerra' && (
           <GrammarWorkshopView
+            key={startWithReview?'bira-review':'bira-workshop'}
             startWithReview={startWithReview}
             progress={progress}
             onExploreWorkshop={handleExploreWorkshop}
