@@ -5,6 +5,7 @@ on:
       - feat/bira-hitzbira-labs
       - feat/bira-guided-learning
       - 'arena/**'
+      - 'musika/**'
       - main
   workflow_dispatch:
     inputs:
