@@ -16,7 +16,7 @@ import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 import type { Language } from '../../types/music';
 import {
-  INTERACTIVE_KEYBOARD_KEYS,
+  buildInteractiveKeyboard,
   INTERACTIVE_PIANO_SONGS,
   computeFallingBlocks,
   filterNotesByHand,
@@ -133,12 +133,13 @@ const COPY: Record<
 
 const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25] as const;
 
-export const InteractivePianoStudio: React.FC = () => {
+export const InteractivePianoStudio: React.FC<{ initialSong?: InteractivePianoSong }> = ({ initialSong }) => {
   const { language, notation } = useI18n();
   const { recordActivity } = useProgress();
   const c = COPY[language];
 
-  const [songId, setSongId] = useState<string>(INTERACTIVE_PIANO_SONGS[0].id);
+  const songs = useMemo(() => initialSong ? [initialSong, ...INTERACTIVE_PIANO_SONGS] : INTERACTIVE_PIANO_SONGS, [initialSong]);
+  const [songId, setSongId] = useState<string>(initialSong?.id ?? INTERACTIVE_PIANO_SONGS[0].id);
   const [handMode, setHandMode] = useState<HandMode>('both');
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
   const [loopEnabled, setLoopEnabled] = useState<boolean>(false);
@@ -152,9 +153,10 @@ export const InteractivePianoStudio: React.FC = () => {
   const [completedXp, setCompletedXp] = useState<number | null>(null);
 
   const song: InteractivePianoSong = useMemo(
-    () => INTERACTIVE_PIANO_SONGS.find((s) => s.id === songId) ?? INTERACTIVE_PIANO_SONGS[0],
-    [songId]
+    () => songs.find((s) => s.id === songId) ?? songs[0],
+    [songs, songId]
   );
+  const keys = useMemo(() => buildInteractiveKeyboard(Math.min(48,...song.notes.map(n=>n.midi)), Math.max(76,...song.notes.map(n=>n.midi))), [song]);
 
   const activeNotes = useMemo(
     () => filterNotesByHand(song.notes, handMode),
@@ -206,7 +208,7 @@ export const InteractivePianoStudio: React.FC = () => {
 
   const triggerPianoSound = useCallback(
     (midi: number, durationSec = 0.65, velocity = 92) => {
-      const key = INTERACTIVE_KEYBOARD_KEYS.find((k) => k.midi === midi);
+      const key = keys.find((k) => k.midi === midi);
       if (!key) return;
       void audioEngine.playNote(key.note, {
         duration: durationSec,
@@ -214,7 +216,7 @@ export const InteractivePianoStudio: React.FC = () => {
         velocity,
       });
     },
-    []
+    [keys]
   );
 
   // Main animation loop for smooth falling notes + synced audio playback
@@ -294,6 +296,7 @@ export const InteractivePianoStudio: React.FC = () => {
           setIsPlaying(false);
           if (!awardedSongRef.current) {
             awardedSongRef.current = true;
+            if (song.practiceOnly) { setCompletedXp(0); return; }
             const totalTarget = Math.max(1, activeNotes.length);
             const scoreVal = waitMode ? Math.min(totalTarget, notesHitCount) : totalTarget;
             const res = recordActivity({
@@ -410,18 +413,18 @@ export const InteractivePianoStudio: React.FC = () => {
         return;
       }
       const upper = e.key.toUpperCase();
-      const keyDesc = INTERACTIVE_KEYBOARD_KEYS.find((k) => k.shortcut === upper);
+      const keyDesc = keys.find((k) => k.shortcut === upper);
       if (keyDesc) {
         handleKeyPress(keyDesc.midi);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleKeyPress]);
+  }, [handleKeyPress, keys]);
 
   const fallingBlocks = useMemo(
-    () => computeFallingBlocks(activeNotes, currentBeat, 4, INTERACTIVE_KEYBOARD_KEYS),
-    [activeNotes, currentBeat]
+    () => computeFallingBlocks(activeNotes, currentBeat, 4, keys),
+    [activeNotes, currentBeat, keys]
   );
 
   const staffState = useMemo(
@@ -445,12 +448,12 @@ export const InteractivePianoStudio: React.FC = () => {
   );
 
   const whiteKeys = useMemo(
-    () => INTERACTIVE_KEYBOARD_KEYS.filter((k) => !k.isBlack),
-    []
+    () => keys.filter((k) => !k.isBlack),
+    [keys]
   );
   const blackKeys = useMemo(
-    () => INTERACTIVE_KEYBOARD_KEYS.filter((k) => k.isBlack),
-    []
+    () => keys.filter((k) => k.isBlack),
+    [keys]
   );
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -516,7 +519,7 @@ export const InteractivePianoStudio: React.FC = () => {
             aria-label={c.songLabel}
             className="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100 max-w-[260px]"
           >
-            {INTERACTIVE_PIANO_SONGS.map((s) => (
+            {songs.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title[language]} — {s.composer}
               </option>
@@ -648,7 +651,7 @@ export const InteractivePianoStudio: React.FC = () => {
               <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                 {c.waitingForKey}{' '}
                 {waitingNotes
-                  .map((n) => `${formatNoteName(n.note, notation, true)} (${n.finger})`)
+                  .map((n) => `${formatNoteName(n.note, notation, true)}${n.finger ? ` (${n.finger})` : ""}`)
                   .join(' + ')}
               </span>
             ) : (
@@ -659,6 +662,7 @@ export const InteractivePianoStudio: React.FC = () => {
           </div>
 
           <div className="max-w-[460px] mx-auto">
+            {song.practiceOnly && <p className="text-xs text-slate-500 text-center">{language === "eu" ? "Altueraren aurrebista; ez da partitura osoa. Digitazioa ez da esleitu." : language === "en" ? "Pitch preview, not full notation. Fingering not assigned." : "Vista de alturas, no partitura completa. Sin digitación asignada."}</p>}
             <StaffScore
               clef={staffState.clef}
               timeSignature={song.timeSignature}
@@ -730,7 +734,7 @@ export const InteractivePianoStudio: React.FC = () => {
                 }}
               >
                 <span className="text-[11px] font-bold leading-none tabular-nums">
-                  {block.note.finger}
+                  {block.note.finger ?? '·'}
                 </span>
               </div>
             );
@@ -840,7 +844,7 @@ export const InteractivePianoStudio: React.FC = () => {
           <div className="flex items-center gap-2.5 text-sm font-semibold text-emerald-900 dark:text-emerald-200">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              {c.songCompleted} (+{completedXp} XP)
+              {song.practiceOnly ? (language === "eu" ? "Tokiko praktika amaitu da (ebaluaziorik gabe)" : language === "en" ? "Local practice completed (not assessed)" : "Práctica local completada (sin evaluación)") : `${c.songCompleted} (+${completedXp} XP)`}
             </span>
           </div>
           <button

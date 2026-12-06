@@ -76,6 +76,8 @@ export type LearningCategory = 'theory' | 'rhythm' | 'ear' | 'culture';
 
 export interface GameLaunchConfig {
   gameId: GameId;
+  /** Ephemeral, reviewed local practice; not a curriculum assessment. */
+  repertoirePractice?: { title: string; notes: MusicalNote[]; clef: 'treble' | 'bass' };
   level?: 1 | 2 | 3;
   timeSignature?: '2/4' | '3/4' | '4/4';
   performancePatternId?: string;

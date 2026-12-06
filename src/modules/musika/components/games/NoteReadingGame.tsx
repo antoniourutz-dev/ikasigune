@@ -29,10 +29,11 @@ export const NoteReadingGame: React.FC<{
   const { t, notation } = useI18n();
   const { recordActivity } = useProgress();
 
-  const [clef, setClef] = useState<ClefType>(config.clef ?? 'treble');
-  const [level, setLevel] = useState<1 | 2 | 3>(config.level ?? 1);
+  const practice = config.repertoirePractice?.notes.length ? config.repertoirePractice : undefined;
+  const [clef, setClef] = useState<ClefType>(practice?.clef ?? config.clef ?? 'treble');
+  const [level, setLevel] = useState<1 | 2 | 3>(practice ? (practice.notes.some(n=>n.accidental) ? 3 : 1) : config.level ?? 1);
 
-  const pool = useMemo(() => getNotePoolForClef(clef, level), [clef, level]);
+  const pool = useMemo(() => practice?.notes ?? getNotePoolForClef(clef, level), [practice, clef, level]);
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const [currentNote, setCurrentNote] = useState<MusicalNote>(() => pickRandomNote(pool));
@@ -50,7 +51,7 @@ export const NoteReadingGame: React.FC<{
 
   const startFresh = useCallback(
     (nextClef: ClefType, nextLevel: 1 | 2 | 3) => {
-      const nextPool = getNotePoolForClef(nextClef, nextLevel);
+      const nextPool = practice?.notes ?? getNotePoolForClef(nextClef, nextLevel);
       setQuestionIndex(0);
       setScore(0);
       setSelectedAnswer(null);
@@ -59,7 +60,7 @@ export const NoteReadingGame: React.FC<{
       practicedRef.current = [];
       setCurrentNote(pickRandomNote(nextPool));
     },
-    []
+    [practice]
   );
 
   // Build answer choices: natural pitch classes for level 1-2, plus matching accidental options for level 3
@@ -85,6 +86,9 @@ export const NoteReadingGame: React.FC<{
       { pc: 'E', acc: 'b' },
       { pc: 'B', acc: 'b' },
     ];
+    if (practice) for (const n of practice.notes) {
+      if (n.accidental && !accidentals.some(a => a.pc===n.pitchClass && a.acc===n.accidental)) accidentals.push({pc:n.pitchClass,acc:n.accidental});
+    }
     return [
       ...base,
       ...accidentals.map((a) => ({
@@ -94,7 +98,7 @@ export const NoteReadingGame: React.FC<{
         label: formatPitchClass(a.pc, notation, a.acc),
       })),
     ];
-  }, [level, notation]);
+  }, [level, notation, practice]);
 
   const expectedKey = `${currentNote.pitchClass}${currentNote.accidental}`;
   const isAnswered = selectedAnswer !== null;
@@ -132,6 +136,7 @@ export const NoteReadingGame: React.FC<{
   const handleNext = useCallback(() => {
     audioEngine.stopAll();
     if (questionIndex + 1 >= TOTAL_QUESTIONS) {
+      if (practice) { setSummary({score,total:TOTAL_QUESTIONS,xpEarned:0,stars:0}); return; }
       const res = recordActivity({
         gameId: 'note-reading',
         category: 'theory',
@@ -154,7 +159,7 @@ export const NoteReadingGame: React.FC<{
       setSelectedAnswer(null);
       setCurrentNote((prev) => pickRandomNote(pool, noteKeyId(prev)));
     }
-  }, [questionIndex, recordActivity, score, config.isDailyChallenge, config.sourceLessonId, pool, level]);
+  }, [questionIndex, recordActivity, score, config.isDailyChallenge, config.sourceLessonId, pool, level, practice]);
 
   useEffect(() => () => audioEngine.stopAll(), []);
 
@@ -181,7 +186,7 @@ export const NoteReadingGame: React.FC<{
   return (
     <GameShell
       title={t('games.catalog.note-reading.title')}
-      subtitle={t('noteReading.prompt')}
+      subtitle={practice ? practice.title + ' · ' + t('noteReading.prompt') : t('noteReading.prompt')}
       skill="theory"
       currentStep={questionIndex}
       totalSteps={TOTAL_QUESTIONS}
@@ -190,7 +195,7 @@ export const NoteReadingGame: React.FC<{
       onExit={onExit}
       onRestart={() => startFresh(clef, level)}
       summary={summary}
-      controls={
+      controls={practice ? null : (
         <>
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
@@ -248,7 +253,7 @@ export const NoteReadingGame: React.FC<{
             </div>
           </div>
         </>
-      }
+      )}
     >
       <div className="space-y-6">
         {/* Real VexFlow Staff */}

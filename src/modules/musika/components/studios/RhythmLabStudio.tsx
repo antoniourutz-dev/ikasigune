@@ -29,6 +29,7 @@ import {
   getStepIntervalMs,
   toggleDrumPad,
   type DrumVoiceId,
+  type RhythmLabPreset,
 } from '../../logic/rhythmLabLogic';
 
 const COPY: Record<
@@ -149,22 +150,24 @@ function triggerVoiceSound(voiceId: DrumVoiceId): void {
   }
 }
 
-export const RhythmLabStudio: React.FC = () => {
+export const RhythmLabStudio: React.FC<{ initialPreset?: RhythmLabPreset }> = ({ initialPreset }) => {
   const { language } = useI18n();
   const { recordActivity } = useProgress();
   const c = COPY[language];
 
+  const presets = useMemo(() => initialPreset ? [initialPreset, ...RHYTHM_LAB_PRESETS] : RHYTHM_LAB_PRESETS, [initialPreset]);
+  const [presetId, setPresetId] = useState(initialPreset?.id ?? RHYTHM_LAB_PRESETS[0].id);
   const [mode, setMode] = useState<'machine' | 'challenge'>('machine');
 
   // 3 Independent Pattern Banks (like the reference image: Pattern 1 / 2 / 3)
   const [patternSlot, setPatternSlot] = useState<0 | 1 | 2>(0);
   const [patternBank, setPatternBank] = useState<boolean[][][]>(() => [
-    cloneDrumGrid(RHYTHM_LAB_PRESETS[0].grid),
+    cloneDrumGrid((initialPreset ?? RHYTHM_LAB_PRESETS[0]).grid),
     cloneDrumGrid(RHYTHM_LAB_PRESETS[1].grid),
     cloneDrumGrid(RHYTHM_LAB_PRESETS[2].grid),
   ]);
   const [mutedRows, setMutedRows] = useState<Record<number, boolean>>({});
-  const [bpm, setBpm] = useState<number>(RHYTHM_LAB_PRESETS[0].bpm);
+  const [bpm, setBpm] = useState<number>((initialPreset ?? RHYTHM_LAB_PRESETS[0]).bpm);
   const [swing, setSwing] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(-1);
@@ -284,10 +287,12 @@ export const RhythmLabStudio: React.FC = () => {
   };
 
   const handleLoadPreset = (presetId: string) => {
-    const preset = RHYTHM_LAB_PRESETS.find((p) => p.id === presetId);
+    const preset = presets.find((p) => p.id === presetId);
     if (!preset) return;
+    stopMachine(); audioEngine.stopAll();
+    setPresetId(preset.id);
     updateCurrentSlotGrid(cloneDrumGrid(preset.grid));
-    setBpm(preset.bpm);
+    setBpm(preset.bpm); setSwing(false);
   };
 
   // Challenge evaluation
@@ -429,12 +434,12 @@ export const RhythmLabStudio: React.FC = () => {
 
               <select
                 data-testid="rhythm-preset-select"
-                defaultValue={RHYTHM_LAB_PRESETS[0].id}
+                value={presetId}
                 onChange={(e) => handleLoadPreset(e.target.value)}
                 aria-label={c.presetLabel}
                 className="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF3E6]/60 dark:bg-[#14100C] text-slate-900 dark:text-slate-100"
               >
-                {RHYTHM_LAB_PRESETS.map((p) => (
+                {presets.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name[language]} ({p.bpm} BPM)
                   </option>
