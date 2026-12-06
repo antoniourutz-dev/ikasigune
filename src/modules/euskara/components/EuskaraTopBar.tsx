@@ -143,6 +143,8 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             <span>{progress.xp}</span>
           </button>
 
+          {/* The Bira home has its own EU / EU+ES / EU+EN selector, so the bar shows this one elsewhere. */}
+          {activeView !== 'hasiera' && (
           <div
             role="group"
             aria-label={lang === 'eu' ? 'Laguntza hizkuntza' : lang === 'en' ? 'Help language' : 'Idioma de ayuda'}
@@ -162,6 +164,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
               </button>
             ))}
           </div>
+          )}
 
           <button
             type="button"
