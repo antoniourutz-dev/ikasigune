@@ -38,7 +38,7 @@ export interface EnvironmentalSoundEntry {
  * Environmental Sound Bank classified into 6 pedagogical categories:
  * natural, animal, urban, body, everyday, and educational effects.
  *
- * Only entries empirically backed by verified `smplr` MusyngKite samples are marked
+ * Entries configured to use `smplr` MusyngKite samples are marked
  * `available`. Additional Freesound CC0 slots are transparently marked `pending_upload`
  * so educators can import real CC0 WAV/MP3/OGG recordings via the Media Resource Manager.
  */
@@ -59,8 +59,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-rain-cc0',
@@ -96,8 +96,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-helicopter',
@@ -115,8 +115,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-applause',
@@ -134,8 +134,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-whistle',
@@ -153,8 +153,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-telephone',
@@ -172,8 +172,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-woodblock',
@@ -191,8 +191,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-tinkle-bell',
@@ -210,8 +210,8 @@ export const ENVIRONMENTAL_SOUND_CATALOG: EnvironmentalSoundEntry[] = [
     availability: 'available',
     author: 'MusyngKite / Benjamin Gleitzman midi-js-soundfonts',
     sourceName: 'MusyngKite SoundFont via smplr',
-    sourceUrl: 'https://danigb.github.io/smplr/',
-    license: 'CC-BY 3.0',
+    sourceUrl: 'https://gleitz.github.io/midi-js-soundfonts/',
+    license: 'CC-BY-SA 3.0',
   },
   {
     id: 'env-footsteps-cc0',

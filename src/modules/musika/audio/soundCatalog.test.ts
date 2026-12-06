@@ -26,7 +26,7 @@ test('DEFAULT_A4_HZ is 440 Hz and tuning math is exact', () => {
   assert.ok(Math.abs(cents442 - 7.85) < 0.05, `Expected ~+7.85, got ${cents442}`);
 });
 
-test('SOUND_CATALOG contains exact 52 instruments across all 6 families and 6 verified live drivers with metadata', () => {
+test('SOUND_CATALOG contains exact 52 instruments across all 6 families and 6 configured live drivers with metadata', () => {
   assert.equal(SOUND_CATALOG.length, 52, `Expected 52 instruments, got ${SOUND_CATALOG.length}`);
 
   const families = new Set(SOUND_CATALOG.map((e) => e.family));
@@ -37,13 +37,13 @@ test('SOUND_CATALOG contains exact 52 instruments across all 6 families and 6 ve
   const drivers = new Set(SOUND_CATALOG.map((e) => e.driver));
   for (const drv of [
     'SplendidGrandPiano',
-    'Mellotron',
+    'ElectricPiano',
     'Smolken',
     'Mallet',
     'Soundfont',
     'DrumMachine',
   ] as const) {
-    assert.ok(drivers.has(drv), `Missing verified sample driver: ${drv}`);
+    assert.ok(drivers.has(drv), `Missing configured sample driver: ${drv}`);
   }
 
   const seenIds = new Set<string>();
