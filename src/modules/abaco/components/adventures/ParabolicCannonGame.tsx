@@ -31,6 +31,8 @@ import {
   updateAndDrawParticles,
   updateAndDrawShockwaves,
 } from './kiboCanvasSprite';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import {
   GameHudHeader,
   GameStageFrame,
@@ -38,7 +40,11 @@ import {
 } from './GameResponsiveShell';
 
 interface ParabolicCannonGameProps {
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -93,6 +99,7 @@ export function ParabolicCannonGame({
   const [streak, setStreak] = useState(0);
   const [score, setScore] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [isFiring, setIsFiring] = useState(false);
   const [draggingVertex, setDraggingVertex] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -167,6 +174,7 @@ export function ParabolicCannonGame({
     setFinished(false);
     setAttempts(0);
     setMistakes(0);
+    setHintsUsed(0);
     setStreak(0);
     setScore(0);
     particlesRef.current = [];
@@ -280,11 +288,19 @@ export function ParabolicCannonGame({
           if (missionIndex + 1 >= PARABOLIC_MISSIONS.length) {
             const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
             const xp = 115 + stars * 20;
+            const summary = buildAdventureMetricsSummary({
+              chapterId: 'canon-parabolico',
+              challengesCompleted: PARABOLIC_MISSIONS.length,
+              totalChallenges: PARABOLIC_MISSIONS.length,
+              mistakes,
+              hintsUsed,
+              stars,
+            });
             setEarnedStars(stars);
             setXpAwarded(xp);
             setFinished(true);
             gameSfx.victory(!soundEnabled);
-            onComplete(stars, xp);
+            onComplete(stars, xp, summary.metrics);
           } else {
             loadMission(missionIndex + 1);
           }
@@ -326,6 +342,7 @@ export function ParabolicCannonGame({
     a,
     finished,
     h,
+    hintsUsed,
     isFiring,
     k,
     loadMission,
@@ -405,20 +422,20 @@ export function ParabolicCannonGame({
         shakeRef.current = 0;
       }
 
-      // 1. Deep orbital backdrop
-      ctx.fillStyle = '#070E22';
+      // 1. Ku mineral twilight backdrop
+      ctx.fillStyle = '#1E1A30';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       if (bgImgRef.current) {
         ctx.save();
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.36;
         ctx.drawImage(bgImgRef.current, 0, 0, CANVAS_W, CANVAS_H);
         ctx.restore();
       }
 
-      // Dark blue atmosphere gradient for crisp graph readability
+      // Warm violet-slate observatory gradient for crisp graph readability
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-      grad.addColorStop(0, 'rgba(7, 14, 34, 0.58)');
-      grad.addColorStop(1, 'rgba(15, 23, 42, 0.82)');
+      grad.addColorStop(0, 'rgba(30, 26, 48, 0.62)');
+      grad.addColorStop(1, 'rgba(20, 17, 34, 0.86)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -681,12 +698,8 @@ export function ParabolicCannonGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            compactBackLabel="Mapa"
-            eyebrow={`Estación Orbital · Sector ${mission.sectorNumber} de ${PARABOLIC_MISSIONS.length}`}
-            eyebrowColorClass="text-blue-600"
+            chapterId="canon-parabolico"
             title="El Cañón Parabólico"
-            borderClass="border-blue-200"
             muted={!soundEnabled}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -694,27 +707,30 @@ export function ParabolicCannonGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">Pts {score}</span>
+                <span className="text-[#232033]">
+                  Sector {mission.sectorNumber}/{PARABOLIC_MISSIONS.length}
+                </span>
+                <span className="text-[#58527A]">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     ×{Math.min(streak, 4)}
                   </span>
                 )}
-                <span className="text-slate-500">Disparos: {attempts}</span>
+                <span className="text-[#6E6A85]">Disparos: {attempts}</span>
               </>
             }
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Interactive 2D Trajectory Canvas */}
-            <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-lg">
+            <div className="lg:col-span-7 bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-xs">
-                <span className="font-semibold text-sky-300 inline-flex items-center gap-1.5">
-                  <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="font-semibold text-[#E2DCF8] inline-flex items-center gap-1.5">
+                  <Crosshair className="w-3.5 h-3.5 text-[#F6C453]" aria-hidden="true" />
                   {mission.title}
                 </span>
-                <span className="font-mono text-amber-300 bg-slate-900 border border-slate-700 px-2.5 py-0.5 rounded-lg">
+                <span className="font-mono text-amber-200 bg-[#1B172A] border border-[#463F66] px-2.5 py-0.5 rounded-lg">
                   {formulaText}
                 </span>
               </div>
@@ -727,17 +743,17 @@ export function ParabolicCannonGame({
                 onPointerMove={handleCanvasPointerMove}
                 onPointerUp={handleCanvasPointerUp}
                 onPointerCancel={handleCanvasPointerUp}
-                className="w-full h-auto aspect-[640/380] rounded-xl cursor-grab active:cursor-grabbing touch-none select-none border border-slate-800"
+                className="w-full h-auto aspect-[640/380] rounded-xl cursor-grab active:cursor-grabbing touch-none select-none border border-[#3E375B]"
                 aria-label="Plano de trayectoria parabólica interactivo. Arrastra el vértice dorado para ajustar h y k."
               />
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#C5BEDF]">
                 <span>
                   Arrastra el círculo dorado <strong className="text-amber-300">V(h, k)</strong> directamente en la gráfica
                 </span>
                 <span
                   className={
-                    launchDeltaOk ? 'text-emerald-400 font-semibold' : 'text-amber-300'
+                    launchDeltaOk ? 'text-emerald-300 font-semibold' : 'text-amber-300'
                   }
                 >
                   Cañón y({mission.launchX}) = {yAtLaunchPreview.toFixed(1)}{' '}
@@ -747,22 +763,27 @@ export function ParabolicCannonGame({
             </div>
 
             {/* Tactical Quadratic Control Deck */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#433E61] bg-[#F1EFF9] border border-[#DCD9EA] px-2.5 py-0.5 rounded-md">
                     {mission.conceptTag}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setShowHint((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-700"
+                    onClick={() =>
+                      setShowHint((prev) => {
+                        if (!prev) setHintsUsed((hCount) => hCount + 1);
+                        return !prev;
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#58527A] hover:text-[#2E2A45]"
                   >
                     <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     {showHint ? 'Ocultar pista' : 'Ver pista'}
                   </button>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
+                <p className="text-sm text-[#3F3B52] leading-relaxed">
                   {mission.storyPrompt}
                 </p>
               </div>
@@ -774,21 +795,21 @@ export function ParabolicCannonGame({
               )}
 
               {/* Formula & Parameters */}
-              <div className="bg-slate-900 text-white rounded-xl p-3.5 space-y-3">
+              <div className="bg-[#28233C] text-white rounded-xl p-3.5 space-y-3 border border-[#463F66]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                  <span className="text-[11px] uppercase tracking-wider text-[#B9B2D6] font-semibold">
                     Ecuación activa
                   </span>
-                  <span className="font-mono text-base font-bold text-sky-300">
+                  <span className="font-mono text-base font-bold text-[#F6C453]">
                     {formulaText}
                   </span>
                 </div>
 
                 {/* Vertex h & k precision steppers */}
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="bg-slate-800/90 rounded-lg p-2.5 space-y-1.5">
+                  <div className="bg-[#342E4E] rounded-lg p-2.5 space-y-1.5 border border-[#4A436B]">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-medium">Vértice h (x)</span>
+                      <span className="text-[#DCD6F4] font-medium">Vértice h (x)</span>
                       <span className="font-mono font-bold text-amber-300">{h}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -799,7 +820,7 @@ export function ParabolicCannonGame({
                           setH((prev) => snapHalf(prev - 0.5, 1, 9));
                           gameSfx.step(!soundEnabled);
                         }}
-                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40"
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-[#474069] hover:bg-[#58527A] text-white disabled:opacity-40"
                         aria-label="Disminuir h en 0.5"
                       >
                         <Minus className="w-4 h-4" />
@@ -811,7 +832,7 @@ export function ParabolicCannonGame({
                           setH((prev) => snapHalf(prev + 0.5, 1, 9));
                           gameSfx.step(!soundEnabled);
                         }}
-                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40"
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-[#474069] hover:bg-[#58527A] text-white disabled:opacity-40"
                         aria-label="Aumentar h en 0.5"
                       >
                         <Plus className="w-4 h-4" />
@@ -819,9 +840,9 @@ export function ParabolicCannonGame({
                     </div>
                   </div>
 
-                  <div className="bg-slate-800/90 rounded-lg p-2.5 space-y-1.5">
+                  <div className="bg-[#342E4E] rounded-lg p-2.5 space-y-1.5 border border-[#4A436B]">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-medium">Altura k (y)</span>
+                      <span className="text-[#DCD6F4] font-medium">Altura k (y)</span>
                       <span className="font-mono font-bold text-amber-300">{k}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -832,7 +853,7 @@ export function ParabolicCannonGame({
                           setK((prev) => snapHalf(prev - 0.5, 1, 7.5));
                           gameSfx.step(!soundEnabled);
                         }}
-                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40"
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-[#474069] hover:bg-[#58527A] text-white disabled:opacity-40"
                         aria-label="Disminuir k en 0.5"
                       >
                         <Minus className="w-4 h-4" />
@@ -844,7 +865,7 @@ export function ParabolicCannonGame({
                           setK((prev) => snapHalf(prev + 0.5, 1, 7.5));
                           gameSfx.step(!soundEnabled);
                         }}
-                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40"
+                        className="flex-1 min-h-[40px] inline-flex items-center justify-center rounded-lg bg-[#474069] hover:bg-[#58527A] text-white disabled:opacity-40"
                         aria-label="Aumentar k en 0.5"
                       >
                         <Plus className="w-4 h-4" />
@@ -856,10 +877,10 @@ export function ParabolicCannonGame({
                 {/* Curvature opening 'a' selector */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-300 font-medium">
-                      Abertura <span className="font-mono text-sky-300">a</span>
+                    <span className="text-[#DCD6F4] font-medium">
+                      Abertura <span className="font-mono text-[#F6C453]">a</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-[#B9B2D6]">
                       {mission.allowAdjustA
                         ? 'Menor a = arco más ancho'
                         : `Fijada en a = ${mission.solutionA} en este sector`}
@@ -879,8 +900,8 @@ export function ParabolicCannonGame({
                           }}
                           className={`min-h-[40px] rounded-lg font-mono text-xs font-bold transition-colors ${
                             active
-                              ? 'bg-sky-500 text-slate-950 shadow-sm'
-                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700 disabled:opacity-40'
+                              ? 'bg-[#C88A2E] text-white shadow-sm'
+                              : 'bg-[#342E4E] text-[#DCD6F4] hover:bg-[#474069] disabled:opacity-40'
                           }`}
                         >
                           {opt}
@@ -898,7 +919,7 @@ export function ParabolicCannonGame({
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                     : feedback.kind === 'retry'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                    : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
                 }`}
               >
                 {feedback.text}
@@ -910,7 +931,7 @@ export function ParabolicCannonGame({
                   type="button"
                   disabled={isFiring || finished}
                   onClick={handleLaunch}
-                  className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 border-b-[3px] border-blue-800 active:border-b-0 active:translate-y-[2px] disabled:opacity-50 rounded-xl transition-all"
+                  className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484366] border-b-[3px] border-[#312D48] active:border-b-0 active:translate-y-[2px] disabled:opacity-50 rounded-xl transition-all"
                 >
                   <Rocket className="w-4 h-4" aria-hidden="true" />
                   {isFiring ? 'Sonda en vuelo…' : '¡Lanzar sonda!'}
@@ -925,14 +946,14 @@ export function ParabolicCannonGame({
                   }}
                   title="Restablecer parámetros del sector"
                   aria-label="Restablecer parámetros del sector"
-                  className="inline-flex items-center justify-center w-12 min-h-[48px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+                  className="inline-flex items-center justify-center w-12 min-h-[48px] rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#433E61] transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
               {/* Sector progress dots */}
-              <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs text-slate-500">
+              <div className="flex items-center justify-between pt-1 border-t border-[#ECEAF4] text-xs text-[#6E6A85]">
                 <span className="inline-flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
                   Anillos extra dan +50 pts
@@ -945,8 +966,8 @@ export function ParabolicCannonGame({
                         idx < missionIndex
                           ? 'bg-emerald-500'
                           : idx === missionIndex
-                          ? 'bg-blue-600 ring-2 ring-blue-200'
-                          : 'bg-slate-200'
+                          ? 'bg-[#58527A] ring-2 ring-[#DCD9EA]'
+                          : 'bg-[#E2DFEE]'
                       }`}
                     />
                   ))}
@@ -957,13 +978,16 @@ export function ParabolicCannonGame({
 
           <GameVictoryModal
             open={finished}
-            eyebrow="¡Órbita cuadrática calibrada!"
+            chapterId="canon-parabolico"
+            challengesCompleted={PARABOLIC_MISSIONS.length}
+            totalChallenges={PARABOLIC_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
+            eyebrow="¡Trayectoria parabólica calibrada!"
             title="Cañón Parabólico dominado"
             stars={earnedStars}
             xpEarned={xpAwarded}
             rewardTitle="Ingeniero de Trayectorias"
-            accentHex="#2563EB"
-            borderClass="border-blue-300"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

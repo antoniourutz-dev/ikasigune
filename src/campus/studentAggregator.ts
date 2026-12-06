@@ -9,10 +9,11 @@
 import {
   StudentProgress as AbacoProgress,
   computeAchievements as computeAbacoAchievements,
-  createInitialProgress as createInitialAbacoProgress,
   getLevelInfo as getAbacoLevelInfo,
   getOverallAccuracy as getAbacoAccuracy,
   getTotalAdventureStars,
+  hasLegacyAbacoAccuracySessions,
+  migrateAbacoProgress,
 } from '../modules/abaco/math/progressStore';
 import {
   getDailyChallengeHeadline as getAbacoDailyHeadline,
@@ -127,6 +128,8 @@ export interface SubjectProgressSnapshot {
   recentActivities: CampusActivityItem[];
   metrics: SubjectMetric[];
   hasActivity: boolean;
+  /** True when pre-v2 adventure records exist whose attempt-level accuracy was not recorded. */
+  hasLegacyAccuracySessions?: boolean;
 }
 
 export interface CampusRankInfo {
@@ -156,6 +159,7 @@ export interface AggregatedStudentSummary {
   subjectXpShares: SubjectXpShare[];
   activeCompanions: CampusCompanionPreview[];
   recommendedSubjectId: ActiveSubjectId;
+  hasLegacyMathAccuracy?: boolean;
 }
 
 // Only the MusikaLab sections the campus reads, shaped like the full dictionary.
@@ -233,50 +237,7 @@ export function computeCampusRank(totalXp: number, language: CampusLanguage = 'e
 }
 
 export function normalizeAbacoProgress(raw: unknown): AbacoProgress {
-  const fallback = createInitialAbacoProgress();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
-  const parsed = raw as Partial<AbacoProgress>;
-  return {
-    ...fallback,
-    ...parsed,
-    xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0,
-    totalSolved:
-      typeof parsed.totalSolved === 'number' && Number.isFinite(parsed.totalSolved)
-        ? Math.max(0, parsed.totalSolved)
-        : 0,
-    totalAttempted:
-      typeof parsed.totalAttempted === 'number' && Number.isFinite(parsed.totalAttempted)
-        ? Math.max(0, parsed.totalAttempted)
-        : 0,
-    dailyStreak:
-      typeof parsed.dailyStreak === 'number' && Number.isFinite(parsed.dailyStreak)
-        ? Math.max(0, parsed.dailyStreak)
-        : 0,
-    bestDailyStreak:
-      typeof parsed.bestDailyStreak === 'number' && Number.isFinite(parsed.bestDailyStreak)
-        ? Math.max(0, parsed.bestDailyStreak)
-        : 0,
-    completedDailyDates: Array.isArray(parsed.completedDailyDates)
-      ? parsed.completedDailyDates.filter((d): d is string => typeof d === 'string')
-      : [],
-    labsExplored: Array.isArray(parsed.labsExplored) ? parsed.labsExplored : [],
-    completedLabInquiries: Array.isArray(parsed.completedLabInquiries)
-      ? parsed.completedLabInquiries
-      : [],
-    arcadeBestScore: {
-      ...fallback.arcadeBestScore,
-      ...(parsed.arcadeBestScore ?? {}),
-    },
-    adventureStars: {
-      ...fallback.adventureStars,
-      ...(parsed.adventureStars ?? {}),
-    },
-    topics: {
-      ...fallback.topics,
-      ...(parsed.topics ?? {}),
-    },
-    recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
-  };
+  return migrateAbacoProgress(raw);
 }
 
 export function normalizeMusikaProgress(raw: unknown): MusikaProgress {
@@ -343,12 +304,42 @@ export function buildMathSnapshot(
 
   const recentActivities: CampusActivityItem[] = progress.recentSessions.slice(0, 6).map((session) => {
     const parsedTime = Date.parse(session.dateIso);
+    const hasAttempts = session.total > 0;
+    const pct = hasAttempts ? Math.round((session.correct / session.total) * 100) : 0;
+    const starsPart =
+      typeof session.starsEarned === 'number' ? ` · ${session.starsEarned}★` : '';
+
+    let detail: string;
+    if (session.metricsLegacy) {
+      detail =
+        language === 'eu'
+          ? `${session.correct}/${session.total} erronka · aurreko erregistroa`
+          : language === 'en'
+          ? `${session.correct}/${session.total} challenges · prior record`
+          : `${session.correct}/${session.total} retos · registro anterior`;
+    } else if (
+      typeof session.challengesCompleted === 'number' &&
+      typeof session.totalChallenges === 'number' &&
+      hasAttempts
+    ) {
+      detail =
+        language === 'eu'
+          ? `${session.challengesCompleted}/${session.totalChallenges} erronka · ${pct}% (${session.correct}/${session.total} saiakera)${starsPart}`
+          : language === 'en'
+          ? `${session.challengesCompleted}/${session.totalChallenges} challenges · ${pct}% (${session.correct}/${session.total} tries)${starsPart}`
+          : `${session.challengesCompleted}/${session.totalChallenges} retos · ${pct}% (${session.correct}/${session.total} intentos)${starsPart}`;
+    } else if (hasAttempts) {
+      detail = `${session.correct}/${session.total} · ${pct}%${starsPart}`;
+    } else {
+      detail = `${session.correct}/${session.total}${starsPart}`;
+    }
+
     return {
       id: `math:${session.id}`,
       subjectId: 'matematicas',
       subjectLabel,
       title: session.topicTitle,
-      detail: `${session.correct}/${session.total}`,
+      detail,
       xpEarned: session.xpEarned,
       timestampMs: Number.isFinite(parsedTime) ? parsedTime : 0,
       themeKey: 'matematicas',
@@ -422,6 +413,7 @@ export function buildMathSnapshot(
       progress.totalAttempted > 0 ||
       progress.labsExplored.length > 0 ||
       progress.recentSessions.length > 0,
+    hasLegacyAccuracySessions: hasLegacyAbacoAccuracySessions(progress),
   };
 }
 
@@ -796,5 +788,8 @@ export function aggregateCampusStudent(params: {
     subjectXpShares,
     activeCompanions,
     recommendedSubjectId,
+    hasLegacyMathAccuracy: snapshots.some(
+      (s) => s.subjectId === 'matematicas' && Boolean(s.hasLegacyAccuracySessions)
+    ),
   };
 }

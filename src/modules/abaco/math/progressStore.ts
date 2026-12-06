@@ -22,6 +22,16 @@ export interface TopicProgress {
   bestStreak: number;
 }
 
+export const ABACO_PROGRESS_SCHEMA_VERSION = 2;
+
+export interface AdventureCompletionMetrics {
+  mistakes?: number;
+  hintsUsed?: number;
+  firstTryCorrect?: number;
+  challengesCompleted?: number;
+  totalChallenges?: number;
+}
+
 export interface SessionRecord {
   id: string;
   dateIso: string;
@@ -30,9 +40,19 @@ export interface SessionRecord {
   correct: number;
   total: number;
   xpEarned: number;
+  /** Number of challenges/steps completed, distinct from answer attempts. */
+  challengesCompleted?: number;
+  totalChallenges?: number;
+  mistakes?: number;
+  hintsUsed?: number;
+  firstTryCorrect?: number;
+  starsEarned?: 1 | 2 | 3;
+  /** True for pre-v2 adventure records whose attempt-level accuracy was not captured. */
+  metricsLegacy?: boolean;
 }
 
 export interface StudentProgress {
+  schemaVersion?: number;
   studentName: string;
   onboardingCompleted: boolean;
   viewMode: ViewMode;
@@ -50,6 +70,10 @@ export interface StudentProgress {
   reviewTopics: TopicId[];
   totalSolved: number;
   totalAttempted: number;
+  totalMistakes?: number;
+  totalHintsUsed?: number;
+  totalChallengesCompleted?: number;
+  firstTrySolved?: number;
   labsExplored: string[];
   completedLabInquiries: string[];
   arcadeBestScore: Record<AgeTrackId, number>;
@@ -102,6 +126,7 @@ export function createInitialProgress(): StudentProgress {
   }
 
   return {
+    schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
     studentName: 'Estudiante',
     onboardingCompleted: false,
     viewMode: 'alumno',
@@ -119,6 +144,10 @@ export function createInitialProgress(): StudentProgress {
     reviewTopics: [],
     totalSolved: 0,
     totalAttempted: 0,
+    totalMistakes: 0,
+    totalHintsUsed: 0,
+    totalChallengesCompleted: 0,
+    firstTrySolved: 0,
     labsExplored: [],
     completedLabInquiries: [],
     arcadeBestScore: {
@@ -221,11 +250,16 @@ export function recordPracticeAnswer(
 
   const updated = touchDailyActivity({
     ...progress,
+    schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
     xp: progress.xp + xpDelta,
     currentStreak: nextStreak,
     bestStreak: Math.max(progress.bestStreak, nextStreak),
     totalSolved: progress.totalSolved + (isCorrect ? 1 : 0),
     totalAttempted: progress.totalAttempted + 1,
+    totalMistakes: (progress.totalMistakes ?? 0) + (isCorrect ? 0 : 1),
+    totalHintsUsed: (progress.totalHintsUsed ?? 0) + (usedHint ? 1 : 0),
+    totalChallengesCompleted: (progress.totalChallengesCompleted ?? 0) + (isCorrect ? 1 : 0),
+    firstTrySolved: (progress.firstTrySolved ?? 0) + (isCorrect && !usedHint ? 1 : 0),
     reviewTopics: nextReview,
     topics: {
       ...progress.topics,
@@ -274,12 +308,16 @@ export function recordArcadeResult(
       ? 'Desafío 11–13 años'
       : 'Desafío 14–16 años';
 
+  const arcadeMistakes = Math.max(0, total - correct);
   const withSession = recordCompletedSession(
     touchDailyActivity({
       ...progress,
+      schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
       xp: progress.xp + xpEarned,
       totalSolved: progress.totalSolved + correct,
       totalAttempted: progress.totalAttempted + total,
+      totalMistakes: (progress.totalMistakes ?? 0) + arcadeMistakes,
+      totalChallengesCompleted: (progress.totalChallengesCompleted ?? 0) + correct,
       arcadeBestScore: {
         ...progress.arcadeBestScore,
         [trackId]: Math.max(prevBest, score),
@@ -290,6 +328,9 @@ export function recordArcadeResult(
       topicTitle: trackLabel,
       correct,
       total,
+      challengesCompleted: correct,
+      totalChallenges: total,
+      mistakes: arcadeMistakes,
       xpEarned,
     }
   );
@@ -306,18 +347,42 @@ export function recordAdventureComplete(
   chapterId: AdventureChapterId,
   stars: 1 | 2 | 3,
   xpEarned: number,
-  solvedCount: number
+  solvedCount: number,
+  metrics?: AdventureCompletionMetrics
 ): { next: StudentProgress; isBestStars: boolean } {
   const prevStars = progress.adventureStars[chapterId] ?? 0;
   const isBestStars = stars > prevStars;
   const chapter = getAdventureChapterById(chapterId);
 
+  const safeSolved = Math.max(0, Math.floor(solvedCount));
+  const safeMistakes = Math.max(0, Math.floor(metrics?.mistakes ?? 0));
+  const safeHints = Math.max(0, Math.floor(metrics?.hintsUsed ?? 0));
+  const challengesCompleted = Math.max(
+    0,
+    Math.floor(metrics?.challengesCompleted ?? safeSolved)
+  );
+  const totalChallenges = Math.max(
+    challengesCompleted,
+    Math.floor(metrics?.totalChallenges ?? safeSolved)
+  );
+  const attempts = Math.max(safeSolved, safeSolved + safeMistakes);
+  const firstTryCorrect =
+    typeof metrics?.firstTryCorrect === 'number'
+      ? Math.max(0, Math.min(safeSolved, Math.floor(metrics.firstTryCorrect)))
+      : Math.max(0, safeSolved - safeMistakes);
+
   const withSession = recordCompletedSession(
     touchDailyActivity({
       ...progress,
+      schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
       xp: progress.xp + xpEarned,
-      totalSolved: progress.totalSolved + solvedCount,
-      totalAttempted: progress.totalAttempted + solvedCount,
+      totalSolved: progress.totalSolved + safeSolved,
+      totalAttempted: progress.totalAttempted + attempts,
+      totalMistakes: (progress.totalMistakes ?? 0) + safeMistakes,
+      totalHintsUsed: (progress.totalHintsUsed ?? 0) + safeHints,
+      totalChallengesCompleted:
+        (progress.totalChallengesCompleted ?? 0) + challengesCompleted,
+      firstTrySolved: (progress.firstTrySolved ?? 0) + firstTryCorrect,
       adventureStars: {
         ...progress.adventureStars,
         [chapterId]: Math.max(prevStars, stars),
@@ -326,8 +391,14 @@ export function recordAdventureComplete(
     {
       mode: 'desafio',
       topicTitle: `Aventura: ${chapter.title}`,
-      correct: solvedCount,
-      total: solvedCount,
+      correct: safeSolved,
+      total: attempts,
+      challengesCompleted,
+      totalChallenges,
+      mistakes: safeMistakes,
+      hintsUsed: safeHints,
+      firstTryCorrect,
+      starsEarned: stars,
       xpEarned,
     }
   );
@@ -361,12 +432,16 @@ export function recordDailyChallengeComplete(
       ? 'Reto del Día (11–13 años)'
       : 'Reto del Día (14–16 años)';
 
+  const dailyMistakes = Math.max(0, total - correct);
   const touched = touchDailyActivity(
     {
       ...progress,
+      schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
       xp: progress.xp + xpEarned,
       totalSolved: progress.totalSolved + correct,
       totalAttempted: progress.totalAttempted + total,
+      totalMistakes: (progress.totalMistakes ?? 0) + dailyMistakes,
+      totalChallengesCompleted: (progress.totalChallengesCompleted ?? 0) + correct,
       completedDailyDates: nextDates,
     },
     todayKey
@@ -379,6 +454,9 @@ export function recordDailyChallengeComplete(
         topicTitle: trackLabel,
         correct,
         total,
+        challengesCompleted: correct,
+        totalChallenges: total,
+        mistakes: dailyMistakes,
         xpEarned,
       });
 
@@ -593,8 +671,8 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
     },
     {
       id: 'isla-aventuras',
-      title: 'Explorador de la Isla',
-      description: 'Completa al menos 3 videojuegos de La Isla de los Números (8–10 años).',
+      title: 'Explorador del Valle',
+      description: 'Completa al menos 3 videojuegos de El valle de los números (8–10 años).',
       unlocked:
         ([
           'puente-tablas',
@@ -614,12 +692,12 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
           'taller-simetrias',
         ] as const).filter((id) => (progress.adventureStars[id] ?? 0) > 0).length,
         3
-      )} / 3 capítulos`,
+      )} / 3 enclaves`,
     },
     {
       id: 'arquitecto-ciudadela',
       title: 'Arquitecto de la Ciudadela',
-      description: 'Completa al menos 3 videojuegos de La Ciudadela del Taller (11–13 años).',
+      description: 'Completa al menos 3 videojuegos de La ciudadela geométrica (11–13 años).',
       unlocked:
         ([
           'ascensor-enteros',
@@ -639,12 +717,12 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
           'radar-coordenadas',
         ] as const).filter((id) => (progress.adventureStars[id] ?? 0) > 0).length,
         3
-      )} / 3 capítulos`,
+      )} / 3 enclaves`,
     },
     {
       id: 'estratega-orbital',
-      title: 'Comandante Orbital',
-      description: 'Completa al menos 3 videojuegos de La Estación Orbital (14–16 años).',
+      title: 'Estratega de la Lógica',
+      description: 'Completa al menos 3 videojuegos de Los dominios de la lógica (14–16 años).',
       unlocked:
         ([
           'canon-parabolico',
@@ -664,7 +742,7 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
           'forja-identidades',
         ] as const).filter((id) => (progress.adventureStars[id] ?? 0) > 0).length,
         3
-      )} / 3 sectores`,
+      )} / 3 enclaves`,
     },
     {
       id: 'amigo-kibo',
@@ -695,84 +773,168 @@ export function computeAchievements(progress: StudentProgress): AchievementBadge
   ];
 }
 
+export function hasLegacyAbacoAccuracySessions(progress: StudentProgress): boolean {
+  return Array.isArray(progress.recentSessions)
+    ? progress.recentSessions.some((s) => Boolean(s.metricsLegacy))
+    : false;
+}
+
+/**
+ * Pure, idempotent, backwards-compatible migration from v1 to v2 of Ábaco Vivo progress.
+ * Preserves all XP, stars, topic mastery, streaks, and IDs without inventing errors.
+ * Marks pre-v2 adventure sessions that lacked attempt-level error telemetry with `metricsLegacy: true`.
+ */
+export function migrateAbacoProgress(raw: unknown): StudentProgress {
+  const fallback = createInitialProgress();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback;
+
+  const parsed = raw as Partial<StudentProgress>;
+  const sourceVersion =
+    typeof parsed.schemaVersion === 'number' && Number.isFinite(parsed.schemaVersion)
+      ? parsed.schemaVersion
+      : 1;
+
+  const resolvedTrack = parsed.selectedTrack ?? fallback.selectedTrack;
+  const validCompanions: CompanionId[] = ['kibo-mini', 'kibo-taller', 'kibo-pro'];
+  const resolvedCompanion: CompanionId =
+    parsed.selectedCompanion && validCompanions.includes(parsed.selectedCompanion)
+      ? parsed.selectedCompanion
+      : getDefaultCompanionForTrack(resolvedTrack);
+  const validAccessories: KiboAccessoryId[] = [
+    'ninguno',
+    'panuelo-explorador',
+    'gafas-taller',
+    'banda-ninja',
+    'corona-estelar',
+    'capa-polimata',
+  ];
+  const resolvedAccessory: KiboAccessoryId =
+    parsed.kiboAccessoryId && validAccessories.includes(parsed.kiboAccessoryId)
+      ? parsed.kiboAccessoryId
+      : 'ninguno';
+  const resolvedViewMode: ViewMode =
+    parsed.viewMode === 'docente' || parsed.viewMode === 'alumno'
+      ? parsed.viewMode
+      : 'alumno';
+  const hasPriorActivity =
+    (typeof parsed.xp === 'number' && parsed.xp > 0) ||
+    (typeof parsed.totalSolved === 'number' && parsed.totalSolved > 0);
+  const resolvedOnboarding =
+    typeof parsed.onboardingCompleted === 'boolean'
+      ? parsed.onboardingCompleted
+      : hasPriorActivity;
+
+  const rawSessions = Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [];
+  const migratedSessions: SessionRecord[] = rawSessions.map((ses) => {
+    if (
+      sourceVersion < ABACO_PROGRESS_SCHEMA_VERSION &&
+      ses &&
+      ses.mode === 'desafio' &&
+      typeof ses.mistakes !== 'number' &&
+      typeof ses.topicTitle === 'string' &&
+      ses.topicTitle.startsWith('Aventura:') &&
+      ses.correct === ses.total
+    ) {
+      return {
+        ...ses,
+        challengesCompleted: ses.challengesCompleted ?? ses.correct,
+        totalChallenges: ses.totalChallenges ?? ses.total,
+        metricsLegacy: true,
+      };
+    }
+    return ses;
+  });
+
+  const safeXp =
+    typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? Math.max(0, parsed.xp) : 0;
+  const safeSolved =
+    typeof parsed.totalSolved === 'number' && Number.isFinite(parsed.totalSolved)
+      ? Math.max(0, parsed.totalSolved)
+      : 0;
+  const safeAttempted =
+    typeof parsed.totalAttempted === 'number' && Number.isFinite(parsed.totalAttempted)
+      ? Math.max(0, parsed.totalAttempted)
+      : 0;
+
+  return {
+    ...fallback,
+    ...parsed,
+    schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    xp: safeXp,
+    totalSolved: safeSolved,
+    totalAttempted: safeAttempted,
+    totalMistakes:
+      typeof parsed.totalMistakes === 'number' && Number.isFinite(parsed.totalMistakes)
+        ? Math.max(0, parsed.totalMistakes)
+        : Math.max(0, safeAttempted - safeSolved),
+    totalHintsUsed:
+      typeof parsed.totalHintsUsed === 'number' && Number.isFinite(parsed.totalHintsUsed)
+        ? Math.max(0, parsed.totalHintsUsed)
+        : 0,
+    totalChallengesCompleted:
+      typeof parsed.totalChallengesCompleted === 'number' &&
+      Number.isFinite(parsed.totalChallengesCompleted)
+        ? Math.max(0, parsed.totalChallengesCompleted)
+        : safeSolved,
+    firstTrySolved:
+      typeof parsed.firstTrySolved === 'number' && Number.isFinite(parsed.firstTrySolved)
+        ? Math.max(0, parsed.firstTrySolved)
+        : 0,
+    onboardingCompleted: resolvedOnboarding,
+    viewMode: resolvedViewMode,
+    soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+    selectedTrack: resolvedTrack,
+    selectedCompanion: resolvedCompanion,
+    dailyStreak:
+      typeof parsed.dailyStreak === 'number' && Number.isFinite(parsed.dailyStreak)
+        ? Math.max(0, parsed.dailyStreak)
+        : 0,
+    bestDailyStreak:
+      typeof parsed.bestDailyStreak === 'number' && Number.isFinite(parsed.bestDailyStreak)
+        ? Math.max(0, parsed.bestDailyStreak)
+        : 0,
+    lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : null,
+    completedDailyDates: Array.isArray(parsed.completedDailyDates)
+      ? parsed.completedDailyDates.filter((d): d is string => typeof d === 'string')
+      : [],
+    reviewTopics: Array.isArray(parsed.reviewTopics)
+      ? (parsed.reviewTopics.filter((id) =>
+          TOPIC_INDEX.some((t) => t.id === id)
+        ) as TopicId[]).slice(0, 6)
+      : [],
+    kiboHighFives: typeof parsed.kiboHighFives === 'number' ? parsed.kiboHighFives : 0,
+    kiboRiddlesSolved:
+      typeof parsed.kiboRiddlesSolved === 'number' ? parsed.kiboRiddlesSolved : 0,
+    kiboAccessoryId: resolvedAccessory,
+    arcadeBestScore: {
+      ...fallback.arcadeBestScore,
+      ...(parsed.arcadeBestScore ?? {}),
+    },
+    adventureStars: {
+      ...fallback.adventureStars,
+      ...(parsed.adventureStars ?? {}),
+    },
+    topics: {
+      ...fallback.topics,
+      ...(parsed.topics ?? {}),
+    },
+    labsExplored: Array.isArray(parsed.labsExplored) ? parsed.labsExplored : [],
+    completedLabInquiries: Array.isArray(parsed.completedLabInquiries)
+      ? parsed.completedLabInquiries
+      : [],
+    selectedInterest: parsed.selectedInterest ?? 'variado',
+    recentSessions: migratedSessions,
+  };
+}
+
 export function loadProgress(): StudentProgress {
   const fallback = createInitialProgress();
   if (typeof window === 'undefined') return fallback;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<StudentProgress>;
-    const resolvedTrack = parsed.selectedTrack ?? fallback.selectedTrack;
-    const validCompanions: CompanionId[] = ['kibo-mini', 'kibo-taller', 'kibo-pro'];
-    const resolvedCompanion: CompanionId =
-      parsed.selectedCompanion && validCompanions.includes(parsed.selectedCompanion)
-        ? parsed.selectedCompanion
-        : getDefaultCompanionForTrack(resolvedTrack);
-    const validAccessories: KiboAccessoryId[] = [
-      'ninguno',
-      'panuelo-explorador',
-      'gafas-taller',
-      'banda-ninja',
-      'corona-estelar',
-      'capa-polimata',
-    ];
-    const resolvedAccessory: KiboAccessoryId =
-      parsed.kiboAccessoryId && validAccessories.includes(parsed.kiboAccessoryId)
-        ? parsed.kiboAccessoryId
-        : 'ninguno';
-    const resolvedViewMode: ViewMode =
-      parsed.viewMode === 'docente' || parsed.viewMode === 'alumno'
-        ? parsed.viewMode
-        : 'alumno';
-    const hasPriorActivity =
-      (typeof parsed.xp === 'number' && parsed.xp > 0) ||
-      (typeof parsed.totalSolved === 'number' && parsed.totalSolved > 0);
-    const resolvedOnboarding =
-      typeof parsed.onboardingCompleted === 'boolean'
-        ? parsed.onboardingCompleted
-        : hasPriorActivity;
-    return {
-      ...fallback,
-      ...parsed,
-      onboardingCompleted: resolvedOnboarding,
-      viewMode: resolvedViewMode,
-      soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
-      selectedTrack: resolvedTrack,
-      selectedCompanion: resolvedCompanion,
-      dailyStreak: typeof parsed.dailyStreak === 'number' ? parsed.dailyStreak : 0,
-      bestDailyStreak: typeof parsed.bestDailyStreak === 'number' ? parsed.bestDailyStreak : 0,
-      lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : null,
-      completedDailyDates: Array.isArray(parsed.completedDailyDates)
-        ? parsed.completedDailyDates.filter((d): d is string => typeof d === 'string')
-        : [],
-      reviewTopics: Array.isArray(parsed.reviewTopics)
-        ? (parsed.reviewTopics.filter((id) =>
-            TOPIC_INDEX.some((t) => t.id === id)
-          ) as TopicId[]).slice(0, 6)
-        : [],
-      kiboHighFives: typeof parsed.kiboHighFives === 'number' ? parsed.kiboHighFives : 0,
-      kiboRiddlesSolved:
-        typeof parsed.kiboRiddlesSolved === 'number' ? parsed.kiboRiddlesSolved : 0,
-      kiboAccessoryId: resolvedAccessory,
-      arcadeBestScore: {
-        ...fallback.arcadeBestScore,
-        ...(parsed.arcadeBestScore ?? {}),
-      },
-      adventureStars: {
-        ...fallback.adventureStars,
-        ...(parsed.adventureStars ?? {}),
-      },
-      topics: {
-        ...fallback.topics,
-        ...(parsed.topics ?? {}),
-      },
-      labsExplored: Array.isArray(parsed.labsExplored) ? parsed.labsExplored : [],
-      completedLabInquiries: Array.isArray(parsed.completedLabInquiries)
-        ? parsed.completedLabInquiries
-        : [],
-      selectedInterest: parsed.selectedInterest ?? 'variado',
-      recentSessions: Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [],
-    };
+    const parsed = JSON.parse(raw);
+    return migrateAbacoProgress(parsed);
   } catch {
     return fallback;
   }

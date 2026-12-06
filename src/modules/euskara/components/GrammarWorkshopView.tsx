@@ -90,17 +90,17 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-6 md:pb-12">
       {/* Header Banner */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white">
+      <section className="overflow-hidden rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] shadow-2xs">
         <div className="grid items-stretch md:grid-cols-12">
           <div className="flex flex-col justify-between p-6 md:col-span-8">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                 {t('Hizkuntza-laborategia · A1 → C1', 'Laboratorio lingüístico interactivo · A1 → C1', 'Interactive Basque lab · A1 → C1')}
               </p>
-              <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+              <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
                 {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos C1 y Diccionario', 'Declension, C1 Verbs & Visual Dictionary')}
               </h1>
-              <p className="text-sm text-zinc-600">
+              <p className="text-sm text-slate-600">
                 {t(
                   `Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taulak (C1/EGA barne) eta bilatu ${VOCABULARY_BANK.length} hitz adibideekin.`,
                   `Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta tablas hasta C1/EGA y busca entre ${VOCABULARY_BANK.length} palabras.`,
@@ -141,10 +141,10 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                       active
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-emerald-300'
+                        ? 'bg-[#0F7E86] text-white shadow-xs'
+                        : 'border border-[#CFE7E6] bg-[#F2F9F8] text-slate-700 hover:border-[#0F7E86] hover:text-[#0B666D]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -155,7 +155,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
             </div>
           </div>
 
-          <div className="relative hidden min-h-[180px] bg-emerald-950 md:col-span-4 md:block">
+          <div className="relative hidden min-h-[180px] bg-[#0B3B40] md:col-span-4 md:block">
             <img
               src={EUSKARA_ASSETS.workshop}
               srcSet={srcSetFor(EUSKARA_ASSETS.workshop)}
@@ -175,16 +175,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
       {activeTab === 'deklinabidea' && (
         <section className="space-y-5">
           {/* Live Result Equation Card */}
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6">
+          <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/80 p-6 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-emerald-800">
+              <span className="text-xs font-bold text-[#0B666D]">
                 <span className="tracking-wider uppercase">{inflected.caseId}</span> ·{' '}
                 <span>{inflected.questionEu}</span>
               </span>
               <button
                 type="button"
                 onClick={() => speakBasqueText(inflected.form, soundOn)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#0F7E86] hover:text-white transition-colors cursor-pointer"
               >
                 <Volume2 className="h-3.5 w-3.5" />
                 <span>{t('Entzun forma', 'Escuchar', 'Listen')}</span>
@@ -192,24 +192,24 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3 font-display text-2xl font-bold sm:text-4xl">
-              <span className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-zinc-800">
+              <span className="rounded-xl border border-[#DFD7C8] bg-[#FFFDF9] px-3.5 py-2 text-slate-800">
                 {inflected.stem}
               </span>
-              <span className="text-zinc-500 dark:text-zinc-400">+</span>
-              <span className="rounded-xl border border-emerald-300 bg-emerald-100 px-3.5 py-2 text-emerald-900">
+              <span className="text-slate-400">+</span>
+              <span className="rounded-xl border border-[#7CCFD1] bg-[#D6EFEF] px-3.5 py-2 text-[#0A4F54]">
                 {inflected.suffix}
               </span>
-              <span className="text-zinc-500 dark:text-zinc-400">=</span>
-              <span className="rounded-xl bg-emerald-700 px-4 py-2 text-white shadow-xs">
+              <span className="text-slate-400">=</span>
+              <span className="rounded-xl bg-[#0F7E86] px-4 py-2 text-white shadow-xs">
                 {inflected.form}
               </span>
             </div>
 
-            <div className="mt-4 space-y-1 border-t border-emerald-200/70 pt-3.5 text-sm">
-              <p className="font-semibold text-zinc-900">
+            <div className="mt-4 space-y-1 border-t border-[#CFE7E6] pt-3.5 text-sm">
+              <p className="font-semibold text-slate-900">
                 {lang === 'en' ? inflected.meaningEn : inflected.meaningEs}
               </p>
-              <p className="text-zinc-600">
+              <p className="text-slate-600">
                 {lang === 'en' ? inflected.ruleEn : inflected.ruleEs}
               </p>
             </div>
@@ -217,8 +217,8 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
 
           <div className="grid gap-5 md:grid-cols-2">
             {/* Noun Stem Selector */}
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <h2 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
+            <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs">
+              <h2 className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                 1. {t('Aukeratu izen-oina (bokalez edo kontsonantez)', 'Elige una raíz (vocal o consonante)', 'Pick a noun stem (vowel or consonant)')}
               </h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -229,14 +229,14 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                       key={item.stem}
                       type="button"
                       onClick={() => handleSelectStem(idx)}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer ${
                         selected
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-emerald-300'
+                          ? 'border-[#0F7E86] bg-[#E9F5F4] text-[#0A4F54]'
+                          : 'border-[#DCEAE9] bg-[#FFFDF9] text-slate-800 hover:border-[#0F7E86]'
                       }`}
                     >
                       <div className="font-display text-base font-bold">{item.stem}</div>
-                      <div className="text-xs text-zinc-500">
+                      <div className="text-xs text-slate-500">
                         {lang === 'en' ? item.en : item.es} ·{' '}
                         {item.endsInOrganicA
                           ? '-a'
@@ -251,8 +251,8 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
             </div>
 
             {/* Case Selector */}
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <h2 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
+            <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs">
+              <h2 className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                 2. {t('Aukeratu deklinabide-kasua', 'Elige el caso de declinación', 'Pick the grammatical case')}
               </h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -264,17 +264,17 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                       key={c.id}
                       type="button"
                       onClick={() => handleSelectCase(c.id)}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer ${
                         selected
-                          ? 'border-emerald-600 bg-emerald-700 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-emerald-300'
+                          ? 'border-[#0B666D] bg-[#0F7E86] text-white'
+                          : 'border-[#DCEAE9] bg-[#FFFDF9] text-slate-800 hover:border-[#0F7E86]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-xs font-bold">{c.label}</span>
                         <span
                           className={`font-mono text-xs ${
-                            selected ? 'text-emerald-100' : 'text-emerald-700'
+                            selected ? 'text-[#CFE7E6]' : 'text-[#0B666D]'
                           }`}
                         >
                           {preview.suffix}
@@ -282,7 +282,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                       </div>
                       <div
                         className={`mt-0.5 text-xs ${
-                          selected ? 'text-emerald-50' : 'text-zinc-500'
+                          selected ? 'text-[#E9F5F4]' : 'text-slate-500'
                         }`}
                       >
                         {c.question}
@@ -299,13 +299,13 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
       {/* TAB 2: Interactive Verb Matrix */}
       {activeTab === 'aditzak' && (
         <section className="space-y-4">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+          <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/80 p-5 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-emerald-800">
+                <p className="text-xs font-bold text-[#0B666D]">
                   {t('Hautatutako pertsona', 'Persona seleccionada', 'Selected pronoun')}
                 </p>
-                <h2 className="font-display text-xl font-bold text-zinc-900">
+                <h2 className="font-display text-xl font-bold text-slate-900">
                   NOR: {activeVerbRow.pronounNor} · NORK: {activeVerbRow.pronounNork}
                 </h2>
               </div>
@@ -317,50 +317,50 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     soundOn
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE7E6] bg-[#FFFDF9] px-3 py-1.5 text-xs font-bold text-[#0B666D] hover:bg-[#0F7E86] hover:text-white transition-colors cursor-pointer"
               >
                 <Volume2 className="h-3.5 w-3.5" />
                 <span>{t('Entzun lerroa', 'Escuchar fila', 'Listen to row')}</span>
               </button>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
-              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
-                <div className="text-zinc-500">IZAN (ser)</div>
-                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+              <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#CFE7E6]">
+                <div className="text-slate-500">IZAN (ser)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-slate-900">
                   {activeVerbRow.pronounNor} {activeVerbRow.izan}
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
-                <div className="text-zinc-500">EGON (estar)</div>
-                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+              <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#CFE7E6]">
+                <div className="text-slate-500">EGON (estar)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-slate-900">
                   {activeVerbRow.pronounNor} {activeVerbRow.egon}
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
-                <div className="text-zinc-500">JOAN (ir)</div>
-                <div className="mt-0.5 font-display text-base font-bold text-zinc-900">
+              <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#CFE7E6]">
+                <div className="text-slate-500">JOAN (ir)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-slate-900">
                   {activeVerbRow.pronounNor} {activeVerbRow.joan}
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
-                <div className="text-zinc-500">UKAN (sg)</div>
-                <div className="mt-0.5 font-display text-base font-bold text-emerald-700">
+              <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#CFE7E6]">
+                <div className="text-slate-500">UKAN (sg)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-[#0B666D]">
                   {activeVerbRow.pronounNork} {activeVerbRow.ukanSg}
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-2.5 border border-emerald-100">
-                <div className="text-zinc-500">UKAN (pl)</div>
-                <div className="mt-0.5 font-display text-base font-bold text-emerald-700">
+              <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#CFE7E6]">
+                <div className="text-slate-500">UKAN (pl)</div>
+                <div className="mt-0.5 font-display text-base font-bold text-[#0B666D]">
                   {activeVerbRow.pronounNork} {activeVerbRow.ukanPl}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] shadow-2xs">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                <tr className="border-b border-[#CFE7E6] bg-[#FAF6EE] text-xs font-bold text-slate-500 uppercase">
                   <th className="px-4 py-3">NOR</th>
                   <th className="px-4 py-3">IZAN</th>
                   <th className="px-4 py-3">EGON</th>
@@ -370,7 +370,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   <th className="px-4 py-3">UKAN (pl)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-[#E6F1F0]">
                 {VERB_REFERENCE_TABLE.map((row, idx) => {
                   const selected = idx === activeVerbRowIdx;
                   return (
@@ -381,16 +381,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                         euskaraSfx.tap(soundOn);
                       }}
                       className={`cursor-pointer transition-colors ${
-                        selected ? 'bg-emerald-50 font-semibold' : 'hover:bg-zinc-50'
+                        selected ? 'bg-[#E9F5F4] font-semibold' : 'hover:bg-[#F7FBFA]'
                       }`}
                     >
-                      <td className="px-4 py-3 font-bold text-zinc-900">{row.pronounNor}</td>
-                      <td className="px-4 py-3 text-zinc-800">{row.izan}</td>
-                      <td className="px-4 py-3 text-zinc-800">{row.egon}</td>
-                      <td className="px-4 py-3 text-zinc-800">{row.joan}</td>
-                      <td className="px-4 py-3 font-bold text-emerald-800">{row.pronounNork}</td>
-                      <td className="px-4 py-3 text-emerald-700">{row.ukanSg}</td>
-                      <td className="px-4 py-3 text-emerald-700">{row.ukanPl}</td>
+                      <td className="px-4 py-3 font-bold text-slate-900">{row.pronounNor}</td>
+                      <td className="px-4 py-3 text-slate-800">{row.izan}</td>
+                      <td className="px-4 py-3 text-slate-800">{row.egon}</td>
+                      <td className="px-4 py-3 text-slate-800">{row.joan}</td>
+                      <td className="px-4 py-3 font-bold text-[#0A4F54]">{row.pronounNork}</td>
+                      <td className="px-4 py-3 text-[#0B666D]">{row.ukanSg}</td>
+                      <td className="px-4 py-3 text-[#0B666D]">{row.ukanPl}</td>
                     </tr>
                   );
                 })}
@@ -406,18 +406,18 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           {/* Table A: NOR-NORI & NOR-NORI-NORK */}
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                 {t('B1–B2 Aditz-sistema', 'Sistema verbal B1–B2', 'B1–B2 Dative Auxiliary System')}
               </p>
-              <h2 className="font-display text-xl font-bold text-zinc-900">
+              <h2 className="font-display text-xl font-bold text-slate-900">
                 NOR-NORI &amp; NOR-NORI-NORK
               </h2>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] shadow-2xs">
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                  <tr className="border-b border-[#CFE7E6] bg-[#FAF6EE] text-xs font-bold text-slate-500 uppercase">
                     <th className="px-4 py-3">NORI</th>
                     <th className="px-4 py-3">NOR-NORI (sg)</th>
                     <th className="px-4 py-3">NOR-NORI (pl)</th>
@@ -425,17 +425,17 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     <th className="px-4 py-3 text-right">{t('Audioa', 'Audio', 'Audio')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[#E6F1F0]">
                   {NOR_NORI_NORK_TABLE.map((row) => {
                     const extras = Object.entries(row)
                       .filter(([k]) => !['nori', 'norNoriSg', 'norNoriPl'].includes(k))
                       .map(([, v]) => v);
                     return (
-                      <tr key={row.nori} className="hover:bg-emerald-50/40">
-                        <td className="px-4 py-3 font-bold text-zinc-900">{row.nori}</td>
-                        <td className="px-4 py-3 font-semibold text-emerald-800">{row.norNoriSg}</td>
-                        <td className="px-4 py-3 font-semibold text-emerald-700">{row.norNoriPl}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-zinc-700">
+                      <tr key={row.nori} className="hover:bg-[#E9F5F4]/50">
+                        <td className="px-4 py-3 font-bold text-slate-900">{row.nori}</td>
+                        <td className="px-4 py-3 font-semibold text-[#0A4F54]">{row.norNoriSg}</td>
+                        <td className="px-4 py-3 font-semibold text-[#0B666D]">{row.norNoriPl}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-slate-700">
                           {extras.join(' · ')}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -448,7 +448,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                               )
                             }
                             aria-label={`Entzun ${row.nori}`}
-                            className="inline-flex rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="inline-flex rounded-lg border border-[#CFE7E6] bg-[#FFFDF9] p-1.5 text-[#0B666D] hover:border-[#0F7E86] hover:bg-[#E9F5F4] cursor-pointer"
                           >
                             <Volume2 className="h-3.5 w-3.5" />
                           </button>
@@ -464,18 +464,18 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           {/* Table B: C1 Baldintza, Ahalera & Subjuntiboa */}
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
                 {t('C1 / EGA Aditz-moduak', 'Modos verbales C1 / EGA', 'C1 / EGA Moods Matrix')}
               </p>
-              <h2 className="font-display text-xl font-bold text-zinc-900">
+              <h2 className="font-display text-xl font-bold text-slate-900">
                 Baldintza Hipotetikoa · Ahalera · Subjuntiboa
               </h2>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] shadow-2xs">
               <table className="w-full min-w-[660px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-500 uppercase">
+                  <tr className="border-b border-[#CFE7E6] bg-[#FAF6EE] text-xs font-bold text-slate-500 uppercase">
                     <th className="px-4 py-3">{t('Pertsona', 'Persona', 'Person')}</th>
                     <th className="px-4 py-3">Bald. NOR</th>
                     <th className="px-4 py-3">Ondorio NOR</th>
@@ -486,16 +486,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                     <th className="px-4 py-3 text-right">{t('Audioa', 'Audio', 'Audio')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[#E6F1F0]">
                   {C1_MOODS_REFERENCE_TABLE.map((row) => (
-                    <tr key={row.person} className="hover:bg-emerald-50/40">
-                      <td className="px-4 py-3 font-bold text-zinc-900">{row.person}</td>
-                      <td className="px-4 py-3 text-zinc-800">{row.baldintzaNor}</td>
-                      <td className="px-4 py-3 text-zinc-800">{row.ondorioNor}</td>
-                      <td className="px-4 py-3 font-semibold text-emerald-800">{row.baldintzaNork}</td>
-                      <td className="px-4 py-3 font-semibold text-emerald-800">{row.ondorioNork}</td>
-                      <td className="px-4 py-3 font-semibold text-teal-700">{row.ahaleraNork}</td>
-                      <td className="px-4 py-3 font-semibold text-amber-800">{row.subjuntiboNork}</td>
+                    <tr key={row.person} className="hover:bg-[#E9F5F4]/50">
+                      <td className="px-4 py-3 font-bold text-slate-900">{row.person}</td>
+                      <td className="px-4 py-3 text-slate-800">{row.baldintzaNor}</td>
+                      <td className="px-4 py-3 text-slate-800">{row.ondorioNor}</td>
+                      <td className="px-4 py-3 font-semibold text-[#0A4F54]">{row.baldintzaNork}</td>
+                      <td className="px-4 py-3 font-semibold text-[#0A4F54]">{row.ondorioNork}</td>
+                      <td className="px-4 py-3 font-semibold text-[#0F7E86]">{row.ahaleraNork}</td>
+                      <td className="px-4 py-3 font-semibold text-[#9A4E2F]">{row.subjuntiboNork}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
@@ -506,7 +506,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                             )
                           }
                           aria-label={`Entzun ${row.person}`}
-                          className="inline-flex rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                          className="inline-flex rounded-lg border border-[#CFE7E6] bg-[#FFFDF9] p-1.5 text-[#0B666D] hover:border-[#0F7E86] hover:bg-[#E9F5F4] cursor-pointer"
                         >
                           <Volume2 className="h-3.5 w-3.5" />
                         </button>
@@ -523,9 +523,9 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
       {/* TAB 4: Searchable 100-word Visual Dictionary */}
       {activeTab === 'hiztegia' && (
         <section className="space-y-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={searchQuery}
@@ -535,7 +535,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   'Buscar en euskera, español o inglés...',
                   'Search in Basque, Spanish, or English...'
                 )}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pr-3 pl-9 text-sm text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#CFE7E6] bg-[#F7FBFA] py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-[#0F7E86] focus:bg-[#FFFDF9] focus:outline-none"
               />
             </div>
 
@@ -543,10 +543,10 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVocabCat('all')}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
                   vocabCat === 'all'
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
+                    ? 'bg-[#0F7E86] text-white'
+                    : 'bg-[#F2F9F8] text-slate-700 hover:bg-[#E9F5F4] hover:text-[#0B666D]'
                 }`}
               >
                 {t('Guztiak', 'Todas', 'All')}
@@ -556,10 +556,10 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setVocabCat(cat.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                  className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
                     vocabCat === cat.id
-                      ? 'bg-emerald-700 text-white'
-                      : 'bg-zinc-100 text-zinc-700 hover:bg-emerald-50'
+                      ? 'bg-[#0F7E86] text-white'
+                      : 'bg-[#F2F9F8] text-slate-700 hover:bg-[#E9F5F4] hover:text-[#0B666D]'
                   }`}
                 >
                   {t(cat.labelEu, cat.labelEs, cat.labelEn)}
@@ -574,20 +574,20 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
               return (
                 <div
                   key={entry.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 transition-colors hover:border-emerald-300"
+                  className="flex flex-col justify-between rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-4 shadow-2xs transition-colors hover:border-[#0F7E86]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-display text-lg font-bold text-zinc-900">
+                          <h3 className="font-display text-lg font-bold text-slate-900">
                             {entry.eu}
                           </h3>
                           {mastered && (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                            <CheckCircle2 className="h-4 w-4 text-[#0F7E86]" />
                           )}
                         </div>
-                        <p className="text-xs font-semibold text-emerald-700">
+                        <p className="text-xs font-bold text-[#0B666D]">
                           {lang === 'en' ? entry.en : entry.es}
                         </p>
                       </div>
@@ -595,16 +595,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                         type="button"
                         onClick={() => speakBasqueText(entry.eu, soundOn)}
                         aria-label={`Entzun ${entry.eu}`}
-                        className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                        className="rounded-lg border border-[#CFE7E6] bg-[#F7FBFA] p-1.5 text-[#0B666D] hover:border-[#0F7E86] hover:bg-[#E9F5F4] cursor-pointer"
                       >
                         <Volume2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-700">
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-700">
                       “{entry.exampleEu}”
                     </p>
                     {lang !== 'eu' && (
-                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                      <p className="mt-0.5 text-[11px] text-slate-500">
                         {lang === 'en' ? entry.exampleEn : entry.exampleEs}
                       </p>
                     )}

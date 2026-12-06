@@ -175,6 +175,7 @@ export const NotePlacementGame: React.FC<{
     <GameShell
       title={t('games.catalog.note-placement.title')}
       subtitle={t('notePlacement.instruction')}
+      skill="theory"
       currentStep={round}
       totalSteps={TOTAL_ROUNDS}
       score={score}
@@ -184,10 +185,10 @@ export const NotePlacementGame: React.FC<{
       summary={summary}
       controls={
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
             {t('games.clefLabel')}:
           </span>
-          <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+          <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
             {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
               <button
                 key={c}
@@ -196,10 +197,10 @@ export const NotePlacementGame: React.FC<{
                   setClef(c);
                   restart(c);
                 }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   clef === c
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-[#A25E18] text-white shadow-xs'
+                    : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
                 {t(
@@ -233,7 +234,7 @@ export const NotePlacementGame: React.FC<{
 
         {/* Two-zone interactive VexFlow preview + direct staff height selector */}
         <div className="grid md:grid-cols-[1fr_220px] gap-6 items-center">
-          <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center">
+          <div className="p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center justify-center">
             <div className="w-full max-w-sm">
               <StaffScore
                 clef={clef}
@@ -243,7 +244,7 @@ export const NotePlacementGame: React.FC<{
                     ? isCorrect
                       ? ['#059669']
                       : ['#e11d48', '#059669']
-                    : ['#0284c7']
+                    : ['#A25E18']
                 }
                 width={340}
                 height={165}
@@ -256,7 +257,7 @@ export const NotePlacementGame: React.FC<{
                 type="button"
                 disabled={checked || placedPos <= MIN_POS}
                 onClick={() => movePosition(placedPos - 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
               >
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />
                 <span>{t('notePlacement.moveDown')}</span>
@@ -265,7 +266,7 @@ export const NotePlacementGame: React.FC<{
                 type="button"
                 disabled={checked || placedPos >= MAX_POS}
                 onClick={() => movePosition(placedPos + 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
               >
                 <ArrowUp className="w-4 h-4" aria-hidden="true" />
                 <span>{t('notePlacement.moveUp')}</span>
@@ -275,7 +276,7 @@ export const NotePlacementGame: React.FC<{
 
           {/* Direct clickable staff ladder (lines & spaces — note names hidden until checked!) */}
           <div
-            className="flex flex-col gap-0.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800"
+            className="flex flex-col gap-0.5 p-3 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]"
             role="radiogroup"
             aria-label={t('notePlacement.tapStaff')}
           >
@@ -301,14 +302,14 @@ export const NotePlacementGame: React.FC<{
                     isTarget
                       ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-semibold'
                       : isSelected
-                        ? 'bg-sky-700 text-white font-semibold'
-                        : 'hover:bg-sky-100/70 dark:hover:bg-sky-900/40 text-slate-500 dark:text-slate-400'
+                        ? 'bg-[#A25E18] text-white font-semibold'
+                        : 'hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-[#6B543F] dark:text-[#C7AE8D]'
                   }`}
                 >
                   {isLine && !isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 top-1/2 h-px bg-slate-300 dark:bg-slate-700 pointer-events-none"
+                      className="absolute inset-x-2 top-1/2 h-px bg-[#DFC9A6] dark:bg-[#4A3726] pointer-events-none"
                     />
                   )}
                   <span className="relative z-10">
@@ -333,7 +334,7 @@ export const NotePlacementGame: React.FC<{
             <button
               type="button"
               onClick={handleCheck}
-              className="px-6 py-3 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
+              className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
             >
               {t('games.checkAnswer')}
             </button>
@@ -363,7 +364,7 @@ export const NotePlacementGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

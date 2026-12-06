@@ -183,23 +183,23 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       {phase === 'intro' && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-7">
+        <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-6 sm:p-8 space-y-7">
           <div className="space-y-2 max-w-2xl">
-            <div className="text-xs font-medium text-slate-500">
+            <div className="text-xs font-medium text-[#58527A]">
               Entrenamiento de agilidad mental · Multiplicador por rachas
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 [text-wrap:balance]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#232033] [text-wrap:balance]">
               Desafío Relámpago
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-[#58536B] leading-relaxed">
               Combina todos los temas de tu etapa en rondas rápidas. Encadena aciertos consecutivos para subir tu multiplicador hasta ×4 y supera tu marca personal.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-[#ECEAF4]">
             {/* Track selector */}
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold text-slate-700">1. Etapa de preguntas</div>
+              <div className="text-xs font-semibold text-[#433E61]">1. Etapa de preguntas</div>
               <div className="space-y-2">
                 {AGE_TRACKS.map((t) => {
                   const active = t.id === progress.selectedTrack;
@@ -211,8 +211,8 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                       aria-pressed={active}
                       className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between ${
                         active
-                          ? 'border-[#2563EB] bg-blue-50/50 text-slate-900'
-                          : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                          ? 'border-[#58527A] bg-[#F5F4FA] text-[#232033]'
+                          : 'border-[#DCD9EA] bg-[#FFFDF9] hover:bg-[#F5F4FA] text-[#433E61]'
                       }`}
                     >
                       <div>
@@ -257,15 +257,15 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   aria-pressed={mode === 'contrarreloj'}
                   className={`w-full text-left px-4 py-3.5 rounded-xl border transition-colors ${
                     mode === 'contrarreloj'
-                      ? 'border-[#2563EB] bg-blue-50/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      ? 'border-[#58527A] bg-[#F5F4FA]'
+                      : 'border-[#DCD9EA] bg-[#FFFDF9] hover:bg-[#F5F4FA]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Clock className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#232033]">
+                    <Clock className="w-4 h-4 text-[#58527A]" aria-hidden="true" />
                     Contrarreloj opcional (60 segundos)
                   </div>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <p className="text-xs text-[#58536B] mt-1">
                     Resuelve tantos ejercicios como puedas antes de que el reloj llegue a cero.
                   </p>
                 </button>
@@ -276,15 +276,15 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   aria-pressed={mode === 'supervivencia'}
                   className={`w-full text-left px-4 py-3.5 rounded-xl border transition-colors ${
                     mode === 'supervivencia'
-                      ? 'border-[#2563EB] bg-blue-50/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      ? 'border-[#58527A] bg-[#F5F4FA]'
+                      : 'border-[#DCD9EA] bg-[#FFFDF9] hover:bg-[#F5F4FA]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#232033]">
                     <Heart className="w-4 h-4 text-[#DC2626]" aria-hidden="true" />
                     Supervivencia (3 vidas)
                   </div>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <p className="text-xs text-[#58536B] mt-1">
                     Sin límite de tiempo, pero la dificultad crece y cada fallo cuesta una vida.
                   </p>
                 </button>
@@ -295,15 +295,15 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   aria-pressed={mode === 'tablas'}
                   className={`w-full text-left px-4 py-3.5 rounded-xl border transition-colors ${
                     mode === 'tablas'
-                      ? 'border-[#2563EB] bg-blue-50/50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      ? 'border-[#58527A] bg-[#F5F4FA]'
+                      : 'border-[#DCD9EA] bg-[#FFFDF9] hover:bg-[#F5F4FA]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Zap className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#232033]">
+                    <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
                     Rayo de Tablas (2–10 · 60 s)
                   </div>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <p className="text-xs text-[#58536B] mt-1">
                     Ráfaga exclusiva de tablas de multiplicar y factores ocultos para entrenar reflejos.
                   </p>
                 </button>
@@ -311,14 +311,14 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
-            <div className="text-xs text-slate-500">
-              Atajo de teclado: pulsa <strong className="font-mono text-slate-700">1, 2, 3 o 4</strong> durante la partida para responder más rápido.
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#ECEAF4]">
+            <div className="text-xs text-[#6E6A85]">
+              Atajo de teclado: pulsa <strong className="font-mono text-[#232033]">1, 2, 3 o 4</strong> durante la partida para responder más rápido.
             </div>
             <button
               type="button"
               onClick={startGame}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors whitespace-nowrap shrink-0"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               Empezar Desafío
@@ -328,7 +328,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
       )}
 
       {phase === 'playing' && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-6 sm:p-8 space-y-6">
           {/* HUD Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-5">
@@ -360,7 +360,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                   <div className="text-xs text-slate-500">Tiempo</div>
                   <div
                     className={`font-mono text-2xl font-bold tabular-nums ${
-                      timeLeft <= 10 ? 'text-[#DC2626]' : 'text-[#2563EB]'
+                      timeLeft <= 10 ? 'text-[#DC2626]' : 'text-[#58527A]'
                     }`}
                   >
                     {timeLeft}s
@@ -383,7 +383,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
               <button
                 type="button"
                 onClick={() => finishGame(score, correctCount, totalAnswered)}
-                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium text-[#433E61] hover:text-[#232033] border border-[#DCD9EA] rounded-lg hover:bg-[#F5F4FA] transition-colors"
               >
                 Terminar
               </button>
@@ -392,11 +392,11 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
           {/* Timer bar */}
           {isTimedMode && (
-            <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-[#ECEAF4] rounded-full overflow-hidden">
               <div
                 style={{ width: `${(timeLeft / 60) * 100}%` }}
                 className={`h-full transition-all duration-300 ${
-                  timeLeft <= 10 ? 'bg-[#DC2626]' : 'bg-[#2563EB]'
+                  timeLeft <= 10 ? 'bg-[#DC2626]' : 'bg-[#58527A]'
                 }`}
               />
             </div>
@@ -434,7 +434,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
               {problem.prompt}
             </p>
             {problem.expression && (
-              <div className="inline-block font-mono text-2xl font-bold text-[#2563EB] bg-blue-50 border border-blue-100 px-5 py-2.5 rounded-xl tabular-nums">
+              <div className="inline-block font-mono text-2xl font-bold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-5 py-2.5 rounded-xl tabular-nums">
                 {problem.expression}
               </div>
             )}
@@ -452,12 +452,12 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                 key={`${problem.id}-${choice}`}
                 type="button"
                 onClick={() => handleChoice(choice)}
-                className="group relative min-h-[64px] px-5 py-4 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-white hover:border-[#2563EB] transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                className="group relative min-h-[64px] px-5 py-4 rounded-xl border-2 border-[#DCD9EA] bg-[#F5F4FA] hover:bg-white hover:border-[#58527A] transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58527A]"
               >
-                <span className="absolute left-3 top-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 group-hover:text-[#2563EB]">
+                <span className="absolute left-3 top-2 text-[11px] font-mono text-[#6E6A85] group-hover:text-[#58527A]">
                   {idx + 1}
                 </span>
-                <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                <span className="font-mono text-xl font-bold text-[#232033] tabular-nums">
                   {choice}
                   {problem.unit ? ` ${problem.unit}` : ''}
                 </span>
@@ -468,8 +468,8 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
       )}
 
       {phase === 'results' && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 mx-auto">
+        <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-8 text-center space-y-6">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 mx-auto">
             <Trophy className="w-8 h-8" aria-hidden="true" />
           </div>
 
@@ -479,29 +479,29 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                 ¡Nuevo récord personal en {activeTrack.name}!
               </div>
             )}
-            <h2 className="font-display text-3xl font-bold text-slate-900 tabular-nums">
+            <h2 className="font-display text-3xl font-bold text-[#232033] tabular-nums">
               {score} puntos
             </h2>
-            <p className="text-sm text-slate-600">
-              Ganaste <strong className="font-mono text-[#2563EB]">+{resultMeta.xpEarned} XP</strong> para tu perfil matemático.
+            <p className="text-sm text-[#58536B]">
+              Ganaste <strong className="font-mono text-[#58527A]">+{resultMeta.xpEarned} XP</strong> para tu perfil matemático.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-slate-100">
+          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-[#ECEAF4]">
             <div>
-              <div className="text-xs text-slate-500">Aciertos</div>
-              <div className="font-mono text-xl font-bold text-slate-900 tabular-nums mt-0.5">
+              <div className="text-xs text-[#6E6A85]">Aciertos</div>
+              <div className="font-mono text-xl font-bold text-[#232033] tabular-nums mt-0.5">
                 {correctCount}/{totalAnswered}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Precisión</div>
+              <div className="text-xs text-[#6E6A85]">Precisión</div>
               <div className="font-mono text-xl font-bold text-emerald-700 tabular-nums mt-0.5">
                 {totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0}%
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Mejor racha</div>
+              <div className="text-xs text-[#6E6A85]">Mejor racha</div>
               <div className="font-mono text-xl font-bold text-amber-700 tabular-nums mt-0.5">
                 {bestCombo}
               </div>
@@ -512,7 +512,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
             <button
               type="button"
               onClick={startGame}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Jugar otra ronda
@@ -520,7 +520,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
             <button
               type="button"
               onClick={() => setPhase('intro')}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="px-4 py-2.5 text-sm font-medium text-[#433E61] bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] rounded-xl transition-colors"
             >
               Cambiar modo o edad
             </button>
