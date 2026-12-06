@@ -1,6 +1,6 @@
 /** Common read model of the guardians' evidence. Units are deliberately not
  * pooled into a single grade or percentage. No inference from XP. */
-import { TOPICS } from '../modules/abaco/math/curriculum';
+import { TOPIC_INDEX as TOPICS } from '../modules/abaco/math/topicIndex';
 import { KU_PATTERN_LABELS } from '../modules/abaco/math/kuCompetencies';
 import { normalizeKu } from '../modules/abaco/math/kuTutor';
 import { normalizeDoinu } from '../modules/musika/logic/doinuTutor';

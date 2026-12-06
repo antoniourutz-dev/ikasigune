@@ -25,7 +25,7 @@ import { BIRA_TUTOR_KEY, normalizeTutor, readTutor, type TutorState } from '../m
 import { BIRA_REVIEW_KEY } from '../modules/euskara/logic/biraReviewStore';
 import { KIMU_WEEK_KEY, normalizeWeek, type WeeklyState } from './kimuWeekly';
 import { KIMU_DIRECTOR_KEY } from './kimuDirector';
-import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../modules/abaco/math/dailyBasics';
 
 export const BACKUP_FORMAT_ID = 'ikasigune-backup' as const;
 export const BACKUP_SCHEMA_VERSION = 1 as const;

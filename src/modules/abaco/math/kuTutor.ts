@@ -1,6 +1,7 @@
 import { appendLearningObservation, normalizeLearningTrace, KU_MODES, type LearningTrace } from '../../../campus/learningTrace';
 /** Versioned, browser-local topic evidence. Official XP and mastery stay separate. */
-import { TOPICS, type TopicId, type AgeTrackId } from './curriculum';
+import type { TopicId, AgeTrackId } from './curriculum';
+import { TOPIC_INDEX as TOPICS } from './topicIndex';
 import { KU_PATTERN_LABELS, KU_PREREQUISITES, getKuQuestions, hasKuDiagnostic, type KuPattern } from './kuCompetencies';
 import type { StudentProgress } from './progressStore';
 

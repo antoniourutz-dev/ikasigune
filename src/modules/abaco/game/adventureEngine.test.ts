@@ -70,17 +70,17 @@ test('adventure worlds define 18 total games (6 Exploradores + 6 Constructores +
     assert.ok(ch.pinY >= 10 && ch.pinY <= 90);
     assert.ok(ch.xpReward >= 70);
   }
-  assert.ok(ADVENTURE_ASSETS.islandMap.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.citadelMap.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.orbitalMap.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.orbitalCannonScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.orbitalLaserScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.orbitalLogicScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.orbitalForgeScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.elevatorScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.circuitScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.marketScene.startsWith('/src/assets/images/'));
-  assert.ok(ADVENTURE_ASSETS.vaultScene.startsWith('/src/assets/images/'));
+  assert.ok(ADVENTURE_ASSETS.islandMap.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.citadelMap.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.orbitalMap.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.orbitalCannonScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.orbitalLaserScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.orbitalLogicScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.orbitalForgeScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.elevatorScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.circuitScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.marketScene.endsWith('.webp'));
+  assert.ok(ADVENTURE_ASSETS.vaultScene.endsWith('.webp'));
 });
 
 test('calculateAdventureStars rewards 3 stars for flawless runs and always >= 1 star on completion', () => {

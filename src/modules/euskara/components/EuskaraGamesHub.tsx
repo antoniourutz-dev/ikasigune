@@ -10,7 +10,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
 import {
   getContextualGuardianFeedback,

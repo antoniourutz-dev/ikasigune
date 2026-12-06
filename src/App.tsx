@@ -7,12 +7,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  type ComponentProps,
   type ComponentType,
   type ErrorInfo,
   type LazyExoticComponent,
   type ReactNode,
 } from 'react';
-import { getTodayDateKey } from './modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from './modules/abaco/math/dailyBasics';
 import { hasDirectorRouteToday } from './campus/kimuDirector';
 import {
   CAMPUS_COPY,
@@ -36,9 +37,9 @@ import {
 } from './campus/subjectRegistry';
 import { CampusHeader } from './campus/components/CampusHeader';
 import { CampusHomeView } from './campus/components/CampusHomeView';
-import { StudentPanelView } from './campus/components/StudentPanelView';
 import { CampusFooter } from './campus/components/CampusFooter';
-import { CampusCommandSearch } from './campus/components/CampusCommandSearch';
+import type { StudentPanelView as StudentPanelViewComponent } from './campus/components/StudentPanelView';
+import type { CampusCommandSearch as CampusCommandSearchComponent } from './campus/components/CampusCommandSearch';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
 
 const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
@@ -53,10 +54,10 @@ function isDynamicImportFailure(error: unknown): boolean {
   );
 }
 
-function createLazySubject(
-  loader: () => Promise<{ default: ComponentType }>
-): LazyExoticComponent<ComponentType> {
-  return lazy(async () => {
+function createLazySubject<P extends object = object>(
+  loader: () => Promise<{ default: ComponentType<P> }>
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(async (): Promise<{ default: ComponentType<P> }> => {
     const delays = [0, 300, 700];
     let lastError: unknown;
 
@@ -97,6 +98,18 @@ function createLazySubject(
     throw lastError;
   });
 }
+
+// Secondary campus views load on demand to keep the home bundle small.
+const StudentPanelView = createLazySubject<ComponentProps<typeof StudentPanelViewComponent>>(() =>
+  import('./campus/components/StudentPanelView').then((m) => ({ default: m.StudentPanelView }))
+);
+const CampusCommandSearch = createLazySubject<
+  ComponentProps<typeof CampusCommandSearchComponent>
+>(() =>
+  import('./campus/components/CampusCommandSearch').then((m) => ({
+    default: m.CampusCommandSearch,
+  }))
+);
 
 // Build lazy module map dynamically from SUBJECT_REGISTRY so new subjects scale cleanly.
 const SUBJECT_LOADERS: Record<string, () => Promise<{ default: ComponentType }>> =
@@ -201,6 +214,11 @@ export default function App() {
   const [language, setLanguage] = useState<CampusLanguage>(() => loadCampusLanguage());
   const [refreshToken, setRefreshToken] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Mount the search dialog (and fetch its chunk) only after the first open.
+  const [searchRequested, setSearchRequested] = useState(false);
+  useEffect(() => {
+    if (searchOpen) setSearchRequested(true);
+  }, [searchOpen]);
 
   const copy = CAMPUS_COPY[language];
 
@@ -347,14 +365,16 @@ export default function App() {
       {route === 'panel' && (
         <>
           <div className="flex-1">
-            <StudentPanelView
-              language={language}
-              onChangeLanguage={handleChangeLanguage}
-              copy={copy}
-              summary={studentSummary}
-              onSaveDisplayName={handleSaveDisplayName}
-              onBackupRestored={handleBackupRestored}
-            />
+            <Suspense fallback={<LoadingSubject label={copy.loading.subject} />}>
+              <StudentPanelView
+                language={language}
+                onChangeLanguage={handleChangeLanguage}
+                copy={copy}
+                summary={studentSummary}
+                onSaveDisplayName={handleSaveDisplayName}
+                onBackupRestored={handleBackupRestored}
+              />
+            </Suspense>
           </div>
           <CampusFooter
             language={language}
@@ -378,12 +398,16 @@ export default function App() {
         </div>
       )}
 
-      <CampusCommandSearch
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        language={language}
-        copy={copy}
-      />
+      {searchRequested && (
+        <Suspense fallback={null}>
+          <CampusCommandSearch
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            language={language}
+            copy={copy}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

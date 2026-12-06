@@ -7,14 +7,14 @@ import { profileStorage } from './localProfiles';
  * Separates real learning mastery evidence from game points/XP.
  */
 
-import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../modules/abaco/math/dailyBasics';
+import { TOPIC_INDEX } from '../modules/abaco/math/topicIndex';
 import type { DirectorContext } from './kimuDirector';
 import { BIRA_TUTOR_KEY, buildTutorPlan, migrateTutor, normalizeTutor, skillLabel } from '../modules/euskara/logic/biraTutor';
-import { TOPICS } from '../modules/abaco/math/curriculum';
 import {
   getAdventureChaptersByWorld,
   type AdventureWorldId,
-} from '../modules/abaco/game/adventureEngine';
+} from '../modules/abaco/game/adventureChapters';
 import { getTotalAdventureStars, getOverallAccuracy as getAbacoAccuracy } from '../modules/abaco/math/progressStore';
 import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
 import { getTotalEuskaraChapterStars, normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
@@ -29,7 +29,7 @@ import {
 } from './studentAggregator';
 
 function resolveMathTopicLabel(topicId: string, language: CampusLanguage): string {
-  const found = TOPICS.find((t) => t.id === topicId);
+  const found = TOPIC_INDEX.find((t) => t.id === topicId);
   if (found) {
     return found.title;
   }
@@ -328,7 +328,7 @@ export function buildHoyConKimuPlan(params: {
     const mastery = typeof stats.mastery === 'number' ? stats.mastery : 0;
     if (mastery < 70) {
       const topicLabel = resolveMathTopicLabel(topicId, language);
-      const isKnownTopic = TOPICS.some((t) => t.id === topicId);
+      const isKnownTopic = TOPIC_INDEX.some((t) => t.id === topicId);
       reinforceItems.push({
         id: `math:${topicId}`,
         subjectId: 'matematicas',

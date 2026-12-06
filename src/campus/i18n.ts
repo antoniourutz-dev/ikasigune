@@ -275,14 +275,14 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       euskara: 'Euskara Gunea · Euskara | IkasiGune',
     },
     home: {
-      eyebrow: 'Campus educativo interactivo',
-      heroTitle: 'Un campus vivo para experimentar, jugar y aprender a tu ritmo.',
+      eyebrow: 'Para chicas y chicos de 8 a 14 años',
+      heroTitle: 'Matemáticas, música y euskera jugando, a tu ritmo.',
       heroSubtitle:
-        'Explora laboratorios visuales de matemáticas, un estudio musical con instrumentos reales y un aula viva de euskera. Tu progreso, misiones y logros se guardan en cada aventura.',
+        'Retos cortos, laboratorios visuales y aventuras ilustradas para practicar cada día en casa o en clase. Pensado para familias y centros de modelo D: el progreso se guarda en este dispositivo, sin cuentas ni anuncios.',
       primaryCtaExplore: 'Explorar asignaturas',
       primaryCtaResume: 'Seguir en',
       secondaryCtaPanel: 'Abrir mi panel',
-      campusCaption: 'Aulas activas: Ábaco Vivo (Matemáticas), MusikaLab (Música) y Euskara Gunea (Euskara)',
+      campusCaption: 'Tres aulas: Ábaco Vivo (matemáticas), MusikaLab (música) y Euskara Gunea (euskera)',
       statsTotalXp: 'Experiencia total',
       statsRank: 'Rango del campus',
       statsStreak: 'Racha activa',
@@ -304,9 +304,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedDescription:
         'Experimentos interactivos de ciencias naturales, ecosistemas y método científico. Todavía no está disponible.',
       plannedNote: 'La arquitectura modular permite incorporar nuevas áreas sin alterar tu progreso actual.',
-      studentBannerTitle: 'Sigue tu evolución en un solo lugar',
+      studentBannerTitle: 'Familias y docentes: todo el progreso en un panel',
       studentBannerBody:
-        'Consulta tu experiencia acumulada, las misiones diarias de cada aula y los 33 logros reales desbloqueables en este dispositivo.',
+        'Consulta la experiencia, las misiones diarias y los logros de cada aula, exporta una copia o imprime el boletín para compartirlo.',
       studentBannerAction: 'Ir al panel del alumno',
       dailyCircuitKicker: 'Plan de hoy',
       dailyCircuitTitle: 'Circuito diario del campus',
@@ -387,7 +387,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupErrorEmpty: 'La copia de seguridad no contiene datos de progreso para restaurar.',
     },
     footer: {
-      tagline: 'IkasiGune · Campus modular de aprendizaje activo',
+      tagline: 'IkasiGune · Aprender jugando, de 8 a 14 años',
       languageLabel: 'Idioma del campus',
       localStorageNote: 'Progreso local por asignatura',
     },
@@ -414,14 +414,14 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       euskara: 'Euskara Gunea · Euskara | IkasiGune',
     },
     home: {
-      eyebrow: 'Ikaskuntza-kanpus interaktiboa',
-      heroTitle: 'Esperimentatzeko, jolasteko eta zure erritmoan ikasteko kanpus bizia.',
+      eyebrow: '8 eta 14 urte bitarteko neska-mutilentzat',
+      heroTitle: 'Matematika, musika eta euskara jolasean, zure erritmoan.',
       heroSubtitle:
-        'Arakatu matematikako laborategi bisualak, benetako instrumentuak dituen musika-estudioa eta euskara gela bizia. Zure aurrerapena, misioak eta lorpenak abentura bakoitzean gordetzen dira.',
+        'Erronka laburrak, laborategi bisualak eta abentura irudidunak, egunero etxean edo ikasgelan praktikatzeko. Familientzat eta D ereduko ikastetxeentzat pentsatua: aurrerapena gailu honetan gordetzen da, konturik eta iragarkirik gabe.',
       primaryCtaExplore: 'Ikasgaiak arakatu',
       primaryCtaResume: 'Jarraitu hemen:',
       secondaryCtaPanel: 'Nire panela ireki',
-      campusCaption: 'Gela aktiboak: Ábaco Vivo (Matematika), MusikaLab (Musika) eta Euskara Gunea (Euskara)',
+      campusCaption: 'Hiru gela: Ábaco Vivo (matematika), MusikaLab (musika) eta Euskara Gunea (euskara)',
       statsTotalXp: 'Esperientzia osoa',
       statsRank: 'Kanpus-maila',
       statsStreak: 'Bolada aktiboa',
@@ -443,9 +443,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedDescription:
         'Natura, ekosistemak eta metodo zientifikoko esperimentu interaktiboak. Oraindik ez dago erabilgarri.',
       plannedNote: 'Arkitektura modularrak arlo berriak gehitzeko aukera ematen du zure aurrerapena aldatu gabe.',
-      studentBannerTitle: 'Jarraitu zure bilakaera leku bakarrean',
+      studentBannerTitle: 'Familiak eta irakasleak: aurrerapen guztia panel bakarrean',
       studentBannerBody:
-        'Ikusi pilatutako esperientzia, gela bakoitzeko eguneroko misioak eta gailu honetan desblokea daitezkeen 33 lorpen errealak.',
+        'Ikusi gela bakoitzeko esperientzia, eguneroko misioak eta lorpenak, esportatu kopia bat edo inprimatu buletina partekatzeko.',
       studentBannerAction: 'Ikaslearen panelera joan',
       dailyCircuitKicker: 'Gaurko plana',
       dailyCircuitTitle: 'Kanpuseko eguneroko zirkuitua',
@@ -526,7 +526,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupErrorEmpty: 'Segurtasun-kopiak ez du berreskuratzeko aurrerapen-daturik.',
     },
     footer: {
-      tagline: 'IkasiGune · Ikaskuntza aktiborako kanpus modularra',
+      tagline: 'IkasiGune · Jolasean ikasi, 8 eta 14 urte bitartean',
       languageLabel: 'Kanpusaren hizkuntza',
       localStorageNote: 'Tokiko aurrerapena ikasgaika',
     },
@@ -553,14 +553,14 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       euskara: 'Euskara Gunea · Basque | IkasiGune',
     },
     home: {
-      eyebrow: 'Interactive learning campus',
-      heroTitle: 'A living campus to experiment, play, and learn at your own pace.',
+      eyebrow: 'For kids aged 8 to 14',
+      heroTitle: 'Maths, music and Basque through play, at your own pace.',
       heroSubtitle:
-        'Explore visual mathematics laboratories, an interactive music studio with real instruments, and a living Basque language space. Your progress, missions, and achievements are saved along the way.',
+        'Short challenges, visual labs and illustrated adventures to practise every day at home or in class. Designed for families and Basque-medium (model D) schools: progress stays on this device, with no accounts and no ads.',
       primaryCtaExplore: 'Explore subjects',
       primaryCtaResume: 'Continue in',
       secondaryCtaPanel: 'Open student panel',
-      campusCaption: 'Active studios: Ábaco Vivo (Mathematics), MusikaLab (Music), and Euskara Gunea (Basque)',
+      campusCaption: 'Three classrooms: Ábaco Vivo (maths), MusikaLab (music) and Euskara Gunea (Basque)',
       statsTotalXp: 'Total XP',
       statsRank: 'Campus rank',
       statsStreak: 'Active streak',
@@ -582,9 +582,9 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       plannedDescription:
         'Interactive experiments in nature, ecosystems, and scientific inquiry. Not available yet.',
       plannedNote: 'The modular architecture welcomes new subjects without altering existing progress.',
-      studentBannerTitle: 'Track your journey in one place',
+      studentBannerTitle: 'Families and teachers: all progress in one panel',
       studentBannerBody:
-        'Review your combined experience, daily missions from each studio, and all 33 real unlockable achievements saved on this device.',
+        'See XP, daily missions and achievements for each classroom, export a backup or print the report to share it.',
       studentBannerAction: 'Open student panel',
       dailyCircuitKicker: 'Today’s plan',
       dailyCircuitTitle: 'Daily campus circuit',
@@ -665,7 +665,7 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupErrorEmpty: 'This backup contains no progress data to restore.',
     },
     footer: {
-      tagline: 'IkasiGune · Modular active learning campus',
+      tagline: 'IkasiGune · Learning through play, ages 8–14',
       languageLabel: 'Campus language',
       localStorageNote: 'Local progress per subject',
     },

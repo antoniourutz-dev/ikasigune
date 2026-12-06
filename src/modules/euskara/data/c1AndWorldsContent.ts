@@ -12,12 +12,13 @@ import type {
   VocabEntry,
   WordSearchTheme,
 } from '../types';
+import { IMAGES } from '../../../assets/images';
 
 export const EUSKARA_WORLD_ASSETS = {
-  coastMap: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.jpg',
-  forestMap: '/src/assets/images/euskara_basoa_bira_1796489917398.jpg',
-  plazaMap: '/src/assets/images/euskara_plaza_bira_1796489919697.jpg',
-  summitMap: '/src/assets/images/euskara_gailurra_bira_1796489922489.jpg',
+  coastMap: IMAGES.euskaraWorldCoast.src,
+  forestMap: IMAGES.euskaraBasoaBira.src,
+  plazaMap: IMAGES.euskaraPlazaBira.src,
+  summitMap: IMAGES.euskaraGailurraBira.src,
   companionLur: GUARDIANS.bira.image,
 } as const;
 

@@ -12,7 +12,7 @@ import {
   type AmbientSparkPoint,
 } from '../../../guardians/WorldScenarioStage';
 import type { ScenarioStationKind } from '../../../guardians/worldScenarioLogic';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import {
   getCompanionWorldGreeting,
@@ -24,7 +24,7 @@ import {
 } from '../logic/progressStore';
 import { euskaraSfx } from '../logic/soundFx';
 import { buildTutorPlan, readTutor } from '../logic/biraTutor';
-import { getTodayDateKey as getTutorDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey as getTutorDateKey } from '../../abaco/math/dailyBasics';
 import type {
   EuskaraChapterId,
   EuskaraProgress,
@@ -40,6 +40,7 @@ import { C1MasteryGames } from './games/C1MasteryGames';
 import { MemoryPairsGame } from './games/MemoryPairsGame';
 import { TximistaArcadeGame } from './games/TximistaArcadeGame';
 import { WordSearchGame } from './games/WordSearchGame';
+import { srcSetFor } from '../../../assets/images';
 
 interface EuskaraWorldsHubProps {
   progress: EuskaraProgress;
@@ -381,6 +382,8 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             >
               <img
                 src={world.mapImage}
+                srcSet={srcSetFor(world.mapImage)}
+                sizes="64px"
                 alt=""
                 referrerPolicy="no-referrer"
                 className="hidden sm:block h-11 w-16 shrink-0 rounded-xl object-cover border border-stone-200/80"

@@ -17,9 +17,9 @@ import {
   migrateAbacoProgress,
 } from '../modules/abaco/math/progressStore';
 import {
-  generateDailyChallenge as generateAbacoDaily,
+  getDailyChallengeHeadline as getAbacoDailyHeadline,
   getTodayDateKey,
-} from '../modules/abaco/math/dailyChallenge';
+} from '../modules/abaco/math/dailyBasics';
 import {
   ACHIEVEMENTS as MUSIKA_ACHIEVEMENTS,
   createInitialProgress as createInitialMusikaProgress,
@@ -27,9 +27,9 @@ import {
   getLevelInfo as getMusikaLevelInfo,
 } from '../modules/musika/store/progressLogic';
 import type { UserProgress as MusikaProgress } from '../modules/musika/types/music';
-import { es as musikaEs } from '../modules/musika/i18n/es';
-import { eu as musikaEu } from '../modules/musika/i18n/eu';
-import { en as musikaEn } from '../modules/musika/i18n/en';
+import * as musikaEs from '../modules/musika/i18n/summary/es';
+import * as musikaEu from '../modules/musika/i18n/summary/eu';
+import * as musikaEn from '../modules/musika/i18n/summary/en';
 import {
   computeEuskaraAchievements,
   getEuskaraLevelInfo,
@@ -37,7 +37,7 @@ import {
   normalizeEuskaraProgress,
   TOTAL_EUSKARA_CHAPTER_STARS,
 } from '../modules/euskara/logic/progressStore';
-import { generateEuskaraDailyChallenge } from '../modules/euskara/logic/euskaraEngine';
+import { getEuskaraDailyHeadline } from '../modules/euskara/logic/dailyBasics';
 import { GUARDIANS } from '../guardians/guardianCatalog';
 import type { CampusLanguage, CampusProfileStorage } from './i18n';
 import type { SubjectThemeKey } from './designTokens';
@@ -163,10 +163,19 @@ export interface AggregatedStudentSummary {
   hasLegacyMathAccuracy?: boolean;
 }
 
+// Only the MusikaLab sections the campus reads, shaped like the full dictionary.
+function toMusikaDict(summary: typeof musikaEs): Record<string, unknown> {
+  return {
+    achievements: summary.achievements,
+    daily: summary.daily,
+    games: { catalog: summary.catalog },
+  };
+}
+
 const MUSIKA_DICTS: Record<CampusLanguage, Record<string, unknown>> = {
-  es: musikaEs as unknown as Record<string, unknown>,
-  eu: musikaEu as unknown as Record<string, unknown>,
-  en: musikaEn as unknown as Record<string, unknown>,
+  es: toMusikaDict(musikaEs),
+  eu: toMusikaDict(musikaEu),
+  en: toMusikaDict(musikaEn),
 };
 
 function resolveDictPath(dict: Record<string, unknown>, path: string): string {
@@ -277,7 +286,7 @@ export function buildMathSnapshot(
   const levelInfo = getAbacoLevelInfo(progress.xp);
   const accuracy = getAbacoAccuracy(progress);
   const adventureStars = getTotalAdventureStars(progress);
-  const dailyChallenge = generateAbacoDaily(progress.selectedTrack, todayKey, progress.selectedInterest);
+  const dailyChallenge = getAbacoDailyHeadline(progress.selectedTrack, todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =
@@ -454,12 +463,12 @@ export function buildMusicSnapshot(
   });
 
   const recentActivities: CampusActivityItem[] = progress.attempts.slice(0, 6).map((attempt) => {
-    const gameName = resolveDictPath(dict, `gameCatalog.${attempt.gameId}.title`);
+    const gameName = resolveDictPath(dict, `games.catalog.${attempt.gameId}.title`);
     return {
       id: `music:${attempt.id}`,
       subjectId: 'musica',
       subjectLabel,
-      title: gameName !== `gameCatalog.${attempt.gameId}.title` ? gameName : attempt.gameId,
+      title: gameName !== `games.catalog.${attempt.gameId}.title` ? gameName : attempt.gameId,
       detail: `${attempt.score}/${attempt.total} · ${attempt.stars}★`,
       xpEarned: attempt.xpEarned,
       timestampMs: Number.isFinite(attempt.timestamp) ? attempt.timestamp : 0,
@@ -544,7 +553,7 @@ export function buildEuskaraSnapshot(
 ): SubjectProgressSnapshot {
   const progress = normalizeEuskaraProgress(rawProgress);
   const levelInfo = getEuskaraLevelInfo(progress.xp);
-  const daily = generateEuskaraDailyChallenge(todayKey);
+  const daily = getEuskaraDailyHeadline(todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =

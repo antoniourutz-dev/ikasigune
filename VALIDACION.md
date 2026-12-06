@@ -11,9 +11,9 @@
 
 ## Pendiente
 
-La instalación offline de npm no pudo completarse: `ENOTCACHED`, sin respuesta de registro disponible para `@google/genai`. Por ello no se han ejecutado `npm run lint`, `npm run build` ni el conjunto de pruebas en el entorno original de Vite/tsx. Tampoco se ha probado la interfaz renderizada, el sonido real, la navegación táctil o el funcionamiento de IndexedDB desde la nueva URL.
+Lint, build y tests se ejecutan ahora en CI en cada push (ver `README.md`). Aún no se ha probado la interfaz renderizada, el sonido real, la navegación táctil o el funcionamiento de IndexedDB desde la nueva URL.
 
-## Pruebas recomendadas en AI Studio
+## Pruebas manuales recomendadas
 
 1. Instalar todas las dependencias y ejecutar lint, build y test.
 2. Abrir la portada y entrar/salir de los dos módulos. Comprobar el historial del navegador.

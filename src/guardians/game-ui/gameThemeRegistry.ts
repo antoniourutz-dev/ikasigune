@@ -1,4 +1,5 @@
 import type { GuardianId } from '../guardianCatalog';
+import { IMAGES } from '../../assets/images';
 
 /**
  * Official 2.5D / 3D artisanal sculpted scenes consolidated across all 4 guardian worlds.
@@ -6,25 +7,25 @@ import type { GuardianId } from '../guardianCatalog';
  */
 export const UNIFIED_WORLD_SCENES = {
   // Kimu — Campus
-  campusForest: '/src/assets/images/campus_bosque_kimu_1796489924616.jpg',
+  campusForest: IMAGES.campusBosqueKimu.src,
 
   // Ku — Matemáticas (3 distinct regions + dedicated 2.5D interior game backdrops)
-  kuValleyMap: '/src/assets/images/ku_valle_numeros_map_1796492083757.jpg',
-  kuCitadelMap: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
-  kuLogicDomainsMap: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
-  kuBridgeStage: '/src/assets/images/ku_puente_mineral_scene_1796492087879.jpg',
-  kuMarketStage: '/src/assets/images/ku_mercado_mineral_scene_1796492089605.jpg',
+  kuValleyMap: IMAGES.kuValleNumerosMap.src,
+  kuCitadelMap: IMAGES.matematicasMontanasKu.src,
+  kuLogicDomainsMap: IMAGES.kuDominiosLogicaMap.src,
+  kuBridgeStage: IMAGES.kuPuenteMineralScene.src,
+  kuMarketStage: IMAGES.kuMercadoMineralScene.src,
 
   // Doinu — Música (valley map + acoustic amphitheater interior)
-  doinuValleyMap: '/src/assets/images/musica_valle_doinu_1796489926876.jpg',
-  doinuAmphitheaterStage: '/src/assets/images/doinu_anfiteatro_escena_1796492090780.jpg',
+  doinuValleyMap: IMAGES.musicaValleDoinu.src,
+  doinuAmphitheaterStage: IMAGES.doinuAnfiteatroEscena.src,
 
   // Bira — Euskara (4 regional maps + 2.5D coastal estuary stage)
-  biraCoastMap: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.jpg',
-  biraForestMap: '/src/assets/images/euskara_basoa_bira_1796489917398.jpg',
-  biraPlazaMap: '/src/assets/images/euskara_plaza_bira_1796489919697.jpg',
-  biraSummitMap: '/src/assets/images/euskara_gailurra_bira_1796489922489.jpg',
-  biraCoastStage: '/src/assets/images/bira_puente_costa_scene_1796492090408.jpg',
+  biraCoastMap: IMAGES.euskaraWorldCoast.src,
+  biraForestMap: IMAGES.euskaraBasoaBira.src,
+  biraPlazaMap: IMAGES.euskaraPlazaBira.src,
+  biraSummitMap: IMAGES.euskaraGailurraBira.src,
+  biraCoastStage: IMAGES.biraPuenteCostaScene.src,
 } as const;
 
 export interface GuardianGameTheme {

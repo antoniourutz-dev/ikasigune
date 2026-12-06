@@ -44,8 +44,9 @@ import {
 import { getWorldName } from '../../guardians/worldThemes';
 import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
-import { getTodayDateKey } from '../../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../modules/abaco/math/dailyBasics';
 import { HoyConKimuSection } from './HoyConKimuSection';
+import { srcSetFor } from '../../assets/images';
 import { TeamPlayLauncher } from './TeamPlayLauncher';
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
@@ -273,6 +274,8 @@ export function CampusHomeView({
                 >
                   <img
                     src={dioramaSrc}
+                    srcSet={srcSetFor(dioramaSrc)}
+                    sizes="(min-width: 1024px) 33vw, 100vw"
                     alt={subject.worldName[language]}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
