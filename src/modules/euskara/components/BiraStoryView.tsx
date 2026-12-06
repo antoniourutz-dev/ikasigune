@@ -18,7 +18,7 @@ const panel='rounded-2xl border border-[#CCE6E7] bg-white p-4 shadow-sm sm:p-6';
 const layout='mx-auto max-w-3xl space-y-4 px-4 py-6 pb-24 sm:px-6 md:pb-12';
 type Props={progress:EuskaraProgress;onNavigate:BiraNavigation;onChange:(state:BiraLearningState)=>void;focusId?:string};
 function storyTitle(lang:SupportLanguage){return copy(BIRA_STORY.title,lang);}
-function Cover({world='kostaldea'}:{world?:'kostaldea'|'basoa'|'plaza'}){const scene=EUSKARA_WORLDS.find(w=>w.id===world)??coast;return scene?<img src={scene.mapImage} alt="" className="aspect-[16/7] w-full rounded-xl object-cover"/>:null;}
+function Cover({world='kostaldea'}:{world?:'kostaldea'|'basoa'|'plaza'|'gailurra'}){const scene=EUSKARA_WORLDS.find(w=>w.id===world)??coast;return scene?<img src={scene.mapImage} alt="" className="aspect-[16/7] w-full rounded-xl object-cover"/>:null;}
 export function BiraStoryEntry({progress,onNavigate}:Pick<Props,'progress'|'onNavigate'>){
   const lang=progress.supportLanguage,ready=readingStatus(progress.biraLearning).complete;
   const raw=progress.biraLearning?.story;

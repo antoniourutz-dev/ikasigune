@@ -29,7 +29,7 @@ test('bank covers all twenty-two concepts with source-linked discovery, practice
   for(const item of BIRA_BANK){
     const meta=bankMeta(item);
     assert.equal(meta.concept,item.topic);
-    assert.equal(meta.level,'A1');
+    assert.equal(meta.level,item.id.startsWith('summit-')&&['nori','lehenaldia','lokailuak'].includes(item.topic)?'A2':'A1');
     assert.ok(meta.source.every(source=>Object.hasOwn(BANK_SOURCE_NOTES,source)));
     assert.equal(evaluateLabExercise(item,solution(item))?.correct,true,item.id);
     assert.equal(evaluateLabExercise(item,null),null);

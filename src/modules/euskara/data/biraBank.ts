@@ -6,7 +6,7 @@ import type { LabExercise, LabTopic } from './biraLab';
 
 export type BankRole='discover'|'practice'|'reinforce'|'check';
 export type BankCompetency='lexikoa'|'gramatika'|'irakurmena'|'idazmena';
-export type BankMeta={level:'A1';missionId:'kaixo-bira';role:BankRole;difficulty:1|2|3;competency:BankCompetency;concept:LabTopic;source:string[]};
+export type BankMeta={level:'A1'|'A2';missionId:'kaixo-bira';role:BankRole;difficulty:1|2|3;competency:BankCompetency;concept:LabTopic;source:string[]};
 export type BankExercise=LabExercise&{bank:BankMeta};
 export const BANK_ROLE_LABELS:{id:Exclude<BankRole,'check'>;title:Copy}[]=[
   {id:'discover',title:['Ezagutu','Descubrir','Discover']},
