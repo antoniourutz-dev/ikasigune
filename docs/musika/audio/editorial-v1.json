@@ -1,0 +1,1539 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "resources": [
+    {
+      "id": "guitar-e3",
+      "revision": 1,
+      "state": "candidate",
+      "group": "guitar",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Guitarra clásica española",
+        "eu": "Espainiako gitarra klasikoa",
+        "en": "Spanish classical guitar"
+      },
+      "format": "flac",
+      "note": "E3",
+      "midi": 52,
+      "articulation": "plucked",
+      "assetPath": "docs/musika/audio/assets/guitar-e3.flac",
+      "assetBlob": "79fc198f6f0cc9a88c7c1bedac2a13f07e36e0f2",
+      "source": {
+        "repository": "freepats/spanish-classical-guitar",
+        "revision": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+        "path": "samples/E3.flac",
+        "url": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/samples/E3.flac",
+        "blob": "79fc198f6f0cc9a88c7c1bedac2a13f07e36e0f2"
+      },
+      "rights": {
+        "creator": "Roberto Gordo Saez · FreePats",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/README.md",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "guitar-a3",
+      "revision": 1,
+      "state": "candidate",
+      "group": "guitar",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Guitarra clásica española",
+        "eu": "Espainiako gitarra klasikoa",
+        "en": "Spanish classical guitar"
+      },
+      "format": "flac",
+      "note": "A3",
+      "midi": 57,
+      "articulation": "plucked",
+      "assetPath": "docs/musika/audio/assets/guitar-a3.flac",
+      "assetBlob": "a36282fd9dcde60e007814d6d43ca5ed141f1121",
+      "source": {
+        "repository": "freepats/spanish-classical-guitar",
+        "revision": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+        "path": "samples/A3.flac",
+        "url": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/samples/A3.flac",
+        "blob": "a36282fd9dcde60e007814d6d43ca5ed141f1121"
+      },
+      "rights": {
+        "creator": "Roberto Gordo Saez · FreePats",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/README.md",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "guitar-d4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "guitar",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Guitarra clásica española",
+        "eu": "Espainiako gitarra klasikoa",
+        "en": "Spanish classical guitar"
+      },
+      "format": "flac",
+      "note": "D4",
+      "midi": 62,
+      "articulation": "plucked",
+      "assetPath": "docs/musika/audio/assets/guitar-d4.flac",
+      "assetBlob": "0bdd9cd74d451cb5528e8bc6e8656c1249ff12ce",
+      "source": {
+        "repository": "freepats/spanish-classical-guitar",
+        "revision": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+        "path": "samples/D4.flac",
+        "url": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/samples/D4.flac",
+        "blob": "0bdd9cd74d451cb5528e8bc6e8656c1249ff12ce"
+      },
+      "rights": {
+        "creator": "Roberto Gordo Saez · FreePats",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/README.md",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "guitar-g4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "guitar",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Guitarra clásica española",
+        "eu": "Espainiako gitarra klasikoa",
+        "en": "Spanish classical guitar"
+      },
+      "format": "flac",
+      "note": "G4",
+      "midi": 67,
+      "articulation": "plucked",
+      "assetPath": "docs/musika/audio/assets/guitar-g4.flac",
+      "assetBlob": "e46be3503f9052055ee0c300efba40cbf20794e2",
+      "source": {
+        "repository": "freepats/spanish-classical-guitar",
+        "revision": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+        "path": "samples/G4.flac",
+        "url": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/samples/G4.flac",
+        "blob": "e46be3503f9052055ee0c300efba40cbf20794e2"
+      },
+      "rights": {
+        "creator": "Roberto Gordo Saez · FreePats",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/README.md",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "guitar-c5",
+      "revision": 1,
+      "state": "candidate",
+      "group": "guitar",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Guitarra clásica española",
+        "eu": "Espainiako gitarra klasikoa",
+        "en": "Spanish classical guitar"
+      },
+      "format": "flac",
+      "note": "C5",
+      "midi": 72,
+      "articulation": "plucked",
+      "assetPath": "docs/musika/audio/assets/guitar-c5.flac",
+      "assetBlob": "d23dee240a0ed597eaf5ae9fc2986e56b55a70d6",
+      "source": {
+        "repository": "freepats/spanish-classical-guitar",
+        "revision": "6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+        "path": "samples/C5.flac",
+        "url": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/samples/C5.flac",
+        "blob": "d23dee240a0ed597eaf5ae9fc2986e56b55a70d6"
+      },
+      "rights": {
+        "creator": "Roberto Gordo Saez · FreePats",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/freepats/spanish-classical-guitar/blob/6f4eb1b092acc88f5448cea1a0001bd07b971af8/README.md",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "bass-electric-d2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bass-electric",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Bajo eléctrico Darkblack",
+        "eu": "Darkblack baxu elektrikoa",
+        "en": "Darkblack electric bass"
+      },
+      "format": "wav",
+      "note": "D2",
+      "midi": 38,
+      "articulation": "staccato",
+      "assetPath": "docs/musika/audio/assets/bass-electric-d2.wav",
+      "assetBlob": "2adf35eaa294f8b4a73a6f26f02718767ede5b80",
+      "source": {
+        "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+        "revision": "6e7d674cdb41be7a54dbccb15472401ad01099b9",
+        "path": "Samples/darkblack/stac/darkblack_d2_stac_rr1.wav",
+        "url": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/blob/6e7d674cdb41be7a54dbccb15472401ad01099b9/Samples/darkblack/stac/darkblack_d2_stac_rr1.wav",
+        "blob": "2adf35eaa294f8b4a73a6f26f02718767ede5b80"
+      },
+      "rights": {
+        "creator": "Karoryfer Samples",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "bass-electric-e2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bass-electric",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Bajo eléctrico Darkblack",
+        "eu": "Darkblack baxu elektrikoa",
+        "en": "Darkblack electric bass"
+      },
+      "format": "wav",
+      "note": "E2",
+      "midi": 40,
+      "articulation": "staccato",
+      "assetPath": "docs/musika/audio/assets/bass-electric-e2.wav",
+      "assetBlob": "92ad41d7eb1c81cc6290414f81acc14a18435fac",
+      "source": {
+        "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+        "revision": "6e7d674cdb41be7a54dbccb15472401ad01099b9",
+        "path": "Samples/darkblack/stac/darkblack_e2_stac_rr1.wav",
+        "url": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/blob/6e7d674cdb41be7a54dbccb15472401ad01099b9/Samples/darkblack/stac/darkblack_e2_stac_rr1.wav",
+        "blob": "92ad41d7eb1c81cc6290414f81acc14a18435fac"
+      },
+      "rights": {
+        "creator": "Karoryfer Samples",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "bass-electric-g2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bass-electric",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Bajo eléctrico Darkblack",
+        "eu": "Darkblack baxu elektrikoa",
+        "en": "Darkblack electric bass"
+      },
+      "format": "wav",
+      "note": "G2",
+      "midi": 43,
+      "articulation": "staccato",
+      "assetPath": "docs/musika/audio/assets/bass-electric-g2.wav",
+      "assetBlob": "bab0efc0a8d95b3a96dc367151165fc3d0d8606c",
+      "source": {
+        "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+        "revision": "6e7d674cdb41be7a54dbccb15472401ad01099b9",
+        "path": "Samples/darkblack/stac/darkblack_g2_stac_rr1.wav",
+        "url": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/blob/6e7d674cdb41be7a54dbccb15472401ad01099b9/Samples/darkblack/stac/darkblack_g2_stac_rr1.wav",
+        "blob": "bab0efc0a8d95b3a96dc367151165fc3d0d8606c"
+      },
+      "rights": {
+        "creator": "Karoryfer Samples",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "bass-electric-a2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bass-electric",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Bajo eléctrico Darkblack",
+        "eu": "Darkblack baxu elektrikoa",
+        "en": "Darkblack electric bass"
+      },
+      "format": "wav",
+      "note": "A2",
+      "midi": 45,
+      "articulation": "staccato",
+      "assetPath": "docs/musika/audio/assets/bass-electric-a2.wav",
+      "assetBlob": "bdd475a1d94d84bf940a708c5aca1266217a3596",
+      "source": {
+        "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+        "revision": "6e7d674cdb41be7a54dbccb15472401ad01099b9",
+        "path": "Samples/darkblack/stac/darkblack_a2_stac_rr1.wav",
+        "url": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/blob/6e7d674cdb41be7a54dbccb15472401ad01099b9/Samples/darkblack/stac/darkblack_a2_stac_rr1.wav",
+        "blob": "bdd475a1d94d84bf940a708c5aca1266217a3596"
+      },
+      "rights": {
+        "creator": "Karoryfer Samples",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "violin-pizz-c4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "violin",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Violín pizzicato",
+        "eu": "Biolina pizzicatoan",
+        "en": "Violin pizzicato"
+      },
+      "format": "wav",
+      "note": "C4",
+      "midi": 60,
+      "articulation": "pizzicato",
+      "dynamic": "p",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/violin-pizz-c4.wav",
+      "assetBlob": "1de8534ffd8027c438bf8e676c1d8bd619a51c05",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Solo Violin/Pizz/LLVln_Pizz_C4_p_RR1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C4_p_RR1.wav",
+        "blob": "1de8534ffd8027c438bf8e676c1d8bd619a51c05"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "violin-pizz-c5",
+      "revision": 1,
+      "state": "candidate",
+      "group": "violin",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Violín pizzicato",
+        "eu": "Biolina pizzicatoan",
+        "en": "Violin pizzicato"
+      },
+      "format": "wav",
+      "note": "C5",
+      "midi": 72,
+      "articulation": "pizzicato",
+      "dynamic": "p",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/violin-pizz-c5.wav",
+      "assetBlob": "62e1847954dd5c8e979db5238fd36129c61d54dc",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Solo Violin/Pizz/LLVln_Pizz_C5_p_RR1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C5_p_RR1.wav",
+        "blob": "62e1847954dd5c8e979db5238fd36129c61d54dc"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cello-spic-f2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "cello",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Sección de violonchelos",
+        "eu": "Biolontxeloen atala",
+        "en": "Cello section"
+      },
+      "format": "wav",
+      "note": "F2",
+      "midi": 41,
+      "articulation": "spiccato",
+      "dynamic": "v1",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/cello-spic-f2.wav",
+      "assetBlob": "0e2f2654ecdedcf68f9c1b87985025fac5443a9d",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Cello Section/spic/spic_F2_v1_RR1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_F2_v1_RR1.wav",
+        "blob": "0e2f2654ecdedcf68f9c1b87985025fac5443a9d"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cello-spic-f4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "cello",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Sección de violonchelos",
+        "eu": "Biolontxeloen atala",
+        "en": "Cello section"
+      },
+      "format": "wav",
+      "note": "F4",
+      "midi": 65,
+      "articulation": "spiccato",
+      "dynamic": "v1",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/cello-spic-f4.wav",
+      "assetBlob": "495455b4beaceb03b3b6a82581dbba80e1f55084",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Cello Section/spic/spic_F4_v1_RR1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/spic/spic_F4_v1_RR1.wav",
+        "blob": "495455b4beaceb03b3b6a82581dbba80e1f55084"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "contrabass-pizz-c1",
+      "revision": 1,
+      "state": "candidate",
+      "group": "contrabass",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Contrabajo pizzicato",
+        "eu": "Kontrabaxua pizzicatoan",
+        "en": "Double bass pizzicato"
+      },
+      "format": "wav",
+      "note": "C1",
+      "midi": 24,
+      "articulation": "pizzicato",
+      "dynamic": "v1",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/contrabass-pizz-c1.wav",
+      "assetBlob": "46a4f947083669e7281be98b16c89b434529ea9e",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav",
+        "blob": "46a4f947083669e7281be98b16c89b434529ea9e"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "contrabass-pizz-e1",
+      "revision": 1,
+      "state": "candidate",
+      "group": "contrabass",
+      "category": "strings",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Contrabajo pizzicato",
+        "eu": "Kontrabaxua pizzicatoan",
+        "en": "Double bass pizzicato"
+      },
+      "format": "wav",
+      "note": "E1",
+      "midi": 28,
+      "articulation": "pizzicato",
+      "dynamic": "v1",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/contrabass-pizz-e1.wav",
+      "assetBlob": "da8962289a777507e94094c6dde7131916ca1b64",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav",
+        "blob": "da8962289a777507e94094c6dde7131916ca1b64"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "flute-stac-a4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "flute",
+      "category": "woodwind",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Flauta travesera",
+        "eu": "Zeharkako flauta",
+        "en": "Concert flute"
+      },
+      "format": "wav",
+      "note": "A4",
+      "midi": 69,
+      "articulation": "staccato",
+      "dynamic": "v2",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/flute-stac-a4.wav",
+      "assetBlob": "157ada54c6bcf37349297082a8f5ccb25aeaf15f",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr1.wav",
+        "blob": "157ada54c6bcf37349297082a8f5ccb25aeaf15f"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "clarinet-stac-d4",
+      "revision": 1,
+      "state": "candidate",
+      "group": "clarinet",
+      "category": "woodwind",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Clarinete",
+        "eu": "Klarinetea",
+        "en": "Clarinet"
+      },
+      "format": "wav",
+      "note": "D4",
+      "midi": 62,
+      "articulation": "staccato",
+      "dynamic": "v2",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/clarinet-stac-d4.wav",
+      "assetBlob": "15cae66a6eeaa570819a580f1673d52af9518929",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav",
+        "blob": "15cae66a6eeaa570819a580f1673d52af9518929"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "trumpet-stac-c3",
+      "revision": 1,
+      "state": "candidate",
+      "group": "trumpet",
+      "category": "brass",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Trompeta",
+        "eu": "Tronpeta",
+        "en": "Trumpet"
+      },
+      "format": "wav",
+      "note": "C3",
+      "midi": 48,
+      "articulation": "staccato",
+      "dynamic": "v2",
+      "pitchLabel": "Source filename; sounding pitch not yet independently checked",
+      "assetPath": "docs/musika/audio/assets/trumpet-stac-c3.wav",
+      "assetBlob": "ab8da5c0a735702b45b8c4dada74f74abf816218",
+      "source": {
+        "repository": "sgossner/VSCO-2-CE",
+        "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+        "path": "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v2_rr1.wav",
+        "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v2_rr1.wav",
+        "blob": "ab8da5c0a735702b45b8c4dada74f74abf816218"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VSCO 2 CE",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://github.com/sgossner/VSCO-2-CE",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "hihat-close",
+      "revision": 1,
+      "state": "candidate",
+      "group": "hihat",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Charles cerrado",
+        "eu": "Hi-hat itxia",
+        "en": "Closed hi-hat"
+      },
+      "format": "wav",
+      "articulation": "close",
+      "assetPath": "docs/musika/audio/assets/hihat-close.wav",
+      "assetBlob": "c4b2cdf0400e6b46f9dd2c59212adf44f4440775",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_Close_rr1_Mid.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_Close_rr1_Mid.wav",
+        "blob": "c4b2cdf0400e6b46f9dd2c59212adf44f4440775"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "snare-v2",
+      "revision": 1,
+      "state": "candidate",
+      "group": "snare",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Caja acústica",
+        "eu": "Kutxa akustikoa",
+        "en": "Acoustic snare"
+      },
+      "format": "wav",
+      "articulation": "v2",
+      "assetPath": "docs/musika/audio/assets/snare-v2.wav",
+      "assetBlob": "0a082bfe0ae1d42ddec5123b8ce432cb417e6b26",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr1_Mid.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v2_rr1_Mid.wav",
+        "blob": "0a082bfe0ae1d42ddec5123b8ce432cb417e6b26"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "snare-v5",
+      "revision": 1,
+      "state": "candidate",
+      "group": "snare",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Caja acústica",
+        "eu": "Kutxa akustikoa",
+        "en": "Acoustic snare"
+      },
+      "format": "wav",
+      "articulation": "v5",
+      "assetPath": "docs/musika/audio/assets/snare-v5.wav",
+      "assetBlob": "4acc7549dbd3e079cf2df0bdc7c5f8eb7b3320ea",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v5_rr1_Mid.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v5_rr1_Mid.wav",
+        "blob": "4acc7549dbd3e079cf2df0bdc7c5f8eb7b3320ea"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "bass-drum-muted",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bass-drum",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Bombo acústico amortiguado",
+        "eu": "Bombo akustiko moteldua",
+        "en": "Muted acoustic bass drum"
+      },
+      "format": "wav",
+      "articulation": "muted pp",
+      "assetPath": "docs/musika/audio/assets/bass-drum-muted.wav",
+      "assetBlob": "2782b87bf477e74a17a966142a8be71febb5bf19",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Membranophones/Struck Membranophones/Bass Drum 3 - Legacy/bdrum_muted_pp_rr2.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%203%20-%20Legacy/bdrum_muted_pp_rr2.wav",
+        "blob": "2782b87bf477e74a17a966142a8be71febb5bf19"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cajon-hit",
+      "revision": 1,
+      "state": "candidate",
+      "group": "cajon",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Cajón",
+        "eu": "Kaxoia",
+        "en": "Cajón"
+      },
+      "format": "wav",
+      "articulation": "hit f",
+      "assetPath": "docs/musika/audio/assets/cajon-hit.wav",
+      "assetBlob": "fb3a34a2db5b3456efd8b9650851d7716a5b9bd1",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_f_rr1.wav",
+        "blob": "fb3a34a2db5b3456efd8b9650851d7716a5b9bd1"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "claves-hit",
+      "revision": 1,
+      "state": "candidate",
+      "group": "claves",
+      "category": "percussion",
+      "kind": "instrument_sample",
+      "title": {
+        "es": "Claves",
+        "eu": "Klabeak",
+        "en": "Claves"
+      },
+      "format": "wav",
+      "articulation": "hit v1",
+      "assetPath": "docs/musika/audio/assets/claves-hit.wav",
+      "assetBlob": "9f0cd27df65f6c7b9d20204a962e06ceb7c4193c",
+      "source": {
+        "repository": "sgossner/VCSL",
+        "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+        "path": "Idiophones/Struck Idiophones/Claves/Claves2_Hit_v1_rr1_Mid.wav",
+        "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves2_Hit_v1_rr1_Mid.wav",
+        "blob": "9f0cd27df65f6c7b9d20204a962e06ceb7c4193c"
+      },
+      "rights": {
+        "creator": "Versilian Studios · VCSL",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://versilian-studios.com/vcsl/",
+        "changes": "Unmodified source sample",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "env-footstep",
+      "revision": 1,
+      "state": "candidate",
+      "group": "footstep",
+      "category": "environmental",
+      "kind": "field_recording",
+      "title": {
+        "es": "Paso sobre arena o hierba",
+        "eu": "Urratsa harean edo belarrean",
+        "en": "Footstep on sand or grass"
+      },
+      "format": "ogg",
+      "assetPath": "docs/musika/audio/assets/env-footstep.ogg",
+      "assetBlob": "ebafda31b5423acdd01a2c07e3ea6fdaabbfdbdd",
+      "source": {
+        "repository": "BrenoBertucci/Terrarium",
+        "revision": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+        "path": "assets/audio/grass.ogg",
+        "url": "https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/grass.ogg",
+        "blob": "ebafda31b5423acdd01a2c07e3ea6fdaabbfdbdd"
+      },
+      "rights": {
+        "creator": "Fantozzi (submitted by qubodup)",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+        "changes": "Terrarium mono Ogg re-encoding of Fantozzi-SandL1; original recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "env-cicada",
+      "revision": 1,
+      "state": "candidate",
+      "group": "cicada",
+      "category": "environmental",
+      "kind": "field_recording",
+      "title": {
+        "es": "Cigarra",
+        "eu": "Txitxarra",
+        "en": "Chorus cicada"
+      },
+      "format": "ogg",
+      "assetPath": "docs/musika/audio/assets/env-cicada.ogg",
+      "assetBlob": "d6e1a9ceea3e2cc10d3b2eeb14ab34160afe06f4",
+      "source": {
+        "repository": "BrenoBertucci/Terrarium",
+        "revision": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+        "path": "assets/audio/cicadas.ogg",
+        "url": "https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/cicadas.ogg",
+        "blob": "d6e1a9ceea3e2cc10d3b2eeb14ab34160afe06f4"
+      },
+      "rights": {
+        "creator": "Siobhan Leachman",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg",
+        "changes": "Terrarium mono loop excerpt, re-encoded and level matched",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "env-waves",
+      "revision": 1,
+      "state": "candidate",
+      "group": "waves",
+      "category": "environmental",
+      "kind": "field_recording",
+      "title": {
+        "es": "Olas de río",
+        "eu": "Ibai-olatuak",
+        "en": "River waves"
+      },
+      "format": "ogg",
+      "assetPath": "docs/musika/audio/assets/env-waves.ogg",
+      "assetBlob": "b58f1c972d28bbbc43cb8886925d011dac78b2a1",
+      "source": {
+        "repository": "BrenoBertucci/Terrarium",
+        "revision": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+        "path": "assets/audio/waves.ogg",
+        "url": "https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/waves.ogg",
+        "blob": "b58f1c972d28bbbc43cb8886925d011dac78b2a1"
+      },
+      "rights": {
+        "creator": "RandomMind",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://opengameart.org/content/sea-and-river-wave-sounds",
+        "changes": "Terrarium mono excerpt of VistulaShort.mp3",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "env-birds",
+      "revision": 1,
+      "state": "candidate",
+      "group": "birds",
+      "category": "environmental",
+      "kind": "field_recording",
+      "title": {
+        "es": "Canto de pájaros",
+        "eu": "Txorien kantua",
+        "en": "Birdsong"
+      },
+      "format": "ogg",
+      "assetPath": "docs/musika/audio/assets/env-birds.ogg",
+      "assetBlob": "807bc65ca0175d2afaa7ebe96a0729c00482bb6c",
+      "source": {
+        "repository": "BrenoBertucci/Terrarium",
+        "revision": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+        "path": "assets/audio/birds.ogg",
+        "url": "https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/birds.ogg",
+        "blob": "807bc65ca0175d2afaa7ebe96a0729c00482bb6c"
+      },
+      "rights": {
+        "creator": "isaiah658",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://opengameart.org/content/ambient-bird-sounds",
+        "changes": "Copied from Terrarium mirror, original source declares real microphone recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "env-rain",
+      "revision": 1,
+      "state": "candidate",
+      "group": "rain",
+      "category": "environmental",
+      "kind": "field_recording",
+      "title": {
+        "es": "Lluvia",
+        "eu": "Euria",
+        "en": "Rain"
+      },
+      "format": "ogg",
+      "assetPath": "docs/musika/audio/assets/env-rain.ogg",
+      "assetBlob": "8566f177a39d5163fd96e2103ce48e30bce18a23",
+      "source": {
+        "repository": "BrenoBertucci/Terrarium",
+        "revision": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+        "path": "assets/audio/rain.ogg",
+        "url": "https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/rain.ogg",
+        "blob": "8566f177a39d5163fd96e2103ce48e30bce18a23"
+      },
+      "rights": {
+        "creator": "Ylmir",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://opengameart.org/content/rain-loopable",
+        "changes": "Terrarium mirror, track 2 of four processed field recordings",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "listen-bach-prelude",
+      "revision": 1,
+      "state": "candidate",
+      "group": "bach-prelude",
+      "category": "listening",
+      "kind": "performance_excerpt",
+      "title": {
+        "es": "Bach · Preludio en do mayor",
+        "eu": "Bach · Do maiorreko preludioa",
+        "en": "Bach · Prelude in C major"
+      },
+      "format": "mp3",
+      "prompt": {
+        "es": "¿Escuchas acordes simultáneos o notas sucesivas?",
+        "eu": "Akordeak batera ala notak bata bestearen atzetik entzuten dituzu?",
+        "en": "Do you hear simultaneous chords or successive notes?"
+      },
+      "assetPath": "docs/musika/audio/assets/listen-bach-prelude.mp3",
+      "assetBlob": "d7b59acff84385ba26fc68b9c9ccf73419dea33a",
+      "source": {
+        "repository": "LaDoger/music-library",
+        "revision": "ecb8652209c437b82c4b4cbadddc20044dc82243",
+        "path": "previews/bach_bwv846_prelude.mp3",
+        "url": "https://github.com/LaDoger/music-library/blob/ecb8652209c437b82c4b4cbadddc20044dc82243/previews/bach_bwv846_prelude.mp3",
+        "blob": "d7b59acff84385ba26fc68b9c9ccf73419dea33a"
+      },
+      "rights": {
+        "creator": "J. S. Bach; Musopen, performer not named",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://commons.wikimedia.org/wiki/File:JS_Bach_-_Well_Tempered_Clavier_-_Prelude_in_Fugue_No.1_in_C_major.ogg",
+        "changes": "15s excerpt (1.050–16.050), normalized/faded by LaDoger music-library",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "listen-beethoven-fur-elise",
+      "revision": 1,
+      "state": "candidate",
+      "group": "beethoven-fur-elise",
+      "category": "listening",
+      "kind": "performance_excerpt",
+      "title": {
+        "es": "Beethoven · Para Elisa",
+        "eu": "Beethoven · Elisari",
+        "en": "Beethoven · Für Elise"
+      },
+      "format": "mp3",
+      "prompt": {
+        "es": "Fíjate en las dos primeras alturas que se alternan.",
+        "eu": "Erreparatu txandakatzen diren lehen bi altuerei.",
+        "en": "Notice the first two pitches that alternate."
+      },
+      "assetPath": "docs/musika/audio/assets/listen-beethoven-fur-elise.mp3",
+      "assetBlob": "7fe5b80069dcca0ab2353b1db18f2075290112af",
+      "source": {
+        "repository": "LaDoger/music-library",
+        "revision": "ecb8652209c437b82c4b4cbadddc20044dc82243",
+        "path": "previews/beethoven_woo59_fur_elise.mp3",
+        "url": "https://github.com/LaDoger/music-library/blob/ecb8652209c437b82c4b4cbadddc20044dc82243/previews/beethoven_woo59_fur_elise.mp3",
+        "blob": "7fe5b80069dcca0ab2353b1db18f2075290112af"
+      },
+      "rights": {
+        "creator": "Ludwig van Beethoven; V Gao (Gaodifan), piano",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
+        "changes": "15s opening excerpt (0–15), normalized/faded by LaDoger music-library",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    }
+  ],
+  "heritageReferences": [
+    {
+      "id": "txistu",
+      "title": {
+        "es": "Txistu",
+        "eu": "Txistua",
+        "en": "Txistu"
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Basque_traditional_musical_instruments",
+      "creator": "Soinuenea",
+      "licenseStatus": "Exact file/license pending; category lists TXISTUA (Soinuenea JMBA bilduma 114).webm",
+      "status": "reference_only"
+    },
+    {
+      "id": "alboka",
+      "title": {
+        "es": "Alboka",
+        "eu": "Alboka",
+        "en": "Alboka"
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alboka_-_Soinuenea_Fundazioa.webm",
+      "creator": "Soinuenea Fundazioa; Juan Mari Beltran, Bueltea",
+      "licenseStatus": "CC BY 4.0 declaration; performance video, audio extraction and rights review pending",
+      "status": "reference_only"
+    },
+    {
+      "id": "txalaparta",
+      "title": {
+        "es": "Txalaparta",
+        "eu": "Txalaparta",
+        "en": "Txalaparta"
+      },
+      "sourceUrl": "https://freesound.org/people/kushif/sounds/201160/",
+      "creator": "kushif",
+      "licenseStatus": "CC0 declared; recording in Santurtzi; download and acoustic review pending",
+      "status": "reference_only"
+    },
+    {
+      "id": "trikitixa",
+      "title": {
+        "es": "Trikitixa",
+        "eu": "Trikitixa",
+        "en": "Trikitixa"
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Baserritarrak_Guera_Gu.ogg",
+      "creator": "Triki-Triki de Zumarraga (1924), ERESBIL",
+      "licenseStatus": "Public-domain declaration; historical recording and territorial rights review pending",
+      "status": "reference_only"
+    }
+  ]
+}
