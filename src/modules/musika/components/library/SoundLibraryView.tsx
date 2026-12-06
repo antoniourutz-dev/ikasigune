@@ -22,10 +22,12 @@ import { ListeningLabPanel } from './ListeningLabPanel';
 import { EnvironmentalSoundBankPanel } from './EnvironmentalSoundBankPanel';
 import { MediaManagerPanel } from './MediaManagerPanel';
 import { SharedLibraryPanel } from './SharedLibraryPanel';
+import { HeritageListeningPanel } from './HeritageListeningPanel';
+import { heritageText } from '../../library/heritageCatalog';
 import { sharedLabels } from '../../library/sharedLabels';
 import { useI18n } from '../../i18n';
 
-type LibraryTabId = 'shared' | 'instruments' | 'classical' | 'listening' | 'environmental' | 'manager';
+type LibraryTabId = 'shared' | 'instruments' | 'classical' | 'listening' | 'heritage' | 'environmental' | 'manager';
 
 export const SoundLibraryView: React.FC = () => {
   const { t, language } = useI18n();
@@ -70,6 +72,7 @@ export const SoundLibraryView: React.FC = () => {
     { id: 'instruments', label: t('soundLibrary.tabs.instruments'), icon: Piano },
     { id: 'classical', label: t('soundLibrary.tabs.classical'), icon: Music },
     { id: 'listening', label: t('soundLibrary.tabs.listening'), icon: Headphones },
+    { id: 'heritage', label: heritageText.tab[language], icon: Music },
     { id: 'environmental', label: t('soundLibrary.tabs.environmental'), icon: Trees },
     { id: 'manager', label: sharedLabels.personal[language], icon: FolderCog },
   ];
@@ -152,6 +155,8 @@ export const SoundLibraryView: React.FC = () => {
             onSelectWorkId={setSelectedWorkId}
           />
         )}
+
+        {activeTab === 'heritage' && <HeritageListeningPanel />}
 
         {activeTab === 'environmental' && (
           <EnvironmentalSoundBankPanel

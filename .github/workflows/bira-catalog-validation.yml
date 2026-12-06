@@ -3,7 +3,9 @@ on:
   push:
     branches:
       - feat/bira-hitzbira-labs
+      - feat/bira-guided-learning
       - 'arena/**'
+      - 'musika/**'
       - main
   workflow_dispatch:
     inputs:
@@ -35,6 +37,38 @@ jobs:
       - name: Production build
         if: always()
         run: npm run build
+  guided_browser:
+    name: Guided Bira adventure (desktop and mobile)
+    if: github.ref_name == 'feat/bira-guided-learning' || github.ref_name == 'main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bira-browser" --no-audit --no-fund playwright@1.51.1
+          node "$RUNNER_TEMP/bira-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Exercise complete guided adventure
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/bira-preview.log" 2>&1 &
+          node --import tsx tests/bira-guided-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bira-browser-evidence
+          path: |
+            test-results/bira/
+            ${{ runner.temp }}/bira-preview.log
+          if-no-files-found: warn
   campus_permissions:
     name: Campus permissions (disposable PostgreSQL)
     runs-on: ubuntu-latest

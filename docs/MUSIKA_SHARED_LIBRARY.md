@@ -23,7 +23,7 @@ La biblioteca de Doinu abre en Biblioteca común / Liburutegi komuna. El catálo
 - Soinuenea — TXISTUA eta DANBOLINA (Soinuenea JMBA bilduma 114-1065).webmhd.webm, Juan Mari Beltran, 2022, CC BY-SA 4.0. Fuente: https://commons.wikimedia.org/wiki/File:TXISTUA_eta_DANBOLINA_(Soinuenea_JMBA_bilduma_114-1065).webmhd.webm
 - Jose María Mateos — Txalaparta 0002.ogv, 2009, CC BY 2.0. Fuente: https://commons.wikimedia.org/wiki/File:Txalaparta_0002.ogv
 
-Las fichas de estas dos grabaciones se han localizado y sus licencias se han contrastado. La importación de sus bytes, posible transcodificación, revisión auditiva y publicación quedan pendientes. No se incorporan enlaces de reproducción externa al catálogo infantil ni se usan metadatos de la rama MUSIKA 01D.7 sin validación. 01D.8 parte de main y se mantiene independiente de 01D.7, todavía sin integrar.
+Las fichas de estas dos grabaciones se han localizado y sus licencias se han contrastado. La importación de sus bytes, posible transcodificación, revisión auditiva y publicación quedan pendientes. En el catálogo común v1 no se incorporan enlaces externos de reproducción: permanece de mismo origen. La pestaña separada Euskal musika se integra desde 01D.7 con tres referencias externas revisadas y un registro pendiente; consulta MUSIKA_HERITAGE.md. La reproducción real y compatibilidad en navegador siguen sujetas a verificación.
 
 ## Verificación
 

@@ -101,16 +101,16 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           <div className="flex flex-col justify-between p-6 md:col-span-8">
             <div className="space-y-1.5">
               <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
-                {t('Hizkuntza-laborategia · A1 → C1', 'Laboratorio lingüístico interactivo · A1 → C1', 'Interactive Basque lab · A1 → C1')}
+                {t('Hizkuntza-laborategia', 'Laboratorio lingüístico interactivo', 'Interactive Basque lab')}
               </p>
               <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-                {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos C1 y Diccionario', 'Declension, C1 Verbs & Visual Dictionary')}
+                {t('Deklinabide-Tailerra eta Hiztegia', 'Taller de Declinación, Verbos y Diccionario', 'Declension, Verbs & Visual Dictionary')}
               </h1>
               <p className="text-sm text-slate-600">
                 {t(
-                  `Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taulak (C1/EGA barne) eta bilatu ${VOCABULARY_BANK.length} hitz adibideekin.`,
-                  `Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta tablas hasta C1/EGA y busca entre ${VOCABULARY_BANK.length} palabras.`,
-                  `See Basque morphophonology live, inspect A1–C1 verb tables, and explore ${VOCABULARY_BANK.length} words with spoken examples.`
+                  `Ikusi nola elkartzen diren oinak eta atzizkiak, arakatu aditz-taulak eta bilatu ${VOCABULARY_BANK.length} hitz adibideekin.`,
+                  `Experimenta en directo cómo se unen raíces y sufijos en Euskara Batua, consulta tablas de verbos y busca entre ${VOCABULARY_BANK.length} palabras.`,
+                  `See Basque morphophonology live, inspect verb tables, and explore ${VOCABULARY_BANK.length} words with spoken examples.`
                 )}
               </p>
             </div>
@@ -125,12 +125,12 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
                   },
                   {
                     id: 'aditzak',
-                    label: t('Aditz-Taula (A1–B1)', 'Tabla Verbos (A1–B1)', 'Verbs (A1–B1)'),
+                    label: t('Aditz-Taula', 'Tabla Verbos', 'Verbs'),
                     icon: Table2,
                   },
                   {
                     id: 'c1-taulak',
-                    label: t('B2–C1 Taulak (EGA)', 'Tablas B2–C1 (EGA)', 'B2–C1 Tables (EGA)'),
+                    label: t('Aditz-moduak', 'Modos verbales y NOR-NORI-NORK', 'Verb moods and NOR-NORI-NORK'),
                     icon: Award,
                   },
                   {
@@ -424,7 +424,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           <div className="space-y-3">
             <div>
               <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
-                {t('B1–B2 Aditz-sistema', 'Sistema verbal B1–B2', 'B1–B2 Dative Auxiliary System')}
+                {t('NOR-NORI-NORK aditz-sistema', 'Sistema verbal NOR-NORI-NORK', 'Dative auxiliary system')}
               </p>
               <h2 className="font-display text-xl font-bold text-slate-900">
                 NOR-NORI &amp; NOR-NORI-NORK
@@ -482,7 +482,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
           <div className="space-y-3">
             <div>
               <p className="text-xs font-bold tracking-wider text-[#0B666D] uppercase">
-                {t('C1 / EGA Aditz-moduak', 'Modos verbales C1 / EGA', 'C1 / EGA Moods Matrix')}
+                {t('Aditz-moduak', 'Modos verbales', 'Moods Matrix')}
               </p>
               <h2 className="font-display text-xl font-bold text-slate-900">
                 Baldintza Hipotetikoa · Ahalera · Subjuntiboa

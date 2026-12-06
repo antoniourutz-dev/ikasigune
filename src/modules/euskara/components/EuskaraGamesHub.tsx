@@ -416,9 +416,9 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
             {(
               [
                 { id: 'all', label: t('Guztiak', 'Todos', 'All') },
-                { id: 'hasiberriak', label: 'A1' },
-                { id: 'esploratzaileak', label: 'A2' },
-                { id: 'bidelariak', label: 'B1' },
+                { id: 'hasiberriak', label: t('Lehen hitzak','Primeras palabras','First words') },
+                { id: 'esploratzaileak', label: t('Egunerokoa','Vida cotidiana','Everyday life') },
+                { id: 'bidelariak', label: t('Istorioak','Historias','Stories') },
               ] as const
             ).map((opt) => (
               <button
@@ -501,7 +501,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
                 <span className="text-xs font-medium text-slate-500">
                   {levelScope === 'all'
                     ? t('Maila guztiak', 'Todos los niveles', 'All levels')
-                    : `${LEVEL_METADATA[levelScope].labelEu} (${LEVEL_METADATA[levelScope].code})`}
+                    : LEVEL_METADATA[levelScope].labelEu}
                 </span>
                 <button
                   type="button"
@@ -840,7 +840,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       <div className="space-y-6">
         <div className="rounded-2xl border border-[#CFE7E6] bg-[#E9F5F4]/65 p-6">
           <div className="text-xs font-bold text-[#0B666D]">
-            {item.verbGroup} · {t('Subjektua:', 'Sujeto:', 'Subject:')}{' '}
+            {item.verbGroup.replace(/\s*\(C1\)$/,'')} · {t('Subjektua:', 'Sujeto:', 'Subject:')}{' '}
             <strong>{item.subjectPronoun}</strong>
           </div>
           <p className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -896,7 +896,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
         {answered && (
           <div className="rounded-xl border border-[#DFD7C8] bg-[#FAF6EE] p-4 text-sm text-slate-700">
-            <strong className="text-slate-900">{item.verbGroup}: </strong>
+            <strong className="text-slate-900">{item.verbGroup.replace(/\s*\(C1\)$/,'')}: </strong>
             {t(item.tipEu, item.tipEs, item.tipEn)}
           </div>
         )}

@@ -48,6 +48,7 @@ interface EuskaraWorldsHubProps {
   initialCategory?: VocabCategoryId | 'all';
   onClearInitial: () => void;
   onOpenReinforcement?:()=>void;
+  onStartAdventure?:()=>void;
   onCompleteSession: (
     payload: EuskaraSessionResultPayload
   ) => { xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean };
@@ -132,6 +133,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   initialCategory = 'all',
   onClearInitial,
   onOpenReinforcement,
+  onStartAdventure,
   onCompleteSession,
 }) => {
   const lang = progress.supportLanguage;
@@ -303,9 +305,9 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             </h1>
             <p className="text-xs sm:text-sm text-slate-600">
               {t(
-                '4 eskualde · 12 jolas interaktibo (A1 → C1/EGA)',
-                '4 regiones vivas · 12 juegos interactivos de A1 a C1 / EGA',
-                '4 living regions · 12 interactive games from A1 to C1 / EGA'
+                '4 eskualde · Jolas eta abenturak',
+                '4 regiones vivas · Juegos y aventuras',
+                '4 living regions · Games and adventures'
               )}
             </p>
           </div>
@@ -388,7 +390,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B636A]">
-                    {world.cefrRange}
+                    {t('Mundua','Mundo','World')}
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-[11px] font-bold tabular-nums text-amber-700">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -404,6 +406,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
         })}
       </div>
 
+      {activeWorld.id==='kostaldea'&&onStartAdventure&&(
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CCE6E7] bg-white p-4">
+          <div><p className="text-xs font-bold uppercase text-[#0B636A]">{t('Birarekin ikasi','Aprende con Bira','Learn with Bira')}</p><h2 className="font-display text-lg font-bold text-slate-900">Kaixo, Bira!</h2><p className="text-sm text-slate-600">{t('Agurtu eta aurkeztu zeure burua.','Saluda y aprende a presentarte.','Greet someone and introduce yourself.')}</p></div>
+          <button type="button" onClick={onStartAdventure} className="min-h-11 rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B636A]">{t('Ireki abentura','Abrir aventura','Open adventure')}</button>
+        </section>
+      )}
       {/* Centerpiece 16:9 Sculpted 3D Diorama Stage */}
       <WorldScenarioStage
         worldTheme="euskara"
@@ -416,7 +424,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               ? activeWorld.nameEn
               : activeWorld.nameEs
         }
-        regionTag={activeWorld.cefrRange}
+        regionTag={t('Esploratu','Explorar','Explore')}
         regionTagline={
           lang === 'eu'
             ? activeWorld.taglineEu
@@ -450,7 +458,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
           title: chapter.titleEu,
           subtitle: lang !== 'eu' ? (lang === 'en' ? chapter.titleEn : chapter.titleEs) : undefined,
           kind: CHAPTER_ICON_KIND[chapter.id],
-          cefrOrTag: `${chapter.cefrRange} · ${
+          cefrOrTag: `${
             lang === 'eu'
               ? chapter.mechanicLabelEu
               : lang === 'en'
@@ -503,7 +511,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             >
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-[#0B636A]">
-                  {idx + 1}. {chapter.cefrRange} · {CHAPTER_DURATION[chapter.id]}
+                  {idx + 1}. {CHAPTER_DURATION[chapter.id]}
                 </p>
                 <p className="truncate text-sm font-bold text-slate-900">
                   {chapter.titleEu}
@@ -540,9 +548,9 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             <Sparkles className="h-4 w-4 shrink-0 text-[#0F7E86]" aria-hidden="true" />
             <p className="text-xs sm:text-sm font-medium text-slate-800">
               {t(
-                'B2 edo C1/EGA maila prestatzen ari zara? Ireki Gailur Akademikoa!',
-                '¿Preparas B2 o C1 / EGA? Salta directamente a La Cumbre C1 para entrenar Berridazketak, Modismos y Subjuntivo.',
-                'Preparing for B2 or C1 / EGA? Jump straight to the Academic Summit.'
+                'Esamoldeak eta berridazketak landu nahi dituzu? Ireki Gailur Akademikoa!',
+                '¿Quieres practicar reformulación, expresiones y verbos? Explora la Cumbre.',
+                'Want to practise rewrites, expressions and verbs? Explore the Summit.'
               )}
             </p>
           </div>
@@ -554,7 +562,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
             }}
             className="shrink-0 rounded-xl bg-[#0B636A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#084D52] whitespace-nowrap cursor-pointer"
           >
-            {t('Joan C1 Gailurrera', 'Ir a la Cumbre C1', 'Go to C1 Summit')}
+            {t('Joan Gailurrera', 'Ir a la Cumbre', 'Go to Summit')}
           </button>
         </div>
       )}

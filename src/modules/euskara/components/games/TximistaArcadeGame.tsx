@@ -226,9 +226,9 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
               </h3>
               <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 leading-relaxed">
                 {arena?t('Aukeratutako mailako edo beheragoko erronkak. Segidak biderkatzailea ×4raino igotzen du!','Retos del nivel seleccionado o inferior. ¡Las rachas elevan el multiplicador hasta ×4!','Challenges at the chosen level or below. Streaks raise the multiplier up to ×4!'):t(
-                  'Deklinabideak, aditzak, B2 lokailuak eta C1 esapideak nahastuta. Jarraian asmatuz gero, biderkatzailea ×4raino igotzen da!',
-                  'Declinaciones, verbos, conectores B2 y modismos C1 mezclados. Cada racha sube tu multiplicador hasta ×4.',
-                  'Rapid-fire mix of declensions, verbs, B2 connectors, and C1 idioms. Build streaks up to ×4 multiplier!'
+                  'Deklinabideak, aditzak, lokailuak eta esapideak nahastuta. Jarraian asmatuz gero, biderkatzailea ×4raino igotzen da!',
+                  'Declinaciones, verbos, conectores y modismos mezclados. Cada racha sube tu multiplicador hasta ×4.',
+                  'Rapid-fire mix of declensions, verbs, connectors, and idioms. Build streaks up to ×4 multiplier!'
                 )}
               </p>
               <button
