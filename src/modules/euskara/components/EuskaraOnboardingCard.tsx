@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getCampusName } from '../../../campus/sharedProfile';
 import { ArrowRight, Check, Sparkles, X } from 'lucide-react';
 import { EUSKARA_COMPANIONS } from '../data/companions';
 import { LEVEL_METADATA } from '../data/vocabulary';
@@ -35,7 +36,12 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
   onComplete,
   onDismiss,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // The name is asked once on the campus: skip that step when it is already known.
+  const [nameKnown] = useState(() => Boolean(getCampusName()));
+  const firstStep: 1 | 2 = nameKnown ? 2 : 1;
+  const totalSteps = nameKnown ? 2 : 3;
+  const [step, setStep] = useState<1 | 2 | 3>(firstStep);
+  const stepNumber = step - firstStep + 1;
   const [name, setName] = useState(
     progress.studentName === 'Ikaslea' ? '' : progress.studentName
   );
@@ -68,9 +74,9 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
               <Sparkles className="h-3.5 w-3.5 text-[#0F7E86]" />
               <span>
                 {t(
-                  `Hitzen ibaia · Bira · ${step}/3 urratsa`,
-                  `El río de las palabras · Bira · Paso ${step} de 3`,
-                  `The River of Words · Bira · Step ${step} of 3`
+                  `Hitzen ibaia · Bira · ${stepNumber}/${totalSteps} urratsa`,
+                  `El río de las palabras · Bira · Paso ${stepNumber} de ${totalSteps}`,
+                  `The River of Words · Bira · Step ${stepNumber} of ${totalSteps}`
                 )}
               </span>
             </div>
@@ -173,6 +179,7 @@ export const EuskaraOnboardingCard: React.FC<EuskaraOnboardingCardProps> = ({
             <button
               type="button"
               onClick={() => setStep(1)}
+              hidden={nameKnown}
               className="text-xs font-semibold text-zinc-500 hover:text-zinc-800"
             >
               ← {t('Atzera', 'Atrás', 'Back')}

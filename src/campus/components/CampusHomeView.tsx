@@ -17,7 +17,8 @@ import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
 } from '../designTokens';
-import type { CampusCopy, CampusLanguage } from '../i18n';
+import type { CampusAgeBand, CampusCopy, CampusLanguage, CampusProfileStorage } from '../i18n';
+import { CampusWelcomeCard } from './CampusWelcomeCard';
 import type {
   ActiveSubjectId,
   AggregatedStudentSummary,
@@ -68,6 +69,9 @@ interface CampusHomeViewProps {
   summary: AggregatedStudentSummary;
   lastVisitedSubject: ActiveSubjectId | null;
   onOpenSearch: () => void;
+  profile: CampusProfileStorage;
+  onSaveProfile: (profile: { displayName: string; ageBand?: CampusAgeBand }) => void;
+  onSkipWelcome: () => void;
 }
 
 export function CampusHomeView({
@@ -77,6 +81,9 @@ export function CampusHomeView({
   summary,
   lastVisitedSubject,
   onOpenSearch,
+  profile,
+  onSaveProfile,
+  onSkipWelcome,
 }: CampusHomeViewProps) {
   const activeSubjects = getActiveSubjects();
   const plannedSubjects = getPlannedSubjects();
@@ -145,6 +152,16 @@ export function CampusHomeView({
 
   return (
     <main className={`${CAMPUS_UI_CLASSES.container} space-y-10 py-6 sm:space-y-12 sm:py-8 lg:py-10`}>
+      {!profile.welcomeDone && (
+        <CampusWelcomeCard
+          copy={copy}
+          initialName={profile.displayName}
+          initialAgeBand={profile.ageBand}
+          onSave={onSaveProfile}
+          onSkip={onSkipWelcome}
+        />
+      )}
+
       {/* 1. Sculpted Campus Hero — El bosque del conocimiento (Kimu) */}
       <section className="space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
