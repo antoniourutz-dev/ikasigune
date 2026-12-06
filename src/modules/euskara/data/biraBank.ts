@@ -1,3 +1,4 @@
+import { PLAZA_BANK, PLAZA_SOURCE_NOTES } from './biraPlaza';
 import { FOREST_BANK, FOREST_SOURCE, FOREST_SOURCE_NOTE } from './biraForest';
 import type { Copy } from './biraCurriculum';
 import type { LabExercise, LabTopic } from './biraLab';
@@ -19,6 +20,7 @@ const z='sustrai-irakurmena@80706d8ad161a30a529158e64234bd7f0777ca85:jokoak/zino
 const m='sustrai-irakurmena@80706d8ad161a30a529158e64234bd7f0777ca85:jokoak/mintzakats/core.js,jokoak/teusk/core.js';
 export const BANK_SOURCE_NOTES={
   [FOREST_SOURCE]:FOREST_SOURCE_NOTE,
+  ...PLAZA_SOURCE_NOTES,
   [lexical]:'Reviewed draft vocabulary selection only; no draft definitions or examples exported.',
   [h]:'Internal source pattern: person and izan; independent original activities.',
   [r]:'Reading context, separated practice and assessment; independent original passages.',
@@ -168,7 +170,7 @@ const reading:BankExercise[]=[
     choices:['Ander','Lur','Naroa'],correct:2,hint:['Bilatu galdera-ikurra.','Busca el signo de interrogación.','Find the question mark.'],
     feedback:['Naroak galdetu du: Nor zara?','Naroa pregunta: Nor zara?','Naroa asks: Nor zara?']},'check',3,'irakurmena',[r]),
 ];
-export const BIRA_BANK:BankExercise[]=[...greetings,...izan,...questions,...reading,...FOREST_BANK];
+export const BIRA_BANK:BankExercise[]=[...greetings,...izan,...questions,...reading,...FOREST_BANK,...PLAZA_BANK];
 export const BIRA_BANK_PRACTICE=BIRA_BANK.filter(e=>e.bank.role!=='check');
 export const BIRA_BANK_CHECKS=BIRA_BANK.filter(e=>e.bank.role==='check');
 export function bankChecks(topic:LabTopic){return BIRA_BANK_CHECKS.filter(e=>e.topic===topic);}
