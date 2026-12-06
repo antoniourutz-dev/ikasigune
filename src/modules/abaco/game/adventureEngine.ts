@@ -426,20 +426,20 @@ export interface BridgeStepChallenge {
   trick: string;
 }
 
-function randInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+function randInt(min: number, max: number, rng:()=>number=Math.random): number {
+  return Math.floor(rng() * (max - min + 1)) + min;
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>(arr: T[],rng:()=>number=Math.random): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
 }
 
-function buildUniqueThreeChoices(answer: number, candidates: number[]): number[] {
+function buildUniqueThreeChoices(answer: number, candidates: number[],rng:()=>number=Math.random): number[] {
   const set = new Set<number>([answer]);
   for (const c of candidates) {
     if (c > 0 && Number.isInteger(c)) {
@@ -453,49 +453,53 @@ function buildUniqueThreeChoices(answer: number, candidates: number[]): number[]
     if (cand > 0) set.add(cand);
     offset = offset > 0 ? -offset : -offset + 2;
   }
-  return shuffle(Array.from(set).slice(0, 3));
+  return shuffle(Array.from(set).slice(0, 3),rng);
 }
 
 export function generateBridgeStep(
   stepIndex: number,
-  mode: BridgeDifficultyMode = 'aventura'
+  mode: BridgeDifficultyMode = 'aventura',
+  rng:()=>number=Math.random
 ): BridgeStepChallenge {
+  const randomInt=(min:number,max:number)=>randInt(min,max,rng);
+  const shuffled=<T,>(arr:T[])=>shuffle(arr,rng);
+  const choicesFor=(answer:number,values:number[])=>buildUniqueThreeChoices(answer,values,rng);
   const stepNumber = stepIndex + 1;
 
   if (mode === 'desafio') {
     if (stepIndex % 2 === 0) {
       // Missing factor or 11/12 mental multiplication
-      const a = shuffle([6, 7, 8, 9, 12])[0];
-      const b = randInt(4, 9);
+      const a = shuffled([6, 7, 8, 9, 12])[0];
+      const b = randomInt(4, 9);
       const product = a * b;
       return {
-        id: `bridge-des-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        id: `bridge-des-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
         stepNumber,
         prompt: '¡Modo Desafío! Descubre el factor oculto:',
         expression: `${a} × ? = ${product}`,
         answer: b,
-        choices: buildUniqueThreeChoices(b, [b + 1, Math.max(1, b - 1), b + 2]),
+        choices: choicesFor(b, [b + 1, Math.max(1, b - 1), b + 2]),
         trick: `Divide ${product} entre ${a} o busca qué número por ${a} da ${product}: es ${b}.`,
       };
     }
-    const base = shuffle([12, 14, 15, 16, 18])[0];
-    const mult = shuffle([4, 5, 6])[0];
+    const base = shuffled([12, 14, 15, 16, 18])[0];
+    const mult = shuffled([4, 5, 6])[0];
     const ans = base * mult;
     return {
-      id: `bridge-des-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: `bridge-des-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
       stepNumber,
       prompt: '¡Modo Desafío! Descompón para multiplicar mentalmente:',
       expression: `${base} × ${mult} = ?`,
       answer: ans,
-      choices: buildUniqueThreeChoices(ans, [ans + mult, Math.max(1, ans - base), ans + 10]),
+      choices: choicesFor(ans, [ans + mult, Math.max(1, ans - base), ans + 10]),
       trick: `Separa ${base} en 10 + ${base - 10}: (10 × ${mult} = ${10 * mult}) + (${base - 10} × ${mult} = ${(base - 10) * mult}) = ${ans}.`,
     };
   }
 
   // Gentle progressive curve across 6 bridge pillars (Modo Aventura)
   if (stepIndex <= 1) {
-    const a = shuffle([2, 3, 4, 5, 10])[0];
-    const b = randInt(3, 9);
+    const a = shuffled([2, 3, 4, 5, 10])[0];
+    const b = randomInt(3, 9);
     const ans = a * b;
     const trick =
       a === 5
@@ -504,62 +508,62 @@ export function generateBridgeStep(
         ? `Truco del 10: añade un cero a ${b} → ${ans}.`
         : `Cuenta de ${a} en ${a} un total de ${b} veces: ${a} × ${b} = ${ans}.`;
     return {
-      id: `bridge-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: `bridge-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
       stepNumber,
       prompt: '¿Qué piedra tiene el resultado exacto?',
       expression: `${a} × ${b} = ?`,
       answer: ans,
-      choices: buildUniqueThreeChoices(ans, [ans + a, Math.max(1, ans - a), a + b]),
+      choices: choicesFor(ans, [ans + a, Math.max(1, ans - a), a + b]),
       trick,
     };
   }
 
   if (stepIndex <= 3) {
-    const a = shuffle([6, 7, 8, 9])[0];
-    const b = randInt(3, 8);
+    const a = shuffled([6, 7, 8, 9])[0];
+    const b = randomInt(3, 8);
     const ans = a * b;
     const trick =
       a === 9
         ? `Truco del 9: haz 10 × ${b} (${10 * b}) y réstale ${b} → ${ans}.`
         : `Descompón: 5 × ${b} (${5 * b}) + ${a - 5} × ${b} (${(a - 5) * b}) = ${ans}.`;
     return {
-      id: `bridge-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: `bridge-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
       stepNumber,
       prompt: '¡Salto de tablas intermedias!',
       expression: `${a} × ${b} = ?`,
       answer: ans,
-      choices: buildUniqueThreeChoices(ans, [ans + b, Math.max(1, ans - b), ans + 10]),
+      choices: choicesFor(ans, [ans + b, Math.max(1, ans - b), ans + 10]),
       trick,
     };
   }
 
   if (stepIndex === 4) {
     // Missing factor challenge
-    const a = randInt(4, 9);
-    const b = randInt(3, 9);
+    const a = randomInt(4, 9);
+    const b = randomInt(3, 9);
     const product = a * b;
     return {
-      id: `bridge-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: `bridge-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
       stepNumber,
       prompt: '¡Factor oculto en el puente!',
       expression: `${a} × ? = ${product}`,
       answer: b,
-      choices: buildUniqueThreeChoices(b, [b + 1, Math.max(1, b - 1), b + 2]),
+      choices: choicesFor(b, [b + 1, Math.max(1, b - 1), b + 2]),
       trick: `Piensa: ¿qué número multiplicado por ${a} llega justo a ${product}? Es ${b}.`,
     };
   }
 
   // Final pillar: smart mental compensation or big table
-  const a = shuffle([7, 8, 9])[0];
-  const b = randInt(6, 9);
+  const a = shuffled([7, 8, 9])[0];
+  const b = randomInt(6, 9);
   const ans = a * b;
   return {
-    id: `bridge-${stepIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    id: `bridge-${stepIndex}-${rng().toString(36).slice(2, 10)}`,
     stepNumber,
     prompt: '¡Último salto para cruzar el cañón!',
     expression: `${a} × ${b} = ?`,
     answer: ans,
-    choices: buildUniqueThreeChoices(ans, [ans + a, Math.max(1, ans - b), ans - a]),
+    choices: choicesFor(ans, [ans + a, Math.max(1, ans - b), ans - a]),
     trick: `Divide el salto: 5 × ${b} (${5 * b}) + ${a - 5} × ${b} (${(a - 5) * b}) = ${ans}.`,
   };
 }

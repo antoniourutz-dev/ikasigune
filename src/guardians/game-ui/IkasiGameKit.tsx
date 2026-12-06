@@ -85,6 +85,9 @@ export function WorldTransition({
 /* -------------------------------------------------------------------------- */
 /* 2. GameShell — Unified Responsive Stage Wrapper with Fullscreen Focus Mode */
 /* -------------------------------------------------------------------------- */
+/** Optional HUD rendered inside the game shell, including fullscreen. */
+export const GameSocialHudContext=React.createContext<ReactNode>(null);
+
 export interface GameShellProps {
   guardian: GuardianId;
   children: (ctx: { isFocusMode: boolean; toggleFocusMode: () => void }) => ReactNode;
@@ -93,6 +96,7 @@ export interface GameShellProps {
 
 export function GameShell({ guardian, children, className = '' }: GameShellProps) {
   const theme = getGuardianGameTheme(guardian);
+  const socialHud=React.useContext(GameSocialHudContext);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isFocusMode, setIsFocusMode] = useState(false);
 
@@ -151,6 +155,7 @@ export function GameShell({ guardian, children, className = '' }: GameShellProps
           isFocusMode ? 'max-w-5xl mx-auto space-y-3 sm:space-y-4' : 'space-y-3 sm:space-y-4'
         }
       >
+        {socialHud}
         {children({ isFocusMode, toggleFocusMode })}
       </div>
     </div>
@@ -194,6 +199,7 @@ export function GameHUD({
   statsSlot,
 }: GameHUDProps) {
   const theme = getGuardianGameTheme(guardian);
+  const socialHud=React.useContext(GameSocialHudContext);
   const resolvedEyebrow = regionLabel ?? eyebrow ?? theme.worldLabel;
 
   return (
@@ -209,7 +215,7 @@ export function GameHUD({
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="sm:hidden">{compactBackLabel}</span>
-          <span className="hidden sm:inline">{backLabel}</span>
+          <span className="hidden sm:inline">{socialHud?'Salir de Arena':backLabel}</span>
         </button>
 
         <div className="flex items-center gap-2.5 min-w-0">
@@ -233,7 +239,7 @@ export function GameHUD({
         )}
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {onRestart && (
+          {onRestart && !socialHud && (
             <button
               type="button"
               onClick={onRestart}
