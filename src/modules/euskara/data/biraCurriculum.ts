@@ -1,3 +1,4 @@
+import { FOREST_GRAMMAR } from './biraForest';
 import type { SupportLanguage, EuskaraWorldId } from '../types';
 
 export type Copy = readonly [eu: string, es: string, en: string];
@@ -28,6 +29,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
     ],
     contrast: ['Nor zara? zuri galdetzeko; nor da? beste pertsona bati buruz galdetzeko.', 'Nor zara? para hablar con alguien; nor da? para preguntar por otra persona.', 'Nor zara? when addressing someone; nor da? when asking about another person.'],
   },
+  ...FOREST_GRAMMAR,
 ];
 export type BiraPhase = 'discover'|'practice'|'apply';
 export const BIRA_PHASES: {id:BiraPhase;title:Copy}[] = [

@@ -1,3 +1,4 @@
+import { BIRA_LAB } from '../data/biraLab';
 import { normalizeStory, type StoryState } from './biraStory';
 import { BIRA_READING } from '../data/biraEnrichment';
 import { normalizeBankChecks, type BankCheckState } from './biraBank';
@@ -161,6 +162,8 @@ export function notebookCards(raw:unknown) {
     const records=state.missions[mission.id]?.records??[];
     mission.steps.forEach((s,i)=>{if(s.kind==='grammar'&&records[i]?.confirmed)studied.add(s.cardId);});
   }
+  const lab=normalizeBiraLearning(raw).lab;
+  for(const item of BIRA_LAB)if(item.cardId&&lab?.items[item.id]?.solved)studied.add(item.cardId);
   return BIRA_GRAMMAR.map(card=>({...card,studied:studied.has(card.id)}));
 }
 export function missionSummary(raw:unknown,id:string) {
