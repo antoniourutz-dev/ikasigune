@@ -25,7 +25,12 @@ import {
 
 export type SubjectStatus = 'active' | 'planned';
 
-export type CampusRoute = 'inicio' | 'panel' | ActiveSubjectId;
+export type CampusRoute = 'inicio' | 'panel' | 'arena' | ActiveSubjectId;
+
+/** Arena is a social campus destination, not an academic subject. */
+export function isActiveSubjectRoute(route:CampusRoute):route is ActiveSubjectId {
+  return getActiveSubjects().some(subject=>subject.slug===route);
+}
 
 export interface LocalizedText {
   es: string;
@@ -246,6 +251,7 @@ export function parseCampusRoute(hash: string): CampusRoute {
   if (clean === 'panel' || clean === 'alumno' || clean === 'progreso') {
     return 'panel';
   }
+  if (clean === 'arena') return 'arena';
   const active = getActiveSubjects().find((s) => s.slug === clean);
   if (active) {
     return active.slug as ActiveSubjectId;
