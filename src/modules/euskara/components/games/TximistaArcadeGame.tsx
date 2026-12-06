@@ -1,3 +1,4 @@
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
 import React, { useEffect, useRef, useState } from 'react';
 import { Flame, Play, Timer, Trophy, Zap } from 'lucide-react';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
@@ -38,6 +39,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
@@ -51,7 +53,8 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   const [correct, setCorrect] = useState(0);
   const [attempted, setAttempted] = useState(0);
   const [c1Solved, setC1Solved] = useState(0);
-  const [prompt, setPrompt] = useState<TximistaPrompt>(() => buildTximistaPrompt(lang, Math.random, new Set(), catalogPilot));
+  const promptAt=(idx:number,excluded:ReadonlySet<string>)=>buildTximistaPrompt(lang,arena?biraRng(arena.seed,'lightning:'+idx):Math.random,excluded,!arena&&catalogPilot,arena?progress.selectedLevel:undefined);
+  const [prompt, setPrompt] = useState<TximistaPrompt>(() => promptAt(0,new Set()));
   const [flash, setFlash] = useState<'none' | 'good' | 'bad'>('none');
   const [summary, setSummary] = useState<{
     xpEarned: number;
@@ -62,12 +65,13 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
   const recentIdsRef = useRef<Set<string>>(new Set());
   const statsRef = useRef({ score: 0, correct: 0, attempted: 0, c1Solved: 0 });
   const finishedRef = useRef(false);
+  const deadlineRef=useRef<number|null>(null);
   const flashTimerRef = useRef<number | null>(null);
   const answerLockedRef = useRef(false);
 
   useEffect(() => {
-    statsRef.current = { score, correct, attempted, c1Solved };
-  }, [score, correct, attempted, c1Solved]);
+    if(!arena)statsRef.current = { score, correct, attempted, c1Solved };
+  }, [score, correct, attempted, c1Solved,arena]);
 
   useEffect(() => {
     return () => {
@@ -77,40 +81,29 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
 
   useEffect(() => {
     if (phase !== 'playing') return;
-    const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          if (!finishedRef.current) {
-            finishedRef.current = true;
-            const s = statsRef.current;
-            const stars: 0 | 1 | 2 | 3 =
-              s.score >= 220 ? 3 : s.score >= 120 ? 2 : s.correct >= 3 ? 1 : 0;
-            const isNewRecord = !catalogPilot && s.score > progress.tximistaBestScore && s.score > 0;
-            const res = onCompleteSession({
-              mode: 'tximista-arcade',
-              chapterId: 'erloju-tximista',
-              title: 'Atzizki-Erlojua (Tximista 60s)',
-              correct: s.correct,
-              total: Math.max(1, s.attempted),
-              overrideStars: stars,
-              grammarAdded: s.correct,
-              tximistaScore: s.score,
-              c1SolvedAdded: s.c1Solved,
-            });
-            euskaraSfx.victory(soundOn);
-            setSummary({ xpEarned: res.xpEarned, stars: res.stars, isNewRecord });
-            setPhase('done');
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [phase, onCompleteSession, progress.tximistaBestScore, soundOn, catalogPilot]);
+    if(deadlineRef.current===null)deadlineRef.current=performance.now()+TOTAL_SECONDS*1000;
+    const tick=()=>{
+      const left=Math.max(0,Math.ceil((deadlineRef.current!-performance.now())/1000));
+      setSecondsLeft(left);
+      if(left>0||finishedRef.current)return;
+      finishedRef.current=true;
+      window.clearInterval(interval);
+      if(flashTimerRef.current!==null)window.clearTimeout(flashTimerRef.current);
+      const s=statsRef.current;
+      const stars:0|1|2|3=s.score>=220?3:s.score>=120?2:s.correct>=3?1:0;
+      const isNewRecord=!arena&&!catalogPilot&&s.score>progress.tximistaBestScore&&s.score>0;
+      const res=onCompleteSession({mode:'tximista-arcade',chapterId:'erloju-tximista',title:'Atzizki-Erlojua (Tximista 60s)',correct:s.correct,total:Math.max(1,s.attempted),overrideStars:stars,grammarAdded:s.correct,tximistaScore:s.score,c1SolvedAdded:s.c1Solved});
+      euskaraSfx.victory(soundOn);
+      setSummary({xpEarned:res.xpEarned,stars:res.stars,isNewRecord});setPhase('done');
+    };
+    const interval=window.setInterval(tick,100);
+    return()=>window.clearInterval(interval);
+  },[phase,onCompleteSession,progress.tximistaBestScore,soundOn,catalogPilot,arena]);
 
   const startRun = () => {
+    if(arena&&phase!=='ready')return;
+    deadlineRef.current=performance.now()+TOTAL_SECONDS*1000;
+    statsRef.current={score:0,correct:0,attempted:0,c1Solved:0};
     euskaraSfx.tap(soundOn);
     finishedRef.current = false;
     answerLockedRef.current = false;
@@ -125,17 +118,18 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
     setC1Solved(0);
     setFlash('none');
     setSummary(null);
-    const first = buildTximistaPrompt(lang, Math.random, new Set(), catalogPilot);
+    const first = promptAt(0,new Set());
     recentIdsRef.current.add(first.id);
     setPrompt(first);
     setPhase('playing');
   };
 
   const handleAnswer = (choice: string) => {
-    if (phase !== 'playing' || answerLockedRef.current || finishedRef.current) return;
+    if (phase !== 'playing' || answerLockedRef.current || finishedRef.current || (deadlineRef.current!==null&&performance.now()>=deadlineRef.current)) return;
     answerLockedRef.current = true;
     const isHit = prompt.catalogItem?checkCatalogAnswer(prompt.catalogItem,choice):choice === prompt.correctOption;
-    if(prompt.catalogItem)recordReviewAttempt(prompt.catalogItem,isHit,'plaza');
+    if(!arena&&prompt.catalogItem)recordReviewAttempt(prompt.catalogItem,isHit,'plaza');
+    if(arena){const stats=statsRef.current;stats.attempted++;if(isHit){stats.correct++;stats.score+=20*computeComboMultiplier(streak+1);if(prompt.isC1)stats.c1Solved++;}}
     setAttempted((a) => a + 1);
 
     if (isHit) {
@@ -156,9 +150,10 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
 
     if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
     flashTimerRef.current = window.setTimeout(() => {
+      if(finishedRef.current)return;
       setFlash('none');
       if (recentIdsRef.current.size > 16) recentIdsRef.current.clear();
-      const next = buildTximistaPrompt(lang, Math.random, recentIdsRef.current, catalogPilot);
+      const next = promptAt(statsRef.current.attempted,recentIdsRef.current);
       recentIdsRef.current.add(next.id);
       setPrompt(next);
       answerLockedRef.current = false;
@@ -183,7 +178,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
           <GameHUD
             guardian="bira"
             backLabel={t('Mapara', 'Al mapa', 'To map')}
-            eyebrow={catalogPilot ? 'Hiriko Plaza · HitzBira / ' + t('Proba','Piloto','Pilot') : `Hiriko Plaza · ${t('Errekorra', 'Récord', 'Best')}: ${progress.tximistaBestScore} pts`}
+            eyebrow={arena?'Arena · Tximista':catalogPilot ? 'Hiriko Plaza · HitzBira / ' + t('Proba','Piloto','Pilot') : `Hiriko Plaza · ${t('Errekorra', 'Récord', 'Best')}: ${progress.tximistaBestScore} pts`}
             title={title}
             onBack={onExit}
             isFocusMode={isFocusMode}

@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/bira-hitzbira-labs
+      - 'arena/**'
       - main
   workflow_dispatch:
     inputs:

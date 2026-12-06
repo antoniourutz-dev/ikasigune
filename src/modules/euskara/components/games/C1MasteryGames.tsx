@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useBiraArena,biraRng } from '../../logic/biraSocial';
+import React, { useRef,useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -66,13 +67,14 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   onExit,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
   const lang = progress.supportLanguage;
   const soundOn = progress.soundEnabled;
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const [bertsos, setBertsos] = useState<BertsoChallenge[]>(() =>
-    variant === 'bertso-errima' ? buildBertsoRounds(5) : []
+    variant === 'bertso-errima' ? buildBertsoRounds(5,arena?biraRng(arena.seed,'rhyme'):Math.random,arena?progress.selectedLevel:undefined) : []
   );
   const [connectors, setConnectors] = useState<ConnectorChallenge[]>(() =>
     variant === 'plaza-konektoreak' ? buildConnectorRounds(6) : []
@@ -94,6 +96,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
     variant === 'aditz-gailurra' ? buildSummit() : []
   );
 
+  const answeredRef=useRef(false),advancedRef=useRef(-1);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
@@ -117,6 +120,8 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
             : c1Verbs.length;
 
   const restart = () => {
+    if(arena)return;
+    answeredRef.current=false;advancedRef.current=-1;
     euskaraSfx.tap(soundOn);
     if (variant === 'bertso-errima') setBertsos(buildBertsoRounds(5));
     if (variant === 'plaza-konektoreak') setConnectors(buildConnectorRounds(6));
@@ -179,12 +184,12 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   const activeMeta = titles[variant];
 
   const handleChoose = (choice: string, expected: string, speakText?: string) => {
-    if (selected !== null) return;
-    setSelected(choice);
+    if (selected !== null || answeredRef.current) return;
+    answeredRef.current=true;setSelected(choice);
     const verb=variant==='aditz-gailurra'?c1Verbs[idx]:undefined;
     const item=verb&&'catalogItem' in verb?(verb as PilotVerbDrill).catalogItem:undefined;
     const hit=item?checkCatalogAnswer(item,choice):choice===expected;
-    if(item)recordReviewAttempt(item,hit,'gailurra');
+    if(!arena&&item)recordReviewAttempt(item,hit,'gailurra');
     if (hit) {
       euskaraSfx.correct(soundOn);
       if (speakText) speakBasqueText(speakText, soundOn);
@@ -196,6 +201,8 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   };
 
   const handleNext = () => {
+    if(selected===null||summary||advancedRef.current===idx)return;
+    advancedRef.current=idx;
     euskaraSfx.tap(soundOn);
     if (idx + 1 >= total) {
       const isC1Mode =
@@ -221,6 +228,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
       });
       return;
     }
+    answeredRef.current=false;
     setIdx((i) => i + 1);
     setSelected(null);
   };
@@ -612,7 +620,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
 
           <GameResults
             guardian="bira"
-            open={Boolean(summary)}
+            open={!arena&&Boolean(summary)}
             eyebrow={activeMeta.region}
             title={
               (summary?.stars ?? 0) >= 2
