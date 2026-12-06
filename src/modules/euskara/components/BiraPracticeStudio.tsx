@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Volume2 } from 'lucide-react';
 import { contextFor, filledContext, transformationFor, constructionFor } from '../logic/catalogContexts';
+import { biraExploreItem } from '../logic/biraExploration';
 import { catalogPrompt, catalogFeedback, gamePool } from '../logic/catalogGameAdapter';
 import { checkCatalogAnswer, getWorldPracticePool } from '../logic/hitzbiraCatalog';
 import { clearReview, recordReviewAttempt } from '../logic/biraReviewStore';
@@ -84,19 +85,20 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
   </section>;
 }
 
-export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
+export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgress;exploreForm?:string}){
   const {supportLanguage:lang,soundEnabled:soundOn,selectedLevel}=progress;
   const t:T=(eu,es,en)=>lang==='eu'?eu:lang==='en'?en:es;
   const [today,setToday]=useState(getTodayDateKey);
   const [state,setState]=useState(readTutor);
   const [world,setWorld]=useState<EuskaraWorldId>(selectedLevel==='hasiberriak'?'kostaldea':selectedLevel==='esploratzaileak'||selectedLevel==='bidelariak'?'basoa':selectedLevel==='adituak'?'plaza':'gailurra');
   const [mode,setMode]=useState<PracticeMode>('write');
-  const [task,setTask]=useState<{item:CatalogPracticeItem;mode:PracticeMode;serial:number;track:'review'|'free';reason?:TutorTask['reason']}|null>(null);
+  const initialItem=biraExploreItem(selectedLevel,exploreForm);
+  const [task,setTask]=useState<{item:CatalogPracticeItem;mode:PracticeMode;serial:number;track:'review'|'free';reason?:TutorTask['reason']}|null>(()=>initialItem?{item:initialItem,mode:contextFor(initialItem)?'context':'write',serial:1,track:'free'}:null);
   const [batch,setBatch]=useState<TutorTask[]>([]);
   const [batchIndex,setBatchIndex]=useState(0);
   const [finished,setFinished]=useState(false);
   const taskAnchor=useRef<HTMLDivElement>(null);
-  const serial=useRef(0);
+  const serial=useRef(1);
   const refresh=()=>{const day=getTodayDateKey();setToday(day);setState(readTutor(day));};
   const plan=useMemo(()=>buildTutorPlan(state,today),[state,today]);
   useEffect(()=>{
@@ -125,6 +127,7 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
     setBatch(current.tasks);setBatchIndex(0);setFinished(false);startReviewTask(current.tasks[0]);
   };
   const next=()=>{
+    if(task?.track==='free'&&exploreForm===task.item.id){setTask(null);setFinished(true);refresh();return;}
     if(task?.track==='review'){
       const i=batchIndex+1;
       if(i<batch.length){setBatchIndex(i);startReviewTask(batch[i]);return;}
@@ -146,6 +149,7 @@ export function BiraPracticeStudio({progress}:{progress:EuskaraProgress}){
         {plan.nextDay&&<p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><CalendarDays size={16} className="text-[#0B666D]"/>{t('Hurrengo errepasoa','Próximo repaso programado','Next scheduled review')}: {formattedDate(plan.nextDay)} · {plan.futureCount} {t('gerorako','formas futuras','future forms')}</p>}
       </>}
     </section>
+    {initialItem&&(!task||task.item.id===initialItem.id)&&<section className={section}><p className="text-xs font-bold uppercase text-[#0B666D]">Kimu · {t('Helburu berria','Nuevo objetivo','New goal')}</p><p className="mt-2 text-sm font-bold">{catalogPrompt(initialItem,lang)}</p><p className="mt-1 text-xs text-slate-600">{t('Saiatu erantzuten; eredua ikusteak ez du Kimuren blokea osatzen.','Intenta responder; consultar el modelo no completa el bloque de Kimu.','Try answering; revealing the model does not complete Kimu’s block.')}</p>{!task&&<button type="button" className={button+' mt-2'} onClick={()=>start(initialItem,contextFor(initialItem)?'context':'write')}>{t('Forma landu','Practicar forma','Practise form')}</button>}</section>}
     {task&&<div ref={taskAnchor} className="scroll-mt-24"><Exercise key={task.serial} item={task.item} mode={task.mode} lang={lang} soundOn={soundOn} t={t} onRecorded={refresh} onNext={next}/></div>}
     {!reviewing&&<>
       {plan.skills.length>0&&<section className={section}><h3 className="text-lg font-bold">{t('Nire gaitasunak','Mis competencias','My skills')}</h3><p className="mt-1 text-xs text-slate-600">{t('Behatutako formak soilik; ez da mailaren ziurtagiria.','Evidencia de las formas practicadas, no certificación del nivel.','Evidence from practised forms, not level certification.')}</p>

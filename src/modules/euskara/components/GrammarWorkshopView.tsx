@@ -19,6 +19,7 @@ import type { BasqueCaseId, EuskaraProgress, VocabCategoryId } from '../types';
 interface GrammarWorkshopViewProps {
   progress: EuskaraProgress;
   startWithReview?:boolean;
+  exploreForm?:string;
   onExploreWorkshop: (workshopId: string) => void;
 }
 
@@ -36,6 +37,7 @@ type WorkshopTab = 'deklinabidea' | 'aditzak' | 'c1-taulak' | 'hiztegia' | 'hitz
 export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
   progress,
   startWithReview=false,
+  exploreForm,
   onExploreWorkshop,
 }) => {
   const [activeTab, setActiveTab] = useState<WorkshopTab>(startWithReview?'hitzbira-practice':'deklinabidea');
@@ -183,7 +185,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
         </div>
       </section>
 
-      {activeTab === 'hitzbira-practice' && <BiraPracticeStudio progress={progress}/>}
+      {activeTab === 'hitzbira-practice' && <BiraPracticeStudio progress={progress} exploreForm={exploreForm}/>}
       {activeTab === 'hitzbira-pilot' && <BiraCatalogLab lang={lang} soundOn={soundOn} />}
 
       {/* TAB 1: Interactive Declension Machine */}

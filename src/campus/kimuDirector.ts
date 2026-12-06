@@ -3,14 +3,16 @@
 import { TOPICS } from '../modules/abaco/math/curriculum';
 import type { StudentProgress } from '../modules/abaco/math/progressStore';
 import { kuDueTopics, normalizeKu } from '../modules/abaco/math/kuTutor';
-import { hasKuDiagnostic } from '../modules/abaco/math/kuCompetencies';
+import { KU_PREREQUISITES, hasKuDiagnostic } from '../modules/abaco/math/kuCompetencies';
 import type { TopicId } from '../modules/abaco/math/curriculum';
 import { doinuDueSkills, normalizeDoinu, doinuTutorHref } from '../modules/musika/logic/doinuTutor';
-import { getDoinuSkill, legacyMatchesDoinu } from '../modules/musika/logic/doinuCompetencies';
+import { DOINU_SKILLS, getDoinuSkill, legacyMatchesDoinu } from '../modules/musika/logic/doinuCompetencies';
 import type { UserProgress, ActivityAttempt } from '../modules/musika/types/music';
 import { resolveMusicConcept, getMusicGameTitle } from '../modules/musika/logic/conceptCatalog';
 import type { EuskaraProgress } from '../modules/euskara/types';
 import { buildTutorPlan, validDay, skillLabel, type TutorState } from '../modules/euskara/logic/biraTutor';
+import { biraExploreItem, nextBiraExplore } from '../modules/euskara/logic/biraExploration';
+import { catalogPrompt } from '../modules/euskara/logic/catalogGameAdapter';
 import { resolveCatalogItem } from '../modules/euskara/logic/catalogContexts';
 import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
 import type { ActiveSubjectId } from './studentAggregator';
@@ -21,7 +23,8 @@ export const DIRECTOR_BUDGETS=[5,10,15] as const;
 export type DirectorBudget=typeof DIRECTOR_BUDGETS[number];
 export const DIRECTOR_SUBJECTS=['matematicas','musica','euskara'] as const;
 export type DirectorContext={today:string;math:StudentProgress;music:UserProgress;basque:EuskaraProgress;tutor:TutorState};
-type Kind='math-topic'|'ku-review'|'music-concept'|'doinu-review'|'bira-review'|'mission';
+type Kind='math-topic'|'ku-review'|'music-concept'|'doinu-review'|'bira-review'|'bira-explore'|'mission';
+export type DirectorPolicy={coverage:Record<ActiveSubjectId,number>;allowNew:boolean;preferredSubjects?:ActiveSubjectId[]};
 type Reason='reinforce'|'scheduled'|'discover'|'continue';
 type Proposal={subject:ActiveSubjectId;kind:Kind;key:string;reason:Reason;score:number;forms?:string[]};
 type Baseline={count:number;attemptIds:string[];forms:{id:string;count:number}[]};
@@ -104,11 +107,40 @@ function baselineFor(ctx:DirectorContext,p:Proposal):Baseline{
     attemptIds:p.kind==='music-concept'?musicAttempts(ctx,musicTarget(p.key)!.launchConfig.gameId).map(a=>a.id).slice(0,300):[],
     forms:(p.forms??[]).map(id=>({id,count:int(ctx.tutor.entries.find(e=>e.id===id)?.recallAttempts)}))};
 }
-export function buildDirectorSession(ctx:DirectorContext,budget:DirectorBudget=15):DirectorSession{
+function exploration(ctx:DirectorContext,subject:ActiveSubjectId):Proposal|null{
+ if(subject==='matematicas'){
+  const observed=normalizeKu(ctx.math.kuTutor).entries;
+  const topics=TOPICS.filter(t=>t.trackId===ctx.math.selectedTrack&&hasKuDiagnostic(t.id)).sort((a,b)=>a.order-b.order);
+  const next=topics.find(t=>!observed.some(e=>e.topicId===t.id)&&!int(ctx.math.topics?.[t.id]?.attempted)&&(KU_PREREQUISITES[t.id]??[]).every(id=>{
+   const base=TOPICS.find(x=>x.id===id);
+   if(base?.trackId!==ctx.math.selectedTrack)return true; // cross-stage bases remain advisory
+   return observed.some(e=>e.topicId===id&&e.stage>=2&&(e.dueDay===null||e.dueDay>ctx.today));
+  }));
+  return next?{subject,kind:'ku-review',key:next.id,reason:'discover',score:23}:null;
+ }
+ if(subject==='musica'){
+  const rows=normalizeDoinu(ctx.music.doinuTutor).entries;
+  const candidates=DOINU_SKILLS.filter(s=>!rows.some(e=>e.skillId===s.id)&&s.prerequisites.every(id=>rows.some(e=>e.skillId===id&&e.stage>=2&&e.dueDay>ctx.today)));
+  const coverage=(domain:string)=>rows.filter(e=>getDoinuSkill(e.skillId)?.domain===domain).length;
+  const next=candidates.sort((a,b)=>coverage(a.domain)-coverage(b.domain))[0];
+  return next?{subject,kind:'doinu-review',key:next.id,reason:'discover',score:23}:null;
+ }
+ const next=nextBiraExplore(ctx.basque.selectedLevel,ctx.tutor,ctx.today);
+ return next?{subject,kind:'bira-explore',key:next.id,forms:[next.id],reason:'discover',score:23}:null;
+}
+export function buildDirectorSession(ctx:DirectorContext,budget:DirectorBudget=15,policy?:DirectorPolicy):DirectorSession{
   const rotation=Math.floor(Date.parse(ctx.today+'T00:00:00Z')/86400000)%3;
-  const ranked=[ku(ctx),doinu(ctx),bira(ctx)].filter((p):p is Proposal=>p!==null)
-    .map(p=>({...p,score:p.score+age(ctx,p.subject)*5}))
-    .sort((a,b)=>b.score-a.score||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
+  let proposals=[ku(ctx),doinu(ctx),bira(ctx)].filter((p):p is Proposal=>p!==null);
+  if(policy?.allowNew&&!proposals.some(p=>p.reason==='scheduled')){
+    // At most one explicit new objective, and only when its subject is not
+    // currently asking for reinforcement. Existing daily missions remain available.
+    const options=proposals.filter(p=>p.reason==='continue'||p.reason==='discover')
+      .sort((a,b)=>policy.coverage[a.subject]-policy.coverage[b.subject]||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
+    for(const option of options){const next=exploration(ctx,option.subject);if(next){proposals=proposals.map(p=>p.subject===next.subject?next:p);break;}}
+  }
+  const ranked=proposals
+    .map(p=>({...p,score:p.score+age(ctx,p.subject)*5+(policy?Math.max(-30,Math.min(30,(Math.min(...DIRECTOR_SUBJECTS.map(s=>policy.coverage[s]))-policy.coverage[p.subject])*12))+(policy.preferredSubjects?.includes(p.subject)?10:0):0)}))
+    .sort((a,b)=>(policy?Number(b.reason==='scheduled')-Number(a.reason==='scheduled'):0)||b.score-a.score||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
   const selected=ranked.slice(0,budget/5);
   const allocation=selected.length===3?[6,5,4]:selected.length===2?[6,4]:[5];
   const blocks=selected.map((p,i):DirectorBlock=>{
@@ -130,12 +162,14 @@ export function normalizeDirectorSession(raw:unknown,ctx:DirectorContext):Direct
       if(b.subject!=='matematicas'||!TOPICS.some(t=>t.id===b.key&&t.trackId===ctx.math.selectedTrack)||b.target>5||forms.length||attemptIds.length||int(ctx.math.topics[b.key as keyof StudentProgress['topics']]?.attempted)<count)return null;
     }else if(b.kind==='ku-review'){
       const entry=normalizeKu(ctx.math.kuTutor).entries.find(e=>e.topicId===b.key);
-      if(b.subject!=='matematicas'||!TOPICS.some(t=>t.id===b.key&&t.trackId===ctx.math.selectedTrack)||!hasKuDiagnostic(b.key as TopicId)||!entry||entry.tutorAttempts<count||b.target!==3||forms.length||attemptIds.length)return null;
+      if(b.subject!=='matematicas'||!TOPICS.some(t=>t.id===b.key&&t.trackId===ctx.math.selectedTrack)||!hasKuDiagnostic(b.key as TopicId)||(!entry&&b.reason!=='discover')||(entry?.tutorAttempts??0)<count||b.target!==3||forms.length||attemptIds.length)return null;
     }else if(b.kind==='doinu-review'){
       const entry=normalizeDoinu(ctx.music.doinuTutor).entries.find(e=>e.skillId===b.key);
-      if(b.subject!=='musica'||!getDoinuSkill(b.key)||!entry||entry.sessions<count||b.target!==1||forms.length||attemptIds.length)return null;
+      if(b.subject!=='musica'||!getDoinuSkill(b.key)||(!entry&&b.reason!=='discover')||(entry?.sessions??0)<count||b.target!==1||forms.length||attemptIds.length)return null;
     }else if(b.kind==='music-concept'){
       if(b.subject!=='musica'||!musicTarget(b.key)||b.target!==1||forms.length)return null;
+    }else if(b.kind==='bira-explore'){
+      if(b.subject!=='euskara'||b.reason!=='discover'||!biraExploreItem(ctx.basque.selectedLevel,b.key)||forms.length!==1||forms[0].id!==b.key||b.target!==1||attemptIds.length||(ctx.tutor.entries.find(e=>e.id===b.key)?.recallAttempts??0)<forms[0].count)return null;
     }else if(b.kind==='bira-review'){
       if(b.subject!=='euskara'||b.key!=='scheduled'||!forms.length||b.target>forms.length||attemptIds.length||forms.some(f=>!ctx.tutor.entries.some(e=>e.id===f.id&&int(e.recallAttempts)>=f.count)))return null;
     }else if(b.kind==='mission'){
@@ -177,17 +211,21 @@ export function describeBlock(b:DirectorBlock,ctx:DirectorContext,lang:CampusLan
     evidenceLabel=tr(lang,'respuestas registradas','erantzun erregistratu','recorded answers');
   }else if(b.kind==='ku-review'){
     const topic=TOPICS.find(t=>t.id===b.key)!;title=tr(lang,'Tutor de Ku','Kuren tutorea','Ku’s tutor');href='#/matematicas?view=tutor&topic='+encodeURIComponent(b.key);
-    detail=topic.shortTitle+' · '+tr(lang,'Recupera el procedimiento con ejercicios distintos y sin opciones.','Gogoratu prozedura ariketa desberdinekin eta aukerarik gabe.','Recall the procedure with different exercises and without choices.');
+    detail=topic.shortTitle+' · '+(b.reason==='discover'?tr(lang,'Explora el procedimiento con ejemplos y explicaciones.','Arakatu prozedura adibide eta azalpenekin.','Explore the procedure with examples and explanations.'):tr(lang,'Recupera el procedimiento con ejercicios distintos y sin opciones.','Gogoratu prozedura ariketa desberdinekin eta aukerarik gabe.','Recall the procedure with different exercises and without choices.'));
     evidenceLabel=tr(lang,'ejercicios escritos registrados','idatzizko ariketa erregistratu','recorded written exercises');
   }else if(b.kind==='doinu-review'){
     const skill=getDoinuSkill(b.key)!;title=tr(lang,'Tutor de Doinu','Doinuren tutorea','Doinu’s tutor');href=doinuTutorHref(b.key);
-    detail=skill.title[lang]+' · '+tr(lang,'Completa el bloque del objetivo programado.','Osatu programatutako helburuaren blokea.','Complete the block for the scheduled goal.');
+    detail=skill.title[lang]+' · '+(b.reason==='discover'?tr(lang,'Explora este objetivo y comprueba tu punto de partida.','Arakatu helburu hau eta egiaztatu abiapuntua.','Explore this goal and check your starting point.'):tr(lang,'Completa el bloque del objetivo programado.','Osatu programatutako helburuaren blokea.','Complete the block for the scheduled goal.'));
     evidenceLabel=tr(lang,'bloque del objetivo registrado','helburuko bloke erregistratu','recorded target block');
   }else if(b.kind==='music-concept'){
     const r=musicTarget(b.key,lang)!;title=getMusicGameTitle(r.launchConfig.gameId,lang);href=r.href;
     const stat=ctx.music.conceptStats?.[b.key],n=int(stat?.attempts),acc=percentage(n-Math.min(n,int(stat?.errors)),n);
     detail=tr(lang,'Actividad relacionada con: ','Honekin lotutako jarduera: ','Activity related to: ')+r.title+(n?' · '+acc+'% ('+n+' '+tr(lang,'intentos','saiakera','attempts')+')':'');
     evidenceLabel=tr(lang,'actividad registrada','jarduera erregistratu','recorded activity');
+  }else if(b.kind==='bira-explore'){
+    const item=biraExploreItem(ctx.basque.selectedLevel,b.key)!;title=tr(lang,'Explorar con Bira','Birarekin esploratu','Explore with Bira');href='#/euskara?view=tailerra&review=1&form='+encodeURIComponent(b.key);
+    detail=catalogPrompt(item,lang)+' · '+tr(lang,'Primera comprobación de esta forma.','Forma honen lehen egiaztapena.','First check of this form.');
+    evidenceLabel=tr(lang,'formas practicadas por escrito','idatziz landutako formak','forms practised in writing');
   }else if(b.kind==='bira-review'){
     title=tr(lang,'Tutor de Bira','Biraren tutorea','Bira’s tutor');href='#/euskara?view=tailerra&review=1';
     const item=resolveCatalogItem(b.baseline.forms[0]?.id??'');
