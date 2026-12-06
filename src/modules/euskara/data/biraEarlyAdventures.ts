@@ -288,7 +288,7 @@ export const EARLY_ADVENTURES:BiraMission[]=[
         "Peru’s sister"
       ],
       "prompt": [
-        "Peru mutila da; Lide haren arreba da. Aukeratu Peruren esaldia.",
+        "Peru mutila da eta Lide haren senidea da, neska. Aukeratu Peruren esaldia.",
         "Peru es un chico y Lide es su hermana. Elige la frase de Peru.",
         "Peru is a boy; Lide is his sister. Choose Peru's sentence."
       ],
@@ -375,7 +375,7 @@ export const EARLY_ADVENTURES:BiraMission[]=[
       "reading": {
         "paragraphs": [
           "Ane eta Iker portura etorri dira. Ane: Hau gure argazkia da. Baina argazki bat falta da.",
-          "Ikerrek gutun bat du. Gutunean hau dago idatzita: «Aneren albuma etxean dago»."
+          "Ikerrek gutun bat du. Gutunean hau dago idatzita: «Aneren argazkia Maddiren etxean dago»."
         ],
         "evidence": "Ane eta Iker portura etorri dira. Ane: Hau gure argazkia da. Baina argazki bat falta da."
       }
@@ -931,7 +931,7 @@ export const EARLY_ADVENTURES:BiraMission[]=[
         "The location of the box"
       ],
       "prompt": [
-        "Kutxa mahaiaren azpian dagoela adierazi.",
+        "Kutxa mahaiaren beheko aldean dagoela adierazi.",
         "Indica que la caja está debajo de la mesa.",
         "Say the box is under the table."
       ],
@@ -1026,7 +1026,7 @@ export const EARLY_ADVENTURES:BiraMission[]=[
         "A new room"
       ],
       "prompt": [
-        "Adierazi liburua mahaiaren gainean dagoela.",
+        "Liburua mahaiaren goiko aldean dago. Osatu esaldia.",
         "Completa para decir que el libro está encima de la mesa.",
         "Complete to say the book is on the table."
       ],

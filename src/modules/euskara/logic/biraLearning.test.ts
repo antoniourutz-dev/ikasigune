@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM } from '../data/biraCurriculum';
-import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, markBiraReviewHelp, biraReviewHelpIds, type EvidenceMode } from './biraLearning';
+import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM, BIRA_MISSIONS } from '../data/biraCurriculum';
+import { recommendedBiraAction, newMissionRecommendations, advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, markBiraReviewHelp, biraReviewHelpIds, type EvidenceMode } from './biraLearning';
 const m=FIRST_BIRA_MISSION;
 test('curriculum retains internal metadata and first mission has grammar and all core activity modes',()=>{
   assert.equal(BIRA_CURRICULUM.length,5);
@@ -154,4 +154,75 @@ test('review notebook visits are recorded separately and survive reload without 
   assert.deepEqual(biraReviewHelpIds(state,m.id),['review-self']);
   assert.deepEqual(biraReviewStatus(state,m.id,'2026-12-07').records.map(x=>x.correct),[true,false,true]);
   assert.deepEqual(markBiraReviewHelp(state,m.id,'2026-12-07'),normalizeBiraLearning(state));
+});
+
+test('three new guided missions teach vocabulary, grammar, reading and transfer without new oral/listening steps',()=>{
+  assert.equal(BIRA_MISSIONS.length,4);
+  const known=new Set<string>([m.id]);
+  for(const mission of BIRA_MISSIONS.slice(1)){
+    assert.ok(mission.prerequisites.every(id=>known.has(id)));
+    assert.equal(mission.steps.length,14);
+    assert.equal(new Set(mission.steps.map(step=>step.id)).size,14);
+    assert.equal(mission.steps.filter(step=>step.kind==='learn').length,1);
+    assert.equal(mission.steps.filter(step=>step.kind==='grammar').length,4);
+    assert.equal(mission.steps.filter(step=>step.kind==='choice'&&step.reading).length,3);
+    assert.equal(mission.steps.filter(step=>step.phase==='apply'&&isQuestion(step)).length,2);
+    assert.equal(mission.reviewItems.length,3);
+    assert.ok(mission.steps.every(step=>step.kind!=='listen'&&step.kind!=='speak'));
+    for(const step of mission.steps){
+      if(step.kind==='grammar')assert.ok(BIRA_GRAMMAR.some(card=>card.id===step.cardId));
+      if(isQuestion(step)&&step.cardId)assert.ok(BIRA_GRAMMAR.some(card=>card.id===step.cardId));
+      if(step.kind==='choice'&&step.reading){
+        assert.ok(step.reading.paragraphs.includes(step.reading.evidence));
+        assert.ok(step.options.includes(step.correct));
+      }
+    }
+    for(const item of mission.reviewItems)assert.ok(BIRA_GRAMMAR.some(card=>card.id===item.cardId));
+    known.add(mission.id);
+  }
+});
+test('new missions preserve completed prefixes, reject locked progress and classify reading separately',()=>{
+  let state=emptyBiraLearning();
+  const day='2026-12-06';
+  const family=BIRA_MISSIONS[1];
+  assert.equal(missionStatus(state,family.id).unlocked,false);
+  assert.deepEqual(advanceBiraStep(state,family.id,family.steps[0].id),state);
+  const forged={version:1,missions:{[family.id]:{version:family.version,records:[{stepId:family.steps[0].id,attempts:0,firstCorrect:null,passed:true,confirmed:true,mode:'instruction'}]}}};
+  assert.equal(normalizeBiraLearning(forged).missions[family.id],undefined);
+  const complete=(mission:typeof m)=>{
+    for(const step of mission.steps){
+      if(isQuestion(step)){
+        const mode:EvidenceMode=step.kind==='listen'?'reading':step.kind==='write'?'recall':step.reading?'reading':'recognition';
+        if(step.kind==='choice'&&step.reading){
+          const wrong=step.options.find(option=>option!==step.correct)!;
+          assert.equal(missionStatus(submitBiraAnswer(state,mission.id,step.id,step.correct,'recognition'),mission.id).currentEvidence,undefined);
+          state=submitBiraAnswer(state,mission.id,step.id,wrong,mode);
+        }
+        state=submitBiraAnswer(state,mission.id,step.id,step.correct,mode);
+      }
+      state=advanceBiraStep(state,mission.id,step.id,day);
+      state=normalizeBiraLearning(JSON.parse(JSON.stringify(state)));
+    }
+    assert.equal(missionStatus(state,mission.id).complete,true,mission.id);
+  };
+  complete(m);
+  const initial=JSON.parse(JSON.stringify(state.missions[m.id]));
+  for(const mission of BIRA_MISSIONS.slice(1)){
+    assert.equal(recommendedBiraAction(state,day).mission.id,mission.id);
+    assert.equal(missionStatus(state,mission.id).unlocked,true);
+    complete(mission);
+    const records=state.missions[mission.id].records;
+    assert.equal(records.filter(row=>row.mode==='reading'&&row.firstCorrect===false).length,3);
+    assert.equal(biraReviewStatus(state,mission.id,day).available,false);
+    assert.equal(biraReviewStatus(state,mission.id,'2026-12-07').available,true);
+    assert.equal(newMissionRecommendations(state).find(row=>row.mission.id===mission.id)?.errors,3);
+  }
+  assert.deepEqual(state.missions[m.id],initial);
+  assert.equal(Object.keys(state.missions).length,4);
+  assert.equal(notebookCards(state).filter(card=>card.studied).length,14);
+  assert.equal(recommendedBiraAction(state,'2026-12-07').view,'gogoratu');
+  const review=biraReviewStatus(state,family.id,'2026-12-07');
+  state=submitBiraReview(state,family.id,review.current!.id,review.current!.correct,'2026-12-07');
+  assert.equal(state.missions[family.id].review?.records[0].correct,true);
+  assert.deepEqual(state.missions[m.id],initial);
 });

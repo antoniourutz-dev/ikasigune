@@ -1,3 +1,4 @@
+import { EARLY_ADVENTURES } from '../src/modules/euskara/data/biraEarlyAdventures.ts';
 import { STORY_CHAPTERS } from '../src/modules/euskara/data/biraStory.ts';
 import { BIRA_BANK_PRACTICE, BIRA_BANK_CHECKS } from '../src/modules/euskara/data/biraBank.ts';
 import assert from 'node:assert/strict';
@@ -458,6 +459,55 @@ try{
       await check('La carta azul');
       const review=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning.missions['kaixo-bira'].review);
       assert.deepEqual(review.records.map(x=>x.correct),[true,false,true]);
+      // New guided missions: preserve original records, read and respond, resume,
+      // verify grammar return and finish all three sequentially.
+      const legacy=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
+      await page.reload();
+      await check('Familia y amigos');
+      await button('Empezar aventura').click();
+      for(const [mi,mission] of EARLY_ADVENTURES.entries()){
+        for(const [si,step] of mission.steps.entries()){
+          await check(step.title[1]);
+          if(step.kind==='choice'){
+            if(mi===0&&step.id==='family-pick'){
+              await choose(step.options.find(option=>option!==step.correct));
+              await button('Consultar esta regla').click();
+              await check('Mi cuaderno de gramática');
+              await heading('Hermanos y hermanas').waitFor();
+              await button('Volver a la aventura').click();
+              await check(step.title[1]);
+            }
+            if(step.reading){
+              await page.getByText(step.reading.paragraphs[0],{exact:true}).waitFor();
+              if(mi===0&&step.id==='family-read-1'){
+                await choose(step.options.find(option=>option!==step.correct));
+                assert.equal(await button('Continuar').count(),0);
+                await page.reload();
+                await button('Continuar aprendiendo').click();
+                await check(step.title[1]);
+              }
+            }
+            await choose(step.correct);
+            if(step.reading)assert.ok(await page.getByText(step.reading.evidence,{exact:true}).evaluate(el=>el.classList.contains('ring-2')));
+          }else if(step.kind==='write')await write(step.correct);
+          await next();
+        }
+        await check('¡Misión realizada!');
+        await page.getByRole('heading',{name:'Lecturas y correcciones',exact:true}).waitFor();
+        await page.getByText(mission.steps.find(step=>step.reading).title[1],{exact:true}).click();
+        await page.getByText(mission.steps.find(step=>step.reading).reading.paragraphs[0],{exact:true}).waitFor();
+        await page.screenshot({path:screenshots+'/'+name+'-'+mission.id+'-complete.png',fullPage:true});
+        if(mi<EARLY_ADVENTURES.length-1)await button('Siguiente aventura: '+EARLY_ADVENTURES[mi+1].title[1]).click();
+      }
+      const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('euskara_gunea_progress_v1')).biraLearning);
+      assert.deepEqual(after.missions['kaixo-bira'],legacy.missions['kaixo-bira']);
+      assert.deepEqual(after.story,legacy.story);
+      assert.deepEqual(after.lab,legacy.lab);
+      assert.equal(Object.keys(after.missions).length,4);
+      for(const mission of EARLY_ADVENTURES)assert.equal(after.missions[mission.id].records.filter(row=>row.confirmed).length,14);
+      assert.equal(after.missions['familia-eta-lagunak'].records.find(row=>row.stepId==='family-read-1').mode,'reading');
+      assert.equal(after.missions['familia-eta-lagunak'].records.find(row=>row.stepId==='family-read-1').firstCorrect,false);
+      assert.ok(after.missions['familia-eta-lagunak'].helpStepIds.includes('family-pick'));
       assert.equal(errors.length,0,errors.join('\n'));
       console.log(name+': guided mission, grammar, reading, tutor, all 100 learning activities, twenty-two independent checks, story chapters, persistence and layout checks passed');
     }catch(error){
