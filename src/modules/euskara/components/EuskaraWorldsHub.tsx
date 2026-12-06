@@ -50,6 +50,13 @@ interface EuskaraWorldsHubProps {
   ) => { xpEarned: number; stars: 0 | 1 | 2 | 3; alreadyCompletedDaily: boolean };
 }
 
+// Pilot sessions are deliberately isolated from XP, stars, records and mastery.
+function finishPilotSession(payload:EuskaraSessionResultPayload): ReturnType<EuskaraWorldsHubProps['onCompleteSession']> {
+  const ratio=payload.total>0?payload.correct/payload.total:0;
+  const stars=payload.overrideStars??(ratio===1?3:ratio>=0.65?2:ratio>=0.3?1:0);
+  return {xpEarned:0,stars,alreadyCompletedDaily:false};
+}
+
 const CHAPTER_ICON_KIND: Record<EuskaraChapterId, ScenarioStationKind> = {
   'portu-hitzak': 'harbor',
   'kaia-zubia': 'bridge',
@@ -128,6 +135,7 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   const t = (eu: string, es: string, en: string) =>
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
+  const [catalogPilot,setCatalogPilot] = useState(false);
   const [selectedWorldId, setSelectedWorldId] = useState<EuskaraWorldId>(
     initialWorld ?? defaultWorldForLevel(progress.selectedLevel)
   );
@@ -179,10 +187,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   if (activeChapter === 'kaia-zubia' || activeChapter === 'erreka-aditzak') {
     return (
       <BridgeCrossingGame
+        key={activeChapter}
         variant={activeChapter}
+        catalogPilot={catalogPilot}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -210,9 +220,10 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   if (activeChapter === 'erloju-tximista') {
     return (
       <TximistaArcadeGame
+        catalogPilot={catalogPilot}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -226,10 +237,12 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
   ) {
     return (
       <C1MasteryGames
+        key={activeChapter}
         variant={activeChapter}
+        catalogPilot={catalogPilot && activeChapter==='aditz-gailurra'}
         progress={progress}
         onExit={handleExitGame}
-        onCompleteSession={onCompleteSession}
+        onCompleteSession={catalogPilot && activeChapter==='aditz-gailurra'?finishPilotSession:onCompleteSession}
       />
     );
   }
@@ -326,6 +339,11 @@ export const EuskaraWorldsHub: React.FC<EuskaraWorldsHubProps> = ({
               : t('Eguneko Erronka', 'Reto Diario', 'Daily Mission')}
           </button>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-slate-800">
+        <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={catalogPilot} onChange={e=>setCatalogPilot(e.target.checked)} className="h-4 w-4 accent-[#0F7E86]"/>{t('HitzBira bankua probatu','Probar banco HitzBira (piloto)','Try HitzBira catalog (pilot)')}</label>
+        <p className="mt-1 text-xs text-slate-600">{t('Zubia, erreka, Tximista eta Aditz-Gailurra. Proba-saioek ez dute aurrerapen ofiziala aldatzen.','Puente, río, Tximista y cumbre verbal. Las sesiones piloto no modifican el progreso oficial.','Bridge, river, Lightning and Verb Summit. Pilot sessions do not affect official progress.')}</p>
       </div>
 
       {/* Compact 4-Region Switcher Strip */}
