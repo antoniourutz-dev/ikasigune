@@ -96,6 +96,8 @@ export class MusikaMidiEngine {
 
   private isPlaying = false;
   private isPreloading = false;
+  private playGeneration = 0;
+  private pendingPlay = false;
   private currentTimeSec = 0;
   private currentMeasure = 1;
   private loopEnabled = false;
@@ -305,6 +307,7 @@ export class MusikaMidiEngine {
       if (enabled) activeIds.add(tr.instrumentId);
     }
 
+    const generation = this.playGeneration;
     this.isPreloading = true;
     this.emit();
     try {
@@ -312,17 +315,28 @@ export class MusikaMidiEngine {
         Array.from(activeIds).map((id) => musikaAudioEngine.preloadInstrument(id))
       );
     } finally {
-      this.isPreloading = false;
-      this.emit();
+      if (generation === this.playGeneration) {
+        this.isPreloading = false;
+        this.emit();
+      }
     }
   }
 
   async play(): Promise<void> {
     if (this.tracks.length === 0) return;
-    if (this.isPlaying) return;
+    if (this.isPlaying || this.pendingPlay) return;
 
-    await this.preloadActiveTracks();
-    const ctx = await musikaAudioEngine.ensureStarted();
+    const generation = ++this.playGeneration;
+    this.pendingPlay = true;
+    let ctx: AudioContext;
+    try {
+      await this.preloadActiveTracks();
+      if (generation !== this.playGeneration) return;
+      ctx = await musikaAudioEngine.ensureStarted();
+      if (generation !== this.playGeneration) return;
+    } finally {
+      if (generation === this.playGeneration) this.pendingPlay = false;
+    }
 
     const scale = this.getTempoScale();
     const measureOrigSec = this.getMeasureDurationOriginalSec();
@@ -449,7 +463,10 @@ export class MusikaMidiEngine {
   }
 
   pause(): void {
-    if (!this.isPlaying) return;
+    if (!this.isPlaying && !this.pendingPlay) return;
+    this.playGeneration++;
+    this.pendingPlay = false;
+    this.isPreloading = false;
     this.isPlaying = false;
     if (this.schedulerTimer !== null) {
       window.clearInterval(this.schedulerTimer);
@@ -464,6 +481,9 @@ export class MusikaMidiEngine {
   }
 
   stop(): void {
+    this.playGeneration++;
+    this.pendingPlay = false;
+    this.isPreloading = false;
     this.isPlaying = false;
     if (this.schedulerTimer !== null) {
       window.clearInterval(this.schedulerTimer);

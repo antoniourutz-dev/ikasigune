@@ -171,6 +171,9 @@ export class MusikaAudioEngine {
   >();
   private envInstances = new Map<string, LoadedSmplrInstance>();
   private activeBufferSources = new Set<AudioBufferSourceNode>();
+  private activeClickSources = new Set<OscillatorNode>();
+  // Invalidate audio requests that are still awaiting a sample download or decoding.
+  private playbackGeneration = 0;
   private drumSampleMap: Partial<Record<'kick' | 'snare' | 'hihat' | 'clave', string>> = {};
 
   private activeTimeouts: number[] = [];
@@ -247,6 +250,8 @@ export class MusikaAudioEngine {
           .webkitAudioContext;
       const rawCtx = new AudioCtx({ latencyHint: 'interactive' });
       this.ctx = rawCtx;
+      // Publish a fully connected master bus before yielding to a concurrent caller.
+      this.buildMasterBus(rawCtx);
 
       // Sync Tone.js context lazily ONLY after user gesture so zero autoplay warnings occur on load
       try {
@@ -256,7 +261,6 @@ export class MusikaAudioEngine {
         // Tone context sync optional if already set
       }
 
-      this.buildMasterBus(rawCtx);
     }
 
     if (this.ctx.state === 'suspended') {
@@ -567,6 +571,7 @@ export class MusikaAudioEngine {
     time?: number
   ): Promise<boolean> {
     if (this.isMuted) return false;
+    const generation = this.playbackGeneration;
 
     const isOptsObj =
       typeof durationOrOpts === 'object' &&
@@ -587,6 +592,7 @@ export class MusikaAudioEngine {
 
     const targetInstId = opts.instrument ?? this.activeInstrument;
     const inst = await this.preloadInstrument(targetInstId);
+    if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!inst) return false;
 
     const entry = getCatalogEntry(targetInstId);
@@ -616,6 +622,7 @@ export class MusikaAudioEngine {
     instrument?: AudioInstrumentId
   ): Promise<boolean> {
     if (this.isMuted || notes.length === 0) return false;
+    const generation = this.playbackGeneration;
 
     const isOptsObj =
       typeof durationOrOpts === 'object' &&
@@ -635,6 +642,7 @@ export class MusikaAudioEngine {
 
     const targetInstId = opts.instrument ?? this.activeInstrument;
     const inst = await this.preloadInstrument(targetInstId);
+    if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!inst || !this.ctx) return false;
 
     const entry = getCatalogEntry(targetInstId);
@@ -681,8 +689,10 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (notes.length === 0) return false;
     this.clearScheduledTimeouts();
+    const generation = this.playbackGeneration;
 
     const inst = await this.preloadInstrument(instrument);
+    if (generation !== this.playbackGeneration) return false;
     if (!inst || !this.ctx) {
       options?.onDone?.();
       return false;
@@ -792,9 +802,11 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (events.length === 0) return false;
     this.clearScheduledTimeouts();
+    const generation = this.playbackGeneration;
 
     const instId = options?.instrument ?? this.activeInstrument;
     const inst = await this.preloadInstrument(instId);
+    if (generation !== this.playbackGeneration) return false;
     if (!inst || !this.ctx) {
       options?.onDone?.();
       return false;
@@ -855,12 +867,14 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (progression.length === 0) return false;
     this.clearScheduledTimeouts();
+    const generation = this.playbackGeneration;
 
     const instId = options?.instrument ?? 'piano';
     const [inst, drums] = await Promise.all([
       this.preloadInstrument(instId),
       options?.withDrums ? this.preloadInstrument('drums') : Promise.resolve(null),
     ]);
+    if (generation !== this.playbackGeneration) return false;
 
     if (!inst || !this.ctx) {
       options?.onDone?.();
@@ -946,7 +960,9 @@ export class MusikaAudioEngine {
   ): Promise<boolean> {
     if (this.isMuted) return false;
     this.clearScheduledTimeouts();
+    const generation = this.playbackGeneration;
     const inst = await this.preloadInstrument(instrument);
+    if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!inst || !this.ctx) return false;
 
     const now = this.ctx.currentTime + 0.02;
@@ -974,7 +990,9 @@ export class MusikaAudioEngine {
     time?: number
   ): Promise<boolean> {
     if (this.isMuted) return false;
+    const generation = this.playbackGeneration;
     const drums = await this.preloadInstrument('drums');
+    if (generation !== this.playbackGeneration || this.isMuted) return false;
     if (!drums) return false;
 
     const sampleName = this.drumSampleMap[track];
@@ -997,7 +1015,9 @@ export class MusikaAudioEngine {
     time?: number
   ): Promise<void> {
     if (this.isMuted) return;
+    const generation = this.playbackGeneration;
     const ctx = await this.ensureStarted();
+    if (generation !== this.playbackGeneration || this.isMuted) return;
     const t = time ?? ctx.currentTime;
 
     const osc = ctx.createOscillator();
@@ -1011,6 +1031,12 @@ export class MusikaAudioEngine {
 
     osc.connect(gain);
     gain.connect(this.masterGain ?? ctx.destination);
+    this.activeClickSources.add(osc);
+    osc.onended = () => {
+      this.activeClickSources.delete(osc);
+      osc.disconnect();
+      gain.disconnect();
+    };
     osc.start(t);
     osc.stop(t + 0.036);
   }
@@ -1026,10 +1052,12 @@ export class MusikaAudioEngine {
     }
   ): Promise<void> {
     this.clearScheduledTimeouts();
+    const generation = this.playbackGeneration;
     const [ctx, drums] = await Promise.all([
       this.ensureStarted(),
       this.preloadInstrument('drums'),
     ]);
+    if (generation !== this.playbackGeneration) return;
 
     const beatSec = 60 / Math.max(40, bpm);
     const countIn = options?.countInBeats ?? 0;
@@ -1076,10 +1104,12 @@ export class MusikaAudioEngine {
    */
   async playFeedback(correct: boolean): Promise<void> {
     if (this.isMuted) return;
+    const generation = this.playbackGeneration;
     const preferred: AudioInstrumentId = this.loadedInstances.has('xylophone')
       ? 'xylophone'
       : 'piano';
     const inst = await this.preloadInstrument(preferred);
+    if (generation !== this.playbackGeneration || this.isMuted) return;
     if (!inst || !this.ctx) return;
 
     const now = this.ctx.currentTime + 0.01;
@@ -1178,6 +1208,7 @@ export class MusikaAudioEngine {
     opts?: { midi?: number; durationSec?: number; velocity?: number }
   ): Promise<boolean> {
     if (this.isMuted) return false;
+    const generation = this.playbackGeneration;
     try {
       const ctx = await this.ensureStarted();
       const dest = this.instrumentBus ?? ctx.destination;
@@ -1193,6 +1224,7 @@ export class MusikaAudioEngine {
         await inst.load;
         this.envInstances.set(smplrName, inst);
       }
+      if (generation !== this.playbackGeneration || this.isMuted) return false;
       inst.start({
         note: opts?.midi ?? 60,
         velocity: Math.max(1, Math.min(127, Math.round(opts?.velocity ?? 96))),
@@ -1212,9 +1244,11 @@ export class MusikaAudioEngine {
     opts?: { startSec?: number; durationSec?: number; gain?: number; playbackRate?: number }
   ): Promise<boolean> {
     if (this.isMuted) return false;
+    const generation = this.playbackGeneration;
     try {
       const ctx = await this.ensureStarted();
       const decoded = await ctx.decodeAudioData(bytes.slice(0));
+      if (generation !== this.playbackGeneration || this.isMuted) return false;
       const src = ctx.createBufferSource();
       src.buffer = decoded;
       if (opts?.playbackRate) src.playbackRate.value = opts.playbackRate;
@@ -1271,7 +1305,12 @@ export class MusikaAudioEngine {
   }
 
   stopAll(): void {
+    this.playbackGeneration++;
     this.clearScheduledTimeouts();
+    this.activeClickSources.forEach((osc) => {
+      try { osc.stop(); } catch { /* Already stopped. */ }
+    });
+    this.activeClickSources.clear();
     this.loadedInstances.forEach((inst) => {
       try {
         inst.stop();
