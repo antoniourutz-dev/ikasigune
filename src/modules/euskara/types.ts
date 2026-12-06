@@ -40,6 +40,7 @@ export type EuskaraViewId =
   | 'bira-tutorea'
   | 'bira-irakurri'
   | 'bira-praktika'
+  | 'bira-lab'
   | 'gramatika'
   | 'tailerra'
   | 'irakurmena'

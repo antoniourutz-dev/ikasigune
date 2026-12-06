@@ -1,3 +1,6 @@
+import { BiraLabView } from './components/BiraLabView';
+import { getLabExercise } from './data/biraLab';
+import { markLabHelp } from './logic/biraLab';
 import { BiraTutorView, BiraReadingView, BiraReadingEntry, BiraPracticeView } from './components/BiraEnrichmentViews';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook, BiraReviewView } from './components/BiraLearningViews';
@@ -51,6 +54,7 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'bira-tutorea',
   'bira-irakurri',
   'bira-praktika',
+  'bira-lab',
   'gramatika',
   'tailerra',
   'irakurmena',
@@ -231,11 +235,14 @@ export default function EuskaraApp() {
 
   const handleNavigate = (view: EuskaraViewId,focusId?:string) => {
     if(view==='gramatika'&&activeView!=='gramatika') {setGrammarReturn(activeView);setGrammarReturnFocus(biraFocus);}
+    if(activeView==='bira-lab'&&(view==='gramatika'||view==='tailerra')&&getLabExercise(biraFocus)){
+      setProgress(prev=>({...prev,biraLearning:{...prev.biraLearning,version:1,missions:prev.biraLearning?.missions??{},lab:markLabHelp(prev.biraLearning?.lab,biraFocus!)}}));
+    }
     setBiraFocus(focusId);
-    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea')) {
+    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab')) {
       setProgress(prev=>({...prev,biraLearning:markBiraReviewHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
     }
-    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea')) {
+    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab')) {
       setProgress(prev=>({...prev,biraLearning:markBiraHelp(prev.biraLearning,FIRST_BIRA_MISSION.id)}));
     }
     setStartWithReview(false);
@@ -384,6 +391,7 @@ export default function EuskaraApp() {
 
         {activeView === 'bira-tutorea' && <BiraTutorView progress={progress} onNavigate={handleNavigate}/>}
         {activeView === 'bira-irakurri' && <BiraReadingView progress={progress} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
+        {activeView === 'bira-lab' && <BiraLabView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
         {activeView === 'bira-praktika' && <BiraPracticeView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
 
         {activeView === 'tailerra' && (

@@ -41,3 +41,10 @@ Autorrevisión no ciega; no equivale a aprobación independiente del conjunto.
 - Ocho ejercicios de refuerzo separados de evaluación (dos de saludos, tres de izan, tres de nor). Una práctica puede repetirse sin cambiar el resultado original; su estado se normaliza con el progreso local. No se guardan las respuestas libres.
 - El cuaderno permite abrir la ficha exacta desde un error y regresar a la actividad anterior. Desde las fichas se puede abrir práctica asociada. Las consultas y la navegación a ayuda durante ejercicios se mantienen como ayuda observada, no garantía de independencia absoluta.
 - El material nuevo es de autoría propia, adaptado al mismo contexto de la misión. Revisión lingüística/pedagógica independiente pendiente. No se modifica la base editorial ni se sincroniza progreso remoto.
+
+## BIRA-07 — Laboratorio reutilizable
+- 12 actividades originales y 10 mecánicas de presentación, con cinco formatos de corrección: ordenar, campos escritos, selección por filas (incluye emparejamiento y clasificación), respuesta escrita acotada y selección simple.
+- Cada actividad tiene identificador, versión, tema, instrucciones en tres idiomas, pista y explicación; puede enlazar una ficha gramatical existente. Las actividades de orden reconstruyen un modelo explícito, sin afirmar un orden único del euskera.
+- El laboratorio es práctica libre vinculada a la primera aventura. Los resultados son separados de la evaluación, conservan primer y último intento, resolución y consulta de ayuda, no guardan textos o elecciones del alumno. No otorgan nivel ni cambian XP, lectura o repaso. Las actividades guiadas aceptan variantes explícitas; no se evalúa redacción abierta.
+- El tutor incorpora errores de laboratorio por tema y distingue comprensión lectora de gramática. El cuaderno y el tutor abren actividades filtradas; una consulta desde una actividad vuelve a esa actividad. El material original requiere revisión lingüística y pedagógica antes de aprobación general.
+- Sin cambios en Supabase ni en escucha o expresión oral. Se mantiene la versión de misión existente y el historial local.
