@@ -13,25 +13,30 @@ export interface SubjectNavItem<T extends string> {
   label: string;
   /** Shorter label for the bottom bar, when the full one is long. */
   shortLabel?: string;
+  /** Shorter label for the top bar below 2xl, when a subject has many tabs. */
+  compactLabel?: string;
   title?: string;
   icon: ComponentType<{ className?: string }>;
 }
 
 /** Where tabs move from the bottom bar into the top bar. */
-export type SubjectTabsBreakpoint = 'md' | 'lg';
+export type SubjectTabsBreakpoint = 'md' | 'lg' | 'xl';
 
 const TABS_VISIBLE: Record<SubjectTabsBreakpoint, string> = {
   md: 'hidden md:flex',
   lg: 'hidden lg:flex',
+  xl: 'hidden xl:flex',
 };
 const BOTTOM_VISIBLE: Record<SubjectTabsBreakpoint, string> = {
   md: 'md:hidden',
   lg: 'lg:hidden',
+  xl: 'xl:hidden',
 };
 /** Bottom padding a subject's content needs so the bottom bar never covers it. */
 export const SUBJECT_BOTTOM_NAV_PADDING: Record<SubjectTabsBreakpoint, string> = {
   md: 'pb-24 md:pb-0',
   lg: 'pb-24 lg:pb-0',
+  xl: 'pb-24 xl:pb-0',
 };
 
 /** Action button without a display value, for buttons shown only from some width up. */
@@ -99,7 +104,14 @@ export function SubjectBar<T extends string>({
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {item.label}
+                {item.compactLabel ? (
+                  <>
+                    <span className="2xl:hidden">{item.compactLabel}</span>
+                    <span className="hidden 2xl:inline">{item.label}</span>
+                  </>
+                ) : (
+                  item.label
+                )}
                 {isCurrent && (
                   <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-0.5 ${theme.accentBgClass}`} />
                 )}

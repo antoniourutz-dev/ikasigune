@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,6 +27,9 @@ import {
 } from '../math/interests';
 import { getStoryGuide } from '../math/storyGuides';
 import { StudentProgress } from '../math/progressStore';
+import { parseKuAnswer } from '../math/kuCompetencies';
+import type { KuObservation } from '../math/kuTutor';
+import { getTodayDateKey } from '../math/dailyChallenge';
 import { ProblemVisual } from './ProblemVisual';
 import { ActivityWorkshop } from './ActivityWorkshop';
 import { MascotGuide } from './MascotGuide';
@@ -39,6 +42,7 @@ interface PracticeViewProps {
   selectedInterest: InterestId;
   onSelectInterest: (interestId: InterestId) => void;
   onToggleSound: (enabled: boolean) => void;
+  onFirstAttempt?: (observation:KuObservation)=>void;
   onAnswerSubmitted: (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => { xpDelta: number };
   onSessionComplete: (topicTitle: string, correct: number, total: number, xpEarned: number) => void;
   onOpenLab: (labId: LabId) => void;
@@ -60,6 +64,7 @@ export function PracticeView({
   onSelectInterest,
   onToggleSound,
   onAnswerSubmitted,
+  onFirstAttempt,
   onSessionComplete,
   onOpenLab,
   onBackToCurriculum,
@@ -101,6 +106,7 @@ export function PracticeView({
   const [guideTab, setGuideTab] = useState<'historia' | 'cpa' | 'reto'>('historia');
   const [microChoice, setMicroChoice] = useState<number | null>(null);
 
+  const observedProblem=useRef<MathProblem|null>(null);
   const [feedback, setFeedback] = useState<null | {
     status: 'correct' | 'incorrect';
     xpDelta: number;
@@ -153,6 +159,12 @@ export function PracticeView({
       if (triedWrongValues.includes(trimmed)) return;
 
       const isCorrect = evaluateAnswer(problem, trimmed);
+      // Record the initial numeric response, before guided second chance hides the error.
+      // Ordinary practice never advances spaced retrieval stages, even in writing mode.
+      if(observedProblem.current!==rawProblem){
+        observedProblem.current=rawProblem;
+        if(problem.topicId===topicId&&parseKuAnswer(trimmed)!==null)onFirstAttempt?.({topicId,day:getTodayDateKey(),mode:inputMode==='teclado'?'written':'choice',correct:isCorrect,assisted:hintLevel>0});
+      }
 
       // Guided Second Chance: on the first mistake, unlock Hint 1 and let the student retry!
       if (!isCorrect && triedWrongValues.length === 0) {
@@ -191,7 +203,7 @@ export function PracticeView({
         setMissStreak((m) => m + 1);
       }
     },
-    [feedback, hintLevel, onAnswerSubmitted, problem, progress.soundEnabled, topicId, triedWrongValues]
+    [feedback, hintLevel, inputMode, onFirstAttempt, onAnswerSubmitted, problem, rawProblem, progress.soundEnabled, topicId, triedWrongValues]
   );
 
   const handleFormSubmit = (e: FormEvent) => {

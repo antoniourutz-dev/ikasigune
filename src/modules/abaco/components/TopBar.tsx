@@ -2,7 +2,7 @@ import { BarChart3, Compass, FlaskConical, Gamepad2, Map as MapIcon } from 'luci
 import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
 import { SubjectBar, subjectPrimaryButton, type SubjectNavItem } from '../../../campus/ui/SubjectChrome';
 
-export type AppView = 'ruta' | 'mapa' | 'practica' | 'laboratorios' | 'desafio' | 'progreso';
+export type AppView = 'ruta' | 'mapa' | 'tutor' | 'practica' | 'laboratorios' | 'desafio' | 'progreso';
 
 interface TopBarProps {
   activeView: AppView;
@@ -18,9 +18,9 @@ export const ABACO_NAV_ITEMS: SubjectNavItem<AppView>[] = [
   { id: 'progreso', label: 'Progreso', icon: BarChart3 },
 ];
 
-/** "Practicar" lives inside the route, so the route tab stays lit there. */
+/** "Practicar" and Ku's tutor live inside the route, so the route tab stays lit there. */
 export function abacoActiveTab(view: AppView): AppView {
-  return view === 'practica' ? 'ruta' : view;
+  return view === 'practica' || view === 'tutor' ? 'ruta' : view;
 }
 
 export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps) {
