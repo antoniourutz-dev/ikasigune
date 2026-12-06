@@ -27,3 +27,13 @@ jobs:
       - name: Production build (no deployment)
         if: always()
         run: npm run build
+      - name: Install isolated browser test dependency
+        if: success()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/musika-browser" --no-save --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/musika-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Parse every shared catalogue candidate in Chromium
+        if: success()
+        env:
+          MUSIKA_PLAYWRIGHT_ROOT: ${{ runner.temp }}/musika-browser
+        run: node scripts/smoke-musika-catalog.mjs
