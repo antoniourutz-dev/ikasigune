@@ -5,6 +5,8 @@ import type { StudentProgress } from '../modules/abaco/math/progressStore';
 import { kuDueTopics, normalizeKu } from '../modules/abaco/math/kuTutor';
 import { hasKuDiagnostic } from '../modules/abaco/math/kuCompetencies';
 import type { TopicId } from '../modules/abaco/math/curriculum';
+import { doinuDueSkills, normalizeDoinu, doinuTutorHref } from '../modules/musika/logic/doinuTutor';
+import { getDoinuSkill, legacyMatchesDoinu } from '../modules/musika/logic/doinuCompetencies';
 import type { UserProgress, ActivityAttempt } from '../modules/musika/types/music';
 import { resolveMusicConcept, getMusicGameTitle } from '../modules/musika/logic/conceptCatalog';
 import type { EuskaraProgress } from '../modules/euskara/types';
@@ -19,7 +21,7 @@ export const DIRECTOR_BUDGETS=[5,10,15] as const;
 export type DirectorBudget=typeof DIRECTOR_BUDGETS[number];
 export const DIRECTOR_SUBJECTS=['matematicas','musica','euskara'] as const;
 export type DirectorContext={today:string;math:StudentProgress;music:UserProgress;basque:EuskaraProgress;tutor:TutorState};
-type Kind='math-topic'|'ku-review'|'music-concept'|'bira-review'|'mission';
+type Kind='math-topic'|'ku-review'|'music-concept'|'doinu-review'|'bira-review'|'mission';
 type Reason='reinforce'|'scheduled'|'discover'|'continue';
 type Proposal={subject:ActiveSubjectId;kind:Kind;key:string;reason:Reason;score:number;forms?:string[]};
 type Baseline={count:number;attemptIds:string[];forms:{id:string;count:number}[]};
@@ -33,7 +35,7 @@ function latest(days:unknown[],today:string){return days.filter((d):d is string=
 function dates(ctx:DirectorContext,subject:ActiveSubjectId):string[]{const raw=subject==='matematicas'?ctx.math.completedDailyDates:subject==='musica'?ctx.music.completedDailyDates:ctx.basque.completedDailyDates;return Array.isArray(raw)?raw.filter(validDay):[];}
 function lastActive(ctx:DirectorContext,subject:ActiveSubjectId){
   if(subject==='matematicas')return latest([ctx.math.lastActiveDate,...dates(ctx,subject),...normalizeKu(ctx.math.kuTutor).entries.map(e=>e.lastDay)],ctx.today);
-  if(subject==='musica')return latest([ctx.music.lastActiveDate,...dates(ctx,subject),...ctx.music.attempts.map(a=>dayOf(a?.timestamp))],ctx.today);
+  if(subject==='musica')return latest([ctx.music.lastActiveDate,...dates(ctx,subject),...ctx.music.attempts.map(a=>dayOf(a?.timestamp)),...normalizeDoinu(ctx.music.doinuTutor).entries.map(e=>e.lastDay)],ctx.today);
   return latest([ctx.basque.lastActiveDate,...dates(ctx,subject),...ctx.tutor.entries.map(e=>e.lastDay)],ctx.today);
 }
 function age(ctx:DirectorContext,subject:ActiveSubjectId){
@@ -72,9 +74,12 @@ function ku(ctx:DirectorContext):Proposal|null{
   return mission(ctx,'matematicas');
 }
 function doinu(ctx:DirectorContext):Proposal|null{
+  const due=doinuDueSkills(ctx.music,ctx.today);
+  if(due.length)return {subject:'musica',kind:'doinu-review',key:due[0].skillId,reason:'scheduled',score:52+Math.min(10,due.length)};
+  const scheduled=normalizeDoinu(ctx.music.doinuTutor).entries;
   const candidates=Object.entries(ctx.music.conceptStats??{}).flatMap(([key,stat])=>{
     const n=int(stat?.attempts),errors=Math.min(n,int(stat?.errors));
-    if(!n||!musicTarget(key))return [];
+    if(!n||!musicTarget(key)||scheduled.some(e=>legacyMatchesDoinu(key,e.skillId)))return [];
     const acc=percentage(n-errors,n)!;
     if(acc>=70)return [];
     return [{key,n,acc,score:(n>=3?35:18)+Math.round((100-acc)/5),last:dayOf(stat?.lastPracticed)??''}];
@@ -95,7 +100,7 @@ function musicAttempts(ctx:DirectorContext,game:string):ActivityAttempt[]{
   return ctx.music.attempts.filter(a=>a&&typeof a.id==='string'&&a.gameId===game&&int(a.total)>0&&dayOf(a.timestamp)===ctx.today);
 }
 function baselineFor(ctx:DirectorContext,p:Proposal):Baseline{
-  return {count:p.kind==='ku-review'?int(normalizeKu(ctx.math.kuTutor).entries.find(e=>e.topicId===p.key)?.tutorAttempts):p.kind==='math-topic'?int(ctx.math.topics[p.key as keyof StudentProgress['topics']]?.attempted):0,
+  return {count:p.kind==='doinu-review'?int(normalizeDoinu(ctx.music.doinuTutor).entries.find(e=>e.skillId===p.key)?.sessions):p.kind==='ku-review'?int(normalizeKu(ctx.math.kuTutor).entries.find(e=>e.topicId===p.key)?.tutorAttempts):p.kind==='math-topic'?int(ctx.math.topics[p.key as keyof StudentProgress['topics']]?.attempted):0,
     attemptIds:p.kind==='music-concept'?musicAttempts(ctx,musicTarget(p.key)!.launchConfig.gameId).map(a=>a.id).slice(0,300):[],
     forms:(p.forms??[]).map(id=>({id,count:int(ctx.tutor.entries.find(e=>e.id===id)?.recallAttempts)}))};
 }
@@ -126,6 +131,9 @@ export function normalizeDirectorSession(raw:unknown,ctx:DirectorContext):Direct
     }else if(b.kind==='ku-review'){
       const entry=normalizeKu(ctx.math.kuTutor).entries.find(e=>e.topicId===b.key);
       if(b.subject!=='matematicas'||!TOPICS.some(t=>t.id===b.key&&t.trackId===ctx.math.selectedTrack)||!hasKuDiagnostic(b.key as TopicId)||!entry||entry.tutorAttempts<count||b.target!==3||forms.length||attemptIds.length)return null;
+    }else if(b.kind==='doinu-review'){
+      const entry=normalizeDoinu(ctx.music.doinuTutor).entries.find(e=>e.skillId===b.key);
+      if(b.subject!=='musica'||!getDoinuSkill(b.key)||!entry||entry.sessions<count||b.target!==1||forms.length||attemptIds.length)return null;
     }else if(b.kind==='music-concept'){
       if(b.subject!=='musica'||!musicTarget(b.key)||b.target!==1||forms.length)return null;
     }else if(b.kind==='bira-review'){
@@ -147,6 +155,10 @@ export function blockEvidence(block:DirectorBlock,ctx:DirectorContext):number{
     const entry=normalizeKu(ctx.math.kuTutor).entries.find(e=>e.topicId===block.key);
     return entry?.lastTutorDay===ctx.today?Math.max(0,int(entry.tutorAttempts)-block.baseline.count):0;
   }
+  if(block.kind==='doinu-review'){
+    const entry=normalizeDoinu(ctx.music.doinuTutor).entries.find(e=>e.skillId===block.key);
+    return entry?.lastDay===ctx.today?Math.max(0,int(entry.sessions)-block.baseline.count):0;
+  }
   if(block.kind==='music-concept'){
     const game=musicTarget(block.key)?.launchConfig.gameId;if(!game)return 0;
     const before=new Set(block.baseline.attemptIds);
@@ -167,6 +179,10 @@ export function describeBlock(b:DirectorBlock,ctx:DirectorContext,lang:CampusLan
     const topic=TOPICS.find(t=>t.id===b.key)!;title=tr(lang,'Tutor de Ku','Kuren tutorea','Ku’s tutor');href='#/matematicas?view=tutor&topic='+encodeURIComponent(b.key);
     detail=topic.shortTitle+' · '+tr(lang,'Recupera el procedimiento con ejercicios distintos y sin opciones.','Gogoratu prozedura ariketa desberdinekin eta aukerarik gabe.','Recall the procedure with different exercises and without choices.');
     evidenceLabel=tr(lang,'ejercicios escritos registrados','idatzizko ariketa erregistratu','recorded written exercises');
+  }else if(b.kind==='doinu-review'){
+    const skill=getDoinuSkill(b.key)!;title=tr(lang,'Tutor de Doinu','Doinuren tutorea','Doinu’s tutor');href=doinuTutorHref(b.key);
+    detail=skill.title[lang]+' · '+tr(lang,'Completa el bloque del objetivo programado.','Osatu programatutako helburuaren blokea.','Complete the block for the scheduled goal.');
+    evidenceLabel=tr(lang,'bloque del objetivo registrado','helburuko bloke erregistratu','recorded target block');
   }else if(b.kind==='music-concept'){
     const r=musicTarget(b.key,lang)!;title=getMusicGameTitle(r.launchConfig.gameId,lang);href=r.href;
     const stat=ctx.music.conceptStats?.[b.key],n=int(stat?.attempts),acc=percentage(n-Math.min(n,int(stat?.errors)),n);

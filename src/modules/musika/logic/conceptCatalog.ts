@@ -121,6 +121,8 @@ export function buildMusikaGameHref(config: GameLaunchConfig): string {
   const params = new URLSearchParams();
   params.set('game', config.gameId);
   if (config.level) params.set('level', String(config.level));
+  if(config.timeSignature)params.set('timeSignature',config.timeSignature);
+  if(config.performancePatternId)params.set('performancePatternId',config.performancePatternId);
   if (config.clef) params.set('clef', config.clef);
   if (config.earMode) params.set('earMode', config.earMode);
   if (config.architectMode) params.set('architectMode', config.architectMode);

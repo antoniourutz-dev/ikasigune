@@ -1,3 +1,5 @@
+import { emptyDoinu, applyDoinuSession } from '../logic/doinuTutor';
+import type { DoinuCapture } from '../logic/doinuCompetencies';
 import type {
   ActivityAttempt,
   ConceptStat,
@@ -240,6 +242,7 @@ export function createInitialProgress(): UserProgress {
     unlockedAchievements: [],
     attempts: [],
     conceptStats: {},
+    doinuTutor: emptyDoinu(),
     latencyOffsetMs: 0,
     savedCompositions: [],
     bestScores: {},
@@ -257,6 +260,7 @@ export function applyActivityResult(
     practicedConcepts?: { conceptKey: string; labelKey: string }[];
     isDailyChallenge?: boolean;
     sourceLessonId?: string;
+    doinuCapture?: DoinuCapture;
     todayStr?: string;
   }
 ): { next: UserProgress; attempt: ActivityAttempt; newlyUnlocked: string[] } {
@@ -336,6 +340,7 @@ export function applyActivityResult(
     completedLessonIds,
     attempts: [attempt, ...prev.attempts].slice(0, 80),
     conceptStats,
+    doinuTutor: applyDoinuSession(prev.doinuTutor, params, todayStr),
     bestScores: {
       ...prev.bestScores,
       [params.gameId]: Math.max(prevBest, pct),

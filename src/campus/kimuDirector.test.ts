@@ -1,3 +1,5 @@
+import { applyDoinuSession } from '../modules/musika/logic/doinuTutor';
+import type { DoinuSessionInput } from '../modules/musika/logic/doinuCompetencies';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getKuQuestions } from '../modules/abaco/math/kuCompetencies';
@@ -145,4 +147,26 @@ test('Kimu schedules Ku reviews, completes them from new written tutor attempts 
   const tomorrow={...c,today:'2026-12-07'};
   assert.equal(blockEvidence(b,tomorrow),0);
   assert.equal(buildDirectorSession(tomorrow).blocks.find(b=>b.subject==='matematicas')?.kind,'ku-review');
+});
+
+test('Kimu launches the actual Doinu scope and counts a new matching completed block, not a game visit or other mode',()=>{
+ const c=ctx();weakMusic(c);
+ const bad:DoinuSessionInput={gameId:'ear-training',total:6,score:2,practicedConcepts:Array.from({length:6},()=>({conceptKey:'ear:interval:P5'})),mistakes:Array.from({length:4},()=>({conceptKey:'ear:interval:P5'})),doinuCapture:{audioQuestions:6}};
+ c.music.doinuTutor=applyDoinuSession(c.music.doinuTutor,bad,D);
+ const plan=buildDirectorSession(c),b=plan.blocks.find(b=>b.subject==='musica')!;
+ assert.equal(b.kind,'doinu-review');assert.equal(b.reason,'scheduled');assert.equal(b.key,'ear:interval');
+ assert.equal(describeBlock(b,c,'es').href,'#/musica?section=tutor&skill=ear%3Ainterval');
+ assert.equal(blockEvidence(b,c),0);
+ const other={...bad,practicedConcepts:Array.from({length:6},()=>({conceptKey:'ear:chord:major'})),mistakes:Array.from({length:4},()=>({conceptKey:'ear:chord:major'}))};
+ c.music.doinuTutor=applyDoinuSession(c.music.doinuTutor,other,D);
+ assert.equal(blockEvidence(b,c),0);
+ c.music.doinuTutor=applyDoinuSession(c.music.doinuTutor,{...bad,score:6,mistakes:[],doinuCapture:{audioQuestions:5}},D);
+ assert.equal(blockEvidence(b,c),0);
+ c.music.doinuTutor=applyDoinuSession(c.music.doinuTutor,{...bad,score:6,mistakes:[]},D);
+ assert.equal(blockEvidence(b,c),1);
+ assert.deepEqual(normalizeDirectorSession(plan,c),plan);
+ const noOverlap=buildDirectorSession(c);
+ assert.notEqual(noOverlap.blocks.find(b=>b.subject==='musica')?.key,'ear:interval:P5');
+ const tomorrow={...c,today:'2026-12-07'};
+ assert.equal(blockEvidence(b,tomorrow),0);
 });

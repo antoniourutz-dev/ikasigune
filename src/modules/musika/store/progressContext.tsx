@@ -1,3 +1,5 @@
+import { normalizeDoinu } from '../logic/doinuTutor';
+import type { DoinuCapture } from '../logic/doinuCompetencies';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type {
   GameId,
@@ -18,7 +20,7 @@ function loadProgress(): UserProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UserProgress>;
-      return { ...createInitialProgress(), ...parsed };
+      return { ...createInitialProgress(), ...parsed, doinuTutor: normalizeDoinu(parsed.doinuTutor) };
     }
   } catch {
     // Fallback cleanly if storage is unavailable
@@ -37,6 +39,7 @@ interface ProgressContextValue {
     practicedConcepts?: { conceptKey: string; labelKey: string }[];
     isDailyChallenge?: boolean;
     sourceLessonId?: string;
+    doinuCapture?: DoinuCapture;
   }) => { xpEarned: number; stars: 0 | 1 | 2 | 3; newlyUnlocked: string[] };
   toggleFavorite: (gameId: GameId) => void;
   markLessonCompleted: (lessonId: string) => void;
@@ -72,6 +75,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       practicedConcepts?: { conceptKey: string; labelKey: string }[];
       isDailyChallenge?: boolean;
       sourceLessonId?: string;
+    doinuCapture?: DoinuCapture;
     }) => {
       const res = applyActivityResult(progressRef.current, params);
       progressRef.current = res.next;

@@ -1,3 +1,4 @@
+import { normalizeDoinu } from '../modules/musika/logic/doinuTutor';
 /**
  * Pure Campus Student Progress Aggregator
  *
@@ -253,6 +254,7 @@ export function normalizeMusikaProgress(raw: unknown): MusikaProgress {
       ? parsed.unlockedAchievements.filter((id): id is string => typeof id === 'string')
       : [],
     attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+    doinuTutor: normalizeDoinu(parsed.doinuTutor),
     savedCompositions: Array.isArray(parsed.savedCompositions) ? parsed.savedCompositions : [],
     favoriteGames: Array.isArray(parsed.favoriteGames)
       ? parsed.favoriteGames
