@@ -69,6 +69,30 @@ jobs:
             test-results/bira/
             ${{ runner.temp }}/bira-preview.log
           if-no-files-found: warn
+  arena_navigation:
+    name: Arena navigation (desktop and mobile)
+    if: github.ref_name == 'arena/navigation' || github.ref_name == 'main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: npm run build
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bira-browser" --no-audit --no-fund playwright@1.51.1
+          node "$RUNNER_TEMP/bira-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify Arena is separate and reachable
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/arena-preview.log" 2>&1 &
+          node tests/arena-navigation-browser.mjs
   campus_permissions:
     name: Campus permissions (disposable PostgreSQL)
     runs-on: ubuntu-latest
