@@ -1,0 +1,45 @@
+// Explicit one-off synthetic account smoke test. Never print credentials,
+// cookies, recovery codes or response bodies. Deletes the test account.
+import { randomBytes } from 'node:crypto';
+import assert from 'node:assert/strict';
+const endpoint=process.env.CAMPUS_SMOKE_URL??'https://ikasigune.vercel.app/api/ikasigune-account';
+const allowed=new Set(['https://ikasigune.vercel.app/api/ikasigune-account','https://awdajwrzxceqazmaorxc.supabase.co/functions/v1/ikasigune-account']);
+if(!allowed.has(endpoint))throw Error('Invalid smoke endpoint');
+const username='ci_'+randomBytes(8).toString('hex');
+let password=randomBytes(24).toString('hex'),cookie='',recovery='',created=false;
+async function send(action,fields={},useCookie=true){
+ const headers={'Content-Type':'application/json',Origin:'https://ikasigune.vercel.app',...(useCookie&&cookie?{Cookie:cookie}:{})};
+ const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({action,...fields}),redirect:'error',signal:AbortSignal.timeout(20000)});
+ assert.match(r.headers.get('cache-control')??'',/no-store/);
+ const setCookie=r.headers.get('set-cookie');
+ if(setCookie){
+  assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/Secure/i);assert.match(setCookie,/SameSite=Strict/i);
+  cookie=setCookie.split(';')[0];if(cookie.endsWith('='))cookie='';
+ }
+ const data=await r.json();return {status:r.status,data};
+}
+try{
+ let r=await send('register',{username,password,adult:true},false);
+ if(r.status!==200||!r.data.ok||!r.data.account||!r.data.recovery)throw Error('registration failed, HTTP '+r.status);
+ created=true;
+ assert.equal(r.data.account.username,username);assert.ok(cookie);recovery=r.data.recovery;
+ assert.ok(!('token' in r.data));assert.ok(!('verifier' in r.data));
+ r=await send('session');assert.equal(r.data.account?.username,username);
+ const old=cookie;
+ r=await send('logout');assert.equal(r.data.ok,true);assert.equal(cookie,'');
+ cookie=old;r=await send('session');assert.equal(r.data.account,null);assert.equal(cookie,'');
+ r=await send('login',{username,password:'wrong-password-000'});assert.equal(r.data.ok,false);
+ r=await send('login',{username,password});assert.equal(r.data.account?.username,username);
+ const newPass=randomBytes(24).toString('hex');
+ r=await send('recover',{username,password:newPass,recovery});assert.equal(r.data.account?.username,username);password=newPass;recovery=r.data.recovery;
+ r=await send('delete',{username,password});assert.equal(r.data.ok,true);created=false;assert.equal(cookie,'');
+ r=await send('login',{username,password});assert.equal(r.data.ok,false);
+ console.log('Live account smoke: registration, session, logout, login, recovery, deletion passed.');
+}catch{
+ console.error('Live account smoke failed; see stage checks without secret details.');
+ process.exitCode=1;
+}finally{
+ if(created){
+  try{if(!cookie)await send('login',{username,password});const r=await send('delete',{username,password});if(!r.data.ok)throw Error('cleanup');}catch{console.error('Synthetic account cleanup needs manual verification.');process.exitCode=1;}
+ }
+}

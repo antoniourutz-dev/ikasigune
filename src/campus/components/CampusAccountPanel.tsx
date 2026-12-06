@@ -1,0 +1,83 @@
+import { useEffect, useRef, useState } from 'react';
+import { Eye, EyeOff, KeyRound, UserRound, X } from 'lucide-react';
+import type { CampusLanguage } from '../i18n';
+import { campusLoginEmail } from '../campusLogin';
+import { accountHint, accountRequest, setAccountHint, validAccountPassword, type AccountAction, type CampusAccount } from '../campusAccount';
+const primary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#4B6E2A] px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
+const secondary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 py-2 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200 disabled:opacity-50';
+const field='block min-h-[44px] w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+type View='login'|'register'|'recover'|'delete'|'account'|null;
+export function CampusAccountPanel({language}:{language:CampusLanguage}){
+ const t=(es:string,eu:string,en:string)=>language==='eu'?eu:language==='en'?en:es;
+ const [view,setView]=useState<View>(null);
+ const [account,setAccount]=useState<CampusAccount|null>(null);
+ const [username,setUsername]=useState('');
+ const [password,setPassword]=useState('');
+ const [confirm,setConfirm]=useState('');
+ const [recovery,setRecovery]=useState('');
+ const [issued,setIssued]=useState('');
+ const [adult,setAdult]=useState(false);
+ const [show,setShow]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+ const lock=useRef(false);
+ useEffect(()=>{
+  let active=true;
+  const refresh=async()=>{
+   if(lock.current)return;
+   if(!accountHint()){if(active)setAccount(null);return;}
+   const r=await accountRequest({action:'session'});
+   if(active&&r.ok){setAccount(r.account);setAccountHint(!!r.account);}
+  };
+  void refresh();
+  window.addEventListener('focus',refresh);
+  return()=>{active=false;window.removeEventListener('focus',refresh);};
+ },[]);
+ const reset=()=>{setPassword('');setConfirm('');setRecovery('');setAdult(false);setShow(false);setError('');setNotice('');};
+ const open=(v:View)=>{if(lock.current||issued)return;reset();setView(v);if(v==='delete'&&account)setUsername(account.username);else setUsername('');};
+ const err=(code:string)=>code==='limited'?t('Demasiados intentos. Prueba más adelante.','Saiakera gehiegi. Saiatu geroago.','Too many attempts. Try later.'):code==='credentials'?t('No se pudo completar la operación. Comprueba los datos o elige otro usuario.','Ezin izan da eragiketa burutu. Egiaztatu datuak edo aukeratu beste erabiltzaile bat.','Could not complete the request. Check the details or choose another username.'):code==='invalid'?t('Revisa los datos del formulario.','Berrikusi inprimakiko datuak.','Check the form details.'):t('El servicio de cuentas no está disponible. Puedes seguir como invitado.','Kontu-zerbitzua ez dago erabilgarri. Gonbidatu gisa jarrai dezakezu.','Account service unavailable. You can continue as a guest.');
+ const run=async(action:AccountAction)=>{
+  if(lock.current)return;
+  if(action!=='logout'&&(!campusLoginEmail(username)||!validAccountPassword(password)||(action==='register'||action==='recover')&&password!==confirm||action==='register'&&!adult||action==='recover'&&!/^[a-fA-F0-9]{64}$/.test(recovery.trim()))){setError(err('invalid'));return;}
+  lock.current=true;setBusy(true);setError('');setNotice('');
+  try{
+   const r=await accountRequest(action==='logout'?{action}:{action,username,password,...(action==='register'?{adult}:{}),...(action==='recover'?{recovery}: {})});
+   if(!r.ok){setError(err(r.code));return;}
+   reset();setAccount(r.account);setAccountHint(!!r.account);
+   if(r.recovery){setIssued(r.recovery);setView('account');}
+   else if(r.account){setView('account');}
+   else{setView(null);setNotice(action==='delete'?t('Cuenta eliminada.','Kontua ezabatu da.','Account deleted.'):t('Sesión cerrada.','Saioa itxi da.','Signed out.'));}
+  }finally{setPassword('');setConfirm('');setRecovery('');lock.current=false;setBusy(false);}
+ };
+ return <section className="no-print border-b border-[#DCE4CE] bg-white dark:border-[#354B34] dark:bg-[#151F16]">
+  <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
+   <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex min-w-0 items-center gap-2"><UserRound size={18} className="shrink-0 text-[#4B6E2A]"/><div><p className="text-sm font-bold text-slate-900 dark:text-white">{account?account.username:t('Mi cuenta · acceso opcional','Nire kontua · aukerako sarbidea','My account · optional access')}</p><p className="text-xs text-slate-600 dark:text-slate-300">{account?t('Sesión de cuenta activa; el progreso sigue siendo local.','Kontu-saioa aktibo; aurrerapena tokikoa da.','Account session active; progress is still local.'):t('Puedes estudiar y jugar sin registrarte.','Erregistratu gabe ikasi eta jolastu dezakezu.','Study and play without registering.')}</p></div></div>
+    <div className="flex flex-wrap gap-2">{account?<button type="button" className={secondary} disabled={busy} onClick={()=>open('account')}>{t('Mi cuenta','Nire kontua','My account')}</button>:<><button type="button" className={secondary} disabled={busy} onClick={()=>open('login')}>{t('Iniciar sesión','Saioa hasi','Sign in')}</button><button type="button" className={primary} disabled={busy} onClick={()=>open('register')}>{t('Registrarse','Erregistratu','Register')}</button></>}</div>
+   </div>
+   {notice&&<p role="status" className="mt-2 text-sm">{notice}</p>}
+   {view&&<div className="mt-3 max-w-lg space-y-3 rounded-xl border border-[#C7D8B7] p-4 dark:border-[#354B34]">
+    <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">{view==='register'?t('Crear cuenta','Kontua sortu','Create account'):view==='login'?t('Iniciar sesión','Saioa hasi','Sign in'):view==='recover'?t('Recuperar cuenta','Kontua berreskuratu','Recover account'):view==='delete'?t('Eliminar cuenta','Kontua ezabatu','Delete account'):t('Mi cuenta','Nire kontua','My account')}</h2><button type="button" aria-label={t('Cerrar','Itxi','Close')} className={secondary} disabled={busy||!!issued} onClick={()=>open(null)}><X size={16}/></button></div>
+    {view==='account'?<div className="space-y-3">
+     {issued&&<div className="rounded-xl border border-[#C7D8B7] bg-[#F0F6E9] p-3 dark:bg-[#243023]"><p className="flex items-center gap-2 text-sm font-bold"><KeyRound size={16}/>{t('Guarda tu código de recuperación','Gorde berreskuratze-kodea','Save your recovery code')}</p><p className="mt-1 text-xs">{t('Solo se muestra ahora. Guárdalo de forma privada; permite cambiar la contraseña.','Orain bakarrik erakusten da. Gorde modu pribatuan; pasahitza aldatzeko balio du.','Shown only now. Keep it private; it allows a password reset.')}</p><p className="mt-2 select-all break-all font-mono text-sm">{issued}</p><button type="button" className={primary+' mt-3'} onClick={()=>setIssued('')}>{t('Ya lo he guardado','Gorde dut','I have saved it')}</button></div>}
+     <p className="text-sm">{t('La cuenta identifica al usuario en IkasiGune. Todavía no sincroniza el aprendizaje ni concede acceso a HitzBira.','Kontuak IkasiGuneko erabiltzailea identifikatzen du. Oraindik ez du ikaskuntza sinkronizatzen, ezta HitzBirarako sarbiderik ematen ere.','The account identifies the IkasiGune user. It does not yet sync learning or grant access to HitzBira.')}</p>
+     {!issued&&<div className="flex flex-wrap gap-2"><button type="button" className={secondary} disabled={busy} onClick={()=>void run('logout')}>{t('Cerrar sesión','Saioa itxi','Sign out')}</button><button type="button" className={secondary} disabled={busy} onClick={()=>open('delete')}>{t('Eliminar cuenta','Kontua ezabatu','Delete account')}</button></div>}
+    </div>:<form className="space-y-3" onSubmit={e=>{e.preventDefault();void run(view);}}>
+     <label className="block text-sm font-semibold">{t('Usuario','Erabiltzailea','Username')}<input className={field+' mt-1'} name="username" value={username} disabled={busy||view==='delete'} maxLength={24} autoComplete="username" autoCapitalize="none" spellCheck={false} onChange={e=>setUsername(e.target.value)} required/></label>
+     <p className="text-xs text-slate-500">{t('3–24 caracteres: letras sin tilde, números, punto, guion o guion bajo. No necesitas correo.','3–24 karaktere: letrak, zenbakiak, puntua, marratxoa edo azpimarra. Ez duzu e-postarik behar.','3–24 characters: ASCII letters, numbers, dot, hyphen or underscore. No email needed.')}</p>
+     {view==='recover'&&<label className="block text-sm font-semibold">{t('Código de recuperación','Berreskuratze-kodea','Recovery code')}<input className={field+' mt-1'} value={recovery} onChange={e=>setRecovery(e.target.value)} autoComplete="off" disabled={busy} required/></label>}
+     <label className="block text-sm font-semibold">{view==='recover'?t('Nueva contraseña','Pasahitz berria','New password'):t('Contraseña','Pasahitza','Password')}<div className="mt-1 flex gap-2"><input className={field} name="password" type={show?'text':'password'} value={password} autoComplete={view==='register'||view==='recover'?'new-password':'current-password'} disabled={busy} onChange={e=>setPassword(e.target.value)} required/><button type="button" className={secondary} aria-label={show?t('Ocultar contraseña','Pasahitza ezkutatu','Hide password'):t('Mostrar contraseña','Pasahitza erakutsi','Show password')} onClick={()=>setShow(v=>!v)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
+     {(view==='register'||view==='recover')&&<><p className="text-xs text-slate-500">{t('Usa una contraseña única de al menos 12 caracteres.','Erabili gutxienez 12 karaktereko pasahitz bakarra.','Use a unique password of at least 12 characters.')}</p><label className="block text-sm font-semibold">{t('Repetir contraseña','Pasahitza errepikatu','Repeat password')}<input className={field+' mt-1'} type="password" value={confirm} autoComplete="new-password" disabled={busy} onChange={e=>setConfirm(e.target.value)} required/></label></>}
+     {view==='register'&&<p className="text-xs text-slate-600 dark:text-slate-300">{t('Cuenta independiente de HitzBira. Elige una contraseña distinta. Sin el código de recuperación no podrás restablecerla.','HitzBiratik bereizitako kontua. Aukeratu beste pasahitz bat. Berreskuratze-koderik gabe ezin izango duzu berrezarri.','Separate account from HitzBira. Choose a different password. Without your recovery code you cannot reset it.')}</p>}
+     {view==='register'&&<label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={adult} onChange={e=>setAdult(e.target.checked)} required/>{t('Soy adulto y creo esta cuenta para mí o como responsable autorizado del alumno. Usaré un alias sin datos personales. Lexikoa conserva la cuenta y un verificador criptográfico de la contraseña; no se sube el historial de estudio.','Heldua naiz eta niretzat edo ikaslearen arduradun baimendu gisa sortzen dut kontua. Izengoitia erabiliko dut, datu pertsonalik gabe. Kontua eta pasahitza Lexikoan babestuta gordetzen dira; ikaskuntza-historia ez da igotzen.','I am an adult creating this account for myself or as the pupil’s authorized guardian. I will use a nickname without personal details. Account credentials are protected in Lexikoa; learning history is not uploaded.')}</label>}
+     {view==='delete'&&<p className="text-xs">{t('Elimina las credenciales y sesiones remotas de esta cuenta. No borra los perfiles locales del navegador.','Kontuaren urruneko kredentzialak eta saioak ezabatzen ditu. Ez ditu tokiko profilak ezabatzen.','Delete the account’s remote credentials and sessions. Local browser profiles are not deleted.')}</p>}
+     <button type="submit" className={primary} disabled={busy||!username||!password}>{busy?t('Comprobando…','Egiaztatzen…','Checking…'):view==='register'?t('Crear cuenta','Kontua sortu','Create account'):view==='recover'?t('Cambiar contraseña','Pasahitza aldatu','Reset password'):view==='delete'?t('Eliminar definitivamente','Behin betiko ezabatu','Delete permanently'):t('Entrar','Sartu','Sign in')}</button>
+     {view==='login'&&<button type="button" className={secondary+' ml-2'} disabled={busy} onClick={()=>open('recover')}>{t('Recuperar contraseña','Pasahitza berreskuratu','Recover password')}</button>}
+    </form>}
+    {error&&<p role="alert" className="text-sm font-semibold text-slate-700 dark:text-slate-200">{error}</p>}
+    {!issued&&!account&&<button type="button" className={secondary} disabled={busy} onClick={()=>open(null)}>{t('Continuar como invitado','Gonbidatu gisa jarraitu','Continue as guest')}</button>}
+   </div>}
+  </div>
+ </section>;
+}
