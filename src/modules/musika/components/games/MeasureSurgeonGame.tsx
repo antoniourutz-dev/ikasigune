@@ -110,6 +110,7 @@ export const MeasureSurgeonGame: React.FC<{
         total: TOTAL_ROUNDS,
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
+        doinuCapture: {level},
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });

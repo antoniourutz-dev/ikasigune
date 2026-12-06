@@ -139,6 +139,7 @@ export const NoteReadingGame: React.FC<{
         total: TOTAL_QUESTIONS,
         mistakes: mistakesRef.current,
         practicedConcepts: practicedRef.current,
+        doinuCapture: {level},
         isDailyChallenge: config.isDailyChallenge,
         sourceLessonId: config.sourceLessonId,
       });
@@ -153,7 +154,7 @@ export const NoteReadingGame: React.FC<{
       setSelectedAnswer(null);
       setCurrentNote((prev) => pickRandomNote(pool, noteKeyId(prev)));
     }
-  }, [questionIndex, recordActivity, score, config.isDailyChallenge, config.sourceLessonId, pool]);
+  }, [questionIndex, recordActivity, score, config.isDailyChallenge, config.sourceLessonId, pool, level]);
 
   useEffect(() => () => audioEngine.stopAll(), []);
 
