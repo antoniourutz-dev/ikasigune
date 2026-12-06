@@ -46,7 +46,6 @@ import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
 import { getTodayDateKey } from '../../modules/abaco/math/dailyChallenge';
 import { HoyConKimuSection } from './HoyConKimuSection';
-import { TeamPlayLauncher } from './TeamPlayLauncher';
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
   { x: 47, y: 55, kind: 'mote' },
@@ -191,7 +190,6 @@ export function CampusHomeView({
         </div>
 
         <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language}/>
-        <TeamPlayLauncher language={language} initialName={summary.displayName}/>
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}

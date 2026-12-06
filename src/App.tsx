@@ -31,6 +31,7 @@ import {
 import {
   type CampusRoute,
   getActiveSubjects,
+  isActiveSubjectRoute,
   parseCampusRoute,
   readLastVisitedSubject,
 } from './campus/subjectRegistry';
@@ -41,6 +42,8 @@ import { CampusFooter } from './campus/components/CampusFooter';
 import { CampusCommandSearch } from './campus/components/CampusCommandSearch';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
 import { CampusAccountPanel } from './campus/components/CampusAccountPanel';
+
+const CampusArenaView=lazy(()=>import('./campus/components/CampusArenaView'));
 
 const DYNAMIC_IMPORT_RETRY_KEY = 'ikasigune_dynamic_import_retry';
 
@@ -255,7 +258,7 @@ export default function App() {
 
   // Maintain document title, lang, dark-mode isolation, and last visited subject
   useEffect(() => {
-    if (route !== 'inicio' && route !== 'panel') {
+    if (isActiveSubjectRoute(route)) {
       try {
         profileStorage.setItem(CAMPUS_LAST_SUBJECT_KEY, route);
       } catch {
@@ -302,14 +305,14 @@ export default function App() {
   const [retryNonce, setRetryNonce] = useState(0);
 
   const handleRetrySubject = useCallback(() => {
-    if (route !== 'inicio' && route !== 'panel' && SUBJECT_LOADERS[route]) {
+    if (isActiveSubjectRoute(route) && SUBJECT_LOADERS[route]) {
       LAZY_SUBJECT_MODULES[route] = createLazySubject(SUBJECT_LOADERS[route]);
       setRetryNonce((n) => n + 1);
     }
   }, [route]);
 
   const ActiveSubjectComponent =
-    route !== 'inicio' && route !== 'panel' ? LAZY_SUBJECT_MODULES[route] : null;
+    isActiveSubjectRoute(route) ? LAZY_SUBJECT_MODULES[route] : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
@@ -367,9 +370,22 @@ export default function App() {
         </>
       )}
 
+      {route === 'arena' && (
+        <>
+          <div className="flex-1">
+            <SubjectErrorBoundary subjectKey="arena" onRetry={()=>window.location.reload()}>
+              <Suspense fallback={<LoadingSubject label={copy.loading.subject}/>}>
+                <CampusArenaView language={language} initialName={studentSummary.displayName}/>
+              </Suspense>
+            </SubjectErrorBoundary>
+          </div>
+          <CampusFooter language={language} onChangeLanguage={handleChangeLanguage} copy={copy}/>
+        </>
+      )}
+
       {ActiveSubjectComponent && (
         <div className="flex-1">
-          {route!=='inicio'&&route!=='panel'&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
+          {isActiveSubjectRoute(route)&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
           <SubjectErrorBoundary
             subjectKey={`${route}-${retryNonce}`}
             onRetry={handleRetrySubject}
