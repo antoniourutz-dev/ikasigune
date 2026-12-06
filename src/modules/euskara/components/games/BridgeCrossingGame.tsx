@@ -18,8 +18,9 @@ import {
 import { getContextualGuardianFeedback } from '../../../../guardians/guardianFeedback';
 import { UNIFIED_WORLD_SCENES } from '../../../../guardians/game-ui/gameThemeRegistry';
 import { buildDeclensionRounds, buildVerbRounds } from '../../logic/euskaraEngine';
-import { buildCatalogGameRounds, catalogPrompt, catalogHint, catalogFeedback } from '../../logic/catalogGameAdapter';
+import { buildCatalogGameRounds, catalogPrompt, catalogFeedback, catalogPresentation } from '../../logic/catalogGameAdapter';
 import { checkCatalogAnswer } from '../../logic/hitzbiraCatalog';
+import { recordReviewAttempt } from '../../logic/biraReviewStore';
 import type { CatalogPracticeItem } from '../../logic/hitzbiraCatalogTypes';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
 import type {
@@ -64,13 +65,12 @@ function buildCrossingQuestions(
   const lang = progress.supportLanguage;
   if (catalogPilot) {
     const coast = variant === 'kaia-zubia';
-    const rounds = buildCatalogGameRounds(coast ? 'kostaldea' : 'basoa', coast ? 'declension' : 'aux', TOTAL_STEPS, {allowPilot:true,level:progress.selectedLevel});
-    if (rounds.length === TOTAL_STEPS) return rounds.map(({item,options})=>({
-      id:item.id, tag:coast?item.promptParts[0]:item.label,
-      sentenceBefore:catalogPrompt(item,lang)+' → ', sentenceAfter:'', correct:item.answer, options,
-      translation:catalogHint(item,lang), explanation:catalogFeedback(item,lang),
-      fullSentenceEu:item.answer,catalogItem:item,
-    }));
+    const rounds = buildCatalogGameRounds(coast ? 'kostaldea' : 'basoa', coast ? 'declension' : 'aux', TOTAL_STEPS, {allowPilot:true,level:progress.selectedLevel,contextual:true});
+    if (rounds.length === TOTAL_STEPS) return rounds.map(({item,options})=>{
+      const view=catalogPresentation(item,lang);
+      return {id:item.id,tag:catalogPrompt(item,lang),sentenceBefore:view.sentenceBefore,sentenceAfter:view.sentenceAfter,
+        correct:item.answer,options,translation:view.hint,explanation:catalogFeedback(item,lang),fullSentenceEu:view.fullSentence,catalogItem:item};
+    });
   }
   if (variant === 'kaia-zubia') {
     const scope =
@@ -201,7 +201,9 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
   const handleSelect = (option: string) => {
     if (answered || !current) return;
     setSelected(option);
-    if (current.catalogItem ? checkCatalogAnswer(current.catalogItem, option) : option === current.correct) {
+    const hit=current.catalogItem ? checkCatalogAnswer(current.catalogItem, option) : option === current.correct;
+    if(current.catalogItem)recordReviewAttempt(current.catalogItem,hit,variant==='kaia-zubia'?'kostaldea':'basoa');
+    if (hit) {
       euskaraSfx.correct(soundOn);
       speakBasqueText(current.fullSentenceEu, soundOn);
       setCorrectCount((c) => c + 1);
