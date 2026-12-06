@@ -1,3 +1,4 @@
+import { recoverPendingRestore } from './campus/backupManager';
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
@@ -72,8 +73,15 @@ class AppErrorBoundary extends Component<
   }
 }
 
+const recovery = recoverPendingRestore();
 createRoot(document.getElementById('root')!).render(
+  recovery.ok === true || recovery.errorCode === 'storage_unavailable' ? (
   <AppErrorBoundary>
     <App />
   </AppErrorBoundary>
+  ) : <main role="alert" className="p-8 space-y-4">
+    <h1>Restauración pendiente · Recovery pending · Berreskuratzea zain</h1>
+    <p>No se pudo recuperar el progreso anterior. No borres los datos del navegador. Cierra las otras pestañas de IkasiGune y vuelve a intentar.</p>
+    <button onClick={() => window.location.reload()}>Reintentar / Retry / Saiatu berriro</button>
+  </main>
 );

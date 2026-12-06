@@ -1,3 +1,4 @@
+import { isValidSubjectBackup } from './backupValidation';
 /**
  * IkasiGune Local Progress Backup & Restore Engine
  *
@@ -23,6 +24,8 @@ import { normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore
 
 export const BACKUP_FORMAT_ID = 'ikasigune-backup' as const;
 export const BACKUP_SCHEMA_VERSION = 1 as const;
+export const MAX_BACKUP_CHARS = 2_000_000;
+export const RESTORE_JOURNAL_KEY = 'ikasigune_restore_journal_v1';
 
 export const STORAGE_KEYS = {
   abaco: 'abaco_vivo_progress_v1',
@@ -64,7 +67,7 @@ export type BackupParseResult =
     }
   | {
       ok: false;
-      errorCode: 'invalid_json' | 'invalid_format' | 'empty_backup';
+      errorCode: 'invalid_json' | 'invalid_format' | 'empty_backup' | 'too_large';
     };
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -132,6 +135,7 @@ export function createCampusBackupPayload(
  * Rejects malformed JSON, non-IkasiGune files, and empty backups safely.
  */
 export function parseCampusBackupJson(rawText: string): BackupParseResult {
+  if (typeof rawText === 'string' && (rawText.length > MAX_BACKUP_CHARS || new TextEncoder().encode(rawText).byteLength > MAX_BACKUP_CHARS)) return { ok: false, errorCode: 'too_large' };
   if (typeof rawText !== 'string' || !rawText.trim()) {
     return { ok: false, errorCode: 'invalid_json' };
   }
@@ -156,6 +160,12 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
   }
 
   const rawSubjects = parsed.subjects;
+  if (['matematicas', 'musica', 'musikaPrefs', 'euskara'].some(
+    (key) => key in rawSubjects && (!isPlainRecord(rawSubjects[key]) || !isValidSubjectBackup(key, rawSubjects[key]))
+  )) return { ok: false, errorCode: 'invalid_format' };
+  if (parsed.lastSubject !== undefined && !['matematicas', 'musica', 'euskara'].includes(String(parsed.lastSubject))) {
+    return { ok: false, errorCode: 'invalid_format' };
+  }
   const subjectsIncluded: ('matematicas' | 'musica' | 'euskara')[] = [];
   let totalXpEstimate = 0;
 
@@ -248,35 +258,87 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
 /**
  * Browser helper: applies a validated backup safely to localStorage and notifies Campus & modules.
  */
-export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
-  if (typeof window === 'undefined') return;
-  const ls = window.localStorage;
+export type RestoreResult = { ok: true } | {
+  ok: false; errorCode: 'invalid_backup' | 'storage_unavailable' | 'write_failed' | 'recovery_required';
+};
+type RestoreStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/** A durable undo journal prevents a failed/interrupted restore from becoming silent data loss.
+ * localStorage is not transactional across tabs; recovery is attempted before app providers mount.
+ */
+export function recoverPendingRestore(storage?: RestoreStorage): RestoreResult {
   try {
-    ls.setItem(STORAGE_KEYS.campusLang, backup.language);
-    if (backup.profile.displayName) {
-      ls.setItem(STORAGE_KEYS.campusProfile, JSON.stringify(backup.profile));
+    let ls: RestoreStorage;
+    let raw: string | null;
+    try {
+      ls = storage ?? window.localStorage;
+      raw = ls.getItem(RESTORE_JOURNAL_KEY);
+    } catch { return { ok: false, errorCode: 'storage_unavailable' }; }
+    if (!raw) return { ok: true };
+    const before: unknown = JSON.parse(raw);
+    if (!isPlainRecord(before) || Object.entries(before).some(([key, value]) =>
+      !Object.values(STORAGE_KEYS).includes(key as typeof STORAGE_KEYS[keyof typeof STORAGE_KEYS])
+      || (value !== null && typeof value !== 'string'))) {
+      return { ok: false, errorCode: 'recovery_required' };
     }
-    if (backup.lastSubject) {
-      ls.setItem(STORAGE_KEYS.lastSubject, backup.lastSubject);
+    for (const [key, value] of Object.entries(before)) {
+      if (ls.getItem(key) === value) continue;
+      if (value === null) ls.removeItem(key); else ls.setItem(key, value as string);
+      if (ls.getItem(key) !== value) return { ok: false, errorCode: 'recovery_required' };
     }
-    if (backup.subjects.matematicas) {
-      ls.setItem(STORAGE_KEYS.abaco, JSON.stringify(backup.subjects.matematicas));
+    ls.removeItem(RESTORE_JOURNAL_KEY);
+    if (ls.getItem(RESTORE_JOURNAL_KEY) !== null) return { ok: false, errorCode: 'recovery_required' };
+    return { ok: true };
+  } catch { return { ok: false, errorCode: 'recovery_required' }; }
+}
+
+export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1, storage?: RestoreStorage): RestoreResult {
+  let ls: RestoreStorage;
+  try { ls = storage ?? window.localStorage; }
+  catch { return { ok: false, errorCode: 'storage_unavailable' }; }
+  // Validate again at the mutation boundary, including callers other than the file picker.
+  let parsed: BackupParseResult;
+  try { parsed = parseCampusBackupJson(JSON.stringify(backup)); }
+  catch { return { ok: false, errorCode: 'invalid_backup' }; }
+  if (parsed.ok === false) return { ok: false, errorCode: 'invalid_backup' };
+  const recovered = recoverPendingRestore(ls);
+  if (!recovered.ok) return recovered;
+  const clean = parsed.backup;
+  const entries: [string, string | null][] = [
+    [STORAGE_KEYS.campusLang, clean.language],
+    [STORAGE_KEYS.campusProfile, JSON.stringify(clean.profile)],
+    [STORAGE_KEYS.lastSubject, clean.lastSubject ?? null],
+  ];
+  for (const [field, key] of [
+    ['matematicas', STORAGE_KEYS.abaco], ['musica', STORAGE_KEYS.musika],
+    ['musikaPrefs', STORAGE_KEYS.musikaPrefs], ['euskara', STORAGE_KEYS.euskara],
+  ] as const) {
+    if (clean.subjects[field]) entries.push([key, JSON.stringify(clean.subjects[field])]);
+  }
+  // Absent subjects are deliberately preserved. Profile and preference scope is explicit in the preview.
+  try {
+    const before = Object.fromEntries(entries.map(([key]) => [key, ls.getItem(key)]));
+    const journal = JSON.stringify(before);
+    ls.setItem(RESTORE_JOURNAL_KEY, journal);
+    if (ls.getItem(RESTORE_JOURNAL_KEY) !== journal) return { ok: false, errorCode: 'storage_unavailable' };
+  } catch { return { ok: false, errorCode: 'storage_unavailable' }; }
+  try {
+    for (const [key, value] of entries) {
+      if (value === null) ls.removeItem(key); else ls.setItem(key, value);
+      if (ls.getItem(key) !== value) throw new Error('Storage readback failed');
     }
-    if (backup.subjects.musica) {
-      ls.setItem(STORAGE_KEYS.musika, JSON.stringify(backup.subjects.musica));
-    }
-    if (backup.subjects.musikaPrefs) {
-      ls.setItem(STORAGE_KEYS.musikaPrefs, JSON.stringify(backup.subjects.musikaPrefs));
-    }
-    if (backup.subjects.euskara) {
-      ls.setItem(STORAGE_KEYS.euskara, JSON.stringify(backup.subjects.euskara));
-    }
+    ls.removeItem(RESTORE_JOURNAL_KEY);
+    if (ls.getItem(RESTORE_JOURNAL_KEY) !== null) throw new Error('Journal commit failed');
+  } catch {
+    const rollback = recoverPendingRestore(ls);
+    return { ok: false, errorCode: rollback.ok ? 'write_failed' : 'recovery_required' };
+  }
+  // Notifications are emitted only after commit. Injected storage is used by isolated tests.
+  if (!storage && typeof window !== 'undefined') {
     window.dispatchEvent(new Event('ikasigune:backup-restored'));
     window.dispatchEvent(new Event('ikasigune:prefs-changed'));
-  } catch {
-    // Ignore storage quota restrictions
   }
+  return { ok: true };
 }
 
 /**

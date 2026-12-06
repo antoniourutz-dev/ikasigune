@@ -1,3 +1,5 @@
+import { isPracticeTargetMet } from '../../campus/learningMetrics';
+import { calculatePracticeXp } from './math/progressStore';
 import { useCallback, useEffect, useState } from 'react';
 import { AgeTrackId, LabId, TopicId, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
@@ -318,7 +320,7 @@ export default function App() {
   const handleQuickPractice = useCallback(() => {
     const trackTopics = getTopicsForTrack(progress.selectedTrack);
     const recommended =
-      trackTopics.find((t) => (progress.topics[t.id]?.mastery ?? 0) < 80) ?? trackTopics[0];
+      trackTopics.find((t) => !isPracticeTargetMet(progress.topics[t.id])) ?? trackTopics[0];
     if (recommended) {
       handleStartTopic(recommended.id);
     }
@@ -326,10 +328,9 @@ export default function App() {
 
   const handleAnswerSubmitted = useCallback(
     (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => {
-      let earned = 0;
+      const earned = calculatePracticeXp(progress, isCorrect, usedHint);
       setProgress((prev) => {
         const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint);
-        earned = res.xpDelta;
         if (isCorrect) {
           detectAndCelebrateMilestone(prev, res.next);
         }
@@ -337,7 +338,7 @@ export default function App() {
       });
       return { xpDelta: earned };
     },
-    [detectAndCelebrateMilestone]
+    [progress, detectAndCelebrateMilestone]
   );
 
   const handleSessionComplete = useCallback(

@@ -1,3 +1,4 @@
+import { formatSubjectAccuracy } from '../learningMetrics';
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import {
   applyCampusBackupToStorage,
+  MAX_BACKUP_CHARS,
   downloadCampusBackupFile,
   exportCampusBackupFromStorage,
   parseCampusBackupJson,
@@ -105,8 +107,18 @@ export function StudentPanelView({
   };
 
   const handleExportBackup = () => {
-    const payload = exportCampusBackupFromStorage();
-    downloadCampusBackupFile(payload, getTodayDateKey());
+    let payload;
+    try {
+      payload = exportCampusBackupFromStorage();
+      if (new TextEncoder().encode(JSON.stringify(payload)).byteLength > MAX_BACKUP_CHARS) {
+        setBackupFeedback({ kind: 'error', message: copy.panel.backupErrorTooLarge });
+        return;
+      }
+      downloadCampusBackupFile(payload, getTodayDateKey());
+    } catch {
+      setBackupFeedback({ kind: 'error', message: copy.panel.backupErrorStorage });
+      return;
+    }
     setBackupFeedback({
       kind: 'success',
       message: copy.panel.backupExportedMsg,
@@ -118,11 +130,17 @@ export function StudentPanelView({
     event.target.value = '';
     if (!file) return;
     try {
+      if (file.size > MAX_BACKUP_CHARS) {
+        setBackupFeedback({ kind: 'error', message: copy.panel.backupErrorTooLarge });
+        return;
+      }
       const text = await file.text();
       const parsed = parseCampusBackupJson(text);
       if (parsed.ok === false) {
         const message =
-          parsed.errorCode === 'invalid_json'
+          parsed.errorCode === 'too_large'
+            ? copy.panel.backupErrorTooLarge
+            : parsed.errorCode === 'invalid_json'
             ? copy.panel.backupErrorInvalidJson
             : parsed.errorCode === 'empty_backup'
             ? copy.panel.backupErrorEmpty
@@ -130,7 +148,18 @@ export function StudentPanelView({
         setBackupFeedback({ kind: 'error', message });
         return;
       }
-      applyCampusBackupToStorage(parsed.backup);
+      const preview = language === 'en'
+        ? `Restore ${parsed.summary.displayName ?? '—'}: ${parsed.summary.subjectsIncluded.join(', ')}? Included subjects, profile and preferences will be replaced; other subjects are kept. Music library files are not included. Close other IkasiGune tabs first.`
+        : language === 'eu'
+        ? `${parsed.summary.displayName ?? '—'} berreskuratu: ${parsed.summary.subjectsIncluded.join(', ')}? Barneko gaiak, profila eta hobespenak ordezkatuko dira; beste gaiak gordeko dira. Musika-fitxategiak ez daude barne. Itxi beste IkasiGune fitxak.`
+        : `¿Restaurar ${parsed.summary.displayName ?? '—'}: ${parsed.summary.subjectsIncluded.join(', ')}? Se reemplazan las materias incluidas, el perfil y las preferencias; las otras materias se conservan. No incluye archivos de la biblioteca musical. Cierra antes las otras pestañas de IkasiGune.`;
+      if (!window.confirm(preview)) return;
+      const restored = applyCampusBackupToStorage(parsed.backup);
+      if (restored.ok === false) {
+        setBackupFeedback({ kind: 'error', message: copy.panel.backupErrorStorage });
+        if (restored.errorCode === 'recovery_required') window.location.reload();
+        return;
+      }
       onBackupRestored();
       setBackupFeedback({
         kind: 'success',
@@ -139,7 +168,7 @@ export function StudentPanelView({
     } catch {
       setBackupFeedback({
         kind: 'error',
-        message: copy.panel.backupErrorInvalidJson,
+        message: copy.panel.backupErrorStorage,
       });
     }
   };
@@ -308,13 +337,13 @@ export function StudentPanelView({
               <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
               <span>
                 {language === 'eu'
-                  ? 'Benetako menderatzearen ebidentziak'
+                  ? 'Praktikaren adierazleak'
                   : language === 'en'
-                  ? 'Real learning mastery evidence'
-                  : 'Evidencias de dominio real'}
+                  ? 'Practice indicators'
+                  : 'Indicadores de práctica'}
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {language === 'eu'
@@ -324,9 +353,7 @@ export function StudentPanelView({
                     : 'Precisión intentos'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
-                  {hoyPlan.masteryEvidence.overallAccuracyPercent !== null
-                    ? `${hoyPlan.masteryEvidence.overallAccuracyPercent}%`
-                    : '—'}
+                  {formatSubjectAccuracy(hoyPlan.masteryEvidence, language)}
                 </p>
               </div>
               <div>
@@ -376,7 +403,7 @@ export function StudentPanelView({
                   : 'Puntos, estrellas y constancia'}
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">XP</p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">

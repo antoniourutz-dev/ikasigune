@@ -10,7 +10,7 @@ import {
   StudentProgress as AbacoProgress,
   computeAchievements as computeAbacoAchievements,
   getLevelInfo as getAbacoLevelInfo,
-  getOverallAccuracy as getAbacoAccuracy,
+  getPracticeAccuracy as getAbacoAccuracy,
   getTotalAdventureStars,
   hasLegacyAbacoAccuracySessions,
   migrateAbacoProgress,
@@ -340,21 +340,21 @@ export function buildMathSnapshot(
   const metrics: SubjectMetric[] =
     language === 'eu'
       ? [
-          { label: 'Asmatutakoak', value: String(progress.totalSolved) },
-          { label: 'Zehaztasuna', value: `${accuracy}%` },
+          { label: 'Asmatutakoak', value: String(progress.practiceEvidence?.correct ?? 0) },
+          { label: 'Zehaztasuna', value: accuracy === null ? '—' : `${accuracy}%` },
           { label: 'Izarrak', value: String(adventureStars) },
           { label: 'Laborategiak', value: String(progress.labsExplored.length) },
         ]
       : language === 'en'
       ? [
-          { label: 'Solved', value: String(progress.totalSolved) },
-          { label: 'Accuracy', value: `${accuracy}%` },
+          { label: 'Solved', value: String(progress.practiceEvidence?.correct ?? 0) },
+          { label: 'Accuracy', value: accuracy === null ? '—' : `${accuracy}%` },
           { label: 'Adventure stars', value: String(adventureStars) },
           { label: 'Labs explored', value: String(progress.labsExplored.length) },
         ]
       : [
-          { label: 'Aciertos', value: String(progress.totalSolved) },
-          { label: 'Precisión', value: `${accuracy}%` },
+          { label: 'Aciertos', value: String(progress.practiceEvidence?.correct ?? 0) },
+          { label: 'Precisión de práctica nueva', value: accuracy === null ? '—' : `${accuracy}%` },
           { label: 'Estrellas', value: String(adventureStars) },
           { label: 'Laboratorios', value: String(progress.labsExplored.length) },
         ];

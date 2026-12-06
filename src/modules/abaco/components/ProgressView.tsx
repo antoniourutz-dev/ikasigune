@@ -16,7 +16,7 @@ import {
   StudentProgress,
   computeAchievements,
   getLevelInfo,
-  getOverallAccuracy,
+  getPracticeAccuracy,
   getTrackMasteryAverage,
   hasLegacyAbacoAccuracySessions,
 } from '../math/progressStore';
@@ -41,7 +41,7 @@ export function ProgressView({
   const [reportCopied, setReportCopied] = useState(false);
 
   const level = getLevelInfo(progress.xp);
-  const accuracy = getOverallAccuracy(progress);
+  const accuracy = getPracticeAccuracy(progress);
   const achievements = computeAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
@@ -168,16 +168,16 @@ export function ProgressView({
           <div>
             <div className="text-xs text-slate-500">Retos y ejercicios</div>
             <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-0.5">
-              {progress.totalSolved}
+              {progress.practiceEvidence?.correct ?? 0}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
-              {progress.totalAttempted} intentos registrados
+              {progress.practiceEvidence?.attempted ?? 0} intentos registrados
             </div>
           </div>
           <div>
-            <div className="text-xs text-slate-500">Precisión real</div>
+            <div className="text-xs text-slate-500">Precisión de práctica nueva</div>
             <div className="font-mono text-2xl font-bold text-[#059669] tabular-nums mt-0.5">
-              {progress.totalAttempted > 0 ? `${accuracy}%` : '—'}
+              {accuracy !== null ? `${accuracy}%` : '—'}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
               {progress.totalMistakes ?? Math.max(0, progress.totalAttempted - progress.totalSolved)} fallos · {progress.totalHintsUsed ?? 0} pistas

@@ -1,3 +1,4 @@
+import { isPracticeTargetMet } from '../../../campus/learningMetrics';
 import { AgeTrackId, TOPICS, TopicId } from './curriculum';
 import {
   DAILY_CHALLENGE_XP,
@@ -51,6 +52,9 @@ export interface SessionRecord {
 }
 
 export interface StudentProgress {
+  /** Responses recorded since complete guided-practice accounting was introduced. */
+  practiceEvidence?: { correct: number; attempted: number; firstTryCorrect: number; assistedResponses: number };
+
   schemaVersion?: number;
   studentName: string;
   onboardingCompleted: boolean;
@@ -126,6 +130,7 @@ export function createInitialProgress(): StudentProgress {
 
   return {
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    practiceEvidence: { correct: 0, attempted: 0, firstTryCorrect: 0, assistedResponses: 0 },
     studentName: 'Estudiante',
     onboardingCompleted: false,
     viewMode: 'alumno',
@@ -214,6 +219,10 @@ export function touchDailyActivity(
   };
 }
 
+export function calculatePracticeXp(progress: StudentProgress, correct: boolean, assisted: boolean): number {
+  return correct ? (assisted ? 12 : 20) + Math.min((progress.currentStreak + 1) * 2, 10) : 0;
+}
+
 export function recordPracticeAnswer(
   progress: StudentProgress,
   topicId: TopicId,
@@ -228,7 +237,7 @@ export function recordPracticeAnswer(
   };
 
   const nextStreak = isCorrect ? progress.currentStreak + 1 : 0;
-  const xpDelta = isCorrect ? (usedHint ? 12 : 20) + Math.min(nextStreak * 2, 10) : 0;
+  const xpDelta = calculatePracticeXp(progress, isCorrect, usedHint);
   const masteryDelta = isCorrect ? (usedHint ? 6 : 12) : -3;
   const nextMastery = Math.max(0, Math.min(100, prevTopic.mastery + masteryDelta));
 
@@ -250,6 +259,12 @@ export function recordPracticeAnswer(
   const updated = touchDailyActivity({
     ...progress,
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    practiceEvidence: {
+      correct: (progress.practiceEvidence?.correct ?? 0) + (isCorrect ? 1 : 0),
+      attempted: (progress.practiceEvidence?.attempted ?? 0) + 1,
+      firstTryCorrect: (progress.practiceEvidence?.firstTryCorrect ?? 0) + (isCorrect && !usedHint ? 1 : 0),
+      assistedResponses: (progress.practiceEvidence?.assistedResponses ?? 0) + (usedHint ? 1 : 0),
+    },
     xp: progress.xp + xpDelta,
     currentStreak: nextStreak,
     bestStreak: Math.max(progress.bestStreak, nextStreak),
@@ -611,7 +626,7 @@ export function getOverallAccuracy(progress: StudentProgress): number {
 }
 
 export function computeAchievements(progress: StudentProgress): AchievementBadge[] {
-  const masteredCount = Object.values(progress.topics).filter((t) => t.mastery >= 80).length;
+  const masteredCount = Object.values(progress.topics).filter(isPracticeTargetMet).length;
   const topArcade = Math.max(
     progress.arcadeBestScore.exploradores,
     progress.arcadeBestScore.constructores,
@@ -859,6 +874,7 @@ export function migrateAbacoProgress(raw: unknown): StudentProgress {
     ...fallback,
     ...parsed,
     schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    practiceEvidence: normalizePracticeEvidence(parsed.practiceEvidence),
     xp: safeXp,
     totalSolved: safeSolved,
     totalAttempted: safeAttempted,
@@ -946,4 +962,17 @@ export function saveProgress(progress: StudentProgress): void {
   } catch {
     // Ignore storage quota issues safely
   }
+}
+
+export function normalizePracticeEvidence(raw: StudentProgress['practiceEvidence']): NonNullable<StudentProgress['practiceEvidence']> {
+  if (!raw || ![raw.correct, raw.attempted, raw.firstTryCorrect, raw.assistedResponses].every(
+    (n) => Number.isSafeInteger(n) && n >= 0
+  ) || raw.correct > raw.attempted || raw.firstTryCorrect > raw.correct || raw.assistedResponses > raw.attempted) {
+    return { correct: 0, attempted: 0, firstTryCorrect: 0, assistedResponses: 0 };
+  }
+  return { ...raw };
+}
+export function getPracticeAccuracy(progress: StudentProgress): number | null {
+  const evidence = normalizePracticeEvidence(progress.practiceEvidence);
+  return evidence.attempted > 0 ? Math.round(evidence.correct / evidence.attempted * 100) : null;
 }

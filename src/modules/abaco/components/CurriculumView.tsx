@@ -1,3 +1,4 @@
+import { isPracticeTargetMet } from '../../../campus/learningMetrics';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -51,7 +52,7 @@ import {
   ViewMode,
   getKiboFriendshipPoints,
   getLevelInfo,
-  getOverallAccuracy,
+  getPracticeAccuracy,
   getTrackMasteryAverage,
   getUnlockedKiboAccessories,
 } from '../math/progressStore';
@@ -179,12 +180,12 @@ export function CurriculumView({
       ? activeTopics
       : activeTopics.filter((t) => t.category === branchFilter);
   const levelInfo = getLevelInfo(progress.xp);
-  const accuracy = getOverallAccuracy(progress);
+  const accuracy = getPracticeAccuracy(progress);
   const activeTrackMastery = getTrackMasteryAverage(progress, progress.selectedTrack);
 
   // Recommend the first topic in the active track below 80% mastery
   const recommendedTopic =
-    activeTopics.find((t) => (progress.topics[t.id]?.mastery ?? 0) < 80) ?? activeTopics[0];
+    activeTopics.find((t) => !isPracticeTargetMet(progress.topics[t.id])) ?? activeTopics[0];
 
   const hasCustomName =
     progress.studentName.trim().length > 0 && progress.studentName.trim() !== 'Estudiante';
@@ -733,7 +734,7 @@ export function CurriculumView({
                             <div
                               style={{ width: `${mastery}%` }}
                               className={`h-full rounded-full transition-all ${
-                                mastery >= 80 ? 'bg-[#059669]' : branchVis.barClass
+                                isPracticeTargetMet(progress.topics[topic.id]) ? 'bg-[#059669]' : branchVis.barClass
                               }`}
                             />
                           </div>
@@ -816,7 +817,7 @@ export function CurriculumView({
                           <div
                             style={{ width: `${mastery}%` }}
                             className={`h-full rounded-full transition-all ${
-                              mastery >= 80 ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                              isPracticeTargetMet(progress.topics[topic.id]) ? 'bg-[#059669]' : 'bg-[#2563EB]'
                             }`}
                           />
                         </div>
@@ -937,10 +938,10 @@ export function CurriculumView({
               <div className="space-y-1">
                 <div className="text-xs text-slate-500">Precisión y ejercicios</div>
                 <div className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                  {progress.totalAttempted > 0 ? `${accuracy}%` : '—'}
+                  {accuracy !== null ? `${accuracy}%` : '—'}
                 </div>
                 <div className="text-xs text-slate-600 tabular-nums">
-                  {progress.totalSolved} aciertos de {progress.totalAttempted} intentos
+                  {progress.practiceEvidence?.correct ?? 0} aciertos de {progress.practiceEvidence?.attempted ?? 0} intentos
                 </div>
               </div>
 
@@ -1223,7 +1224,7 @@ export function CurriculumView({
                           <div
                             style={{ width: `${mastery}%` }}
                             className={`h-full rounded-full transition-all ${
-                              mastery >= 80 ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                              isPracticeTargetMet(progress.topics[topic.id]) ? 'bg-[#059669]' : 'bg-[#2563EB]'
                             }`}
                           />
                         </div>

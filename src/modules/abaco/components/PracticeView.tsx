@@ -1,3 +1,4 @@
+import { submitPracticeResponse } from '../math/practiceSubmission';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -147,15 +148,17 @@ export function PracticeView({
 
   const submitAnswerValue = useCallback(
     (value: string) => {
-      if (feedback !== null) return;
-      const trimmed = value.trim();
-      if (!trimmed) return;
-      if (triedWrongValues.includes(trimmed)) return;
-
-      const isCorrect = evaluateAnswer(problem, trimmed);
+      const submitted = submitPracticeResponse({
+        value, closed: feedback !== null, previousWrong: triedWrongValues, hintLevel,
+        evaluate: (answer) => evaluateAnswer(problem, answer),
+        record: (correct, assisted) => onAnswerSubmitted(topicId, correct, assisted),
+      });
+      if (!submitted) return;
+      const { value: trimmed, correct: isCorrect, xpDelta } = submitted;
 
       // Guided Second Chance: on the first mistake, unlock Hint 1 and let the student retry!
-      if (!isCorrect && triedWrongValues.length === 0) {
+      if (submitted.retry) {
+        setCleanStreak(0);
         gameSfx.gentleRetry(progress.soundEnabled);
         setTriedWrongValues([trimmed]);
         setHintLevel((lvl) => (lvl < 1 ? 1 : lvl));
@@ -168,7 +171,7 @@ export function PracticeView({
 
       const usedSecondChance = triedWrongValues.length > 0;
       const usedAnyHint = hintLevel > 0 || usedSecondChance;
-      const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint);
+
 
       setSelectedChoice(trimmed);
       setSecondChancePrompt(null);
@@ -184,7 +187,7 @@ export function PracticeView({
         setSessionCorrect((c) => c + 1);
         setSessionXp((x) => x + xpDelta);
         setMissStreak(0);
-        setCleanStreak((s) => (usedSecondChance ? 0 : s + 1));
+        setCleanStreak((s) => (usedAnyHint ? 0 : s + 1));
       } else {
         gameSfx.gentleRetry(progress.soundEnabled);
         setCleanStreak(0);

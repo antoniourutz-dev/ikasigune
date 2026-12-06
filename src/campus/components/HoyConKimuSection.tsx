@@ -1,3 +1,4 @@
+import { formatSubjectAccuracy } from '../learningMetrics';
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -71,12 +72,12 @@ const UI_TEXT: Record<
       'Sin alertas de refuerzo por ahora. Cuando practiques ejercicios, Kimu detectará aquí los temas que conviene consolidar.',
     gameLabel: 'Juego recomendado para tu nivel',
     nextGoalLabel: 'Siguiente objetivo concreto',
-    masteryTitle: 'Dominio real',
-    masteryHint: 'Temas, lecciones, unidades y precisión demostrada',
+    masteryTitle: 'Indicadores de práctica',
+    masteryHint: 'Objetivos de práctica y respuestas registradas',
     pointsTitle: 'Puntos y constancia',
     pointsHint: 'Recompensa lúdica independiente del dominio',
-    milestonesLabel: 'hitos consolidados',
-    accuracyLabel: 'Precisión real',
+    milestonesLabel: 'objetivos de práctica matemática',
+    accuracyLabel: 'Precisión por materia',
     noAccuracyYet: 'Aún sin intentos',
     sessionTitle: 'Sesión guiada en 6 pasos',
     sessionSubtitle: 'Sigue el ritmo pedagógico paso a paso y marca cada fase al completarla.',
@@ -95,12 +96,12 @@ const UI_TEXT: Record<
       'Oraingoz ez dago indartzeko alertarik. Ariketak egin ahala, Kimuk hemen erakutsiko ditu sendotu beharreko gaiak.',
     gameLabel: 'Zure mailarako gomendatutako jolasa',
     nextGoalLabel: 'Hurrengo helburu zehatza',
-    masteryTitle: 'Benetako menderatzea',
+    masteryTitle: 'Praktikaren adierazleak',
     masteryHint: 'Gaiak, ikasgaiak, unitateak eta erakutsitako zehaztasuna',
     pointsTitle: 'Puntuak eta jarraitutasuna',
     pointsHint: 'Jolas-saria, menderatzetik bereizia',
-    milestonesLabel: 'mugarri sendotuta',
-    accuracyLabel: 'Benetako zehaztasuna',
+    milestonesLabel: 'matematika-praktikako helburu',
+    accuracyLabel: 'Zehaztasuna irakasgaika',
     noAccuracyYet: 'Saiakerarik ez oraindik',
     sessionTitle: '6 pausoko saio gidatua',
     sessionSubtitle: 'Jarraitu erritmo pedagogikoa pausoz pauso eta markatu amaitutako faseak.',
@@ -119,12 +120,12 @@ const UI_TEXT: Record<
       'No reinforcement alerts right now. As you practise exercises, Kimu will surface topics worth consolidating here.',
     gameLabel: 'Recommended game for your level',
     nextGoalLabel: 'Next concrete goal',
-    masteryTitle: 'Real mastery',
-    masteryHint: 'Consolidated topics, lessons, units, and demonstrated accuracy',
+    masteryTitle: 'Practice indicators',
+    masteryHint: 'Practice targets and recorded responses',
     pointsTitle: 'Points & streak',
     pointsHint: 'Playful motivation tracked separately from mastery',
-    milestonesLabel: 'mastered milestones',
-    accuracyLabel: 'Real accuracy',
+    milestonesLabel: 'math practice targets',
+    accuracyLabel: 'Accuracy by subject',
     noAccuracyYet: 'No attempts yet',
     sessionTitle: '6-step guided session',
     sessionSubtitle: 'Follow the pedagogical rhythm step by step and check off each stage.',
@@ -216,9 +217,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
             <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               {t.accuracyLabel}:{' '}
               <strong className="font-mono text-slate-800 dark:text-slate-200">
-                {plan.masteryEvidence.overallAccuracyPercent !== null
-                  ? `${plan.masteryEvidence.overallAccuracyPercent}%`
-                  : t.noAccuracyYet}
+                {formatSubjectAccuracy(plan.masteryEvidence, language)}
               </strong>
             </p>
           </div>

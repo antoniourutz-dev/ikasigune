@@ -1,9 +1,10 @@
+import { isPracticeTargetMet } from '../../../campus/learningMetrics';
 import { AGE_TRACKS, Difficulty, getTopicsForTrack } from './curriculum';
 import {
   StudentProgress,
   computeAchievements,
   getLevelInfo,
-  getOverallAccuracy,
+  getPracticeAccuracy,
   getTotalAdventureStars,
   getTrackMasteryAverage,
 } from './progressStore';
@@ -67,7 +68,7 @@ export function computeNextAdaptiveDifficulty(
  */
 export function buildProgressReportText(progress: StudentProgress): string {
   const level = getLevelInfo(progress.xp);
-  const accuracy = getOverallAccuracy(progress);
+  const accuracy = getPracticeAccuracy(progress);
   const totalStars = getTotalAdventureStars(progress);
   const achievements = computeAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
@@ -80,7 +81,7 @@ export function buildProgressReportText(progress: StudentProgress): string {
   const trackLines = AGE_TRACKS.map((track) => {
     const avg = getTrackMasteryAverage(progress, track.id);
     const topics = getTopicsForTrack(track.id);
-    const mastered = topics.filter((t) => (progress.topics[t.id]?.mastery ?? 0) >= 80).length;
+    const mastered = topics.filter((t) => isPracticeTargetMet(progress.topics[t.id])).length;
     return `- ${track.name} (${track.ageRange}): ${avg}% dominio medio · ${mastered}/${topics.length} temas dominados`;
   });
 
@@ -94,7 +95,7 @@ export function buildProgressReportText(progress: StudentProgress): string {
     `Estudiante: ${progress.studentName}`,
     `Nivel: ${level.level} (${level.title}) · ${progress.xp} XP`,
     `Racha diaria: ${progress.dailyStreak} días (récord: ${progress.bestDailyStreak} días · ${progress.completedDailyDates.length} Retos del Día)`,
-    `Ejercicios resueltos: ${progress.totalSolved} de ${progress.totalAttempted} (${accuracy}% precisión)`,
+    `Ejercicios resueltos: ${progress.practiceEvidence?.correct ?? 0} de ${progress.practiceEvidence?.attempted ?? 0} (${accuracy === null ? 'sin datos nuevos' : `${accuracy}%`} precisión de práctica nueva)`,
     `Aventuras 2D: ${totalStars} estrellas · Laboratorios explorados: ${progress.labsExplored.length}`,
     `Logros desbloqueados: ${unlockedCount} de ${achievements.length}`,
     '',

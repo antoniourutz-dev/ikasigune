@@ -243,6 +243,8 @@ export interface CampusCopy {
     backupErrorInvalidJson: string;
     backupErrorInvalidFormat: string;
     backupErrorEmpty: string;
+    backupErrorStorage: string;
+    backupErrorTooLarge: string;
   };
   footer: {
     tagline: string;
@@ -380,6 +382,8 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupImportCta: 'Importar copia',
       backupPrintCta: 'Imprimir boletín',
       backupExportedMsg: 'Copia de seguridad descargada correctamente.',
+      backupErrorTooLarge: 'La copia supera el límite de 2 MB. No se ha modificado el progreso.',
+      backupErrorStorage: 'No se pudo restaurar la copia. Revisa el almacenamiento y el tamaño del archivo. Si hay una recuperación pendiente, no borres los datos del navegador.',
       backupImportedMsg: 'Progreso restaurado correctamente desde tu copia de seguridad.',
       backupErrorInvalidJson: 'El archivo seleccionado no es un JSON válido.',
       backupErrorInvalidFormat: 'Este archivo no corresponde a una copia de seguridad de IkasiGune.',
@@ -519,6 +523,8 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupImportCta: 'Kopia inportatu',
       backupPrintCta: 'Txostena inprimatu',
       backupExportedMsg: 'Segurtasun-kopia behar bezala deskargatu da.',
+      backupErrorTooLarge: 'Kopiak 2 MB-ko muga gainditzen du. Aurrerapena ez da aldatu.',
+      backupErrorStorage: 'Ezin izan da kopia berreskuratu. Egiaztatu biltegiratzea eta fitxategiaren tamaina. Berreskuratzea zain badago, ez ezabatu nabigatzailearen datuak.',
       backupImportedMsg: 'Aurrerapena behar bezala berreskuratu da segurtasun-kopiatik.',
       backupErrorInvalidJson: 'Aukeratutako fitxategia ez da baliozko JSON bat.',
       backupErrorInvalidFormat: 'Fitxategi hau ez da IkasiGuneko segurtasun-kopia bat.',
@@ -658,6 +664,8 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
       backupImportCta: 'Import backup',
       backupPrintCta: 'Print report',
       backupExportedMsg: 'Backup file downloaded successfully.',
+      backupErrorTooLarge: 'The backup exceeds the 2 MB limit. Progress has not been changed.',
+      backupErrorStorage: 'Restore failed. Check storage access and file size. If recovery is pending, do not clear browser data.',
       backupImportedMsg: 'Progress restored cleanly from your backup file.',
       backupErrorInvalidJson: 'The selected file is not valid JSON.',
       backupErrorInvalidFormat: 'This file is not a valid IkasiGune backup.',

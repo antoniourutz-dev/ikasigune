@@ -1,3 +1,4 @@
+import { accuracy, isPracticeTargetMet } from './learningMetrics';
 /**
  * «Hoy con Kimu» Pedagogical Recommendation & Mastery-vs-XP Engine
  *
@@ -12,7 +13,7 @@ import {
   getAdventureChaptersByWorld,
   type AdventureWorldId,
 } from '../modules/abaco/game/adventureEngine';
-import { getTotalAdventureStars, getOverallAccuracy as getAbacoAccuracy } from '../modules/abaco/math/progressStore';
+import { getTotalAdventureStars, getPracticeAccuracy as getAbacoAccuracy } from '../modules/abaco/math/progressStore';
 import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
 import { getTotalEuskaraChapterStars, normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
 import { SUBJECT_GUARDIANS, type GuardianId } from '../guardians/guardianCatalog';
@@ -246,33 +247,18 @@ export function buildHoyConKimuPlan(params: {
 
   // 1. Real Mastery Evidence vs. Game Rewards
   const mathTopics = Object.values(abaco.topics ?? {});
-  const mathTopicsMastered = mathTopics.filter(
-    (t) => t && typeof t.attempted === 'number' && t.attempted >= 3 && (t.mastery ?? 0) >= 70
-  ).length;
-  const mathAccuracyPercent = abaco.totalAttempted > 0 ? getAbacoAccuracy(abaco) : null;
-
+  const mathTopicsMastered = mathTopics.filter(isPracticeTargetMet).length;
+  // Legacy records contain unknown intermediate mistakes; never infer missing attempts.
+  const mathAccuracyPercent = getAbacoAccuracy(abaco);
   const musicTotalQuestions = musika.attempts.reduce((sum, a) => sum + (a.total || 0), 0);
   const musicTotalCorrect = musika.attempts.reduce((sum, a) => sum + (a.score || 0), 0);
-  const musicAccuracyPercent =
-    musicTotalQuestions > 0 ? Math.round((musicTotalCorrect / musicTotalQuestions) * 100) : null;
-
-  const euskaraAccuracyPercent =
-    euskara.totalAttempted > 0
-      ? Math.round((euskara.totalCorrect / euskara.totalAttempted) * 100)
-      : null;
-
-  const weightedCorrect =
-    abaco.totalSolved + musicTotalCorrect + euskara.totalCorrect;
-  const weightedTotal =
-    abaco.totalAttempted + musicTotalQuestions + euskara.totalAttempted;
-  const overallAccuracyPercent =
-    weightedTotal > 0 ? Math.round((weightedCorrect / weightedTotal) * 100) : null;
-
-  const totalMasteredMilestones =
-    mathTopicsMastered +
-    musika.completedLessonIds.length +
-    euskara.completedUnitIds.length +
-    euskara.completedReadingIds.length;
+  const musicAccuracyPercent = accuracy(musicTotalCorrect, musicTotalQuestions);
+  const euskaraAccuracyPercent = accuracy(euskara.totalCorrect, euskara.totalAttempted);
+  // Different observation windows and tasks cannot produce a meaningful campus percentage.
+  const overallAccuracyPercent = null;
+  const weightedTotal = abaco.totalAttempted + musicTotalQuestions + euskara.totalAttempted;
+  // Completion is participation, not evidence of mastery.
+  const totalMasteredMilestones = mathTopicsMastered;
 
   const hasRealEvidence =
     weightedTotal > 0 ||
@@ -318,7 +304,7 @@ export function buildHoyConKimuPlan(params: {
   for (const [topicId, stats] of Object.entries(abaco.topics ?? {})) {
     if (!stats || typeof stats.attempted !== 'number' || stats.attempted === 0) continue;
     const mastery = typeof stats.mastery === 'number' ? stats.mastery : 0;
-    if (mastery < 70) {
+    if (!isPracticeTargetMet(stats)) {
       const topicLabel = resolveMathTopicLabel(topicId, language);
       const isKnownTopic = TOPICS.some((t) => t.id === topicId);
       reinforceItems.push({
@@ -336,7 +322,7 @@ export function buildHoyConKimuPlan(params: {
             ? `Gaur egungo menderatzea: ${mastery}% (${stats.solved}/${stats.attempted})`
             : language === 'en'
             ? `Current mastery: ${mastery}% (${stats.solved}/${stats.attempted})`
-            : `Dominio actual: ${mastery}% (${stats.solved}/${stats.attempted})`,
+            : `Indicador de práctica: ${mastery}% (${stats.solved}/${stats.attempted})`,
         durationLabel: '~4 min',
         href: isKnownTopic
           ? `#/matematicas?view=practica&topic=${encodeURIComponent(topicId)}`
@@ -751,16 +737,16 @@ function buildNextConcreteGoal(params: {
   return {
     title:
       language === 'eu'
-        ? `Sendotu ${nextMasteryTarget} ikaskuntza-mugarri`
+        ? `Sendotu ${nextMasteryTarget} matematika-praktikako helburu`
         : language === 'en'
-        ? `Consolidate ${nextMasteryTarget} mastery milestones`
-        : `Consolidar ${nextMasteryTarget} hitos de dominio real`,
+        ? `Consolidate ${nextMasteryTarget} math practice targets`
+        : `Consolidar ${nextMasteryTarget} objetivos de práctica matemática`,
     detail:
       language === 'eu'
-        ? `${current} / ${nextMasteryTarget} gai, ikasgai edo irakurmen menperatuta`
+        ? `${current} / ${nextMasteryTarget} matematika-gai, praktika-helburua beteta`
         : language === 'en'
-        ? `${current} / ${nextMasteryTarget} mastered topics, lessons, or readings`
-        : `${current} de ${nextMasteryTarget} temas, lecciones o lecturas consolidados`,
+        ? `${current} / ${nextMasteryTarget} math topics meeting the practice target`
+        : `${current} de ${nextMasteryTarget} temas matemáticos con objetivo de práctica alcanzado`,
     current,
     target: nextMasteryTarget,
     percent: Math.min(100, Math.round((current / nextMasteryTarget) * 100)),
