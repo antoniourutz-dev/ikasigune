@@ -1,0 +1,2215 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-06",
+  "scope": "Planning only. A1–C1 labels are internal provisional targets, not certification or learner-visible data. Listening and speaking are deferred; no complete CEFR qualification is claimed.",
+  "baseline": {
+    "revision": "70362b8a26b126fc83319f93beb4e842cd076bc6",
+    "grammarCards": 20,
+    "labPractice": 100,
+    "labChecks": 44,
+    "storyChapters": 14,
+    "prologues": 1,
+    "topics": 22,
+    "guidedMissions": 1
+  },
+  "sources": [
+    {
+      "id": "bira",
+      "kind": "own-runtime",
+      "locator": "src/modules/euskara/data/biraCurriculum.ts; biraLab.ts; biraBank.ts; biraStory.ts",
+      "revision": "70362b8a26b126fc83319f93beb4e842cd076bc6",
+      "access": "inspected",
+      "policy": "reuse-own-pattern"
+    },
+    {
+      "id": "hb-bidea",
+      "kind": "own-repository",
+      "locator": "hitzbira/bidea/data.js",
+      "revision": "93036f47061585dad697f52430173b064ea61186",
+      "access": "inspected",
+      "policy": "adapt-candidate"
+    },
+    {
+      "id": "hb-verbs",
+      "kind": "own-repository",
+      "locator": "hitzbira/aditzak/data; BIRA_HITZBIRA_LABS.md",
+      "revision": "93036f47061585dad697f52430173b064ea61186",
+      "access": "indexed",
+      "policy": "verify-before-adapt"
+    },
+    {
+      "id": "sr-reading",
+      "kind": "own-repository",
+      "locator": "sustrai-irakurmena/reading-kit.js; app.js; README.md",
+      "revision": "80706d8ad161a30a529158e64234bd7f0777ca85",
+      "access": "inspected",
+      "policy": "reuse-method-only"
+    },
+    {
+      "id": "sr-grammar",
+      "kind": "own-repository",
+      "locator": "sustrai-irakurmena/docs/B2_IBILBIDE_GIDATUA_PILOTUA.md; GRAMATIKA_ITURRIEN_MAPA_HUTSUNEAK_B2_20261123.md",
+      "revision": "80706d8ad161a30a529158e64234bd7f0777ca85",
+      "access": "inspected",
+      "policy": "adapt-candidate"
+    },
+    {
+      "id": "db-lexical",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/editorial_lexical_groups + editorial_lexical_entries",
+      "access": "aggregate-and-family-terms",
+      "policy": "adapt-candidate"
+    },
+    {
+      "id": "db-grammar",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/editorial_grammar_entries",
+      "access": "aggregate",
+      "policy": "verify-before-adapt"
+    },
+    {
+      "id": "db-verbs",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/aditz_adierak",
+      "access": "aggregate",
+      "policy": "verify-before-adapt"
+    },
+    {
+      "id": "db-lexical-senses",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/lexiko_sarrerak",
+      "access": "aggregate",
+      "policy": "verify-before-adapt"
+    },
+    {
+      "id": "db-structures",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/egitura_sarrerak; egitura_ariketak; egitura_joko_galderak",
+      "access": "aggregate-and-families",
+      "policy": "verify-before-adapt"
+    },
+    {
+      "id": "db-smx",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/smx_activities; smx_activity_versions; smx_activity_items",
+      "access": "aggregate",
+      "policy": "hold-draft"
+    },
+    {
+      "id": "db-reading",
+      "kind": "private-catalog",
+      "locator": "Lexikoa/sr_exams; sr_items",
+      "access": "aggregate",
+      "policy": "reuse-method-only"
+    },
+    {
+      "id": "drive-grammar",
+      "kind": "private-library",
+      "locator": "Euskaltzaindia: EG/EGLU, Euskal Gramatika Laburra, EBE; official work locator only",
+      "access": "indexed-and-prior-selected-sections",
+      "policy": "reference-only"
+    },
+    {
+      "id": "drive-curriculum",
+      "kind": "private-library",
+      "locator": "KURRIKULUM: MAP-GRAM-001 v0.1; FUE-001 v0.1",
+      "access": "inspected",
+      "policy": "adapt-candidate"
+    },
+    {
+      "id": "drive-bank",
+      "kind": "private-library",
+      "locator": "WORLD BANK GRAMATIKA 1–88, 89–172 and ADITZAK v0.1",
+      "access": "selected-sections",
+      "policy": "hold-draft"
+    },
+    {
+      "id": "drive-reading",
+      "kind": "private-library",
+      "locator": "MAP-UD-001 v0.1 and CL01–CL07",
+      "access": "selected-sections",
+      "policy": "adapt-candidate"
+    },
+    {
+      "id": "drive-tense",
+      "kind": "private-library",
+      "locator": "Aditzak lehenaldian",
+      "access": "prior-selected-sections",
+      "policy": "reuse-method-only"
+    }
+  ],
+  "units": [
+    {
+      "id": "a1-01",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Nor naiz?",
+      "goal": "Presentar e identificar personajes",
+      "targets": [
+        "Saludos",
+        "izan singular",
+        "nor",
+        "despedidas"
+      ],
+      "lexicon": "Identidad ficticia",
+      "readingGenre": "Diálogo y tarjeta",
+      "existingTopics": [
+        "agurrak",
+        "izan",
+        "nor",
+        "irakurmena"
+      ],
+      "existingChapters": [
+        "gutuna"
+      ],
+      "coverage": "guided",
+      "missionId": "kaixo-bira",
+      "prerequisites": [],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-02",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Familia eta lagunak",
+      "goal": "Presentar un grupo y explicar relaciones",
+      "targets": [
+        "Izan plural",
+        "nire/zure/haren",
+        "gure/zuen/haien",
+        "noren",
+        "compañía"
+      ],
+      "lexicon": "Familia, amistades, relaciones ficticias",
+      "readingGenre": "Álbum y mensaje",
+      "existingTopics": [
+        "izan-plurala",
+        "noren",
+        "norekin"
+      ],
+      "existingChapters": [
+        "etxe-txikia",
+        "mendiko-bidea"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-01"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-03",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Etxea",
+      "goal": "Describir una habitación e identificar objetos",
+      "targets": [
+        "Artículos",
+        "demostrativos",
+        "adjetivos",
+        "non",
+        "posiciones"
+      ],
+      "lexicon": "Casa, muebles y colores",
+      "readingGenre": "Plano y descripción",
+      "existingTopics": [
+        "artikulua",
+        "erakusleak",
+        "izenondoak",
+        "non"
+      ],
+      "existingChapters": [
+        "bidegurutzea",
+        "dorrea-sekretua"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-02"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-04",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Eskola",
+      "goal": "Comprender instrucciones y describir acciones escolares",
+      "targets": [
+        "NOR-NORK singular/plural de objeto",
+        "zer/nork",
+        "instrucciones frecuentes"
+      ],
+      "lexicon": "Aula y material escolar",
+      "readingGenre": "Horario y nota",
+      "existingTopics": [
+        "nor-nork",
+        "zer-nork"
+      ],
+      "existingChapters": [
+        "kutxa"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-03"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-05",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Eguneroko bizimodua",
+      "goal": "Contar una rutina y lo que no se hace",
+      "targets": [
+        "Aspecto habitual",
+        "negación",
+        "frecuencia",
+        "orden temporal"
+      ],
+      "lexicon": "Rutinas y horas",
+      "readingGenre": "Diario de un día",
+      "existingTopics": [
+        "ezezkoa",
+        "orainaldia"
+      ],
+      "existingChapters": [
+        "aterpetxeko-zaindaria"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-04"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-06",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Janaria eta edaria",
+      "goal": "Elegir alimentos y cantidades",
+      "targets": [
+        "Ukan",
+        "cantidades",
+        "bat/batzuk",
+        "números 11–100",
+        "nahi"
+      ],
+      "lexicon": "Mercado, menú y bebidas",
+      "readingGenre": "Menú y lista",
+      "existingTopics": [
+        "ukan",
+        "zenbakiak"
+      ],
+      "existingChapters": [
+        "hiru-giltzak"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-05"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-07",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Herria eta garraioa",
+      "goal": "Interpretar y dar indicaciones básicas",
+      "targets": [
+        "Non/nora/nondik",
+        "joan/etorri/egon",
+        "lugares",
+        "orientaciones"
+      ],
+      "lexicon": "Pueblo y transporte",
+      "readingGenre": "Mapa e indicaciones",
+      "existingTopics": [
+        "nora",
+        "nondik"
+      ],
+      "existingChapters": [
+        "ane",
+        "bigarren-pista",
+        "erloju-handia"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-06"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-08",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Denbora eta eguraldia",
+      "goal": "Situar un plan en el calendario",
+      "targets": [
+        "Días",
+        "meses",
+        "hora",
+        "noiz",
+        "meteorología frecuente"
+      ],
+      "lexicon": "Calendario y clima",
+      "readingGenre": "Predicción breve y agenda",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a1-07"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-09",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Gorputza eta osasuna",
+      "goal": "Describir un malestar ficticio y pedir ayuda",
+      "targets": [
+        "Gorputz atalak",
+        "mina dut",
+        "ondo/gaizki",
+        "expresiones frecuentes"
+      ],
+      "lexicon": "Cuerpo, bienestar y cuidado",
+      "readingGenre": "Nota escolar",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a1-08"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a1-10",
+      "internalStage": "A1",
+      "world": "kostaldea",
+      "title": "Zaletasunak eta aisialdia",
+      "goal": "Expresar gustos y elegir una actividad",
+      "targets": [
+        "Gustatu + dativo en modelos",
+        "nahi izan",
+        "maiztasuna"
+      ],
+      "lexicon": "Juegos, deportes y música",
+      "readingGenre": "Cartel y diálogo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a1-09"
+      ],
+      "sourceIds": [
+        "bira",
+        "hb-bidea",
+        "db-lexical",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-01",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Atzoko abentura",
+      "goal": "Narrar hechos terminados y situarlos en el tiempo",
+      "targets": [
+        "NOR/NOR-NORK pasado",
+        "burutua",
+        "atzo/lehen",
+        "secuencia"
+      ],
+      "lexicon": "Excursión y recuerdos",
+      "readingGenre": "Diario",
+      "existingTopics": [
+        "lehenaldia"
+      ],
+      "existingChapters": [
+        "koaderno-zaharra"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a1-10"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading",
+        "drive-tense",
+        "drive-bank"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-02",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Oparia eta mezua",
+      "goal": "Explicar quién da qué a quién",
+      "targets": [
+        "Nori",
+        "eman",
+        "NOR-NORI-NORK singular y plural graduales"
+      ],
+      "lexicon": "Regalos, mensajes, destinatarios",
+      "readingGenre": "Mensaje y diálogo",
+      "existingTopics": [
+        "nori"
+      ],
+      "existingChapters": [
+        "azokako-mahaia"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a2-01"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-03",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Bi aukera",
+      "goal": "Conectar descripciones y decisiones",
+      "targets": [
+        "Eta/baina/edo",
+        "ala",
+        "ere",
+        "contraste y alternativas"
+      ],
+      "lexicon": "Decisiones de grupo",
+      "readingGenre": "Historia con elección",
+      "existingTopics": [
+        "lokailuak"
+      ],
+      "existingChapters": [
+        "biraren-lehen-istorioa"
+      ],
+      "coverage": "practice-only",
+      "prerequisites": [
+        "a2-02"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-04",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Biharko plana",
+      "goal": "Planificar actividades futuras",
+      "targets": [
+        "Aspecto prospectivo",
+        "joango naiz",
+        "egingo dut",
+        "denbora"
+      ],
+      "lexicon": "Planes y calendario",
+      "readingGenre": "Invitación",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-03"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-05",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Gure txangoa",
+      "goal": "Comparar rutas y experiencias",
+      "targets": [
+        "Comparativo -ago",
+        "baino",
+        "superlativo básico",
+        "lekuak"
+      ],
+      "lexicon": "Paisajes y excursiones",
+      "readingGenre": "Folleto",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-04"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-06",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Zer ari gara?",
+      "goal": "Distinguir hábito, acción en curso y resultado",
+      "targets": [
+        "Ari izan",
+        "aspecto burutua/burutugabea",
+        "trinkoak comunes"
+      ],
+      "lexicon": "Actividades en progreso",
+      "readingGenre": "Viñetas y diario",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-05"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-07",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Laguntza behar dugu",
+      "goal": "Pedir, ofrecer y comprender ayuda",
+      "targets": [
+        "Behar",
+        "ahal frecuente",
+        "imperativos frecuentes",
+        "mesedez"
+      ],
+      "lexicon": "Colaboración y convivencia",
+      "readingGenre": "Instrucciones",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-06"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-08",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Non dago guztia?",
+      "goal": "Precisar ubicación y relaciones espaciales",
+      "targets": [
+        "-ko",
+        "-en",
+        "posesión y localización",
+        "plurales de lugar"
+      ],
+      "lexicon": "Organización de objetos",
+      "readingGenre": "Búsqueda del tesoro",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-07"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-09",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Zerbait gertatu da",
+      "goal": "Explicar causas y resultados sencillos",
+      "targets": [
+        "-lako",
+        "horregatik",
+        "lehenik/gero/azkenean"
+      ],
+      "lexicon": "Incidentes cotidianos no peligrosos",
+      "readingGenre": "Noticia escolar",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-08"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "a2-10",
+      "internalStage": "A2",
+      "world": "basoa",
+      "title": "Gure koadernoa",
+      "goal": "Redactar y comprender una historia corta",
+      "targets": [
+        "Revisión de concordancia",
+        "tiempos",
+        "conectores",
+        "revisión guiada"
+      ],
+      "lexicon": "Recuerdos y proyectos",
+      "readingGenre": "Relato y diario",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-09"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-lexical",
+        "db-verbs",
+        "drive-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-01",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Nork zer egin zuen?",
+      "goal": "Narrar una experiencia con orden y detalle",
+      "targets": [
+        "Pasado NOR/NOR-NORK plural",
+        "aspectual contrast",
+        "markers"
+      ],
+      "lexicon": "Experiencias",
+      "readingGenre": "Relato",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "a2-10"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-02",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Garai hartan",
+      "goal": "Distinguir acciones habituales y acontecimientos pasados",
+      "targets": [
+        "-tzen zen",
+        "-tzen zuen",
+        "trinkoak iraganean"
+      ],
+      "lexicon": "Recuerdos",
+      "readingGenre": "Memoria ficticia",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-01"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-03",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Zuri eta hari",
+      "goal": "Describir sensaciones y necesidades de personas",
+      "targets": [
+        "NOR-NORI",
+        "gustatu",
+        "iruditu",
+        "gertatu",
+        "concordancia"
+      ],
+      "lexicon": "Emociones",
+      "readingGenre": "Diálogo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-02"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-04",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Gauzak elkarri eman",
+      "goal": "Explicar intercambios",
+      "targets": [
+        "NOR-NORI-NORK",
+        "objeto plural y destinatario"
+      ],
+      "lexicon": "Intercambio y colaboración",
+      "readingGenre": "Carta",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-03"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-05",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Zer egingo dugu?",
+      "goal": "Hacer planes y negociar alternativas",
+      "targets": [
+        "Geroaldia",
+        "nahi/behar",
+        "modalización básica"
+      ],
+      "lexicon": "Organización",
+      "readingGenre": "Agenda",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-04"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-06",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Ahal dugu",
+      "goal": "Expresar posibilidades y capacidad",
+      "targets": [
+        "Ahalera",
+        "poder frente a permiso",
+        "concordancia"
+      ],
+      "lexicon": "Retos cotidianos",
+      "readingGenre": "Instrucción",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-05"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-07",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Zergatik?",
+      "goal": "Explicar causas y consecuencias",
+      "targets": [
+        "-lako",
+        "izan ere",
+        "zeren",
+        "beraz",
+        "horregatik"
+      ],
+      "lexicon": "Experimentos y sucesos",
+      "readingGenre": "Texto explicativo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-06"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-08",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Noiz gertatu da?",
+      "goal": "Relacionar acontecimientos temporales",
+      "targets": [
+        "-enean",
+        "aurretik",
+        "ondoren",
+        "bitartean"
+      ],
+      "lexicon": "Historia y cronología",
+      "readingGenre": "Crónica",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-07"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-09",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Zertarako?",
+      "goal": "Expresar finalidad y motivación",
+      "targets": [
+        "-tzeko",
+        "-tzera",
+        "nahi izan",
+        "helburua"
+      ],
+      "lexicon": "Proyectos",
+      "readingGenre": "Manual",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-08"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-10",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Zein da?",
+      "goal": "Identificar personas y objetos con información adicional",
+      "targets": [
+        "Erlatiboak -(e)n",
+        "izenlagunak -ko/-en"
+      ],
+      "lexicon": "Personajes y objetos",
+      "readingGenre": "Descripción",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-09"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-11",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Esan didate",
+      "goal": "Contar lo que dijo alguien",
+      "targets": [
+        "-(e)la",
+        "zehar-galderak -(e)n",
+        "reported speech"
+      ],
+      "lexicon": "Mensajes y entrevistas",
+      "readingGenre": "Entrevista",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-10"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b1-12",
+      "internalStage": "B1",
+      "world": "basoa",
+      "title": "Nire iritzia",
+      "goal": "Justificar preferencias y proponer mejoras",
+      "targets": [
+        "Uste izan",
+        "iruditzen zait",
+        "baina",
+        "gainera",
+        "adibidez"
+      ],
+      "lexicon": "Decisiones de comunidad",
+      "readingGenre": "Opinión breve",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-11"
+      ],
+      "sourceIds": [
+        "hb-bidea",
+        "hb-verbs",
+        "db-verbs",
+        "drive-grammar",
+        "sr-grammar",
+        "sr-reading"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-01",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Perpausaren giltzak",
+      "goal": "Construir mensajes con concordancia estable",
+      "targets": [
+        "NOR/NORK/NORI",
+        "erregimena",
+        "absolutivo/ergativo",
+        "foco"
+      ],
+      "lexicon": "Acciones y participantes",
+      "readingGenre": "Diálogo y texto explicativo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b1-12"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-02",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Izen-sintagma zehatza",
+      "goal": "Precisar referencias y cantidad",
+      "targets": [
+        "Mugatzailea",
+        "mugagabea",
+        "a itsatsia",
+        "zenbatzaileak",
+        "erakusleak"
+      ],
+      "lexicon": "Objetos y datos",
+      "readingGenre": "Descripción",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-01"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-03",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Kasuak testuinguruan",
+      "goal": "Seleccionar casos según significado y régimen",
+      "targets": [
+        "Datiboa",
+        "soziatiboa",
+        "instrumentala",
+        "destinatiboa",
+        "posposizioak"
+      ],
+      "lexicon": "Lugar, relaciones y medios",
+      "readingGenre": "Instrucciones",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-02"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-04",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Aditzaren denbora",
+      "goal": "Distinguir tiempo, aspecto y acción en curso",
+      "targets": [
+        "Burutua/burutugabea/geroa",
+        "trinkoak",
+        "ari izan"
+      ],
+      "lexicon": "Procesos y rutinas",
+      "readingGenre": "Crónica",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-03"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-05",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Aukera eta betebeharra",
+      "goal": "Expresar capacidad, necesidad y permiso",
+      "targets": [
+        "Ahalera",
+        "behar izan",
+        "ezin",
+        "agintera"
+      ],
+      "lexicon": "Normas y planes",
+      "readingGenre": "Reglamento adaptado",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-04"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-06",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Baldintzak",
+      "goal": "Plantear consecuencias de condiciones",
+      "targets": [
+        "Baldintza erreala/alegiazkoa",
+        "laguntzailea"
+      ],
+      "lexicon": "Hipótesis y decisiones",
+      "readingGenre": "Relato alternativo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-05"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-07",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Arrazoia eta ondorioa",
+      "goal": "Construir explicaciones argumentadas",
+      "targets": [
+        "-lako",
+        "bait-",
+        "izan ere",
+        "zeren",
+        "beraz/hortaz"
+      ],
+      "lexicon": "Ciencia y sociedad",
+      "readingGenre": "Divulgación",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-06"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-08",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Baina eta hala ere",
+      "goal": "Expresar contraste y concesión",
+      "targets": [
+        "Juntagailuak/lokailuak",
+        "nahiz eta",
+        "arren",
+        "hala ere"
+      ],
+      "lexicon": "Obstáculos y decisiones",
+      "readingGenre": "Opinión",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-07"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-09",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Perpaus osagarriak",
+      "goal": "Integrar ideas y citas indirectas",
+      "targets": [
+        "-(e)la/-(e)nik",
+        "gobernu verbal",
+        "zehar-galderak"
+      ],
+      "lexicon": "Información y diálogo",
+      "readingGenre": "Entrevista",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-08"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-10",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Erlatiboen sarea",
+      "goal": "Precisar información y referencias",
+      "targets": [
+        "Erlatiboak",
+        "menderakuntza",
+        "anafora"
+      ],
+      "lexicon": "Personajes y procesos",
+      "readingGenre": "Descripción informativa",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-09"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-11",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Izen bihurtu",
+      "goal": "Transformar acciones en grupos nominales",
+      "targets": [
+        "-tzea/-tzen/-tzera/-tzeko",
+        "régimen"
+      ],
+      "lexicon": "Procesos y objetivos",
+      "readingGenre": "Instrucciones",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-10"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-12",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Iritzia eta argudioa",
+      "goal": "Sostener un punto de vista",
+      "targets": [
+        "Tesia",
+        "adibidea",
+        "kontraargudioa",
+        "reformulación"
+      ],
+      "lexicon": "Debate escrito",
+      "readingGenre": "Opinión",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-11"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-13",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Testuaren haria",
+      "goal": "Reconocer progresión y referencias",
+      "targets": [
+        "Kohesioa",
+        "anafora",
+        "mintzagaia/galdegaia",
+        "elipsis"
+      ],
+      "lexicon": "Organización de información",
+      "readingGenre": "Artículo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-12"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "b2-14",
+      "internalStage": "B2",
+      "world": "plaza",
+      "title": "Testua egokitu",
+      "goal": "Adaptar y revisar un texto al destinatario",
+      "targets": [
+        "Erregistroa",
+        "puntuazioa",
+        "ortotipografia",
+        "adecuación"
+      ],
+      "lexicon": "Mensajes formales e informales",
+      "readingGenre": "Carta y reseña",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-13"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-01",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Nork dio zer?",
+      "goal": "Distinguir voces, atribución y perspectiva",
+      "targets": [
+        "Citas",
+        "discurso referido",
+        "atribución",
+        "modalización"
+      ],
+      "lexicon": "Voces y testimonios",
+      "readingGenre": "Entrevista y crónica",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "b2-14"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-02",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Iturria eta ebidentzia",
+      "goal": "Separar hecho, inferencia y valoración",
+      "targets": [
+        "Omen",
+        "ote",
+        "evidencialidad",
+        "fuentes",
+        "modalización"
+      ],
+      "lexicon": "Fuentes y certeza",
+      "readingGenre": "Divulgación y noticia",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-01"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-03",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Argudioaren egitura",
+      "goal": "Identificar y construir razonamientos complejos",
+      "targets": [
+        "Tesis, concesión, refutación",
+        "jerarquía de conectores"
+      ],
+      "lexicon": "Ideas y argumentos",
+      "readingGenre": "Artículo de opinión",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-02"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-04",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Kausa eta mekanismoa",
+      "goal": "Explicar mecanismos y causalidad matizada",
+      "targets": [
+        "Causa, consecuencia, justificación, finalidad",
+        "nominalización"
+      ],
+      "lexicon": "Procesos naturales y técnicos",
+      "readingGenre": "Informe adaptado",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-03"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-05",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Hipotesiaren ñabardurak",
+      "goal": "Distinguir hipótesis, posibilidad y contrafactualidad",
+      "targets": [
+        "Alegiazko baldintza",
+        "ahalera",
+        "modalización",
+        "restricciones"
+      ],
+      "lexicon": "Escenarios alternativos",
+      "readingGenre": "Ensayo y relato",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-04"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-06",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Menderakuntza sakona",
+      "goal": "Interpretar información incrustada",
+      "targets": [
+        "Osagarriak",
+        "erlatiboak",
+        "perpaus jokatugabeak"
+      ],
+      "lexicon": "Información compleja",
+      "readingGenre": "Texto divulgativo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-05"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-07",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Aditza eta erregimena",
+      "goal": "Seleccionar construcciones por significado y uso",
+      "targets": [
+        "Gobierno verbal",
+        "alternancias",
+        "concordancia",
+        "colocaciones"
+      ],
+      "lexicon": "Acciones, percepción y comunicación",
+      "readingGenre": "Textos contrastados",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-06"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-08",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Lotura eta kohesioa",
+      "goal": "Mantener referencias claras y progresión temática",
+      "targets": [
+        "Anáfora",
+        "elipsis",
+        "reformulación",
+        "cohesión"
+      ],
+      "lexicon": "Referentes y estructura",
+      "readingGenre": "Artículo extenso",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-07"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-09",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Galdegaia eta estiloa",
+      "goal": "Reorganizar mensajes según intención informativa",
+      "targets": [
+        "Foco",
+        "tema",
+        "orden",
+        "énfasis",
+        "alternativas naturales"
+      ],
+      "lexicon": "Perspectiva y expresión",
+      "readingGenre": "Crónica",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-08"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-10",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Hitz zehatzak",
+      "goal": "Elegir términos y expresiones según contexto",
+      "targets": [
+        "Sinonimia contextual",
+        "fraseología",
+        "matices",
+        "registro"
+      ],
+      "lexicon": "Léxico abstracto y cultural",
+      "readingGenre": "Reseña",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-09"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-11",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Generoaren ahotsa",
+      "goal": "Identificar género, intención y audiencia",
+      "targets": [
+        "Pragmática",
+        "registro",
+        "ironía contextual",
+        "marcas de voz"
+      ],
+      "lexicon": "Cultura, literatura y ciencia",
+      "readingGenre": "Lecturas comparadas",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-10"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-12",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Laburtu eta azaldu",
+      "goal": "Sintetizar y mediar por escrito",
+      "targets": [
+        "Selección de ideas",
+        "atribución",
+        "reformulación",
+        "coherencia"
+      ],
+      "lexicon": "Información de varias fuentes",
+      "readingGenre": "Resumen",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-11"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-13",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Iritzia eraiki",
+      "goal": "Producir una argumentación escrita coherente",
+      "targets": [
+        "Planificación",
+        "evidencia",
+        "contraargumento",
+        "revisión"
+      ],
+      "lexicon": "Cuestiones cercanas al alumnado",
+      "readingGenre": "Texto argumentativo",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-12"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    },
+    {
+      "id": "c1-14",
+      "internalStage": "C1",
+      "world": "gailurra",
+      "title": "Azken erronka",
+      "goal": "Transferir lo aprendido a una tarea inédita",
+      "targets": [
+        "Lectura crítica",
+        "escritura",
+        "gramática y léxico integrados"
+      ],
+      "lexicon": "Proyecto final",
+      "readingGenre": "Portafolio escrito",
+      "existingTopics": [],
+      "existingChapters": [],
+      "coverage": "planned",
+      "prerequisites": [
+        "c1-13"
+      ],
+      "sourceIds": [
+        "db-grammar",
+        "db-structures",
+        "db-lexical-senses",
+        "drive-curriculum",
+        "drive-grammar",
+        "sr-grammar",
+        "drive-reading",
+        "sr-reading",
+        "db-reading",
+        "drive-bank",
+        "db-smx"
+      ],
+      "editorialState": "planning",
+      "publication": "not-approved"
+    }
+  ],
+  "nextBatch": {
+    "id": "BIRA-13-001",
+    "unitId": "a1-02",
+    "state": "candidate",
+    "selectedLexemes": [
+      "familia",
+      "aita",
+      "ama",
+      "aitona",
+      "amona",
+      "guraso",
+      "lagun",
+      "ikaskide",
+      "anaia",
+      "arreba",
+      "ahizpa",
+      "elkarrekin"
+    ],
+    "sourceId": "db-lexical",
+    "note": "Common individual terms verified in the reviewed A1 family group. New explanations, examples and usage distinction for sibling terms are required; do not copy source definitions or collect child family data.",
+    "reuseTopics": [
+      "izan-plurala",
+      "noren",
+      "norekin"
+    ],
+    "addTargets": [
+      "gure/zuen/haien",
+      "noren with personal names",
+      "family vocabulary and speaker-relative sibling terms"
+    ],
+    "readingOutline": [
+      "A fictional album arrives at the harbour.",
+      "A missing photograph links two fictional families and friends.",
+      "A note reveals where the next meeting is."
+    ],
+    "deliverables": [
+      "one new guided mission",
+      "three linked readings",
+      "contextual vocabulary",
+      "original grammar additions and practice",
+      "independent check and transfer"
+    ],
+    "gate": "not-approved"
+  },
+  "releaseGate": {
+    "mandatory": [
+      "exact-source-locator",
+      "rights-cleared-or-original",
+      "linguistic-review",
+      "child-appropriate",
+      "accepted-variants-reviewed",
+      "prerequisites-mapped",
+      "technical-validation",
+      "separate-release-decision"
+    ],
+    "forbidden": [
+      "automatic promotion from published source",
+      "private Drive URLs or IDs in public repo",
+      "adult exam text or answer keys in learner bundle",
+      "automatic CEFR certification"
+    ]
+  }
+}
