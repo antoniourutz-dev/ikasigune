@@ -46,6 +46,7 @@ import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
 import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 import { LearningProfilePanel } from './LearningProfilePanel';
+import { ProfessionalCampusPreview } from './ProfessionalCampusPreview';
 import { BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
 
 interface StudentPanelViewProps {
@@ -487,6 +488,7 @@ export function StudentPanelView({
       </section>
 
       <LearningProfilePanel context={hoyPlan.director} language={language}/>
+      <ProfessionalCampusPreview language={language}/>
 
       {/* 1b. Visual Learning Insights: 7-Day Activity Chart + Subject XP Balance */}
       <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]" aria-label={copy.panel.weeklyTitle}>
