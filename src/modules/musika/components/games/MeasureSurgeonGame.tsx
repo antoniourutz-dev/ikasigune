@@ -154,6 +154,7 @@ export const MeasureSurgeonGame: React.FC<{
           ? t('surgeon.completePrompt', { ts: puzzle.timeSignature })
           : t('surgeon.meterPrompt')
       }
+      skill="rhythm"
       currentStep={roundIdx}
       totalSteps={TOTAL_ROUNDS}
       score={score}
@@ -164,10 +165,10 @@ export const MeasureSurgeonGame: React.FC<{
       controls={
         <>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('surgeon.modeLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([
                 { id: 'complete-bar' as const, label: t('surgeon.modeComplete') },
                 { id: 'identify-meter' as const, label: t('surgeon.modeMeter') },
@@ -179,10 +180,10 @@ export const MeasureSurgeonGame: React.FC<{
                     setMode(m.id);
                     restart(m.id, level);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     mode === m.id
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {m.label}
@@ -192,10 +193,10 @@ export const MeasureSurgeonGame: React.FC<{
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C7AE8D]">
               {t('games.levelLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#2F2319] p-0.5 border border-[#E6D3B3] dark:border-[#4A3726]">
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -204,10 +205,10 @@ export const MeasureSurgeonGame: React.FC<{
                     setLevel(lvl);
                     restart(mode, lvl);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
                   {t(`games.level${lvl}`)}
@@ -244,14 +245,14 @@ export const MeasureSurgeonGame: React.FC<{
                     : t('surgeon.missingGap', { beats: puzzle.missingBeats })}
                 </span>
               </div>
-              <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+              <div className="h-3 rounded-full bg-[#EFE2CC] dark:bg-[#3A2B1D] overflow-hidden flex">
                 <div
-                  className="h-full bg-sky-700 transition-all"
+                  className="h-full bg-[#B4691E] transition-all"
                   style={{ width: `${isAnswered ? 100 : filledPct}%` }}
                 />
                 {!isAnswered && (
                   <div
-                    className="h-full bg-amber-400/50 border-l-2 border-dashed border-amber-600"
+                    className="h-full bg-[#E69F38]/40 border-l-2 border-dashed border-[#B4691E]"
                     style={{ width: `${100 - filledPct}%` }}
                   />
                 )}
@@ -264,7 +265,7 @@ export const MeasureSurgeonGame: React.FC<{
               type="button"
               disabled={isPlaying}
               onClick={() => playEvents(isAnswered || mode === 'identify-meter')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white disabled:opacity-60 cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>
@@ -338,7 +339,7 @@ export const MeasureSurgeonGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

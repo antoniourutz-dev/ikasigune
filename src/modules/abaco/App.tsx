@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AgeTrackId, LabId, TopicId, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
 import {
+  AdventureCompletionMetrics,
   StudentProgress,
   ViewMode,
   completeOnboarding,
@@ -76,6 +77,15 @@ function resolveInitialView(): AppView {
   if (viewParam && VALID_ABACO_VIEWS.includes(viewParam)) {
     return viewParam;
   }
+  if (params.get('chapter') || params.get('world')) {
+    return 'desafio';
+  }
+  if (params.get('lab')) {
+    return 'laboratorios';
+  }
+  if (params.get('topic')) {
+    return 'practica';
+  }
   return 'ruta';
 }
 
@@ -137,6 +147,12 @@ export default function App() {
       }
       if (viewParam && VALID_ABACO_VIEWS.includes(viewParam)) {
         setView(viewParam);
+      } else if (worldParam || chapterParam) {
+        setView('desafio');
+      } else if (labParam) {
+        setView('laboratorios');
+      } else if (topicParam) {
+        setView('practica');
       } else if (isDaily) {
         setView('ruta');
         setAutoStartDaily(true);
@@ -381,11 +397,19 @@ export default function App() {
       chapterId: AdventureChapterId,
       stars: 1 | 2 | 3,
       xpEarned: number,
-      solvedCount: number
+      solvedCount: number,
+      metrics?: AdventureCompletionMetrics
     ) => {
       const chapter = getAdventureChapterById(chapterId);
       setProgress((prev) => {
-        const res = recordAdventureComplete(prev, chapterId, stars, xpEarned, solvedCount);
+        const res = recordAdventureComplete(
+          prev,
+          chapterId,
+          stars,
+          xpEarned,
+          solvedCount,
+          metrics
+        );
         detectAndCelebrateMilestone(prev, res.next, {
           eyebrow: '¡Aventura superada!',
           title: `${chapter.shortTitle} · ${stars} ${stars === 1 ? 'estrella' : 'estrellas'}`,

@@ -17,6 +17,8 @@ import {
   evaluateBooleanCircuit,
 } from '../../game/strategistAdventureEngine';
 import { mapPointerToCanvasCoords } from '../../utils/responsiveLayout';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import { GameHudHeader, GameStageFrame, GameVictoryModal } from './GameResponsiveShell';
 import {
   drawKiboPro,
@@ -34,7 +36,11 @@ import {
 interface BooleanAirlockGameProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
 }
 
@@ -232,6 +238,7 @@ export function BooleanAirlockGame({
   const [mistakes, setMistakes] = useState(0);
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [statusMessage, setStatusMessage] = useState<string>(
     BOOLEAN_AIRLOCK_MISSIONS[0].storyPrompt
   );
@@ -332,9 +339,17 @@ export function BooleanAirlockGame({
         if (missionIdx + 1 >= BOOLEAN_AIRLOCK_MISSIONS.length) {
           const stars: 1 | 2 | 3 = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
           const xpEarned = 145 + stars * 18;
+          const summary = buildAdventureMetricsSummary({
+            chapterId: 'esclusa-logica',
+            challengesCompleted: BOOLEAN_AIRLOCK_MISSIONS.length,
+            totalChallenges: BOOLEAN_AIRLOCK_MISSIONS.length,
+            mistakes,
+            hintsUsed,
+            stars,
+          });
           setPhase('victory');
           gameSfx.victory(muted);
-          onComplete(stars, xpEarned);
+          onComplete(stars, xpEarned, summary.metrics);
         } else {
           loadMission(missionIdx + 1);
         }
@@ -349,7 +364,7 @@ export function BooleanAirlockGame({
       gameSfx.gentleRetry(muted);
       spawnFloatingText(popupsRef.current, 535, 130, 'CERRADA (0)', '#FDA4AF');
     }
-  }, [inputs, loadMission, mission, missionIdx, mistakes, muted, onComplete, phase, streak]);
+  }, [hintsUsed, inputs, loadMission, mission, missionIdx, mistakes, muted, onComplete, phase, streak]);
 
   // Keyboard shortcuts: A, B, C to toggle switches; Enter to test airlock
   useEffect(() => {
@@ -434,15 +449,15 @@ export function BooleanAirlockGame({
       ctx.save();
       ctx.translate(shakeX, shakeY);
 
-      // 1. Background image + dark blueprint tint
+      // 1. Background image + Ku mineral slate tint
       if (bgImgRef.current) {
         ctx.drawImage(bgImgRef.current, 0, 0, CANVAS_W, CANVAS_H);
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        ctx.fillStyle = 'rgba(26, 22, 42, 0.78)';
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       } else {
         const bgGrad = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-        bgGrad.addColorStop(0, '#020617');
-        bgGrad.addColorStop(1, '#0F172A');
+        bgGrad.addColorStop(0, '#1B172C');
+        bgGrad.addColorStop(1, '#2B2542');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       }
@@ -686,11 +701,8 @@ export function BooleanAirlockGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            eyebrow="Sector 5 · Lógica Booleana"
-            eyebrowColorClass="text-[#0284C7]"
+            chapterId="esclusa-logica"
             title="La Esclusa Booleana"
-            borderClass="border-sky-200"
             muted={muted}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -698,24 +710,24 @@ export function BooleanAirlockGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">
+                <span className="text-[#232033]">
                   Sector {mission.sectorNumber}/{BOOLEAN_AIRLOCK_MISSIONS.length}
                 </span>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-[#DCD9EA]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-sky-700">Racha {streak}</span>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-[#58527A]">Racha {streak}</span>
+                <span className="text-[#DCD9EA]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-slate-600">Errores {mistakes}</span>
+                <span className="text-[#6E6A85]">Errores {mistakes}</span>
               </>
             }
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Interactive 2D Circuit Canvas */}
-            <div className="lg:col-span-7 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-md">
+            <div className="lg:col-span-7 bg-[#241F36] rounded-2xl border border-[#463F66] overflow-hidden shadow-md">
               <canvas
                 ref={canvasRef}
                 width={CANVAS_W}
@@ -724,43 +736,43 @@ export function BooleanAirlockGame({
                 className="w-full h-auto block touch-none cursor-pointer"
                 aria-label={`Circuito lógico interactivo ${mission.formulaLabel}`}
               />
-              <div className="px-4 py-2.5 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+              <div className="px-4 py-2.5 bg-[#1D192E] border-t border-[#3E375B] flex flex-wrap items-center justify-between gap-2 text-xs text-[#D5CEF0]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Cpu className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+                  <Cpu className="w-3.5 h-3.5 text-[#F6C453]" aria-hidden="true" />
                   Toca los interruptores A, B{mission.inputCount === 3 ? ', C' : ''} en el circuito o usa el panel
                 </span>
-                <span className="font-mono text-[11px] text-sky-300">
+                <span className="font-mono text-[11px] text-[#F6C453]">
                   Teclas: A / B{mission.inputCount === 3 ? ' / C' : ''} · Enter
                 </span>
               </div>
             </div>
 
             {/* Right Control Deck */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-sky-700">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#58527A]">
                   <span>{mission.title}</span>
-                  <span className="font-mono text-slate-600 tabular-nums">
+                  <span className="font-mono text-[#433E61] tabular-nums">
                     Salida: {liveEval.finalOutput}
                   </span>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
+                <p className="text-sm text-[#3F3B52] leading-relaxed">
                   {mission.storyPrompt}
                 </p>
               </div>
 
               {/* Active Formula & Hardware Constraints */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 space-y-1.5">
+              <div className="rounded-xl bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="text-[11px] font-semibold text-[#6E6A85]">
                     Fórmula del circuito
                   </span>
-                  <span className="font-mono text-sm font-bold text-slate-900">
+                  <span className="font-mono text-sm font-bold text-[#232033]">
                     {mission.formulaLabel}
                   </span>
                 </div>
                 {mission.maxOnes !== undefined && (
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/80">
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-[#DCD9EA]">
                     <span className="text-amber-800 font-semibold inline-flex items-center gap-1">
                       <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                       Límite de energía: máx. {mission.maxOnes} en 1
@@ -775,7 +787,7 @@ export function BooleanAirlockGame({
                   </div>
                 )}
                 {mission.lockedSwitch && (
-                  <div className="text-xs text-amber-800 font-semibold inline-flex items-center gap-1 pt-1 border-t border-slate-200/80">
+                  <div className="text-xs text-amber-800 font-semibold inline-flex items-center gap-1 pt-1 border-t border-[#DCD9EA]">
                     <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {mission.lockedSwitch.reason}
                   </div>
@@ -784,7 +796,7 @@ export function BooleanAirlockGame({
 
               {/* Tactile Switch Controls */}
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-slate-600">
+                <div className="text-xs font-semibold text-[#6E6A85]">
                   Interruptores de entrada
                 </div>
                 <div
@@ -805,8 +817,8 @@ export function BooleanAirlockGame({
                           isLocked
                             ? 'bg-amber-50 border-amber-300 text-amber-900 cursor-not-allowed'
                             : isOn
-                            ? 'bg-sky-700 border-sky-700 text-white shadow-xs'
-                            : 'bg-white border-slate-200 text-slate-800 hover:border-sky-400'
+                            ? 'bg-[#58527A] border-[#3E3959] text-white shadow-xs'
+                            : 'bg-[#FFFDF9] border-[#DCD9EA] text-[#232033] hover:border-[#58527A]'
                         }`}
                       >
                         <span className="text-xs font-bold flex items-center gap-1">
@@ -832,15 +844,20 @@ export function BooleanAirlockGame({
                   type="button"
                   onClick={handleTestAirlock}
                   disabled={phase !== 'playing'}
-                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm border-b-[3px] border-sky-900/35 active:border-b-0 active:translate-y-[2px] disabled:opacity-60 transition-all whitespace-nowrap"
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#58527A] hover:bg-[#484366] text-white font-bold text-sm border-b-[3px] border-[#312D48] active:border-b-0 active:translate-y-[2px] disabled:opacity-60 transition-all whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   Probar esclusa
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowHint((h) => !h)}
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                  onClick={() =>
+                    setShowHint((h) => {
+                      if (!h) setHintsUsed((hCount) => hCount + 1);
+                      return !h;
+                    })
+                  }
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F5F4FA] hover:bg-[#EBE8F7] border border-[#DCD9EA] text-[#433E61] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   {showHint ? 'Ocultar pista' : 'Ver pista'}
@@ -854,7 +871,7 @@ export function BooleanAirlockGame({
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                     : statusTone === 'retry'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                    : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
                 }`}
               >
                 {statusMessage}
@@ -862,13 +879,13 @@ export function BooleanAirlockGame({
 
               {/* Collapsible Hint + Quick Logic Reference */}
               {showHint && (
-                <div className="rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-2 text-xs text-slate-800">
-                  <div className="font-bold text-sky-900 inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+                <div className="rounded-xl bg-[#F5F4FA] border border-[#DCD9EA] p-3 space-y-2 text-xs text-[#232033]">
+                  <div className="font-bold text-[#433E61] inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
                     Pista de Ku
                   </div>
                   <p className="leading-relaxed">{mission.hint}</p>
-                  <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-sky-200/80 font-mono text-[11px] text-slate-700">
+                  <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#DCD9EA] font-mono text-[11px] text-[#3F3B52]">
                     <span>AND: ambos 1</span>
                     <span>OR: al menos un 1</span>
                     <span>XOR: distintos</span>
@@ -877,16 +894,17 @@ export function BooleanAirlockGame({
                 </div>
               )}
 
-              <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-1 border-t border-[#ECEAF4] flex items-center justify-between text-xs text-[#6E6A85]">
                 <span>6 sectores · Sin cronómetro</span>
                 <button
                   type="button"
                   onClick={() => {
                     setMistakes(0);
+                    setHintsUsed(0);
                     setStreak(0);
                     loadMission(0);
                   }}
-                  className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 font-semibold text-[#58527A] hover:text-[#232033]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   Reiniciar
@@ -897,15 +915,19 @@ export function BooleanAirlockGame({
 
           <GameVictoryModal
             open={phase === 'victory'}
+            chapterId="esclusa-logica"
+            challengesCompleted={BOOLEAN_AIRLOCK_MISSIONS.length}
+            totalChallenges={BOOLEAN_AIRLOCK_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             eyebrow="Esclusa Booleana dominada"
-            title="¡Circuitos Orbitales Desbloqueados!"
+            title="¡Circuitos Lógicos Desbloqueados!"
             stars={finalStars}
             xpEarned={finalXp}
             rewardTitle="Arquitecto Booleano"
-            accentHex="#0284C7"
-            borderClass="border-sky-300"
             onRestart={() => {
               setMistakes(0);
+              setHintsUsed(0);
               setStreak(0);
               loadMission(0);
             }}

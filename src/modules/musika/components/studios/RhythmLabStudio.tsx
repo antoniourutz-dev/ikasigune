@@ -482,18 +482,18 @@ export const RhythmLabStudio: React.FC = () => {
             </div>
           </div>
 
-          {/* Studio Dark-Slate Hardware Drum Machine Console */}
+          {/* Doinu Carved Walnut & Brass Drum Machine Console */}
           <div
             data-testid="rhythm-machine-console"
-            className="rounded-2xl bg-[#16181F] border border-[#2D313E] p-3.5 sm:p-4 text-slate-100 shadow-sm overflow-x-auto"
+            className="rounded-2xl bg-gradient-to-b from-[#2A1D13] to-[#1D130C] border border-[#5A3E28] p-3.5 sm:p-4 text-[#FBF3E4] shadow-sm overflow-x-auto"
           >
             <div className="min-w-[680px] space-y-2">
               {/* Console Top Readout */}
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <span className="text-xs font-mono font-bold tracking-widest text-amber-300">
+              <div className="flex items-center justify-between pb-2 border-b border-amber-200/15">
+                <span className="text-xs font-mono font-bold tracking-widest text-[#F3C46B]">
                   {c.drumMachineHeader}
                 </span>
-                <span className="text-xs font-mono tabular-nums text-slate-400">
+                <span className="text-xs font-mono tabular-nums text-[#D9BE9A]">
                   {countActiveHits(activeGrid)} {c.activeHits}
                 </span>
               </div>
@@ -509,10 +509,10 @@ export const RhythmLabStudio: React.FC = () => {
                       key={s}
                       className={`text-[11px] font-mono tabular-nums py-0.5 rounded ${
                         isNow
-                          ? 'bg-amber-400 text-slate-950 font-bold'
+                          ? 'bg-[#F3C46B] text-[#24180F] font-bold'
                           : isBeat
-                            ? 'text-slate-200 font-bold'
-                            : 'text-slate-400'
+                            ? 'text-[#FBF3E4] font-bold'
+                            : 'text-[#B89B78]'
                       }`}
                     >
                       {s + 1}
@@ -537,8 +537,8 @@ export const RhythmLabStudio: React.FC = () => {
                             void audioEngine.ensureStarted();
                             triggerVoiceSound(voice.id);
                           }}
-                          className={`text-xs font-semibold truncate text-left hover:text-amber-300 cursor-pointer ${
-                            isMuted ? 'text-slate-400 line-through' : 'text-slate-200'
+                          className={`text-xs font-semibold truncate text-left hover:text-[#F3C46B] cursor-pointer ${
+                            isMuted ? 'text-[#8D745B] line-through' : 'text-[#F5E6CE]'
                           }`}
                         >
                           {voice.shortLabel[language]}
@@ -549,7 +549,7 @@ export const RhythmLabStudio: React.FC = () => {
                             setMutedRows((prev) => ({ ...prev, [rowIdx]: !prev[rowIdx] }))
                           }
                           aria-label={`Mute ${voice.name[language]}`}
-                          className="p-1 rounded text-slate-400 hover:text-white cursor-pointer"
+                          className="p-1 rounded text-[#C8AD8B] hover:text-white cursor-pointer"
                         >
                           {isMuted ? (
                             <VolumeX className="w-3.5 h-3.5 text-rose-400" />
@@ -578,10 +578,10 @@ export const RhythmLabStudio: React.FC = () => {
                                   } ${isMuted ? 'opacity-35' : 'opacity-100'}`
                                 : `${
                                     isDownbeat
-                                      ? 'bg-[#2A2F3D] border-[#3A4154]'
-                                      : 'bg-[#212530] border-[#2E3342]'
+                                      ? 'bg-[#3C2B1E] border-[#5E422C]'
+                                      : 'bg-[#2C1F15] border-[#473222]'
                                   } ${
-                                    isNow ? 'border-amber-400 bg-[#323849]' : 'hover:border-slate-400'
+                                    isNow ? 'border-[#F3C46B] bg-[#4A3524]' : 'hover:border-[#B4691E]'
                                   }`
                             }`}
                           />
@@ -593,9 +593,9 @@ export const RhythmLabStudio: React.FC = () => {
               </div>
 
               {/* Bottom Pattern Slot Switcher (Pattern 1 / 2 / 3) */}
-              <div className="pt-2.5 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-2.5 mt-1 border-t border-amber-200/15 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-400">
+                  <span className="text-xs font-semibold text-[#D9BE9A]">
                     {c.patternsLabel}:
                   </span>
                   {([0, 1, 2] as const).map((slot) => (
@@ -606,8 +606,8 @@ export const RhythmLabStudio: React.FC = () => {
                       onClick={() => setPatternSlot(slot)}
                       className={`w-8 h-8 rounded-lg font-mono text-xs font-bold transition-colors cursor-pointer ${
                         patternSlot === slot
-                          ? 'bg-[#A25E18] text-white ring-1 ring-amber-300'
-                          : 'bg-[#252A36] text-slate-300 hover:bg-[#313847]'
+                          ? 'bg-[#B4691E] text-white ring-1 ring-[#F3C46B]'
+                          : 'bg-[#35251A] text-[#E6D3B3] hover:bg-[#493323]'
                       }`}
                     >
                       {slot + 1}
@@ -616,9 +616,9 @@ export const RhythmLabStudio: React.FC = () => {
                 </div>
 
                 {/* Live Playhead Progress Strip */}
-                <div className="flex-1 max-w-xs h-2 rounded-full bg-white/10 overflow-hidden">
+                <div className="flex-1 max-w-xs h-2 rounded-full bg-amber-100/12 overflow-hidden">
                   <div
-                    className="h-full bg-emerald-400 transition-all duration-75"
+                    className="h-full bg-[#F3C46B] transition-all duration-75"
                     style={{
                       width: `${
                         currentStep >= 0
@@ -787,7 +787,7 @@ export const RhythmLabStudio: React.FC = () => {
                 type="button"
                 data-testid="rhythm-challenge-next"
                 onClick={handleNextChallenge}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
               >
                 {c.challengeNext}
               </button>

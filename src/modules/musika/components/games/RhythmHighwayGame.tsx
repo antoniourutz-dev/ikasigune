@@ -20,7 +20,7 @@ import { useProgress } from '../../store/progressContext';
 
 const MAX_HEARTS = 5;
 const LANE_KEYS = ['D', 'F', 'J', 'K'] as const;
-const LANE_COLORS = ['#38BDF8', '#34D399', '#FBBF24', '#FB7185'] as const;
+const LANE_COLORS = ['#E69F38', '#3EA88A', '#D96B43', '#B978D6'] as const;
 const PLAYABLE_INSTRUMENTS: AudioInstrumentId[] = [
   'piano',
   'marimba',
@@ -98,7 +98,7 @@ export const RhythmHighwayGame: React.FC<{
   const laneFlashRef = useRef<[number, number, number, number]>([0, 0, 0, 0]);
   const judgmentBannerRef = useRef<{ text: string; color: string; timer: number }>({
     text: '',
-    color: '#38BDF8',
+    color: '#E69F38',
     timer: 0,
   });
 
@@ -112,7 +112,7 @@ export const RhythmHighwayGame: React.FC<{
       vy: 0,
       life: 0,
       maxLife: 0.45,
-      color: '#38BDF8',
+      color: '#E69F38',
       size: 4,
     }))
   );
@@ -240,13 +240,20 @@ export const RhythmHighwayGame: React.FC<{
     ctx.clearRect(0, 0, W, H);
     ctx.translate(sx, sy);
 
-    // Rich concert-stage dark backdrop
+    // Warm Doinu carved-walnut acoustic amphitheater backdrop
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, '#0B1120');
-    bgGrad.addColorStop(0.55, '#111C35');
-    bgGrad.addColorStop(1, '#090E1B');
+    bgGrad.addColorStop(0, '#241911');
+    bgGrad.addColorStop(0.55, '#342317');
+    bgGrad.addColorStop(1, '#1C130C');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(-10, -10, W + 20, H + 20);
+
+    // Subtle warm golden amphitheater crown glow
+    const crownGlow = ctx.createRadialGradient(W * 0.5, 24, 12, W * 0.5, 24, W * 0.42);
+    crownGlow.addColorStop(0, 'rgba(230, 159, 56, 0.22)');
+    crownGlow.addColorStop(1, 'rgba(230, 159, 56, 0)');
+    ctx.fillStyle = crownGlow;
+    ctx.fillRect(0, 0, W, H * 0.55);
 
     // Perspective highway geometry
     const topY = 26;
@@ -261,17 +268,17 @@ export const RhythmHighwayGame: React.FC<{
       return cx + norm * halfW;
     };
 
-    // Highway deck trapezoid
+    // Carved walnut highway soundboard trapezoid
     ctx.beginPath();
     ctx.moveTo(cx - topHalfW, topY);
     ctx.lineTo(cx + topHalfW, topY);
     ctx.lineTo(cx + botHalfW, H);
     ctx.lineTo(cx - botHalfW, H);
     ctx.closePath();
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#2A1D13';
     ctx.fill();
-    ctx.strokeStyle = getComboMultiplier(comboRef.current) >= 3 ? '#F59E0B' : '#334155';
-    ctx.lineWidth = getComboMultiplier(comboRef.current) >= 3 ? 2.5 : 1.5;
+    ctx.strokeStyle = getComboMultiplier(comboRef.current) >= 3 ? '#F3C46B' : '#8C5A2B';
+    ctx.lineWidth = getComboMultiplier(comboRef.current) >= 3 ? 2.6 : 1.8;
     ctx.stroke();
 
     // Subtle lane glows on key press
@@ -284,15 +291,15 @@ export const RhythmHighwayGame: React.FC<{
         ctx.lineTo(projectX(l + 1, 1), hitY);
         ctx.lineTo(projectX(l, 1), hitY);
         ctx.closePath();
-        ctx.fillStyle = `${LANE_COLORS[l]}${Math.round(laneFlashRef.current[l] * 48)
+        ctx.fillStyle = `${LANE_COLORS[l]}${Math.round(laneFlashRef.current[l] * 52)
           .toString(16)
           .padStart(2, '0')}`;
         ctx.fill();
       }
     }
 
-    // Lane divider rails
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    // Brass-inlaid lane divider rails
+    ctx.strokeStyle = 'rgba(230, 198, 150, 0.28)';
     ctx.lineWidth = 1;
     for (let l = 1; l < 4; l++) {
       ctx.beginPath();
@@ -315,16 +322,16 @@ export const RhythmHighwayGame: React.FC<{
       ctx.beginPath();
       ctx.moveTo(cx - halfW, y);
       ctx.lineTo(cx + halfW, y);
-      ctx.strokeStyle = b % 4 === 0 ? 'rgba(248, 250, 252, 0.28)' : 'rgba(148, 163, 184, 0.12)';
+      ctx.strokeStyle = b % 4 === 0 ? 'rgba(250, 234, 204, 0.34)' : 'rgba(224, 190, 140, 0.14)';
       ctx.lineWidth = b % 4 === 0 ? 1.8 : 1;
       ctx.stroke();
     }
 
-    // Hit receptor line & 4 circular target pads
+    // Hit receptor brass bridge & 4 carved target pads
     ctx.beginPath();
     ctx.moveTo(cx - botHalfW * 0.94, hitY);
     ctx.lineTo(cx + botHalfW * 0.94, hitY);
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+    ctx.strokeStyle = 'rgba(243, 196, 107, 0.72)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
@@ -333,13 +340,13 @@ export const RhythmHighwayGame: React.FC<{
       const flash = laneFlashRef.current[l];
       ctx.beginPath();
       ctx.ellipse(rx, hitY, 34 + flash * 5, 13 + flash * 2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = flash > 0.05 ? LANE_COLORS[l] : 'rgba(15, 23, 42, 0.92)';
+      ctx.fillStyle = flash > 0.05 ? LANE_COLORS[l] : 'rgba(36, 25, 17, 0.94)';
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = LANE_COLORS[l];
       ctx.stroke();
 
-      ctx.fillStyle = flash > 0.05 ? '#0F172A' : '#E2E8F0';
+      ctx.fillStyle = flash > 0.05 ? '#241911' : '#FDF6E9';
       ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -358,24 +365,24 @@ export const RhythmHighwayGame: React.FC<{
       const radX = 14 + p * 22;
       const radY = 6 + p * 9;
 
-      // Shadow
+      // Ground shadow
       ctx.beginPath();
       ctx.ellipse(x, y + 4, radX, radY, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
+      ctx.fillStyle = 'rgba(14, 9, 5, 0.55)';
       ctx.fill();
 
-      // Gem body
+      // Sculpted ceramic/amber gem body
       ctx.beginPath();
       ctx.ellipse(x, y, radX, radY, 0, 0, Math.PI * 2);
       ctx.fillStyle = LANE_COLORS[n.lane];
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FFF8EB';
       ctx.stroke();
 
       // Note name label on larger approaching gems
       if (p > 0.35) {
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = '#241911';
         ctx.font = `700 ${Math.round(9 + p * 4)}px "Plus Jakarta Sans", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -481,7 +488,7 @@ export const RhythmHighwayGame: React.FC<{
       hitsRef.current = 0;
       shakeRef.current = 0;
       laneFlashRef.current = [0, 0, 0, 0];
-      judgmentBannerRef.current = { text: '', color: '#38BDF8', timer: 0 };
+      judgmentBannerRef.current = { text: '', color: '#E69F38', timer: 0 };
 
       setSummary(null);
       phaseRef.current = 'playing';
@@ -523,17 +530,17 @@ export const RhythmHighwayGame: React.FC<{
                 : 'GOOD',
           color:
             res.judgment === 'perfect'
-              ? '#34D399'
+              ? '#3EA88A'
               : res.judgment === 'great'
-                ? '#38BDF8'
-                : '#FBBF24',
+                ? '#F3C46B'
+                : '#E69F38',
           timer: 0.55,
         };
         syncHud(res.judgment, res.deltaMs);
       } else {
         comboRef.current = 0;
         shakeRef.current = 0.45;
-        judgmentBannerRef.current = { text: 'MISS', color: '#FB7185', timer: 0.45 };
+        judgmentBannerRef.current = { text: 'MISS', color: '#E06055', timer: 0.45 };
         syncHud('miss', 0);
       }
     },
@@ -638,8 +645,8 @@ export const RhythmHighwayGame: React.FC<{
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               trackId === tr.id
-                ? 'bg-sky-700 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                ? 'bg-[#B4691E] text-white shadow-xs'
+                : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] hover:bg-[#F3E2C3]'
             }`}
           >
             {tr.title[language]} · {tr.bpm} BPM
@@ -652,7 +659,7 @@ export const RhythmHighwayGame: React.FC<{
           aria-label={t('nav.instruments')}
           value={instrument}
           onChange={(e) => setInstrument(e.target.value as AudioInstrumentId)}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#F5E6CE]"
         >
           {PLAYABLE_INSTRUMENTS.map((id) => (
             <option key={id} value={id}>
@@ -670,7 +677,7 @@ export const RhythmHighwayGame: React.FC<{
           <button
             type="button"
             onClick={togglePause}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#5B3C1C] dark:text-[#F5E6CE] bg-[#FFFDF9] dark:bg-[#241A12] cursor-pointer"
           >
             {phase === 'paused' ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
             <span>{phase === 'paused' ? t('arcade.resume') : t('falling.pause')}</span>
@@ -684,6 +691,7 @@ export const RhythmHighwayGame: React.FC<{
     <GameShell
       title={t('games.catalog.rhythm-highway.title')}
       subtitle={t('games.catalog.rhythm-highway.desc')}
+      skill="rhythm"
       onExit={onExit}
       onRestart={() => startGame()}
       isDailyChallenge={config.isDailyChallenge}
@@ -696,7 +704,7 @@ export const RhythmHighwayGame: React.FC<{
               xpEarned: summary.xpEarned,
               stars: summary.stars,
               extraDetails: (
-                <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-[#6B543F] dark:text-[#D9C6AA] tabular-nums">
                   {t('arcade.pointsLabel')}: <strong>{hud.score}</strong> ·{' '}
                   {t('arcade.maxCombo')}: <strong>x{hud.maxCombo}</strong>
                 </p>
@@ -715,19 +723,19 @@ export const RhythmHighwayGame: React.FC<{
         onSkipCountdown={focus.skipCountdown}
       >
       <div className="space-y-2.5 w-full">
-        {/* Compact Single-Row Arcade HUD Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-900 text-slate-100 tabular-nums">
+        {/* Compact Single-Row Doinu Walnut HUD Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#2B1E14] border border-[#5A3E28] text-[#FDF6E9] tabular-nums shadow-sm">
           <div className="flex items-center gap-4 text-xs sm:text-sm">
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] uppercase tracking-wider text-[#C7AE8D]">
                 {t('arcade.pointsLabel')}
               </span>
               <strong className="text-base font-bold">{hud.score}</strong>
             </span>
-            <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+            <span className="inline-flex items-center gap-1 font-bold text-[#F3C46B]">
               <Flame className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{hud.combo}</span>
-              <span className="text-xs text-sky-300">×{hud.multiplier}</span>
+              <span className="text-xs text-[#E69F38]">×{hud.multiplier}</span>
             </span>
           </div>
 
@@ -737,8 +745,8 @@ export const RhythmHighwayGame: React.FC<{
                 key={idx}
                 className={`w-4 h-4 ${
                   idx < hud.hearts
-                    ? 'fill-rose-500 text-rose-500'
-                    : 'text-slate-700'
+                    ? 'fill-[#E06055] text-[#E06055]'
+                    : 'text-[#523B2B]'
                 }`}
                 aria-hidden="true"
               />
@@ -746,8 +754,8 @@ export const RhythmHighwayGame: React.FC<{
           </div>
         </div>
 
-        {/* Live 60FPS Canvas Stage */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        {/* Live 60FPS Doinu Amphitheater Canvas Stage */}
+        <div className="relative rounded-2xl overflow-hidden border-2 border-[#6B4A2E] bg-[#1C130C] shadow-[0_8px_24px_rgba(43,30,20,0.22)]">
           <canvas
             ref={canvasRef}
             width={760}
@@ -761,36 +769,36 @@ export const RhythmHighwayGame: React.FC<{
           />
 
           {phase === 'title' && !focus.isCountingDown && (
-            <div className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/78 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {t('games.catalog.rhythm-highway.title')}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+              <p className="text-xs sm:text-sm text-[#EAD8BC] max-w-md">
                 {t('arcade.highwayHint')}
               </p>
               <button
                 type="button"
                 data-start="true"
                 onClick={() => launchWithCountdown()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('arcade.startPlay')}</span>
               </button>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#C7AE8D]">
                 D · F · J · K &nbsp;|&nbsp; P {t('falling.pause')} &nbsp;|&nbsp; R {t('games.restart')}
               </p>
             </div>
           )}
 
           {phase === 'paused' && (
-            <div className="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+            <div className="absolute inset-0 bg-[#1C130C]/82 flex flex-col items-center justify-center gap-3 p-4 text-center text-[#FDF6E9]">
               <h2 className="font-display text-xl font-bold">{t('arcade.pausedTitle')}</h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -798,7 +806,7 @@ export const RhythmHighwayGame: React.FC<{
                 <button
                   type="button"
                   onClick={() => startGame()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-600 text-slate-100 text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#8C5A2B] text-[#FDF6E9] text-sm font-semibold cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{t('games.restart')}</span>
@@ -815,10 +823,10 @@ export const RhythmHighwayGame: React.FC<{
               key={keyLabel}
               type="button"
               onPointerDown={() => triggerLane(idx as 0 | 1 | 2 | 3)}
-              className="py-2.5 rounded-xl font-bold text-sm sm:text-base border-2 transition-transform active:scale-95 cursor-pointer select-none"
+              className="py-2.5 rounded-xl font-bold text-sm sm:text-base border-2 transition-transform active:scale-95 cursor-pointer select-none shadow-xs"
               style={{
                 borderColor: LANE_COLORS[idx],
-                backgroundColor: `${LANE_COLORS[idx]}18`,
+                backgroundColor: `${LANE_COLORS[idx]}1C`,
                 color: LANE_COLORS[idx],
               }}
             >

@@ -233,7 +233,7 @@ export const GridSequencer: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Transport & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E]">
         <div className="flex flex-wrap items-center gap-3">
           {isPlaying ? (
             <button
@@ -248,7 +248,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="button"
               onClick={start}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.play')}</span>
@@ -261,7 +261,7 @@ export const GridSequencer: React.FC = () => {
               setMelodyGrid(createEmptyGrid(scaleNotes.length));
               setDrumGrid(createEmptyGrid(DRUM_TRACKS.length));
             }}
-            className="px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-[#5B3C1C] dark:text-[#E6D3B3] hover:bg-[#FAF1DF] dark:hover:bg-[#241C13] cursor-pointer"
           >
             {t('lab.clear')}
           </button>
@@ -272,7 +272,7 @@ export const GridSequencer: React.FC = () => {
               setMelodyGrid(createStarterMelody(scaleNotes.length));
               setDrumGrid(createStarterDrums());
             }}
-            className="px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] text-[#5B3C1C] dark:text-[#E6D3B3] hover:bg-[#FAF1DF] dark:hover:bg-[#241C13] cursor-pointer"
           >
             {t('lab.presetGroove')}
           </button>
@@ -280,19 +280,19 @@ export const GridSequencer: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.scaleLabel')}:
             </span>
-            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+            <div className="inline-flex rounded-lg bg-[#FAF1DF] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] p-0.5">
               {(['pentatonic', 'major'] as const).map((sc) => (
                 <button
                   key={sc}
                   type="button"
                   onClick={() => handleScaleChange(sc)}
-                  className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
                     scale === sc
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      : 'text-[#5B3C1C] dark:text-[#D9BE9A]'
                   }`}
                 >
                   {sc === 'pentatonic' ? t('lab.scalePentatonic') : t('lab.scaleMajor')}
@@ -302,8 +302,8 @@ export const GridSequencer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="seq-bpm" className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {t('lab.tempoLabel')}: <strong className="font-mono text-slate-900 dark:text-slate-100">{bpm}</strong>
+            <label htmlFor="seq-bpm" className="text-xs font-medium text-[#6B543F] dark:text-[#C8AD8B]">
+              {t('lab.tempoLabel')}: <strong className="font-mono text-[#3B2616] dark:text-[#FBF3E4]">{bpm}</strong>
             </label>
             <input
               id="seq-bpm"
@@ -312,14 +312,14 @@ export const GridSequencer: React.FC = () => {
               max={160}
               value={bpm}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-28 accent-sky-600"
+              className="w-28 accent-[#B4691E]"
             />
           </div>
         </div>
       </div>
 
       {/* Melodic + Percussion Grid */}
-      <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+      <div className="p-5 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] overflow-x-auto">
         <div className="min-w-[660px] space-y-4">
           {/* Beat ruler */}
           <div className="grid grid-cols-[76px_repeat(16,minmax(0,1fr))] gap-1.5 text-center">
@@ -329,10 +329,10 @@ export const GridSequencer: React.FC = () => {
                 key={s}
                 className={`text-[11px] font-mono tabular-nums ${
                   currentStep === s
-                    ? 'text-sky-600 dark:text-sky-400 font-bold'
+                    ? 'text-[#B4691E] dark:text-[#F3C46B] font-bold'
                     : s % 4 === 0
-                      ? 'text-slate-700 dark:text-slate-300 font-semibold'
-                      : 'text-slate-500 dark:text-slate-600'
+                      ? 'text-[#5B3C1C] dark:text-[#E6D3B3] font-semibold'
+                      : 'text-[#A68E74] dark:text-[#78614B]'
                 }`}
               >
                 {s % 4 === 0 ? s / 4 + 1 : '·'}
@@ -347,7 +347,7 @@ export const GridSequencer: React.FC = () => {
                 key={`${note.pitchClass}${note.octave}`}
                 className="grid grid-cols-[76px_repeat(16,minmax(0,1fr))] gap-1.5 items-center"
               >
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 pr-2 text-right font-mono">
+                <span className="text-xs font-semibold text-[#5B3C1C] dark:text-[#E6D3B3] pr-2 text-right font-mono">
                   {formatNoteName(note, notation, true)}
                 </span>
                 {Array.from({ length: STEPS }, (_, s) => {
@@ -362,12 +362,12 @@ export const GridSequencer: React.FC = () => {
                       onClick={() => toggleMelodyCell(rIdx, s)}
                       className={`h-8 rounded-md border transition-transform cursor-pointer ${
                         active
-                          ? `${ROW_COLORS[rIdx % ROW_COLORS.length]} ${isNow ? 'scale-105 ring-2 ring-slate-900 dark:ring-white' : ''}`
+                          ? `${ROW_COLORS[rIdx % ROW_COLORS.length]} ${isNow ? 'scale-105 ring-2 ring-[#3B2616] dark:ring-[#F3C46B]' : ''}`
                           : `${
                               s % 4 === 0
-                                ? 'bg-slate-100 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700'
-                                : 'bg-slate-50 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800'
-                            } ${isNow ? 'border-sky-400 dark:border-sky-500' : 'hover:border-slate-400'}`
+                                ? 'bg-[#F5E9D3] dark:bg-[#2A1F16] border-[#E6D3B3] dark:border-[#4A3625]'
+                                : 'bg-[#FAF3E6]/70 dark:bg-[#1E1610] border-[#EFE2C8] dark:border-[#36281B]'
+                            } ${isNow ? 'border-[#B4691E] dark:border-[#F3C46B]' : 'hover:border-[#B4691E]'}`
                       }`}
                     />
                   );
@@ -377,8 +377,8 @@ export const GridSequencer: React.FC = () => {
           </div>
 
           {/* Percussion section */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+          <div className="pt-3 border-t border-[#EBDCB8] dark:border-[#3B2E1E] space-y-1.5">
+            <p className="text-xs font-semibold text-[#6B543F] dark:text-[#C8AD8B] mb-2">
               {t('lab.drumsLabel')}
             </p>
             {DRUM_TRACKS.map((tr, dIdx) => (
@@ -386,7 +386,7 @@ export const GridSequencer: React.FC = () => {
                 key={tr.id}
                 className="grid grid-cols-[76px_repeat(16,minmax(0,1fr))] gap-1.5 items-center"
               >
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 pr-2 text-right truncate">
+                <span className="text-xs font-medium text-[#6B543F] dark:text-[#C8AD8B] pr-2 text-right truncate">
                   {t(tr.labelKey)}
                 </span>
                 {Array.from({ length: STEPS }, (_, s) => {
@@ -401,12 +401,12 @@ export const GridSequencer: React.FC = () => {
                       onClick={() => toggleDrumCell(dIdx, s)}
                       className={`h-7 rounded-md border transition-colors cursor-pointer ${
                         active
-                          ? `bg-slate-800 dark:bg-amber-500 border-slate-900 dark:border-amber-400 ${isNow ? 'ring-2 ring-sky-500' : ''}`
+                          ? `bg-[#5B3C1C] dark:bg-[#D9822B] border-[#3B2616] dark:border-[#F3C46B] ${isNow ? 'ring-2 ring-[#B4691E]' : ''}`
                           : `${
                               s % 4 === 0
-                                ? 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
-                                : 'bg-slate-50 dark:bg-slate-900 border-slate-200/70 dark:border-slate-800'
-                            } ${isNow ? 'border-sky-400' : 'hover:border-slate-400'}`
+                                ? 'bg-[#F5E9D3] dark:bg-[#2A1F16] border-[#E6D3B3] dark:border-[#4A3625]'
+                                : 'bg-[#FAF3E6]/70 dark:bg-[#1E1610] border-[#EFE2C8] dark:border-[#36281B]'
+                            } ${isNow ? 'border-[#B4691E]' : 'hover:border-[#B4691E]'}`
                       }`}
                     />
                   );
@@ -421,9 +421,9 @@ export const GridSequencer: React.FC = () => {
       <div className="grid md:grid-cols-2 gap-6">
         <form
           onSubmit={handleSave}
-          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
+          className="p-5 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-3"
         >
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm font-bold text-[#3B2616] dark:text-[#FBF3E4]">
             {t('lab.saveTitle')}
           </h3>
           <div className="flex gap-2">
@@ -434,12 +434,12 @@ export const GridSequencer: React.FC = () => {
               placeholder={t('lab.compositionPlaceholder')}
               aria-label={t('lab.saveTitle')}
               maxLength={40}
-              className="flex-1 px-3.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="flex-1 px-3.5 py-2 text-sm rounded-lg border border-[#E6D3B3] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-[#3B2616] dark:text-[#FBF3E4]"
             />
             <button
               type="submit"
               disabled={!compName.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white disabled:opacity-40 cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.saveBtn')}</span>
@@ -452,12 +452,12 @@ export const GridSequencer: React.FC = () => {
           )}
         </form>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+        <div className="p-5 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-3">
+          <h3 className="text-sm font-bold text-[#3B2616] dark:text-[#FBF3E4]">
             {t('lab.savedCompositions')} ({progress.savedCompositions.length})
           </h3>
           {progress.savedCompositions.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#6B543F] dark:text-[#C8AD8B]">
               {t('lab.noCompositions')}
             </p>
           ) : (
@@ -465,13 +465,13 @@ export const GridSequencer: React.FC = () => {
               {progress.savedCompositions.map((comp) => (
                 <li
                   key={comp.id}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF1DF]/70 dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E]"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-sm font-semibold text-[#3B2616] dark:text-[#FBF3E4] truncate">
                       {comp.name}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                    <p className="text-xs text-[#6B543F] dark:text-[#C8AD8B] font-mono">
                       {comp.bpm} BPM · {comp.scale === 'pentatonic' ? t('lab.scalePentatonic') : t('lab.scaleMajor')}
                     </p>
                   </div>
@@ -480,7 +480,7 @@ export const GridSequencer: React.FC = () => {
                       type="button"
                       onClick={() => handleLoad(comp)}
                       aria-label={`${t('lab.loadBtn')} ${comp.name}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#E6D3B3] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-[#5B3C1C] dark:text-[#E6D3B3] hover:bg-[#FAF1DF] cursor-pointer"
                     >
                       <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{t('lab.loadBtn')}</span>

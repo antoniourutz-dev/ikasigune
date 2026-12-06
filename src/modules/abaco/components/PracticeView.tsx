@@ -449,14 +449,14 @@ export function PracticeView({
             onClick={() => onOpenLab(topic.labId)}
             className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            <FlaskConical className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+            <FlaskConical className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
             Laboratorio
           </button>
         </div>
       </div>
 
       {/* Topic Header + Session Progress */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs text-slate-500">
@@ -497,12 +497,12 @@ export function PracticeView({
                 {sessionCorrect} {sessionCorrect === 1 ? 'acierto' : 'aciertos'} · +{sessionXp} XP en esta serie
               </span>
             </div>
-            <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-[#ECEAF4] rounded-full overflow-hidden">
               <div
                 style={{
                   width: `${((sessionFinished ? SESSION_LENGTH : questionIndex + (feedback ? 1 : 0)) / SESSION_LENGTH) * 100}%`,
                 }}
-                className="h-full bg-[#2563EB] transition-all duration-200 rounded-full"
+                className="h-full bg-[#58527A] transition-all duration-200 rounded-full"
               />
             </div>
 
@@ -517,10 +517,10 @@ export function PracticeView({
 
         {/* Collapsible Original Concept Guide (Story Metaphor + CPA + Interactive Micro-Challenge) */}
         {practiceTab === 'adaptativa' && showConceptGuide && (
-          <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div className="pt-4 border-t border-[#ECEAF4] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Sparkles className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-sm font-bold text-[#232033]">
+                <Sparkles className="w-4 h-4 text-[#58527A] shrink-0" aria-hidden="true" />
                 <span>{storyGuide.metaphorTitle}</span>
               </div>
 
@@ -657,27 +657,27 @@ export function PracticeView({
             <h2 className="font-display text-3xl font-bold text-slate-900">
               Serie completada
             </h2>
-            <p className="text-sm text-slate-600">
-              Resolviste <strong className="font-mono text-slate-900">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#2563EB]">+{sessionXp} XP</strong>.
+            <p className="text-sm text-[#58536B]">
+              Resolviste <strong className="font-mono text-[#232033]">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#58527A]">+{sessionXp} XP</strong>.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-slate-100">
+          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-[#ECEAF4]">
             <div>
-              <div className="text-xs text-slate-500">Precisión</div>
-              <div className="font-mono text-xl font-bold text-slate-900 tabular-nums mt-0.5">
+              <div className="text-xs text-[#6E6A85]">Precisión</div>
+              <div className="font-mono text-xl font-bold text-[#232033] tabular-nums mt-0.5">
                 {Math.round((sessionCorrect / SESSION_LENGTH) * 100)}%
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Dominio del tema</div>
-              <div className="font-mono text-xl font-bold text-[#047857] tabular-nums mt-0.5">
+              <div className="text-xs text-[#6E6A85]">Dominio del tema</div>
+              <div className="font-mono text-xl font-bold text-[#059669] tabular-nums mt-0.5">
                 {topicProgress?.mastery ?? 0}%
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">XP ganados</div>
-              <div className="font-mono text-xl font-bold text-[#2563EB] tabular-nums mt-0.5">
+              <div className="text-xs text-[#6E6A85]">XP ganados</div>
+              <div className="font-mono text-xl font-bold text-[#58527A] tabular-nums mt-0.5">
                 +{sessionXp}
               </div>
             </div>
@@ -687,7 +687,7 @@ export function PracticeView({
             <button
               type="button"
               onClick={handleRestartSession}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Nueva serie de 5 ejercicios
@@ -731,22 +731,22 @@ export function PracticeView({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Visual Diagram + Question Prompt + Optional Scratchpad */}
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="lg:col-span-7 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 space-y-5">
             <div className="space-y-2">
-              <div className="text-xs font-medium text-slate-500">
+              <div className="text-xs font-medium text-[#6E6A85]">
                 Problema {questionIndex + 1} · Nivel {difficulty}
                 {selectedInterest !== 'variado' && (
                   <>
                     <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span className="text-[#2563EB] font-semibold">Interés: {activeInterest.shortName}</span>
+                    <span className="text-[#58527A] font-semibold">Interés: {activeInterest.shortName}</span>
                   </>
                 )}
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#232033] leading-snug">
                 {problem.prompt}
               </h2>
               {problem.expression && (
-                <div className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#2563EB] bg-blue-50/70 border border-blue-100 px-3.5 py-2 rounded-xl tabular-nums mt-1">
+                <div className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
                   {problem.expression}
                 </div>
               )}
@@ -850,8 +850,8 @@ export function PracticeView({
                       const isChosen = choice === selectedChoice;
                       const wasTriedWrong = triedWrongValues.includes(choice);
                       let btnStyle = stageTheme.tactileButtons
-                        ? 'bg-[#FFFDF9] hover:bg-blue-50/70 border-slate-200 border-b-[3px] border-b-slate-300 hover:border-[#2563EB] text-slate-900 active:translate-y-[1px]'
-                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-900';
+                        ? 'bg-[#FFFDF9] hover:bg-[#F5F4FA] border-[#DCD9EA] border-b-[3px] border-b-[#C6C1DE] hover:border-[#58527A] text-[#232033] active:translate-y-[1px]'
+                        : 'bg-[#F5F4FA] hover:bg-[#EBE8F7] border-[#DCD9EA] text-[#232033]';
 
                       if (feedback !== null) {
                         if (isExpected) {
@@ -872,7 +872,7 @@ export function PracticeView({
                           type="button"
                           disabled={feedback !== null || wasTriedWrong}
                           onClick={() => submitAnswerValue(choice)}
-                          className={`relative min-h-[58px] px-4 py-3 rounded-xl border-2 font-mono text-lg font-bold tabular-nums transition-all disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${btnStyle}`}
+                          className={`relative min-h-[58px] px-4 py-3 rounded-xl border-2 font-mono text-lg font-bold tabular-nums transition-all disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58527A] ${btnStyle}`}
                         >
                           <span
                             aria-hidden="true"
@@ -905,7 +905,7 @@ export function PracticeView({
                       disabled={feedback !== null}
                       onChange={(e) => setTypedAnswer(e.target.value)}
                       placeholder={problem.answerType === 'fraction' ? 'Ej. 3/4' : 'Ej. 12'}
-                      className="flex-1 px-4 py-3 text-lg font-mono font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="flex-1 px-4 py-3 text-lg font-mono font-semibold text-[#232033] bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl focus:outline-none focus:border-[#58527A] focus:bg-white"
                     />
                     {problem.unit && (
                       <span className="font-mono text-sm font-semibold text-slate-600">
@@ -916,7 +916,7 @@ export function PracticeView({
                   <button
                     type="submit"
                     disabled={feedback !== null || typedAnswer.trim().length === 0}
-                    className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-200 disabled:text-slate-500 rounded-xl transition-colors"
+                    className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] disabled:bg-slate-200 disabled:text-slate-500 rounded-xl transition-colors"
                   >
                     {triedWrongValues.length > 0 ? 'Comprobar 2.º intento' : 'Comprobar respuesta'}
                   </button>

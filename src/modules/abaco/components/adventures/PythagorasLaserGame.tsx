@@ -15,6 +15,8 @@ import {
   updateAndDrawParticles,
   updateAndDrawShockwaves,
 } from './kiboCanvasSprite';
+import type { AdventureCompletionMetrics } from '../../math/progressStore';
+import { buildAdventureMetricsSummary } from './adventureMeta';
 import {
   GameHudHeader,
   GameStageFrame,
@@ -22,7 +24,11 @@ import {
 } from './GameResponsiveShell';
 
 interface PythagorasLaserGameProps {
-  onComplete: (stars: 1 | 2 | 3, xpEarned: number) => void;
+  onComplete: (
+    stars: 1 | 2 | 3,
+    xpEarned: number,
+    metrics?: AdventureCompletionMetrics
+  ) => void;
   onBackToMap: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -46,6 +52,7 @@ export function PythagorasLaserGame({
   const [locked, setLocked] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [feedback, setFeedback] = useState<{
     kind: 'info' | 'success' | 'retry';
     text: string;
@@ -158,11 +165,19 @@ export function PythagorasLaserGame({
             if (missionIdx + 1 >= PYTHAGORAS_MISSIONS.length) {
               const stars: 1 | 2 | 3 = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
               const xp = 110 + stars * 20;
+              const summary = buildAdventureMetricsSummary({
+                chapterId: 'laser-pitagoras',
+                challengesCompleted: PYTHAGORAS_MISSIONS.length,
+                totalChallenges: PYTHAGORAS_MISSIONS.length,
+                mistakes,
+                hintsUsed,
+                stars,
+              });
               setEarnedStars(stars);
               setXpAwarded(xp);
               setFinished(true);
               gameSfx.victory(!soundEnabled);
-              onComplete(stars, xp);
+              onComplete(stars, xp, summary.metrics);
             } else {
               setMissionIdx((prev) => prev + 1);
               setSelectedChoice(null);
@@ -207,7 +222,7 @@ export function PythagorasLaserGame({
 
       requestAnimationFrame(animateLaser);
     },
-    [finished, locked, mission, missionIdx, mistakes, onComplete, soundEnabled, streak]
+    [finished, hintsUsed, locked, mission, missionIdx, mistakes, onComplete, soundEnabled, streak]
   );
 
   // Desktop keyboard shortcuts 1-4
@@ -248,20 +263,20 @@ export function PythagorasLaserGame({
         shakeRef.current = 0;
       }
 
-      // Backdrop
-      ctx.fillStyle = '#060B1E';
+      // Ku mineral observatory backdrop
+      ctx.fillStyle = '#1D192E';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       if (bgImgRef.current) {
         ctx.save();
-        ctx.globalAlpha = 0.45;
+        ctx.globalAlpha = 0.36;
         ctx.drawImage(bgImgRef.current, 0, 0, CANVAS_W, CANVAS_H);
         ctx.restore();
       }
 
-      // Subtle dark blue technical blueprint overlay
+      // Warm violet-slate technical blueprint overlay
       const overlay = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-      overlay.addColorStop(0, 'rgba(6, 11, 30, 0.78)');
-      overlay.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
+      overlay.addColorStop(0, 'rgba(29, 25, 46, 0.78)');
+      overlay.addColorStop(1, 'rgba(38, 33, 60, 0.68)');
       ctx.fillStyle = overlay;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -486,6 +501,7 @@ export function PythagorasLaserGame({
     setScore(0);
     setStreak(0);
     setMistakes(0);
+    setHintsUsed(0);
     setLocked(false);
     setSelectedChoice(null);
     setShowHint(false);
@@ -501,12 +517,8 @@ export function PythagorasLaserGame({
       {({ isFocusMode, toggleFocusMode }) => (
         <>
           <GameHudHeader
-            backLabel="Estación Orbital"
-            compactBackLabel="Mapa"
-            eyebrow={`Estación Orbital · Relé ${mission.sectorNumber} de ${PYTHAGORAS_MISSIONS.length}`}
-            eyebrowColorClass="text-sky-600"
+            chapterId="laser-pitagoras"
             title="El Láser de Pitágoras"
-            borderClass="border-sky-200"
             muted={!soundEnabled}
             onToggleMute={onToggleSound}
             onBackToMap={onBackToMap}
@@ -514,7 +526,10 @@ export function PythagorasLaserGame({
             onToggleFocusMode={toggleFocusMode}
             statsSlot={
               <>
-                <span className="text-slate-700">Pts {score}</span>
+                <span className="text-[#232033]">
+                  Relé {mission.sectorNumber}/{PYTHAGORAS_MISSIONS.length}
+                </span>
+                <span className="text-[#58527A]">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
@@ -526,31 +541,36 @@ export function PythagorasLaserGame({
           />
 
           {/* Canvas Arena */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-lg">
+          <div className="bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg">
             <canvas
               ref={canvasRef}
               width={CANVAS_W}
               height={CANVAS_H}
-              className="w-full h-auto aspect-[880/340] rounded-xl border border-slate-800"
+              className="w-full h-auto aspect-[880/340] rounded-xl border border-[#3E375B]"
               aria-label={`Diagrama de triángulo rectángulo del sector ${mission.sectorNumber}: ${mission.title}`}
             />
           </div>
 
           {/* Prompt & Choice Console */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_12px_28px_-22px_rgba(35,32,51,0.3)]">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1">
-                <span className="inline-block text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md">
+                <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#433E61] bg-[#F1EFF9] border border-[#DCD9EA] px-2.5 py-0.5 rounded-md">
                   {mission.category} · {mission.title}
                 </span>
-                <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+                <p className="text-sm sm:text-base font-medium text-[#232033] leading-relaxed">
                   {mission.prompt}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setShowHint((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-sky-700 shrink-0"
+                onClick={() =>
+                  setShowHint((prev) => {
+                    if (!prev) setHintsUsed((hCount) => hCount + 1);
+                    return !prev;
+                  })
+                }
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#58527A] hover:text-[#2E2A45] shrink-0"
               >
                 <HelpCircle className="w-4 h-4" aria-hidden="true" />
                 {showHint ? 'Ocultar pista' : 'Ver pista'}
@@ -568,7 +588,7 @@ export function PythagorasLaserGame({
                 const isPicked = selectedChoice === choice;
                 const isRight = choice === mission.answer;
                 let styleClass =
-                  'bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-400 text-slate-900';
+                  'bg-[#F5F4FA] hover:bg-[#ECE8F8] border-[#DCD9EA] hover:border-[#58527A] text-[#232033]';
                 if (isPicked && isRight) {
                   styleClass = 'bg-emerald-700 border-emerald-700 text-white';
                 } else if (isPicked && !isRight) {
@@ -600,7 +620,7 @@ export function PythagorasLaserGame({
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                   : feedback.kind === 'retry'
                   ? 'bg-rose-50 border-rose-200 text-rose-900'
-                  : 'bg-slate-50 border-slate-200 text-slate-700'
+                  : 'bg-[#F5F4FA] border-[#DCD9EA] text-[#3F3B52]'
               }`}
             >
               <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -610,13 +630,16 @@ export function PythagorasLaserGame({
 
           <GameVictoryModal
             open={finished}
+            chapterId="laser-pitagoras"
+            challengesCompleted={PYTHAGORAS_MISSIONS.length}
+            totalChallenges={PYTHAGORAS_MISSIONS.length}
+            mistakes={mistakes}
+            hintsUsed={hintsUsed}
             eyebrow="¡Circuito óptico completado!"
             title="Láser de Pitágoras dominado"
             stars={earnedStars}
             xpEarned={xpAwarded}
             rewardTitle="Maestro de la Óptica"
-            accentHex="#0284C7"
-            borderClass="border-sky-300"
             onRestart={handleRestart}
             onBackToMap={onBackToMap}
           />

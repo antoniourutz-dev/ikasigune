@@ -18,6 +18,7 @@ import {
 } from '../../store/progressLogic';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
+import { getMusicGameTitle, resolveMusicConcept } from '../../logic/conceptCatalog';
 
 const AVATARS = [
   { id: 'clef', icon: Music2, label: 'Sol' },
@@ -29,7 +30,7 @@ const AVATARS = [
 export const ProgressView: React.FC<{
   onLaunchGame: (config: GameLaunchConfig) => void;
 }> = ({ onLaunchGame }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { progress, updateProfile, resetProgress } = useProgress();
   const [nameInput, setNameInput] = useState(progress.displayName);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -59,27 +60,8 @@ export const ProgressView: React.FC<{
   ];
 
   const launchWeakConceptPractice = (conceptKey: string) => {
-    if (conceptKey.startsWith('note:bass')) {
-      onLaunchGame({ gameId: 'note-reading', clef: 'bass', level: 2 });
-    } else if (conceptKey.startsWith('note:alto')) {
-      onLaunchGame({ gameId: 'note-reading', clef: 'alto', level: 2 });
-    } else if (conceptKey.startsWith('note:')) {
-      onLaunchGame({ gameId: 'note-reading', clef: 'treble', level: 2 });
-    } else if (conceptKey.startsWith('place:')) {
-      onLaunchGame({ gameId: 'note-placement', clef: 'treble', level: 1 });
-    } else if (conceptKey.startsWith('rhythm-dict:')) {
-      onLaunchGame({ gameId: 'rhythm-dictation', level: 2 });
-    } else if (conceptKey.startsWith('rhythm-perf:')) {
-      onLaunchGame({ gameId: 'rhythm-performance', level: 2 });
-    } else if (conceptKey.startsWith('ear:interval')) {
-      onLaunchGame({ gameId: 'ear-training', earMode: 'interval', level: 2 });
-    } else if (conceptKey.startsWith('ear:chord')) {
-      onLaunchGame({ gameId: 'ear-training', earMode: 'chord', level: 2 });
-    } else if (conceptKey.startsWith('ear:')) {
-      onLaunchGame({ gameId: 'ear-training', earMode: 'pitch-compare', level: 1 });
-    } else {
-      onLaunchGame({ gameId: 'music-trivia', triviaCategory: 'all' });
-    }
+    const resolved = resolveMusicConcept(conceptKey, language);
+    onLaunchGame(resolved.launchConfig);
   };
 
   return (
@@ -137,7 +119,7 @@ export const ProgressView: React.FC<{
                       onClick={() => updateProfile({ avatarId: av.id })}
                       className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-sky-700 border-sky-600 text-white'
+                          ? 'bg-[#B4691E] border-[#B4691E] text-white'
                           : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -160,9 +142,9 @@ export const ProgressView: React.FC<{
               </span>
               <span>{levelInfo.percent}%</span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
               <div
-                className="h-full bg-sky-700 dark:bg-sky-500 transition-all"
+                className="h-full bg-[#B4691E] dark:bg-[#E09B4B] transition-all"
                 style={{ width: `${levelInfo.percent}%` }}
               />
             </div>
@@ -231,32 +213,35 @@ export const ProgressView: React.FC<{
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {weakConcepts.map((item) => (
-              <div
-                key={item.conceptKey}
-                className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {item.labelKey}
-                  </p>
-                  <p className="text-xs text-rose-700 dark:text-rose-400 tabular-nums">
-                    {t('progress.errorRate', {
-                      rate: Math.round(item.errorRate * 100),
-                      errors: item.errors,
-                      attempts: item.attempts,
-                    })}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => launchWeakConceptPractice(item.conceptKey)}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+            {weakConcepts.map((item) => {
+              const resolved = resolveMusicConcept(item.conceptKey, language);
+              return (
+                <div
+                  key={item.conceptKey}
+                  className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3"
                 >
-                  {t('progress.practiceWeakness')}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {resolved.title}
+                    </p>
+                    <p className="text-xs text-rose-700 dark:text-rose-400 tabular-nums">
+                      {t('progress.errorRate', {
+                        rate: Math.round(item.errorRate * 100),
+                        errors: item.errors,
+                        attempts: item.attempts,
+                      })}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => launchWeakConceptPractice(item.conceptKey)}
+                    className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+                  >
+                    {t('progress.practiceWeakness')}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
@@ -352,7 +337,7 @@ export const ProgressView: React.FC<{
               >
                 <div>
                   <p className="font-semibold text-slate-900 dark:text-slate-100">
-                    {t(`games.catalog.${att.gameId}.title`)}
+                    {getMusicGameTitle(att.gameId, language)}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {new Date(att.timestamp).toLocaleDateString()} · {att.score}/{att.total}
