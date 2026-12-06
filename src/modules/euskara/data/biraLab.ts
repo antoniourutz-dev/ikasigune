@@ -1,3 +1,4 @@
+import { BIRA_BANK_PRACTICE } from './biraBank';
 import type { Copy } from './biraCurriculum';
 import type { BiraTopicId } from './biraEnrichment';
 
@@ -114,6 +115,7 @@ export const BIRA_LAB:LabExercise[]=[
     format:'write',accepted:['Nor da?','Bera nor da?','Nor da bera?'],
     hint:['Beste pertsona batez ari zara.','Hablas de una tercera persona.','You are talking about a third person.'],
     feedback:['Nor da? Horrela galdetzen dugu beste pertsona bati buruz.','Nor da? Así preguntamos por otra persona.','Nor da? This asks about another person.']},
+  ...BIRA_BANK_PRACTICE,
 ];
 export function getLabExercise(id:string|undefined){return BIRA_LAB.find(exercise=>exercise.id===id);}
 export function labMechanicTitle(id:LabMechanic){return LAB_MECHANICS.find(mechanic=>mechanic.id===id)!.title;}
