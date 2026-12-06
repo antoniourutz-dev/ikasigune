@@ -60,7 +60,9 @@ export function normalizePiece(draft: DraftPiece): RepertoirePiece {
   for (const n of notes) {
     if (!Number.isInteger(n.midi)||n.midi<0||n.midi>127||!finite(n.beat)||n.beat<0||!finite(n.duration)||n.duration<=0||n.beat+n.duration>draft.totalQuarters+EPS||!finite(n.velocity)||n.velocity<1||n.velocity>127) fail('invalid_note');
   }
-  const meters = sortedMap(draft.meters), tempos = sortedMap(draft.tempos);
+  const allMeters = sortedMap(draft.meters), allTempos = sortedMap(draft.tempos);
+  const meters = allMeters.filter((m,i)=>i===0||m.numerator!==allMeters[i-1].numerator||m.denominator!==allMeters[i-1].denominator);
+  const tempos = allTempos.filter((t,i)=>i===0||Math.abs(t.bpm-allTempos[i-1].bpm)>EPS);
   if (!meters.length || meters[0].beat!==0 || !tempos.length || tempos[0].beat!==0) fail('missing_initial_meter_or_tempo');
   for (const m of meters) if(!finite(m.beat)||m.beat<0||m.beat>draft.totalQuarters+EPS||!Number.isInteger(m.numerator)||m.numerator<1||m.numerator>32||![1,2,4,8,16,32].includes(m.denominator)) fail('invalid_meter');
   for (const t of tempos) if(!finite(t.beat)||t.beat<0||t.beat>draft.totalQuarters+EPS||!finite(t.bpm)||t.bpm<10||t.bpm>400) fail('invalid_tempo');
@@ -96,7 +98,7 @@ export function parseMidiRepertoire(bytes: Uint8Array, fallbackTitle: string): R
   if(!meters.length||meters[0].beat>0){meters.unshift({beat:0,numerator:4,denominator:4});warnings.push('default_meter_4_4');}
   const all=tracks.flatMap(t=>t.notes);
   if(!all.length||all.length>IMPORT_LIMITS.notes) fail('note_limit_or_empty');
-  const totalQuarters=Math.max(...all.map(n=>n.beat+n.duration));
+  const totalQuarters=Math.max(...all.map(n=>n.beat+n.duration),...meters.map(m=>m.beat),...tempos.map(t=>t.beat));
   // Source ticks, velocity, tempo and meter remain intact. Projections may simplify them.
   return normalizePiece({format:'midi',title:midi.header.name||fallbackTitle,composer:'',tracks,meters,tempos,totalQuarters,ppq,warnings});
 }
@@ -138,7 +140,7 @@ export function parseMusicXmlRepertoire(xml: string, fallbackTitle: string): Rep
     const instrument=decl?child(decl,'midi-instrument'):undefined;
     const rawProgram=number(value(instrument,'midi-program'));
     const program=Number.isInteger(rawProgram)&&rawProgram>=1&&rawProgram<=128?rawProgram-1:null;
-    const piano=program===0||/piano|pianoforte/i.test(name);
+    const piano=program===0||(program===null&&/piano|pianoforte/i.test(name));
     let divisions=1,num=4,den=4,staves=1,partBeat=0;
     const measures=kids(part,'measure');
     if(!measures.length||measures.length>512)fail('measure_limit');

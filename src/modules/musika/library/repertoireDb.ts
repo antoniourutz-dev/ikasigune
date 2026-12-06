@@ -47,10 +47,12 @@ export function openRepertoireLibrary(){
       const clean={creator:rights.creator.trim(),sourceUrl:rights.sourceUrl.trim(),license:rights.license.trim()};
       if(approved&&(!clean.creator||!/^https:\/\/[^ ]+$/i.test(clean.sourceUrl)||!clean.license))throw new Error('rights_metadata_required');
       const tx=db.transaction(INDEX,'readwrite'),finished=done(tx),store=tx.objectStore(INDEX);
-      const current=await request(store.get(id)) as RepertoireRecord|undefined;
-      if(!current){await finished;throw new Error('not_found');}
-      store.put({...current,rights:clean,status:approved?'local_practice':'draft'});
-      await finished;
+      try {
+        const current=await request(store.get(id)) as RepertoireRecord|undefined;
+        if(!current){await finished;throw new Error('not_found');}
+        store.put({...current,rights:clean,status:approved?'local_practice':'draft'});
+        await finished;
+      } catch(e) {try{tx.abort();}catch{}await finished.catch(()=>{});throw e;}
     }),
     remove:(id:string)=>withDb(async db=>{const tx=db.transaction([INDEX,PAYLOAD],'readwrite'),finished=done(tx);tx.objectStore(INDEX).delete(id);tx.objectStore(PAYLOAD).delete(id);await finished;}),
   };

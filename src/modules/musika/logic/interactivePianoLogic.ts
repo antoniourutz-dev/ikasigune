@@ -14,6 +14,7 @@ export interface SongNote {
   durationBeats: number;
   /** Suggested piano fingering (1 = thumb .. 5 = pinky) */
   finger?: 1 | 2 | 3 | 4 | 5;
+  velocity?: number;
 }
 
 export interface InteractivePianoSong {

@@ -279,7 +279,7 @@ export const InteractivePianoStudio: React.FC<{ initialSong?: InteractivePianoSo
           ) {
             triggeredIdsRef.current.add(n.id);
             const durSec = Math.max(0.18, (n.durationBeats / beatsPerSec) * 0.92);
-            triggerPianoSound(n.midi, durSec, n.hand === 'right' ? 96 : 76);
+            triggerPianoSound(n.midi, durSec, n.velocity ?? (n.hand === 'right' ? 96 : 76));
           }
         }
       }

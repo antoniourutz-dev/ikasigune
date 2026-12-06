@@ -1,4 +1,4 @@
-import type { RepertoirePiece, RepertoireTrack } from './repertoireImport';
+import type { RepertoirePiece } from './repertoireImport';
 import { asReadingNote } from './repertoireImport';
 import type { InteractivePianoSong, SongNote } from '../logic/interactivePianoLogic';
 import { DRUM_VOICES, createEmptyDrumGrid, type DrumVoiceId, type RhythmLabPreset } from '../logic/rhythmLabLogic';
@@ -24,7 +24,7 @@ export function getPianoPractice(piece:RepertoirePiece,id:string):InteractivePia
       // The current one-note staff and wait mode do not claim to support polyphonic hands.
       if(n.beat<prevEnd-EPS||n.beat+n.duration>totalBeats+EPS||n.midi<21||n.midi>108)return null;
       prevEnd=n.beat+n.duration;
-      notes.push({id:id+'-'+t.id+'-'+notes.length,hand,note:asReadingNote(n),midi:n.midi,startBeat:n.beat,durationBeats:n.duration});
+      notes.push({id:id+'-'+t.id+'-'+notes.length,hand,note:asReadingNote(n),midi:n.midi,startBeat:n.beat,durationBeats:n.duration,velocity:n.velocity});
     }
   }
   if(!notes.length)return null;

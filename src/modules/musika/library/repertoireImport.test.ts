@@ -29,7 +29,11 @@ test('real Groove fixture retains percussion and produces explicitly simplified 
   assert.ok(Math.abs(p.tempos[0].bpm-138)<0.01);
   assert.equal(getPianoPractice(p,'groove'),null);
   const bars=getRhythmPractices(p,'groove');
-  assert.ok(bars.length>0);
+  assert.equal(bars.length,16);
+  assert.equal(bars.reduce((sum,b)=>sum+b.sourceHits,0),410);
+  assert.equal(bars.reduce((sum,b)=>sum+b.mappedHits,0),264);
+  assert.equal(bars.reduce((sum,b)=>sum+b.omittedHits,0),133);
+  assert.equal(bars.reduce((sum,b)=>sum+b.mergedHits,0),13);
   assert.ok(bars.some(b=>b.shiftedHits>0));
   for(const b of bars){
     assert.equal(b.preset.grid.length,6);
