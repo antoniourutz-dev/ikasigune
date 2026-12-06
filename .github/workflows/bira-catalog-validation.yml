@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/bira-hitzbira-labs
+      - feat/bira-guided-learning
       - main
   workflow_dispatch:
 permissions:
