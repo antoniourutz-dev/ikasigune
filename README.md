@@ -27,6 +27,15 @@ npm run test
 
 Se utiliza el `bun.lock` existente para reproducir las dependencias. La instalación con npm sin este lockfile puede resolver versiones con conflictos de dependencias opcionales; no es necesario regenerar el lockfile para trabajar en la interfaz.
 
+## Estadísticas y errores
+
+`src/campus/metrics.ts` envía, solo en producción y si el navegador no pide «no rastrear», dos cosas al proyecto Supabase Lexikoa (Fráncfort): un contador por día, pantalla e idioma (`ikasigune_daily_views`) y los errores de JavaScript (`ikasigune_client_errors`). No hay identificadores ni cookies. El navegador solo puede llamar a las funciones `ikasigune_track_view` e `ikasigune_report_error`; las tablas no se pueden leer desde la web. Para consultarlas, en el editor SQL de Supabase:
+
+```sql
+select day, route, lang, views from ikasigune_daily_views order by day desc, views desc;
+select created_at, route, message, source, app_version, browser from ikasigune_client_errors order by created_at desc limit 100;
+```
+
 ## Integración continua
 
 Cada push y pull request ejecuta `.github/workflows/ci.yml`: instalación con `bun install --frozen-lockfile`, `npm run lint` (TypeScript), `npm test` y `npm run build`. La build de cada ejecución queda disponible como artefacto `dist` durante 7 días.
