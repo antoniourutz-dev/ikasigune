@@ -1,0 +1,29 @@
+name: Musika candidate validation
+on:
+  push:
+    branches:
+      - fix/musika-01-audio-reliability
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Regression tests
+        run: npm run test
+      - name: TypeScript validation
+        if: always()
+        run: npm run lint
+      - name: Production build (no deployment)
+        if: always()
+        run: npm run build
