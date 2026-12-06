@@ -61,6 +61,7 @@ test('all Arena vocabulary targets and distractors respect the level ceiling and
   const ids=new Set(atOrBelowBiraLevel(VOCABULARY_BANK,level).map(v=>v.id));
   const rounds=buildVocabQuizRounds({level,count:6,rng:rng(level),strictLevel:true});
   assert.equal(rounds.length,6);
+  assert.equal(rounds[0].entry.level,level);
   for(const round of rounds){assert.ok(ids.has(round.entry.id));assert.equal(round.options.length,4);assert.ok(round.options.every(v=>ids.has(v.id)));assert.equal(new Set(round.options.map(v=>v.es)).size,4);assert.equal(new Set(round.options.map(v=>v.eu)).size,4);}
   for(const lang of ['es','en'] as const){
    const deck=buildMemoryDeck(level,lang,6,rng(level),true);
@@ -90,6 +91,7 @@ test('Tximista has reproducible level-safe sequences even when content is exhaus
    assert.ok(eligible.has(a.id),a.id+' above '+level);assert.ok(a.options.includes(a.correctOption));
    assert.deepEqual(a,buildTximistaPrompt('es',rng(level+':'+i),seen,false,level));
    assert.equal(a.catalogItem,undefined);
+   if(seen.size<eligible.size)assert.ok(!seen.has(a.id));
    seen.add(a.id);
   }
  }

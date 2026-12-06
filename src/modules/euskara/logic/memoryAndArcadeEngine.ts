@@ -16,7 +16,7 @@ import type {
   SupportLanguage,
   VerbDrill,
 } from '../types';
-import { shuffleArray,atOrBelowBiraLevel } from './euskaraEngine';
+import { shuffleArray,atOrBelowBiraLevel,prioritizedBiraPool } from './euskaraEngine';
 import { buildCatalogGameRounds, catalogPresentation } from './catalogGameAdapter';
 import type { CatalogPracticeItem } from './hitzbiraCatalogTypes';
 
@@ -56,7 +56,13 @@ export function buildMemoryDeck(
       ? VOCABULARY_BANK
       : VOCABULARY_BANK.filter((v) => v.level === level);
   const effective = strictLevel?atOrBelowBiraLevel(VOCABULARY_BANK,level):pool.length >= pairCount ? pool : VOCABULARY_BANK;
-  const chosen = strictLevel?shuffleArray(effective,rng).filter((entry,i,all)=>all.findIndex(v=>v.eu===entry.eu||(lang==='en'?v.en===entry.en:v.es===entry.es))===i).slice(0,pairCount):shuffleArray(effective, rng).slice(0, pairCount);
+  const chosen:typeof VOCABULARY_BANK=[];
+  if(strictLevel){
+    for(const entry of prioritizedBiraPool(effective,level,rng)){
+      if(chosen.length>=pairCount)break;
+      if(chosen.every(v=>v.eu!==entry.eu&&(lang==='en'?v.en!==entry.en:v.es!==entry.es)))chosen.push(entry);
+    }
+  }else chosen.push(...shuffleArray(effective,rng).slice(0,pairCount));
 
   const cards: MemoryCard[] = [];
   for (const entry of chosen) {
@@ -107,8 +113,13 @@ export function buildTximistaPrompt(
   const verbs=level?atOrBelowBiraLevel([...VERB_DRILLS,...ADVANCED_VERB_DRILLS],level):VERB_DRILLS;
   const connectors=level?atOrBelowBiraLevel(CONNECTOR_CHALLENGES,level):CONNECTOR_CHALLENGES;
   const idioms=level?(level==='maisuak'?atOrBelowBiraLevel(C1_IDIOMS_AND_SYNONYMS,level):[]):C1_IDIOMS_AND_SYNONYMS;
-  const buckets=[declensions,verbs,connectors,idioms].map((p,i)=>p.length?i:-1).filter(i=>i>=0);
+  const pools=[declensions,verbs,connectors,idioms];
+  const order:EuskaraLevelId[]=['maisuak','adituak','bidelariak','esploratzaileak','hasiberriak'];
+  const unseen=pools.flat().filter(x=>!excludeIds.has(x.id));
+  const preferred=level?order.find(l=>(unseen.length?unseen:pools.flat()).some(x=>x.level===l)):undefined;
+  const buckets=pools.map((p,i)=>p.some(x=>(!preferred||x.level===preferred)&&(!unseen.length||!excludeIds.has(x.id)))?i:-1).filter(i=>i>=0);
   const bucket = level?buckets[Math.floor(rng()*buckets.length)]:Math.floor(rng() * 4);
+  const strictPool=<T extends {id:string;level:EuskaraLevelId},>(p:readonly T[]):T[]=>level?p.filter(x=>(!preferred||x.level===preferred)&&(!unseen.length||!excludeIds.has(x.id))):[...p];
   if (catalogPilot && !level && (bucket===0||bucket===1)) {
     const rounds = buildCatalogGameRounds('plaza',bucket===0?'declension':'aux',excludeIds.size+1,{allowPilot:true,rng,contextual:true});
     const round = rounds.find(r=>!excludeIds.has(r.item.id));
@@ -121,7 +132,7 @@ export function buildTximistaPrompt(
   }
 
   if (bucket === 0) {
-    const pool = declensions.filter((c) => !excludeIds.has(c.id));
+    const pool = level?strictPool(declensions):declensions.filter((c) => !excludeIds.has(c.id));
     const item =
       (pool.length > 0 ? pool : declensions)[
         Math.floor(rng() * (pool.length > 0 ? pool.length : declensions.length))
@@ -137,7 +148,7 @@ export function buildTximistaPrompt(
   }
 
   if (bucket === 1) {
-    const pool = verbs.filter((v) => !excludeIds.has(v.id));
+    const pool = level?strictPool(verbs):verbs.filter((v) => !excludeIds.has(v.id));
     const item =
       (pool.length > 0 ? pool : verbs)[
         Math.floor(rng() * (pool.length > 0 ? pool.length : verbs.length))
@@ -154,7 +165,7 @@ export function buildTximistaPrompt(
   }
 
   if (bucket === 2) {
-    const pool = connectors.filter((c) => !excludeIds.has(c.id));
+    const pool = level?strictPool(connectors):connectors.filter((c) => !excludeIds.has(c.id));
     const item =
       (pool.length > 0 ? pool : connectors)[
         Math.floor(rng() * (pool.length > 0 ? pool.length : connectors.length))
@@ -170,7 +181,7 @@ export function buildTximistaPrompt(
     };
   }
 
-  const pool = idioms.filter((i) => !excludeIds.has(i.id));
+  const pool = level?strictPool(idioms):idioms.filter((i) => !excludeIds.has(i.id));
   const item =
     (pool.length > 0 ? pool : idioms)[
       Math.floor(rng() * (pool.length > 0 ? pool.length : idioms.length))
@@ -192,7 +203,7 @@ export function buildBertsoRounds(
   level?:EuskaraLevelId
 ): BertsoChallenge[] {
   const pool=level?atOrBelowBiraLevel(BERTSO_CHALLENGES,level):BERTSO_CHALLENGES;
-  return shuffleArray(pool, rng)
+  return (level?prioritizedBiraPool(pool,level,rng):shuffleArray(pool,rng))
     .slice(0, Math.min(count, pool.length))
     .map((item) => ({
       ...item,

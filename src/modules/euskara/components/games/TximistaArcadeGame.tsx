@@ -152,8 +152,9 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
     flashTimerRef.current = window.setTimeout(() => {
       if(finishedRef.current)return;
       setFlash('none');
-      if (recentIdsRef.current.size > 16) recentIdsRef.current.clear();
+      if (!arena&&recentIdsRef.current.size > 16) recentIdsRef.current.clear();
       const next = promptAt(statsRef.current.attempted,recentIdsRef.current);
+      if(arena&&recentIdsRef.current.has(next.id))recentIdsRef.current.clear();
       recentIdsRef.current.add(next.id);
       setPrompt(next);
       answerLockedRef.current = false;
@@ -224,7 +225,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
                 {t('Prest 60 segundoko tximistarako?', '¿Listo para 60 segundos a toda velocidad?', 'Ready for a 60-second Basque sprint?')}
               </h3>
               <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 leading-relaxed">
-                {t(
+                {arena?t('Aukeratutako mailako edo beheragoko erronkak. Segidak biderkatzailea ×4raino igotzen du!','Retos del nivel seleccionado o inferior. ¡Las rachas elevan el multiplicador hasta ×4!','Challenges at the chosen level or below. Streaks raise the multiplier up to ×4!'):t(
                   'Deklinabideak, aditzak, B2 lokailuak eta C1 esapideak nahastuta. Jarraian asmatuz gero, biderkatzailea ×4raino igotzen da!',
                   'Declinaciones, verbos, conectores B2 y modismos C1 mezclados. Cada racha sube tu multiplicador hasta ×4.',
                   'Rapid-fire mix of declensions, verbs, B2 connectors, and C1 idioms. Build streaks up to ×4 multiplier!'
@@ -279,7 +280,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
 
           <GameResults
             guardian="bira"
-            open={phase === 'done' && Boolean(summary)}
+            open={!arena&&phase === 'done' && Boolean(summary)}
             eyebrow={
               summary?.isNewRecord
                 ? t('Errekor berria!', '¡Nuevo récord personal!', 'New personal record!')
