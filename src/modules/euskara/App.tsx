@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BiraStudyHome, BiraPathView, BiraAdventureView, BiraGrammarNotebook, BiraReviewView } from './components/BiraLearningViews';
-import { markBiraHelp, type BiraLearningState } from './logic/biraLearning';
+import { markBiraHelp, biraReviewStatus, type BiraLearningState } from './logic/biraLearning';
 import { FIRST_BIRA_MISSION } from './data/biraCurriculum';
 import type { EuskaraSessionResultPayload } from './components/EuskaraGamesHub';
 import {
@@ -327,7 +327,7 @@ export default function EuskaraApp() {
         activeView={activeView}
         progress={progress}
         onNavigate={handleNavigate}
-        onStartDaily={() => handleNavigate('abentura')}
+        onStartDaily={() => handleNavigate(biraReviewStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).available?'gogoratu':'abentura')}
         onToggleSound={handleToggleSound}
       />
 

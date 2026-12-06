@@ -3,7 +3,7 @@ import { BIRA_MISSIONS, BIRA_GRAMMAR, type BiraStep } from '../data/biraCurricul
 export type EvidenceMode = 'instruction'|'grammar'|'recognition'|'recall'|'listening'|'reading'|'oral-self-practice';
 export type StepEvidence = { stepId: string; attempts: number; firstCorrect: boolean|null; passed: boolean; confirmed: boolean; mode: EvidenceMode };
 export type ReviewEvidence = { day: string; records: { itemId: string; correct: boolean }[] };
-export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; review?: ReviewEvidence };
+export type MissionEvidence = { version: number; records: StepEvidence[]; completedOn?: string; helpStepIds?: string[]; transcriptStepIds?: string[]; review?: ReviewEvidence };
 export type BiraLearningState = { version: 1; missions: Record<string,MissionEvidence> };
 export function localBiraDay(now=new Date()):string {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -65,6 +65,11 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
       const ids=[...new Set(previous.helpStepIds.filter(id=>typeof id==='string'&&permitted.has(id)))];
       if(ids.length)row.helpStepIds=ids;
     }
+    if(Array.isArray(previous.transcriptStepIds)){
+      const permitted=new Set(mission.steps.slice(0,confirmed+1).filter(s=>s.kind==='listen').map(s=>s.id));
+      const ids=[...new Set(previous.transcriptStepIds.filter(id=>typeof id==='string'&&permitted.has(id)))];
+      if(ids.length)row.transcriptStepIds=ids;
+    }
     if(confirmed===mission.steps.length&&validBiraDay(previous.completedOn)){
       row.completedOn=previous.completedOn;
       const review=previous.review;
@@ -114,7 +119,7 @@ export function advanceBiraStep(raw:unknown, missionId:string, stepId:string, da
   }
   return put(raw,missionId,{stepId,attempts:0,firstCorrect:null,passed:true,confirmed:true,mode:modes(step)[0]});
 }
-const answerKey=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase('eu').replace(/[.!?]+$/u,'').trim();
+const answerKey=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase('eu').replace(/[.!?]+$/u,'').replace(/\s+/gu,' ').trim();
 export function submitBiraAnswer(raw:unknown, missionId:string, stepId:string, response:string, mode:EvidenceMode): BiraLearningState {
   const status=missionStatus(raw,missionId);
   const step=status.current;
@@ -124,7 +129,7 @@ export function submitBiraAnswer(raw:unknown, missionId:string, stepId:string, r
   const correct=[step.correct,...(step.accepted??[])].some(value=>answerKey(response)===answerKey(value));
   const previous=status.currentEvidence;
   return put(raw,missionId,{stepId,attempts:Math.min(999,(previous?.attempts??0)+1),firstCorrect:previous?.firstCorrect??correct,
-    passed:correct,confirmed:false,mode:step.kind==='listen'&&(previous?.mode==='reading'||mode==='reading')?'reading':mode});
+    passed:correct,confirmed:false,mode:step.kind==='listen'&&(previous?.mode==='reading'||mode==='reading'||normalizeBiraLearning(raw).missions[missionId]?.transcriptStepIds?.includes(step.id))?'reading':mode});
 }
 export function notebookCards(raw:unknown) {
   const state=normalizeBiraLearning(raw);
@@ -175,4 +180,16 @@ export function submitBiraReview(raw:unknown,missionId:string,itemId:string,resp
   const correct=[item.correct,...(item.accepted??[])].some(value=>answerKey(value)===answerKey(response));
   row.review={day:today,records:[...review.records,{itemId,correct}]};
   return clean;
+}
+
+/** Record exposure as soon as the transcript is revealed, before an answer or reload. */
+export function markBiraTranscript(raw:unknown,missionId:string):BiraLearningState {
+  const clean=normalizeBiraLearning(raw),status=missionStatus(clean,missionId),step=status.current;
+  if(!step||step.kind!=='listen'||status.currentEvidence?.passed||!status.unlocked||!status.mission)return clean;
+  const previous=clean.missions[missionId]??{version:status.mission.version,records:[]};
+  clean.missions[missionId]={...previous,transcriptStepIds:[...new Set([...(previous.transcriptStepIds??[]),step.id])]};
+  return clean;
+}
+export function biraTranscriptRevealed(raw:unknown,missionId:string,stepId:string):boolean {
+  return normalizeBiraLearning(raw).missions[missionId]?.transcriptStepIds?.includes(stepId)??false;
 }

@@ -67,6 +67,10 @@ try{
       await check('Una voz en el puerto');
       assert.equal(await button('Comprobar').isDisabled(),true);
       await button('Leer en su lugar').click();
+      await page.reload();
+      await button('Continuar aprendiendo').click();
+      await check('Una voz en el puerto');
+      await page.getByText('Kaixo! Unai naiz.',{exact:true}).waitFor();
       await choose('Unai');
       await next();
       await check('Habla con Bira');

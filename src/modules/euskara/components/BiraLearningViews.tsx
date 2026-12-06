@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Headphones, Map, Mic, Play, Search, Sparkles } from 'lucide-react';
 import { BIRA_CURRICULUM, BIRA_GRAMMAR, FIRST_BIRA_MISSION, copy, type BiraStep, type Copy, type GrammarCard } from '../data/biraCurriculum';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
-import { advanceBiraStep, isQuestion, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
+import { advanceBiraStep, isQuestion, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
 import { stopBasqueSpeech } from '../logic/soundFx';
 import type { EuskaraProgress, EuskaraViewId, EuskaraWorldId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
@@ -108,8 +108,8 @@ export function BiraGrammarNotebook({progress,onNavigate}:{progress:EuskaraProgr
   </div>;
 }
 type QuestionStep=Extract<BiraStep,{kind:'choice'|'write'|'listen'}>;
-function QuestionActivity({step,evidence,lang,onSubmit,onContinue}:{step:QuestionStep;evidence?:StepEvidence;lang:SupportLanguage;onSubmit:(value:string,mode:EvidenceMode)=>void;onContinue:()=>void}){
-  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
+function QuestionActivity({step,evidence,lang,onSubmit,onContinue,transcriptRevealed,onRevealTranscript}:{step:QuestionStep;evidence?:StepEvidence;lang:SupportLanguage;onSubmit:(value:string,mode:EvidenceMode)=>void;onContinue:()=>void;transcriptRevealed:boolean;onRevealTranscript:()=>void}){
+  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(transcriptRevealed||evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
   useEffect(()=>{
     if(step.kind!=='listen'||typeof window==='undefined'||!('speechSynthesis' in window))return;
     const update=()=>setVoiceAvailable(window.speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith('eu')));
@@ -134,7 +134,7 @@ function QuestionActivity({step,evidence,lang,onSubmit,onContinue}:{step:Questio
     <p className="text-sm text-slate-700">{copy(step.prompt,lang)}</p>
     <p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.sentence}</p>
     {step.kind==='listen'&&!passed&&<div className="space-y-2 rounded-xl border border-[#CCE6E7] p-3">
-      <div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={play} disabled={!voiceAvailable||playing}><Headphones className="h-4 w-4"/>{playing?tr(lang,'Entzuten…','Reproduciendo…','Playing…'):tr(lang,'Entzun','Escuchar','Listen')}</button><button type="button" className={secondary} onClick={()=>{stopBasqueSpeech();setPlaying(false);setTranscript(true);}}>{tr(lang,'Irakurri ordez','Leer en su lugar','Read instead')}</button></div>
+      <div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={play} disabled={!voiceAvailable||playing}><Headphones className="h-4 w-4"/>{playing?tr(lang,'Entzuten…','Reproduciendo…','Playing…'):tr(lang,'Entzun','Escuchar','Listen')}</button><button type="button" className={secondary} onClick={()=>{stopBasqueSpeech();setPlaying(false);setTranscript(true);onRevealTranscript();}}>{tr(lang,'Irakurri ordez','Leer en su lugar','Read instead')}</button></div>
       {(!voiceAvailable||audioError)&&<p className="text-xs text-slate-600">{tr(lang,'Euskarazko ahotsik ez dago erabilgarri; testua irakur dezakezu.','No hay una voz vasca disponible o ha fallado. Puedes leer el texto; no contará como comprensión oral.','No Basque voice is available or playback failed. You can read the text; this will not count as listening evidence.')}</p>}
       {transcript&&<p lang="eu" className="font-semibold text-[#0B636A]">{step.audioText}</p>}
     </div>}
@@ -177,7 +177,7 @@ export function BiraAdventureView({progress,onNavigate,onChange}:{progress:Euska
       {step.kind==='learn'&&<><p className="text-sm text-slate-700">{copy(step.help,lang)}</p><div className="space-y-2 rounded-xl bg-[#E8F4F1] p-4">{step.story.map(line=><p lang="eu" className="font-semibold text-[#0B636A]" key={line}>{line}</p>)}</div><div className="grid gap-2 sm:grid-cols-2">{step.vocab.map(v=><div key={v.eu} className="rounded-xl border border-slate-200 p-3"><p lang="eu" className="font-bold">{v.eu}</p><p className="text-sm text-slate-600">{copy(v.gloss,lang)}</p></div>)}</div></>}
       {step.kind==='grammar'&&card&&<><GrammarCardContent card={card} lang={lang}/><p className="text-xs text-[#0B636A]">{tr(lang,'Gako hau zure koadernoan gordeko da.','Esta regla quedará guardada en tu cuaderno.','This rule will be saved in your notebook.')}</p></>}
       {step.kind==='speak'&&<><p className="flex items-center gap-2 text-sm text-slate-700"><Mic className="h-5 w-5 shrink-0 text-[#0B636A]"/>{copy(step.prompt,lang)}</p><p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.model}</p></>}
-      {isQuestion(step)?<QuestionActivity key={step.id} step={step} evidence={status.currentEvidence} lang={lang} onSubmit={(value,mode)=>onChange(submitBiraAnswer(raw,m.id,step.id,value,mode))} onContinue={next}/>:<button className={primary} type="button" onClick={next}>{step.kind==='speak'?tr(lang,'Amaitu ahozko praktika','Terminar práctica oral','Finish speaking practice'):tr(lang,'Jarraitu','Continuar','Continue')}<ArrowRight className="h-4 w-4"/></button>}
+      {isQuestion(step)?<QuestionActivity key={step.id} step={step} evidence={status.currentEvidence} lang={lang} onSubmit={(value,mode)=>onChange(submitBiraAnswer(raw,m.id,step.id,value,mode))} onContinue={next} transcriptRevealed={biraTranscriptRevealed(raw,m.id,step.id)} onRevealTranscript={()=>onChange(markBiraTranscript(raw,m.id))}/>:<button className={primary} type="button" onClick={next}>{step.kind==='speak'?tr(lang,'Amaitu ahozko praktika','Terminar práctica oral','Finish speaking practice'):tr(lang,'Jarraitu','Continuar','Continue')}<ArrowRight className="h-4 w-4"/></button>}
     </section>
     <button className={secondary} type="button" onClick={()=>onNavigate('gramatika')}><BookOpen className="h-4 w-4"/>{tr(lang,'Kontsultatu nire gramatika','Consultar mi gramática','Look up my grammar')}</button>
     <p className="text-center text-xs text-slate-500">{tr(lang,'Aurrerapena gailu honetan gordetzen da.','Tu avance se guarda en este dispositivo.','Your progress is saved on this device.')}</p>

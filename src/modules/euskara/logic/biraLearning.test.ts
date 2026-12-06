@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_BIRA_MISSION, BIRA_GRAMMAR, BIRA_CURRICULUM } from '../data/biraCurriculum';
-import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, type EvidenceMode } from './biraLearning';
+import { advanceBiraStep, emptyBiraLearning, missionStatus, missionSummary, normalizeBiraLearning, notebookCards, submitBiraAnswer, isQuestion, markBiraHelp, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, type EvidenceMode } from './biraLearning';
 const m=FIRST_BIRA_MISSION;
 test('curriculum retains internal metadata and first mission has grammar and all core activity modes',()=>{
   assert.equal(BIRA_CURRICULUM.length,5);
@@ -116,4 +116,19 @@ test('delayed review unlocks next local day, accepts variants and preserves only
   assert.equal(result.complete,true);
   assert.deepEqual(result.records.map(x=>x.correct),[true,false,true]);
   assert.deepEqual(submitBiraReview(state,m.id,'review-question','Nor zara?','2026-12-08'),state);
+});
+
+test('opening transcript before any answer and reloading permanently prevents listening credit',()=>{
+  let state=emptyBiraLearning();
+  for(const step of m.steps){
+    if(step.kind==='listen')break;
+    if(isQuestion(step))state=submitBiraAnswer(state,m.id,step.id,step.correct,step.kind==='write'?'recall':'recognition');
+    state=advanceBiraStep(state,m.id,step.id);
+  }
+  state=markBiraTranscript(state,m.id);
+  state=normalizeBiraLearning(JSON.parse(JSON.stringify(state)));
+  assert.equal(biraTranscriptRevealed(state,m.id,'listen'),true);
+  state=submitBiraAnswer(state,m.id,'listen','Unai','listening');
+  assert.equal(missionStatus(state,m.id).currentEvidence?.mode,'reading');
+  assert.equal(missionSummary(state,m.id).listeningFirstAttempt,false);
 });
