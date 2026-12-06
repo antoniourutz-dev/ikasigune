@@ -29,7 +29,9 @@ import {
   buildIdiomTowerRounds,
 } from '../../logic/memoryAndArcadeEngine';
 import { euskaraSfx, speakBasqueText } from '../../logic/soundFx';
-import { buildCatalogSummitRounds, type PilotVerbDrill } from '../../logic/catalogGameAdapter';
+import { buildCatalogSummitRounds, catalogPresentation, type PilotVerbDrill } from '../../logic/catalogGameAdapter';
+import { checkCatalogAnswer } from '../../logic/hitzbiraCatalog';
+import { recordReviewAttempt } from '../../logic/biraReviewStore';
 import type {
   BerridazketaItem,
   BertsoChallenge,
@@ -83,7 +85,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   );
   const buildSummit = (): (VerbDrill | PilotVerbDrill)[] => {
     if (catalogPilot) {
-      const rounds = buildCatalogSummitRounds(6,{allowPilot:true});
+      const rounds = buildCatalogSummitRounds(6,{allowPilot:true,contextual:true});
       if (rounds.length === 6) return rounds;
     }
     return buildC1VerbRounds(6);
@@ -179,7 +181,11 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
   const handleChoose = (choice: string, expected: string, speakText?: string) => {
     if (selected !== null) return;
     setSelected(choice);
-    if (choice === expected) {
+    const verb=variant==='aditz-gailurra'?c1Verbs[idx]:undefined;
+    const item=verb&&'catalogItem' in verb?verb.catalogItem:undefined;
+    const hit=item?checkCatalogAnswer(item,choice):choice===expected;
+    if(item)recordReviewAttempt(item,hit,'gailurra');
+    if (hit) {
       euskaraSfx.correct(soundOn);
       if (speakText) speakBasqueText(speakText, soundOn);
       setCorrectCount((c) => c + 1);
@@ -562,7 +568,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
               {/* 5. ADITZ-GAILURRA (C1 BALDINTZA / AHALERA / SUBJUNTIBOA) */}
               {variant === 'aditz-gailurra' && c1Verbs[idx] && (() => {
                 const v = c1Verbs[idx];
-                const fullSentence = 'catalogItem' in v ? v.correctForm : `${v.sentenceBefore}${v.correctForm}${v.sentenceAfter}`;
+                const fullSentence = 'catalogItem' in v ? catalogPresentation(v.catalogItem,lang).fullSentence : `${v.sentenceBefore}${v.correctForm}${v.sentenceAfter}`;
                 const isHit = selected === v.correctForm;
                 return (
                   <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 sm:p-7 shadow-2xs">
