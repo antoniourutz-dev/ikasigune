@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useBiraArena,biraRng } from '../logic/biraSocial';
+import { GameSocialHudContext } from '../../../guardians/game-ui/IkasiGameKit';
+import React, { useContext,useEffect,useMemo,useRef,useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,6 +90,9 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   onExitToMap,
   onCompleteSession,
 }) => {
+  const arena=useBiraArena();
+  const socialHud=useContext(GameSocialHudContext);
+  const answeredRef=useRef(false),advancedRef=useRef(-1),finishedRef=useRef(false);
   const [activeMode, setActiveMode] = useState<EuskaraGameMode | null>(initialMode);
   const [vocabCategory, setVocabCategory] = useState<VocabCategoryId | 'all'>(initialCategory);
   const [levelScope, setLevelScope] = useState<EuskaraLevelId | 'all'>(progress.selectedLevel);
@@ -127,13 +132,14 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
   const initSentencePuzzle = (puzzle: SentencePuzzle | undefined) => {
     if (!puzzle) return;
-    const scrambled = shuffleSentenceTokens(puzzle.tokens);
+    const scrambled = shuffleSentenceTokens(puzzle.tokens,arena?biraRng(arena.seed,'sentence-tokens:'+puzzle.id):Math.random);
     setPoolTokens(scrambled.map((text, idx) => ({ id: idx, text })));
     setPlacedTokens([]);
     setShowHint(false);
   };
 
   const resetRoundUi = () => {
+    answeredRef.current=false;
     setSelectedChoice(null);
     setAnswered(false);
     setLastAnswerCorrect(null);
@@ -145,6 +151,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     overrideCat: VocabCategoryId | 'all' = vocabCategory,
     overrideLevel: EuskaraLevelId | 'all' = levelScope
   ) => {
+    advancedRef.current=-1;finishedRef.current=false;
     setActiveMode(mode);
     setRoundIdx(0);
     setCorrectCount(0);
@@ -156,10 +163,10 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
     if (mode === 'hitz-ehiza') {
       setVocabRounds(
-        buildVocabQuizRounds({ category: overrideCat, level: overrideLevel, count: 6 })
+        buildVocabQuizRounds({category:overrideCat,level:overrideLevel,count:6,rng:arena?biraRng(arena.seed,'hunt'):Math.random,strictLevel:!!arena})
       );
     } else if (mode === 'esaldi-eraikitzailea') {
-      const rounds = buildSentenceRounds(overrideLevel, 5);
+      const rounds=buildSentenceRounds(overrideLevel,5,arena?biraRng(arena.seed,'sentence'):Math.random,!!arena);
       setSentenceRounds(rounds);
       initSentencePuzzle(rounds[0]);
     } else if (mode === 'deklinabide-erronka') {
@@ -198,7 +205,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     finalSentences: number,
     finalGrammar: number
   ) => {
-    if (!activeMode) return;
+    if (!activeMode||finishedRef.current) return;
+    finishedRef.current=true;
     const modeTitles: Partial<Record<EuskaraGameMode, string>> = {
       'hitz-ehiza': 'Portuko Hitz-Ehiza',
       'esaldi-eraikitzailea': 'Baserriko Esaldi-Zubia',
@@ -228,6 +236,9 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   };
 
   const handleAdvance = () => {
+    if(!answered||summary||advancedRef.current===roundIdx)return;
+    advancedRef.current=roundIdx;
+    arena?.event({kind:'round',index:roundIdx+1});
     const nextIdx = roundIdx + 1;
     if (nextIdx >= totalRounds) {
       finishGame(correctCount, totalRounds, masteredIds, sentencesAdded, grammarAdded);
@@ -251,7 +262,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
     isCorrect: boolean,
     meta?: { vocabId?: string; isGrammar?: boolean; speakText?: string }
   ) => {
-    if (answered) return;
+    if (answered||answeredRef.current) return;
+    answeredRef.current=true;
     setSelectedChoice(choiceId);
     setAnswered(true);
     setLastAnswerCorrect(isCorrect);
@@ -290,7 +302,8 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   };
 
   const handleCheckSentence = (puzzle: SentencePuzzle) => {
-    if (answered || placedTokens.length !== puzzle.tokens.length) return;
+    if (answered||answeredRef.current||placedTokens.length !== puzzle.tokens.length) return;
+    answeredRef.current=true;
     const ok = evaluateSentenceOrder(
       placedTokens.map((tItem) => tItem.text),
       puzzle.tokens
@@ -1052,6 +1065,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+      {arena&&socialHud}
       {/* Top Game Status Strip */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -1068,7 +1082,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
             {onExitToMap
-              ? t('Mapara', 'Al mapa', 'To map')
+              ? (arena?'Arena':t('Mapara', 'Al mapa', 'To map'))
               : t('Jolasak', 'Juegos', 'Games')}
           </span>
         </button>
