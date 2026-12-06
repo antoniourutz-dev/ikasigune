@@ -1,0 +1,836 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "collections": [
+    {
+      "id": "piano",
+      "name": {
+        "es": "Piano y teclado",
+        "eu": "Pianoa eta teklatua",
+        "en": "Piano and keyboard"
+      }
+    },
+    {
+      "id": "modern",
+      "name": {
+        "es": "Música moderna",
+        "eu": "Musika modernoa",
+        "en": "Modern music"
+      }
+    },
+    {
+      "id": "classical",
+      "name": {
+        "es": "Música clásica",
+        "eu": "Musika klasikoa",
+        "en": "Classical music"
+      }
+    },
+    {
+      "id": "basque",
+      "name": {
+        "es": "Euskal musika",
+        "eu": "Euskal musika",
+        "en": "Basque music"
+      }
+    },
+    {
+      "id": "world",
+      "name": {
+        "es": "Ritmos y melodías del mundo",
+        "eu": "Munduko erritmoak eta melodiak",
+        "en": "World rhythms and melodies"
+      }
+    },
+    {
+      "id": "sounds",
+      "name": {
+        "es": "Instrumentos y sonidos",
+        "eu": "Musika-tresnak eta soinuak",
+        "en": "Instruments and sounds"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "pilot-bwv115",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Minueto en sol menor (fragmento)",
+        "eu": "Sol minorreko minuetoa (zatia)",
+        "en": "Minuet in G minor (excerpt)"
+      },
+      "creator": "Christian Petzold",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 4,
+      "notes": 20,
+      "assetPath": "docs/musika/catalog/assets/legacy/pilot-bwv115.musicxml",
+      "assetBlob": "cfb52d20e38de8ddfc5912ef83543e3b3489b1f7",
+      "legacyAlias": "pilot-bwv115.musicxml",
+      "source": {
+        "id": "mutopia",
+        "name": "Mutopia Project",
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76",
+        "revision": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+        "originalPath": "docs/musika/pilot/sources/pilot-bwv115.ly",
+        "originalBlob": "c1c07194c893011b785cd079b15f4270232233af",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "Public-Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Christian Petzold; Allen Garvin (Mutopia), source edition declared public domain; MusikaLab educational excerpt.",
+        "composition": "Historical work",
+        "edition": "Public domain declared by typesetter; excerpt adaptation",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "pilot-bwv116",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Minueto en sol mayor (fragmento)",
+        "eu": "Sol maiorreko minuetoa (zatia)",
+        "en": "Minuet in G major (excerpt)"
+      },
+      "creator": "Anonymous",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 8,
+      "notes": 63,
+      "assetPath": "docs/musika/catalog/assets/legacy/pilot-bwv116.musicxml",
+      "assetBlob": "31b5f6f9e185dd249d354ac249104fb8ec499705",
+      "legacyAlias": "pilot-bwv116.musicxml",
+      "source": {
+        "id": "mutopia",
+        "name": "Mutopia Project",
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=77",
+        "revision": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+        "originalPath": "docs/musika/pilot/sources/pilot-bwv116.ly",
+        "originalBlob": "6ab1eb32b1ece3625ffdb209441ffc86ff4a0b73",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "Public-Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Anonymous; Allen Garvin (Mutopia), source edition declared public domain; MusikaLab educational excerpt.",
+        "composition": "Historical work",
+        "edition": "Public domain declared by typesetter; excerpt adaptation",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "pilot-bwv119",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Polonesa en sol menor (fragmento)",
+        "eu": "Sol minorreko polonesa (zatia)",
+        "en": "Polonaise in G minor (excerpt)"
+      },
+      "creator": "Anonymous",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 4,
+      "notes": 35,
+      "assetPath": "docs/musika/catalog/assets/legacy/pilot-bwv119.musicxml",
+      "assetBlob": "46024e238cd1d465a15ee65c94da507e8ffece85",
+      "legacyAlias": "pilot-bwv119.musicxml",
+      "source": {
+        "id": "mutopia",
+        "name": "Mutopia Project",
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1016",
+        "revision": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+        "originalPath": "docs/musika/pilot/sources/pilot-bwv119.ly",
+        "originalBlob": "71a956d93b8c3fd9cac51646f38db85086ad8662",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "Public-Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Anonymous; Steven McDougall (Mutopia), source edition declared public domain; MusikaLab educational excerpt.",
+        "composition": "Historical work",
+        "edition": "Public domain declared by typesetter; excerpt adaptation",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "pilot-bwv126",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Musette en re mayor (fragmento)",
+        "eu": "Re maiorreko musettea (zatia)",
+        "en": "Musette in D major (excerpt)"
+      },
+      "creator": "Anonymous",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 8,
+      "notes": 70,
+      "assetPath": "docs/musika/catalog/assets/legacy/pilot-bwv126.musicxml",
+      "assetBlob": "819017629fd1c28b44016f6b0a30fac8562a95e1",
+      "legacyAlias": "pilot-bwv126.musicxml",
+      "source": {
+        "id": "mutopia",
+        "name": "Mutopia Project",
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79",
+        "revision": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+        "originalPath": "docs/musika/pilot/sources/pilot-bwv126.ly",
+        "originalBlob": "919bdb127ecc7a49757fe6d6f74d75555d794350",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "Public-Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Anonymous; Allen Garvin (Mutopia), source edition declared public domain; MusikaLab educational excerpt.",
+        "composition": "Historical work",
+        "edition": "Public domain declared by typesetter; excerpt adaptation",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "pilot-mozart-k2",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Minueto en fa mayor K. 2 (fragmento)",
+        "eu": "Fa maiorreko minuetoa K. 2 (zatia)",
+        "en": "Minuet in F major K. 2 (excerpt)"
+      },
+      "creator": "Wolfgang Amadeus Mozart",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 6,
+      "notes": 33,
+      "assetPath": "docs/musika/catalog/assets/legacy/pilot-mozart-k2.musicxml",
+      "assetBlob": "096a2587ac348a5d4ffd7e55f58aa66f73c7d4aa",
+      "legacyAlias": "pilot-mozart-k2.musicxml",
+      "source": {
+        "id": "mutopia",
+        "name": "Mutopia Project",
+        "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1770",
+        "revision": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+        "originalPath": "docs/musika/pilot/sources/pilot-mozart-k2.ly",
+        "originalBlob": "bfb273312a83103d0651f462c785fdf266b27067",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "Public-Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Wolfgang Amadeus Mozart; Nicolas Morant (Mutopia), source edition declared public domain; MusikaLab educational excerpt.",
+        "composition": "Historical work",
+        "edition": "Public domain declared by typesetter; excerpt adaptation",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-frere-jacques",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Frère Jacques",
+        "eu": "Frère Jacques",
+        "en": "Frère Jacques"
+      },
+      "creator": "Traditional (France)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 40,
+      "assetPath": "docs/musika/catalog/assets/opentiles/frere-jacques/score.musicxml",
+      "assetBlob": "0b045e3edb10f95432187fccf6090bed0dd77812",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/frere-jacques",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/frere-jacques/score.musicxml",
+        "originalBlob": "0b045e3edb10f95432187fccf6090bed0dd77812",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/frere-jacques/provenance.json",
+        "provenanceBlob": "af0cb1663bae1f0a4fc0e405ac1b3899d406270f",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (France); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-mary-had-a-little-lamb",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Mary Had a Little Lamb",
+        "eu": "Mary Had a Little Lamb",
+        "en": "Mary Had a Little Lamb"
+      },
+      "creator": "Traditional (USA)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 34,
+      "assetPath": "docs/musika/catalog/assets/opentiles/mary-had-a-little-lamb/score.musicxml",
+      "assetBlob": "402eef94321ac1f4c253e10afeab2d4f5bb5e60d",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/mary-had-a-little-lamb",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/mary-had-a-little-lamb/score.musicxml",
+        "originalBlob": "402eef94321ac1f4c253e10afeab2d4f5bb5e60d",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/mary-had-a-little-lamb/provenance.json",
+        "provenanceBlob": "81105f30df6098def0d18c453c8359fe1231d644",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (USA); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-au-clair-de-la-lune",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Au clair de la lune",
+        "eu": "Au clair de la lune",
+        "en": "Au clair de la lune"
+      },
+      "creator": "Traditional (France)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 16,
+      "notes": 66,
+      "assetPath": "docs/musika/catalog/assets/opentiles/au-clair-de-la-lune/score.musicxml",
+      "assetBlob": "5c1d32a1c97d06f9c683824dd026359eb6f2d730",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/au-clair-de-la-lune",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/au-clair-de-la-lune/score.musicxml",
+        "originalBlob": "5c1d32a1c97d06f9c683824dd026359eb6f2d730",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/au-clair-de-la-lune/provenance.json",
+        "provenanceBlob": "f535562b47da64711ea46395d0d7b10a5cdea08d",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (France); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-london-bridge",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "London Bridge",
+        "eu": "London Bridge",
+        "en": "London Bridge"
+      },
+      "creator": "Traditional (England)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 32,
+      "assetPath": "docs/musika/catalog/assets/opentiles/london-bridge/score.musicxml",
+      "assetBlob": "179342b222aeaee77e3256da37ae9a5eb6695c80",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/london-bridge",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/london-bridge/score.musicxml",
+        "originalBlob": "179342b222aeaee77e3256da37ae9a5eb6695c80",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/london-bridge/provenance.json",
+        "provenanceBlob": "62d5134dbf2ad6ef5715f50a4491d5798b940880",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (England); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-brahms-lullaby-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Canción de cuna (melodía)",
+        "eu": "Sehaska-kanta (melodia)",
+        "en": "Lullaby (melody)"
+      },
+      "creator": "Johannes Brahms",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 17,
+      "notes": 51,
+      "assetPath": "docs/musika/catalog/assets/opentiles/brahms-lullaby-melody/score.musicxml",
+      "assetBlob": "b32c2cb99b70e9b3bb472482817bf17f4a13b76c",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/brahms-lullaby-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/brahms-lullaby-melody/score.musicxml",
+        "originalBlob": "b32c2cb99b70e9b3bb472482817bf17f4a13b76c",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/brahms-lullaby-melody/provenance.json",
+        "provenanceBlob": "cf330060b4d86bbe0c5531f5d5ed6cabcb73c23b",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Johannes Brahms; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-largo-new-world-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Largo del Nuevo Mundo (melodía)",
+        "eu": "Mundu Berriko Largoa (melodia)",
+        "en": "New World Largo (melody)"
+      },
+      "creator": "Antonín Dvořák",
+      "collections": [
+        "piano",
+        "classical"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 8,
+      "notes": 22,
+      "assetPath": "docs/musika/catalog/assets/opentiles/largo-new-world-melody/score.musicxml",
+      "assetBlob": "1aff54bde6f93fb1a1a2d0b1c3be446aecaa2221",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/largo-new-world-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/largo-new-world-melody/score.musicxml",
+        "originalBlob": "1aff54bde6f93fb1a1a2d0b1c3be446aecaa2221",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/largo-new-world-melody/provenance.json",
+        "provenanceBlob": "4c769777cbc3953e09b2d731bfc1fe4c0a912697",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Antonín Dvořák; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-greensleeves-melody",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Greensleeves (melodía)",
+        "eu": "Greensleeves (melodia)",
+        "en": "Greensleeves (melody)"
+      },
+      "creator": "Traditional (England)",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 17,
+      "notes": 70,
+      "assetPath": "docs/musika/catalog/assets/opentiles/greensleeves-melody/score.musicxml",
+      "assetBlob": "0ba24884cf4de06a0820b2875645db0bd7469c85",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/greensleeves-melody",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/greensleeves-melody/score.musicxml",
+        "originalBlob": "0ba24884cf4de06a0820b2875645db0bd7469c85",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/greensleeves-melody/provenance.json",
+        "provenanceBlob": "7f861a96b832c1b6382abac9e88b86995f6653b6",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Traditional (England); OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "opentiles-jingle-bells",
+      "revision": 1,
+      "state": "candidate",
+      "format": "musicxml",
+      "title": {
+        "es": "Jingle Bells (estribillo)",
+        "eu": "Jingle Bells (leloa)",
+        "en": "Jingle Bells (chorus)"
+      },
+      "creator": "James Lord Pierpont",
+      "collections": [
+        "piano",
+        "world"
+      ],
+      "suggestedDifficulty": 1,
+      "measures": 16,
+      "notes": 67,
+      "assetPath": "docs/musika/catalog/assets/opentiles/jingle-bells/score.musicxml",
+      "assetBlob": "7a8ac983d1eace8af08745707e693327e93c79d0",
+      "source": {
+        "id": "opentiles",
+        "name": "OpenTiles catalogue",
+        "url": "https://github.com/KunalGehlot/OpenTiles/tree/45af433c0487b10444ace02ec0edbe960c4a605c/catalogue/pieces/jingle-bells",
+        "revision": "45af433c0487b10444ace02ec0edbe960c4a605c",
+        "originalPath": "docs/musika/catalog/assets/opentiles/jingle-bells/score.musicxml",
+        "originalBlob": "7a8ac983d1eace8af08745707e693327e93c79d0",
+        "provenancePath": "docs/musika/catalog/assets/opentiles/jingle-bells/provenance.json",
+        "provenanceBlob": "18217426c03c88dbfd9af75df4a851b066a079bb",
+        "upstreamReview": "verified",
+        "upstreamReviewer": "KunalGehlot",
+        "upstreamReviewedOn": "2026-10-09"
+      },
+      "rights": {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "James Lord Pierpont; OpenTiles contributors, original simplified arrangement; CC0 1.0.",
+        "composition": "Historical or traditional melody; no lyrics",
+        "edition": "Original arrangement, CC0 declaration",
+        "recording": "Not applicable",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "groove-funk-138",
+      "revision": 1,
+      "state": "candidate",
+      "format": "midi",
+      "title": {
+        "es": "Funk · Groove 01",
+        "eu": "Funk · Groove 01",
+        "en": "Funk · Groove 01"
+      },
+      "creator": "Google LLC · Groove MIDI Dataset",
+      "collections": [
+        "modern",
+        "world"
+      ],
+      "suggestedDifficulty": 2,
+      "measures": 16,
+      "notes": 410,
+      "assetPath": "docs/musika/catalog/assets/legacy/groove-funk-138.mid",
+      "assetBlob": "c0d24fd997618fee415f7fc8eb9844fe9c84138c",
+      "legacyAlias": "groove-funk-138.mid",
+      "source": {
+        "id": "groove",
+        "name": "Google Magenta Groove MIDI Dataset",
+        "url": "https://github.com/mir-dataset-loaders/mirdata/blob/96d298b5ec4b7c5dadcd498a3b50a0204b8c3a85/tests/resources/mir_datasets/groove_midi/drummer1/eval_session/1_funk-groove1_138_beat_4-4.mid",
+        "revision": "96d298b5ec4b7c5dadcd498a3b50a0204b8c3a85",
+        "originalPath": "docs/musika/catalog/assets/legacy/groove-funk-138.mid",
+        "originalBlob": "c0d24fd997618fee415f7fc8eb9844fe9c84138c",
+        "upstreamReview": "declared"
+      },
+      "rights": {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Google LLC, Groove MIDI Dataset v1.0.0, drummer1/eval_session/1. Gillick et al., ICML 2019. MIDI source; educational grid adaptation, not the original recording.",
+        "composition": "Rhythmic performance dataset",
+        "edition": "MIDI dataset CC BY 4.0 declaration",
+        "recording": "MIDI event data; no audio recording",
+        "commercialUse": null,
+        "redistribution": null,
+        "adaptations": null,
+        "territory": "ES/EU"
+      },
+      "review": {
+        "rights": {
+          "status": "pending"
+        },
+        "technical": {
+          "status": "pending"
+        },
+        "pedagogical": {
+          "status": "pending"
+        }
+      }
+    }
+  ]
+}
