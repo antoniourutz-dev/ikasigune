@@ -695,33 +695,33 @@ function buildRecommendedGame(params: {
     { es: string; eu: string; en: string; href: string }
   > = {
     A1: {
-      es: 'Itsasaldeko Herria · El puente del puerto (A1)',
-      eu: 'Itsasaldeko Herria · Kaiko zubia (A1)',
-      en: 'Coastal Village · Harbor Bridge (A1)',
+      es: 'Itsasaldeko Herria · El puente del puerto',
+      eu: 'Itsasaldeko Herria · Kaiko zubia',
+      en: 'Coastal Village · Harbor Bridge',
       href: '#/euskara?view=munduak&world=kostaldea&chapter=kaia-zubia',
     },
     A2: {
-      es: 'Haritz Basoa · Sopa de letras y verbos (A2)',
-      eu: 'Haritz Basoa · Hitz-Zopa eta aditzak (A2)',
-      en: 'Oak Forest · Word Search & Verbs (A2)',
+      es: 'Haritz Basoa · Sopa de letras y verbos',
+      eu: 'Haritz Basoa · Hitz-Zopa eta aditzak',
+      en: 'Oak Forest · Word Search & Verbs',
       href: '#/euskara?view=munduak&world=basoa',
     },
     B1: {
-      es: 'Herriko Plaza · Tximista 60s y declinación (B1)',
-      eu: 'Herriko Plaza · Tximista 60s eta deklinabidea (B1)',
-      en: 'Town Plaza · Tximista 60s & Cases (B1)',
+      es: 'Herriko Plaza · Tximista 60s y declinación',
+      eu: 'Herriko Plaza · Tximista 60s eta deklinabidea',
+      en: 'Town Plaza · Tximista 60s & Cases',
       href: '#/euskara?view=munduak&world=plaza&chapter=erloju-tximista',
     },
     B2: {
-      es: 'Herriko Plaza · Conectores y Nor-Nori-Nork (B2)',
-      eu: 'Herriko Plaza · Konektoreak eta Nor-Nori-Nork (B2)',
-      en: 'Town Plaza · Connectors & Auxiliaries (B2)',
+      es: 'Herriko Plaza · Conectores y Nor-Nori-Nork',
+      eu: 'Herriko Plaza · Konektoreak eta Nor-Nori-Nork',
+      en: 'Town Plaza · Connectors & Auxiliaries',
       href: '#/euskara?view=munduak&world=plaza',
     },
     C1: {
-      es: 'Gailur Akademikoa · Forja EGA y berridazketak (C1)',
-      eu: 'Gailur Akademikoa · EGA Forja eta berridazketak (C1)',
-      en: 'Academic Summit · EGA Forge & Rewrites (C1)',
+      es: 'Gailur Akademikoa · Forja y berridazketak',
+      eu: 'Gailur Akademikoa · Forja eta berridazketak',
+      en: 'Academic Summit · Forge & Rewrites',
       href: '#/euskara?view=munduak&world=gailurra',
     },
   };
@@ -731,7 +731,7 @@ function buildRecommendedGame(params: {
     guardianId: 'bira',
     worldName,
     gameTitle: chosen[language],
-    levelLabel: `${language === 'eu' ? 'Maila' : language === 'en' ? 'Level' : 'Nivel'} ${levelCode}`,
+    levelLabel: language === 'eu' ? 'Biraren mundua' : language === 'en' ? 'Bira’s world' : 'Mundo de Bira',
     description:
       language === 'eu'
         ? 'Jolas aktiboak euskara testuinguru errealetan erabiltzeko Birarekin.'

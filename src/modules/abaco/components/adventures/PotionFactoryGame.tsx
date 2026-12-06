@@ -22,7 +22,10 @@ import {
 } from './GameResponsiveShell';
 import { buildAdventureMetricsSummary, getCanonicalAdventureMeta } from './adventureMeta';
 
+import { type AdventureSocialRun } from './adventureSocial';
+
 interface PotionFactoryGameProps {
+  arena?: AdventureSocialRun;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
   onBackToMap: () => void;
@@ -45,6 +48,7 @@ export function PotionFactoryGame({
   onToggleSound,
   onBackToMap,
   onComplete,
+  arena,
 }: PotionFactoryGameProps) {
   const meta = getCanonicalAdventureMeta('fabrica-pociones');
   const chapter = meta.chapter;
@@ -158,6 +162,7 @@ export function PotionFactoryGame({
 
     if (check === 'exact') {
       const nextOrderIdx = orderIndex + 1;
+      arena?.onStep(nextOrderIdx);
       setShowHint(false);
       if (nextOrderIdx >= POTION_ORDERS.length) {
         const stars = calculateAdventureStars(mistakes);
@@ -459,7 +464,7 @@ export function PotionFactoryGame({
 
           <GameVictoryModal
             chapterId="fabrica-pociones"
-            open={status === 'VICTORY'}
+            open={!arena && status === 'VICTORY'}
             eyebrow={`${meta.stepBadge} · ${meta.regionName}`}
             title="¡Maestro de la Fábrica de Pociones!"
             stars={earnedStars}

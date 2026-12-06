@@ -10,7 +10,8 @@ import {
 } from '../math/problemGenerator';
 import { StudentProgress } from '../math/progressStore';
 
-interface ArcadeViewProps {
+interface IndividualArcadeProps {
+  arena?: never;
   progress: StudentProgress;
   onSelectTrack: (trackId: AgeTrackId) => void;
   onCompleteArcade: (
@@ -22,14 +23,28 @@ interface ArcadeViewProps {
 }
 
 type ArcadeMode = 'mental' | 'contrarreloj' | 'supervivencia' | 'tablas';
+export type ArenaArcadeRun = {
+  mode: 'contrarreloj' | 'tablas';
+  trackId: AgeTrackId;
+  questionAt: (roundIndex: number) => MathProblem;
+  onFinish: (result: {score:number;correct:number;total:number;bestCombo:number}) => void;
+};
+type ArcadeViewProps = IndividualArcadeProps | {
+  arena: ArenaArcadeRun;
+  progress?: never;
+  onSelectTrack?: never;
+  onCompleteArcade?: never;
+};
 type GamePhase = 'intro' | 'playing' | 'results';
 
-export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: ArcadeViewProps) {
-  const [mode, setMode] = useState<ArcadeMode>('mental');
-  const [phase, setPhase] = useState<GamePhase>('intro');
+export function ArcadeView({ progress, onSelectTrack, onCompleteArcade, arena }: ArcadeViewProps) {
+  const selectedTrack = arena ? arena.trackId : progress!.selectedTrack;
+  const arenaActive = !!arena;
+  const [mode, setMode] = useState<ArcadeMode>(arena?.mode ?? 'mental');
+  const [phase, setPhase] = useState<GamePhase>(arena ? 'playing' : 'intro');
 
   const [problem, setProblem] = useState<MathProblem>(() =>
-    generateMentalMathStrategyProblem(0)
+    arena ? arena.questionAt(0) : generateMentalMathStrategyProblem(0)
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -46,17 +61,23 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
   });
 
   const finishedRef = useRef(false);
-  const activeTrack = getTrackById(progress.selectedTrack);
+  const deadlineRef = useRef<number | null>(null);
+  const answeredRoundRef = useRef(-1);
+  const activeTrack = getTrackById(selectedTrack);
 
   const finishGame = useCallback(
     (finalScore: number, finalCorrect: number, finalTotal: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      const meta = onCompleteArcade(progress.selectedTrack, finalScore, finalCorrect, finalTotal);
-      setResultMeta(meta);
+      if (arena) {
+        arena.onFinish({score: finalScore, correct: finalCorrect, total: finalTotal, bestCombo});
+      } else {
+        const meta = onCompleteArcade!(selectedTrack, finalScore, finalCorrect, finalTotal);
+        setResultMeta(meta);
+      }
       setPhase('results');
     },
-    [onCompleteArcade, progress.selectedTrack]
+    [arena, onCompleteArcade, selectedTrack, bestCombo]
   );
 
   // Countdown timer for timed modes (contrarreloj & tablas)
@@ -64,6 +85,12 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
   useEffect(() => {
     if (phase !== 'playing' || !isTimedMode) return;
+    if (arenaActive) {
+      const deadline = performance.now() + 60000;
+      deadlineRef.current = deadline;
+      const id = window.setInterval(() => setTimeLeft(Math.max(0, Math.ceil((deadline - performance.now()) / 1000))), 100);
+      return () => { window.clearInterval(id); deadlineRef.current = null; };
+    }
     const id = window.setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
@@ -74,7 +101,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [phase, isTimedMode]);
+  }, [phase, isTimedMode, arenaActive]);
 
   useEffect(() => {
     if (phase === 'playing' && isTimedMode && timeLeft === 0) {
@@ -84,19 +111,21 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
   const makeNextQuestion = useCallback(
     (nextRound: number) => {
+      if (arena) return arena.questionAt(nextRound);
       if (mode === 'mental') {
         return generateMentalMathStrategyProblem(nextRound);
       }
       if (mode === 'tablas') {
         return generateTablesArcadeProblem(nextRound);
       }
-      return generateArcadeProblem(progress.selectedTrack, nextRound);
+      return generateArcadeProblem(selectedTrack, nextRound);
     },
-    [mode, progress.selectedTrack]
+    [arena, mode, selectedTrack]
   );
 
   const startGame = () => {
     finishedRef.current = false;
+    answeredRoundRef.current = -1;
     setRoundIndex(0);
     setScore(0);
     setCombo(0);
@@ -112,7 +141,15 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
   const handleChoice = useCallback(
     (choice: string) => {
-      if (phase !== 'playing') return;
+      if (phase !== 'playing' || finishedRef.current) return;
+      if (arena) {
+        if (deadlineRef.current !== null && performance.now() >= deadlineRef.current) {
+          finishGame(score, correctCount, totalAnswered);
+          return;
+        }
+        if (answeredRoundRef.current === roundIndex) return;
+        answeredRoundRef.current = roundIndex;
+      }
       const isOk = evaluateAnswer(problem, choice);
       const nextTotal = totalAnswered + 1;
       setTotalAnswered(nextTotal);
@@ -152,6 +189,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
     },
     [
       phase,
+      arena,
       problem,
       totalAnswered,
       combo,
@@ -169,6 +207,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
   useEffect(() => {
     if (phase !== 'playing') return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < problem.choices.length) {
         handleChoice(problem.choices[idx]);
@@ -182,7 +221,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
 
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      {phase === 'intro' && (
+      {!arena && phase === 'intro' && (
         <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-6 sm:p-8 space-y-7">
           <div className="space-y-2 max-w-2xl">
             <div className="text-xs font-medium text-[#58527A]">
@@ -202,12 +241,12 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
               <div className="text-xs font-semibold text-[#433E61]">1. Etapa de preguntas</div>
               <div className="space-y-2">
                 {AGE_TRACKS.map((t) => {
-                  const active = t.id === progress.selectedTrack;
+                  const active = t.id === selectedTrack;
                   return (
                     <button
                       key={t.id}
                       type="button"
-                      onClick={() => onSelectTrack(t.id)}
+                      onClick={() => onSelectTrack?.(t.id)}
                       aria-pressed={active}
                       className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between ${
                         active
@@ -220,7 +259,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                         <div className="text-xs text-slate-500">{t.ageRange} · {t.stageLabel}</div>
                       </div>
                       <span className="font-mono text-xs text-slate-600 tabular-nums">
-                        Récord: {progress.arcadeBestScore[t.id] ?? 0} pts
+                        Récord: {progress?.arcadeBestScore[t.id] ?? 0} pts
                       </span>
                     </button>
                   );
@@ -380,13 +419,13 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
                 </div>
               )}
 
-              <button
+              {!arena && <button
                 type="button"
                 onClick={() => finishGame(score, correctCount, totalAnswered)}
                 className="px-3 py-1.5 text-xs font-medium text-[#433E61] hover:text-[#232033] border border-[#DCD9EA] rounded-lg hover:bg-[#F5F4FA] transition-colors"
               >
                 Terminar
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -467,7 +506,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade }: Arcade
         </div>
       )}
 
-      {phase === 'results' && (
+      {!arena && phase === 'results' && (
         <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-8 text-center space-y-6">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 mx-auto">
             <Trophy className="w-8 h-8" aria-hidden="true" />

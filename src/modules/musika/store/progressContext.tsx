@@ -1,3 +1,4 @@
+import { useMusicArena } from '../games/musicSocial';
 import { profileStorage } from '../../../campus/localProfiles';
 import { normalizeDoinu } from '../logic/doinuTutor';
 import type { DoinuCapture } from '../logic/doinuCompetencies';
@@ -222,4 +223,20 @@ export function useProgress(): ProgressContextValue {
     throw new Error('useProgress must be used within ProgressProvider');
   }
   return ctx;
+}
+
+/** Social games use only this activity boundary, never the persistent progress provider. */
+type GameActivityParams=Parameters<ProgressContextValue['recordActivity']>[0]&{arenaPoints?:number;arenaVictory?:boolean;arenaAudioQuestions?:number};
+export function useGameRecordActivity(): (params:GameActivityParams)=>ReturnType<ProgressContextValue['recordActivity']>{
+ const ctx=useContext(ProgressContext),arena=useMusicArena();
+ return useCallback((params:GameActivityParams):ReturnType<ProgressContextValue['recordActivity']>=>{
+  if(arena){
+   const {gameId,score,total,arenaPoints,arenaVictory,arenaAudioQuestions}=params;
+   arena.report({gameId,score,total,arenaPoints,arenaVictory,arenaAudioQuestions});
+   return {xpEarned:0,stars:0,newlyUnlocked:[]};
+  }
+  if(!ctx)throw new Error('Individual game requires ProgressProvider');
+  const {arenaPoints:_points,arenaVictory:_victory,arenaAudioQuestions:_audio,...individual}=params;
+  return ctx.recordActivity(individual);
+ },[arena,ctx?.recordActivity]);
 }
