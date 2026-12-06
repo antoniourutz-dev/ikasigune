@@ -13,7 +13,7 @@ export interface SongNote {
   startBeat: number;
   durationBeats: number;
   /** Suggested piano fingering (1 = thumb .. 5 = pinky) */
-  finger: 1 | 2 | 3 | 4 | 5;
+  finger?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface InteractivePianoSong {
@@ -22,10 +22,12 @@ export interface InteractivePianoSong {
   composer: string;
   difficulty: 1 | 2 | 3;
   bpm: number;
-  timeSignature: '4/4' | '3/4';
+  timeSignature: '4/4' | '3/4' | '2/4';
   beatsPerMeasure: number;
   totalBeats: number;
   notes: SongNote[];
+  /** Imported excerpts are local practice, not certified learning evidence. */
+  practiceOnly?: boolean;
 }
 
 export interface PianoKeyDescriptor {
@@ -286,9 +288,14 @@ const CHROMATIC_SPELLING: { pitchClass: PitchClass; accidental: '' | '#'; isBlac
 /**
  * Generates geometric piano keys from C3 (48) to E5 (76) — 17 white keys + 12 black keys.
  */
-export function buildInteractiveKeyboard(): PianoKeyDescriptor[] {
+export function buildInteractiveKeyboard(startMidi = PIANO_RANGE_START_MIDI, endMidi = PIANO_RANGE_END_MIDI): PianoKeyDescriptor[] {
+  // Include adjacent white keys when an imported score starts/ends on a black key.
+  startMidi = Math.max(21, Math.min(108, Math.floor(startMidi)));
+  endMidi = Math.max(startMidi, Math.min(108, Math.ceil(endMidi)));
+  if (CHROMATIC_SPELLING[startMidi % 12].isBlack) startMidi--;
+  if (CHROMATIC_SPELLING[endMidi % 12].isBlack) endMidi++;
   const raw: { midi: number; note: MusicalNote; isBlack: boolean }[] = [];
-  for (let midi = PIANO_RANGE_START_MIDI; midi <= PIANO_RANGE_END_MIDI; midi++) {
+  for (let midi = startMidi; midi <= endMidi; midi++) {
     const octave = Math.floor(midi / 12) - 1;
     const spec = CHROMATIC_SPELLING[midi % 12];
     raw.push({
