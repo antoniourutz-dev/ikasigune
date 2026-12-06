@@ -610,7 +610,7 @@ export const IntervalInvadersGame: React.FC<{
           onClick={() => setShowVisualHint((v) => !v)}
           className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
             showVisualHint
-              ? 'bg-[#B4691E] text-white shadow-xs'
+              ? 'bg-[#A25E18] text-white shadow-xs'
               : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC]'
           }`}
         >
@@ -768,7 +768,7 @@ export const IntervalInvadersGame: React.FC<{
                   void audioEngine.ensureStarted();
                   focus.startFocusWithCountdown();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
@@ -786,7 +786,7 @@ export const IntervalInvadersGame: React.FC<{
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -812,7 +812,7 @@ export const IntervalInvadersGame: React.FC<{
               type="button"
               disabled={phase !== 'playing'}
               onClick={() => fireWeapon(opt.id)}
-              className="py-2.5 px-3 rounded-xl border-2 border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] hover:border-[#B4691E] hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-xs sm:text-sm font-bold text-[#3B2616] dark:text-[#FDF6E9] transition-colors cursor-pointer disabled:opacity-50"
+              className="py-2.5 px-3 rounded-xl border-2 border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] hover:border-[#A25E18] hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-xs sm:text-sm font-bold text-[#3B2616] dark:text-[#FDF6E9] transition-colors cursor-pointer disabled:opacity-50"
             >
               <span className="text-[11px] font-mono text-[#9A7A58] mr-1.5">[{idx + 1}]</span>
               {opt.label[language]}

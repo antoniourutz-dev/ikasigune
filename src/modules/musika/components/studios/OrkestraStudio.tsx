@@ -1095,7 +1095,7 @@ export const OrkestraStudio: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleNextQuizQuestion}
-                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
+                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
                     >
                       {c.quizNext}
                     </button>

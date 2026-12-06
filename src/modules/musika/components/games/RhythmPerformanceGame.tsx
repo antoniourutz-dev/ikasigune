@@ -265,7 +265,7 @@ export const RhythmPerformanceGame: React.FC<{
               value={bpm}
               disabled={phase === 'playing' || phase === 'countin'}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-28 accent-[#B4691E]"
+              className="w-28 accent-[#A25E18]"
             />
           </div>
 
@@ -281,7 +281,7 @@ export const RhythmPerformanceGame: React.FC<{
                   onClick={() => setToleranceLevel(preset.id)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     toleranceLevel === preset.id
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -317,7 +317,7 @@ export const RhythmPerformanceGame: React.FC<{
                   {t('rhythm.perf.calibrationDesc')}
                 </p>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#B4691E] dark:text-[#F3C46B]">
+              <span className="text-xs font-mono font-semibold text-[#A25E18] dark:text-[#F3C46B]">
                 {t('rhythm.perf.currentLatency', { ms: progress.latencyOffsetMs })}
               </span>
             </div>
@@ -327,7 +327,7 @@ export const RhythmPerformanceGame: React.FC<{
                 <button
                   type="button"
                   onClick={startCalibration}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
                 >
                   {t('rhythm.perf.startCalibration')}
                 </button>
@@ -368,7 +368,7 @@ export const RhythmPerformanceGame: React.FC<{
                 }}
                 className={`px-2.5 py-1 text-xs font-mono rounded-md border transition-colors cursor-pointer ${
                   idx === patternIdx
-                    ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#3A281A] text-[#965414] dark:text-[#F3C46B] font-semibold'
+                    ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#3A281A] text-[#965414] dark:text-[#F3C46B] font-semibold'
                     : 'border-[#E6D3B3] dark:border-[#4A3726] text-[#6B543F] dark:text-[#C7AE8D]'
                 }`}
               >
@@ -378,7 +378,7 @@ export const RhythmPerformanceGame: React.FC<{
           </div>
 
           {phase === 'countin' && (
-            <span className="text-sm font-bold text-[#B4691E] dark:text-[#F3C46B] tabular-nums">
+            <span className="text-sm font-bold text-[#A25E18] dark:text-[#F3C46B] tabular-nums">
               {t('rhythm.perf.countIn', { beat: countInBeat })}
             </span>
           )}
@@ -418,7 +418,7 @@ export const RhythmPerformanceGame: React.FC<{
             <button
               type="button"
               onClick={startPerformance}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.perf.start')}</span>
@@ -452,7 +452,7 @@ export const RhythmPerformanceGame: React.FC<{
               <div className="flex items-center gap-4 text-sm font-mono tabular-nums">
                 <span>
                   {t('rhythm.perf.accuracy')}:{' '}
-                  <strong className="text-[#B4691E] dark:text-[#F3C46B]">
+                  <strong className="text-[#A25E18] dark:text-[#F3C46B]">
                     {evaluation.accuracyPercent}%
                   </strong>
                 </span>
@@ -528,7 +528,7 @@ export const RhythmPerformanceGame: React.FC<{
                   setPatternIdx((i) => (i + 1) % PERFORMANCE_PATTERNS.length);
                   setEvaluation(null);
                 }}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
               >
                 {t('rhythm.perf.nextPattern')}
               </button>

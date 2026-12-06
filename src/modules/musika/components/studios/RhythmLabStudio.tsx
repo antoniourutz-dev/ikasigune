@@ -581,7 +581,7 @@ export const RhythmLabStudio: React.FC = () => {
                                       ? 'bg-[#3C2B1E] border-[#5E422C]'
                                       : 'bg-[#2C1F15] border-[#473222]'
                                   } ${
-                                    isNow ? 'border-[#F3C46B] bg-[#4A3524]' : 'hover:border-[#B4691E]'
+                                    isNow ? 'border-[#F3C46B] bg-[#4A3524]' : 'hover:border-[#A25E18]'
                                   }`
                             }`}
                           />
@@ -606,7 +606,7 @@ export const RhythmLabStudio: React.FC = () => {
                       onClick={() => setPatternSlot(slot)}
                       className={`w-8 h-8 rounded-lg font-mono text-xs font-bold transition-colors cursor-pointer ${
                         patternSlot === slot
-                          ? 'bg-[#B4691E] text-white ring-1 ring-[#F3C46B]'
+                          ? 'bg-[#A25E18] text-white ring-1 ring-[#F3C46B]'
                           : 'bg-[#35251A] text-[#E6D3B3] hover:bg-[#493323]'
                       }`}
                     >
@@ -787,7 +787,7 @@ export const RhythmLabStudio: React.FC = () => {
                 type="button"
                 data-testid="rhythm-challenge-next"
                 onClick={handleNextChallenge}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
               >
                 {c.challengeNext}
               </button>

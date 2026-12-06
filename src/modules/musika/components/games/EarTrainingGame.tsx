@@ -714,7 +714,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
               >
                 <span>{t('games.nextQuestion')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

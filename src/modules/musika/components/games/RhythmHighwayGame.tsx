@@ -645,7 +645,7 @@ export const RhythmHighwayGame: React.FC<{
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               trackId === tr.id
-                ? 'bg-[#B4691E] text-white shadow-xs'
+                ? 'bg-[#A25E18] text-white shadow-xs'
                 : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] hover:bg-[#F3E2C3]'
             }`}
           >
@@ -780,7 +780,7 @@ export const RhythmHighwayGame: React.FC<{
                 type="button"
                 data-start="true"
                 onClick={() => launchWithCountdown()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>{t('arcade.startPlay')}</span>
@@ -798,7 +798,7 @@ export const RhythmHighwayGame: React.FC<{
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>

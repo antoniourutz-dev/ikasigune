@@ -248,7 +248,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="button"
               onClick={start}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] cursor-pointer"
             >
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.play')}</span>
@@ -291,7 +291,7 @@ export const GridSequencer: React.FC = () => {
                   onClick={() => handleScaleChange(sc)}
                   className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
                     scale === sc
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#D9BE9A]'
                   }`}
                 >
@@ -312,7 +312,7 @@ export const GridSequencer: React.FC = () => {
               max={160}
               value={bpm}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-28 accent-[#B4691E]"
+              className="w-28 accent-[#A25E18]"
             />
           </div>
         </div>
@@ -329,7 +329,7 @@ export const GridSequencer: React.FC = () => {
                 key={s}
                 className={`text-[11px] font-mono tabular-nums ${
                   currentStep === s
-                    ? 'text-[#B4691E] dark:text-[#F3C46B] font-bold'
+                    ? 'text-[#A25E18] dark:text-[#F3C46B] font-bold'
                     : s % 4 === 0
                       ? 'text-[#5B3C1C] dark:text-[#E6D3B3] font-semibold'
                       : 'text-[#A68E74] dark:text-[#78614B]'
@@ -367,7 +367,7 @@ export const GridSequencer: React.FC = () => {
                               s % 4 === 0
                                 ? 'bg-[#F5E9D3] dark:bg-[#2A1F16] border-[#E6D3B3] dark:border-[#4A3625]'
                                 : 'bg-[#FAF3E6]/70 dark:bg-[#1E1610] border-[#EFE2C8] dark:border-[#36281B]'
-                            } ${isNow ? 'border-[#B4691E] dark:border-[#F3C46B]' : 'hover:border-[#B4691E]'}`
+                            } ${isNow ? 'border-[#A25E18] dark:border-[#F3C46B]' : 'hover:border-[#A25E18]'}`
                       }`}
                     />
                   );
@@ -401,12 +401,12 @@ export const GridSequencer: React.FC = () => {
                       onClick={() => toggleDrumCell(dIdx, s)}
                       className={`h-7 rounded-md border transition-colors cursor-pointer ${
                         active
-                          ? `bg-[#5B3C1C] dark:bg-[#D9822B] border-[#3B2616] dark:border-[#F3C46B] ${isNow ? 'ring-2 ring-[#B4691E]' : ''}`
+                          ? `bg-[#5B3C1C] dark:bg-[#D9822B] border-[#3B2616] dark:border-[#F3C46B] ${isNow ? 'ring-2 ring-[#A25E18]' : ''}`
                           : `${
                               s % 4 === 0
                                 ? 'bg-[#F5E9D3] dark:bg-[#2A1F16] border-[#E6D3B3] dark:border-[#4A3625]'
                                 : 'bg-[#FAF3E6]/70 dark:bg-[#1E1610] border-[#EFE2C8] dark:border-[#36281B]'
-                            } ${isNow ? 'border-[#B4691E]' : 'hover:border-[#B4691E]'}`
+                            } ${isNow ? 'border-[#A25E18]' : 'hover:border-[#A25E18]'}`
                       }`}
                     />
                   );
@@ -439,7 +439,7 @@ export const GridSequencer: React.FC = () => {
             <button
               type="submit"
               disabled={!compName.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white disabled:opacity-40 cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
               <span>{t('lab.saveBtn')}</span>

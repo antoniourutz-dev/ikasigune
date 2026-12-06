@@ -161,7 +161,7 @@ export function ProgressView({
               <Flame className="w-5 h-5 fill-orange-400 text-[#C2410C]" aria-hidden="true" />
               {progress.dailyStreak} {progress.dailyStreak === 1 ? 'día' : 'días'}
             </div>
-            <div className="text-[11px] text-slate-500 tabular-nums">
+            <div className="text-[11px] text-slate-600 tabular-nums">
               Récord: {progress.bestDailyStreak} · {progress.completedDailyDates.length} retos
             </div>
           </div>
@@ -170,7 +170,7 @@ export function ProgressView({
             <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-0.5">
               {progress.totalSolved}
             </div>
-            <div className="text-[11px] text-slate-500 tabular-nums">
+            <div className="text-[11px] text-slate-600 tabular-nums">
               {progress.totalAttempted} intentos registrados
             </div>
           </div>
@@ -179,7 +179,7 @@ export function ProgressView({
             <div className="font-mono text-2xl font-bold text-[#059669] tabular-nums mt-0.5">
               {progress.totalAttempted > 0 ? `${accuracy}%` : '—'}
             </div>
-            <div className="text-[11px] text-slate-500 tabular-nums">
+            <div className="text-[11px] text-slate-600 tabular-nums">
               {progress.totalMistakes ?? Math.max(0, progress.totalAttempted - progress.totalSolved)} fallos · {progress.totalHintsUsed ?? 0} pistas
             </div>
           </div>

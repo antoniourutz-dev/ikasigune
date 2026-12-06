@@ -308,7 +308,7 @@ export function AdventureHubView({
                     <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-slate-900">
                       {region.regionName}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[11px] text-slate-600">
                       {region.ageOrientation}
                     </p>
                   </div>

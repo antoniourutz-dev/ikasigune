@@ -336,7 +336,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                 <Target className="h-3.5 w-3.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{t.nextGoalLabel}</span>
               </span>
-              <span className="font-mono text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
+              <span className="font-mono text-[11px] font-semibold text-slate-600 tabular-nums dark:text-slate-400">
                 {plan.nextGoal.current}/{plan.nextGoal.target}
               </span>
             </div>

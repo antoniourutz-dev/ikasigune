@@ -246,7 +246,7 @@ function AppContent() {
       setLabTab('rhythmLab');
       setSection('lab');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const launchGame = (config: GameLaunchConfig) => {
