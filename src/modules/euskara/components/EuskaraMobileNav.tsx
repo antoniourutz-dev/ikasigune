@@ -16,7 +16,7 @@ const MOBILE_ITEMS: {
   { id: 'munduak', label: 'Munduak', icon: MapIcon },
   { id: 'ibilbidea', label: 'Ibilbidea', icon: Compass },
   { id: 'gramatika', label: 'Gramatika', icon: Sliders },
-  { id: 'irakurmena', label: 'Irakurri', icon: BookOpen },
+  { id: 'bira-liburutegia', label: 'Liburutegia', icon: BookOpen },
 ];
 
 export const EuskaraMobileNav: React.FC<EuskaraMobileNavProps> = ({

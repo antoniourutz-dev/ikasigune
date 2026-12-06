@@ -39,7 +39,7 @@ const NAV_ITEMS: {
   { id: 'munduak', labelEu: 'Munduak', labelEs: 'Mundos', labelEn: 'Worlds', icon: MapIcon },
   { id: 'ibilbidea', labelEu: 'Ibilbidea', labelEs: 'Ruta', labelEn: 'Path', icon: Compass },
   { id: 'gramatika', labelEu: 'Gramatika', labelEs: 'Gramática', labelEn: 'Grammar', icon: Sliders },
-  { id: 'irakurmena', labelEu: 'Irakurmena', labelEs: 'Lecturas', labelEn: 'Reading', icon: BookOpen },
+  { id: 'bira-liburutegia', labelEu: 'Liburutegia', labelEs: 'Biblioteca', labelEn: 'Library', icon: BookOpen },
   { id: 'aurrerapena', labelEu: 'Aurrerapena', labelEs: 'Progreso', labelEn: 'Progress', icon: Trophy },
 ];
 

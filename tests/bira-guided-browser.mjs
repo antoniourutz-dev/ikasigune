@@ -49,6 +49,28 @@ try{
       await button('EU + ES').click();
       await check('Kaixo, Bira!');
       await page.screenshot({path:screenshots+'/'+name+'-home.png',fullPage:true});
+      // Library is independent of guided progression and exposes no assessment answers.
+      await page.getByRole('button',{name:/Biblioteca de Bira Consulta gramática/}).click();
+      await check('Biblioteca de Bira');
+      const libraryNav=page.getByRole('navigation',{name:'Secciones de la biblioteca'});
+      await page.getByRole('textbox',{name:'Buscar en la biblioteca'}).fill('Nor zara');
+      await page.getByRole('button',{name:/Preguntar quién es alguien/}).click();
+      await check('Mi cuaderno de gramática');
+      await button('Volver').click();
+      await check('Biblioteca de Bira');
+      await libraryNav.getByRole('button',{name:'Historias',exact:true}).click();
+      await page.getByRole('button',{name:/La carta azul/}).click();
+      await check('La carta azul');
+      await page.getByText('Lide eta Peru portuan daude. Bira ere han dago.',{exact:true}).waitFor();
+      await button('Aumentar letra').click();
+      assert.equal(await button('Comprobar').count(),0);
+      await page.screenshot({path:screenshots+'/'+name+'-library-reader.png',fullPage:true});
+      await button('Volver a la lista').click();
+      await libraryNav.getByRole('button',{name:'Artículos',exact:true}).click();
+      await page.getByText('Todavía no hay artículos publicados. Puedes leer las historias.',{exact:true}).waitFor();
+      await button('Volver a Bira').click();
+      await check('Kaixo, Bira!');
+
       await button('Empezar aventura').click();
       await check('¡Bienvenido al puerto!');
       await page.getByRole('list',{name:'Fases de la aventura'}).getByText('Descubrir',{exact:true}).waitFor();

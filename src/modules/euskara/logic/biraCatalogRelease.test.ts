@@ -30,3 +30,13 @@ test('remote fetch caches approved release, rejects unpublished/invalid catalog 
  map.set(CATALOG_CACHE_KEY,'invalid');await assert.rejects(()=>fetchApprovedRelease({...config,fetcher:offline}),/offline/);
  map.set(CATALOG_CACHE_KEY,JSON.stringify(r));await assert.rejects(()=>fetchApprovedRelease({...config,key:'sb_secret_example',fetcher:offline}),/Invalid public catalog configuration/);
 });
+
+test('approved library articles can extend the foundation release without a new client build',()=>{
+ const r=make();const payload={id:'article-test',version:1,kind:'adapted',topic:'science',title:['Haziak','Semillas','Seeds'],summary:['Hazi bat','Una semilla','A seed'],paragraphs:['Hazi bat dugu.'],glosses:[{word:'hazi',meaning:['Landare berri baten hasiera','Semilla','Seed']}],grammarIds:['ukan-edutea']};
+ const item:CatalogRow={kind:'library_reading',id:'article-test',ordinal:0,payload};
+ r.items.push(item);assert.equal(validateRelease(r).items.length,217);
+ for(const invalid of [{...payload,grammarIds:['unknown']},{...payload,paragraphs:[]},{...payload,sourceUrl:'https://docs.google.com/document/d/private'},{...payload,sourceUrl:'javascript:alert(1)'},{...payload,sourceUrl:'https://www.berria.eus.evil.example/iritzia/x'},{...payload,sourceUrl:'https://user:pass@www.berria.eus/iritzia/x'},{...payload,privateSource:'private-drive-id'}]){
+  const other=make();other.items.push({...item,payload:invalid});assert.throws(()=>validateRelease(other),/Unsupported/);
+ }
+ const ext=make();ext.items.push({...item,payload:{...payload,kind:'external',paragraphs:[],sourceUrl:'https://www.berria.eus/iritzia/bira/example_1_102.html',sourceLabel:'Berria'}});assert.equal(validateRelease(ext).items.length,217);
+});

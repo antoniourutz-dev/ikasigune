@@ -107,3 +107,6 @@ Two thematic units plus one synthesis; 46 steps, 33 assessed questions including
 
 ## BIRA-17 — Editorial industrialization
 The 217-row curated snapshot is stored in Lexikoa, with per-item review gates and a separate read-only approved release. See `docs/bira-editorial/BIRA-17.md`. Runtime v1 is opt-in and supports additive optional reinforcement and grammar. No candidate published; audio and speaking remain deferred.
+
+## BIRA-18 — Biraren liburutegia
+Independent library for grammar, articles and stories; reading is free, does not mutate assessment records, and links to the existing notebook. The 42 embedded grammar cards and 45 existing texts are reused. The private source inventory and a new 227-row Supabase candidate include six original age-oriented grammar adaptations and four new original thematic readings inspired by press topics. No press text or private source link is reproduced in the bundle. The release API now supports additive library_reading rows; article drafts remain unpublished. See `docs/bira-editorial/BIRA-18.md`.

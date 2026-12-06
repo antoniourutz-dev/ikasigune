@@ -57,7 +57,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}
   const links:{id:EuskaraViewId;title:Copy;description:Copy;icon:typeof BookOpen}[]=[
     {id:'ibilbidea',title:['Nire ibilbidea','Mi recorrido','My path'],description:['Ikusi hurrengo gaiak.','Descubre las próximas misiones.','Discover the upcoming topics.'],icon:Compass},
     {id:'gramatika',title:['Nire gramatika','Mi cuaderno de gramática','My grammar notebook'],description:['Kontsultatu hizkuntza-gakoak.','Consulta y repasa las reglas aprendidas.','Look up and review the rules.'],icon:BookOpen},
-    {id:'irakurmena',title:['Irakurmen-txokoa','Rincón de lectura','Reading corner'],description:['Irakurri istorioak.','Lee historias a tu ritmo.','Read stories at your own pace.'],icon:BookOpen},
+    {id:'bira-liburutegia',title:['Biraren liburutegia','Biblioteca de Bira','Bira’s library'],description:['Gramatika, artikuluak eta ipuinak, zure erritmoan.','Consulta gramática, artículos e historias a tu ritmo.','Explore grammar, articles and stories at your own pace.'],icon:BookOpen},
     {id:'bira-lab',title:['Ariketa-laborategia','Laboratorio de ejercicios','Exercise laboratory'],description:['Hitzak, esaldiak eta testuak landu.','Practica vocabulario, gramática y lectura.','Practise vocabulary, grammar and reading.'],icon:Sparkles},
     {id:'tailerra',title:['Praktika-tailerra','Taller de práctica','Practice studio'],description:['Landu aditzak eta deklinabidea.','Practica verbos y declinación.','Practise verbs and declension.'],icon:Sparkles},
   ];

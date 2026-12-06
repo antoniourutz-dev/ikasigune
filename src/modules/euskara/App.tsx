@@ -1,3 +1,4 @@
+import { BiraLibraryView } from './components/BiraLibraryView';
 import { BiraStoryView, BiraStoryEntry } from './components/BiraStoryView';
 import { BiraLabView } from './components/BiraLabView';
 import { getLabExercise } from './data/biraLab';
@@ -57,6 +58,7 @@ const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'bira-istorioa',
   'bira-praktika',
   'bira-lab',
+  'bira-liburutegia',
   'gramatika',
   'tailerra',
   'irakurmena',
@@ -239,14 +241,14 @@ export default function EuskaraApp() {
   const handleNavigate = (view: EuskaraViewId,focusId?:string) => {
     if((view==='abentura'||view==='gogoratu')&&!focusId)focusId=recommendedBiraAction(progress.biraLearning).mission.id;
     if(view==='gramatika'&&activeView!=='gramatika') {setGrammarReturn(activeView);setGrammarReturnFocus(activeView==='abentura'||activeView==='gogoratu'?currentMissionId:biraFocus);}
-    if(activeView==='bira-lab'&&(view==='gramatika'||view==='tailerra')&&getLabExercise(biraFocus)){
+    if(activeView==='bira-lab'&&(view==='gramatika'||view==='tailerra'||view==='bira-liburutegia')&&getLabExercise(biraFocus)){
       setProgress(prev=>({...prev,biraLearning:{...prev.biraLearning,version:1,missions:prev.biraLearning?.missions??{},lab:markLabHelp(prev.biraLearning?.lab,biraFocus!)}}));
     }
     setBiraFocus(focusId);
-    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab')) {
+    if(activeView==='gogoratu'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab'||view==='bira-liburutegia')) {
       setProgress(prev=>({...prev,biraLearning:markBiraReviewHelp(prev.biraLearning,currentMissionId)}));
     }
-    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab')) {
+    if(activeView==='abentura'&&(view==='gramatika'||view==='tailerra'||view==='bira-praktika'||view==='bira-tutorea'||view==='bira-lab'||view==='bira-liburutegia')) {
       setProgress(prev=>({...prev,biraLearning:markBiraHelp(prev.biraLearning,currentMissionId)}));
     }
     setStartWithReview(false);
@@ -388,6 +390,8 @@ export default function EuskaraApp() {
         {activeView === 'gogoratu' && (
           <BiraReviewView key={currentMissionId} missionId={currentMissionId} progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
         )}
+
+        {activeView === 'bira-liburutegia' && <BiraLibraryView key={biraFocus??'library'} progress={progress} onNavigate={handleNavigate} focusId={biraFocus}/>}
 
         {activeView === 'gramatika' && (
           <BiraGrammarNotebook key={biraFocus??'all'} progress={progress} onNavigate={handleNavigate} focusId={biraFocus} returnView={grammarReturn} returnFocus={grammarReturnFocus} />

@@ -1,3 +1,4 @@
+import { BIRA_LIBRARY_READINGS, LIBRARY_TOPICS, isAllowedPressUrl, type LibraryReading } from '../data/biraLibrary';
 import { profileStorage } from '../../../campus/localProfiles';
 import { BIRA_MISSIONS, BIRA_GRAMMAR, BIRA_CURRICULUM, type GrammarCard } from '../data/biraCurriculum';
 import { BIRA_LAB, LAB_TOPICS, LAB_GROUPS, LAB_MECHANICS, type LabExercise } from '../data/biraLab';
@@ -6,7 +7,7 @@ import { BIRA_STORY, STORY_CHAPTERS } from '../data/biraStory';
 import { BIRA_TOPICS, BIRA_READING, TOPIC_BY_STEP } from '../data/biraEnrichment';
 import { FOUNDATION_SYNTHESIS_COVERAGE } from '../data/biraFinalFoundations';
 
-export type CatalogKind='mission'|'grammar'|'lab_practice'|'lab_check'|'story_chapter'|'enrichment_topic'|'supplemental_reading'|'metadata';
+export type CatalogKind='mission'|'grammar'|'lab_practice'|'lab_check'|'story_chapter'|'enrichment_topic'|'supplemental_reading'|'metadata'|'library_reading';
 export type CatalogRow={kind:CatalogKind;id:string;ordinal:number;payload:Record<string,unknown>};
 export type CatalogRelease={schemaVersion:1;revision:string;items:CatalogRow[]};
 const row=(kind:CatalogKind,id:string,ordinal:number,payload:object):CatalogRow=>({kind,id,ordinal,payload:payload as Record<string,unknown>});
@@ -28,7 +29,7 @@ export function canonical(value:unknown):string{
  return JSON.stringify(value)??'null';
 }
 const baseline:CatalogRow[]=JSON.parse(JSON.stringify(embeddedRuntimeRows()));
-const kinds=new Set(baseline.map(r=>r.kind));
+const kinds=new Set<CatalogKind>([...baseline.map(r=>r.kind),'library_reading']);
 const isObject=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,max=1200):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/https?:\/\/|<\/?script|sb_secret_|service_role/i.test(v);
 const copy=(v:unknown)=>Array.isArray(v)&&v.length===3&&v.every(s=>text(s));
@@ -38,6 +39,13 @@ const keys=(v:Record<string,unknown>,allowed:string[])=>Object.keys(v).every(k=>
 const strings=(v:unknown,min=1,max=40,len=240)=>arr(v,min,max)&&v.every(s=>text(s,len));
 const uniqueIds=(v:Record<string,unknown>[])=>v.every(x=>id(x.id))&&new Set(v.map(x=>x.id)).size===v.length;
 const grammar=(p:Record<string,unknown>)=>keys(p,['id','category','title','rule','examples','contrast'])&&id(p.id)&&[p.category,p.title,p.rule,p.contrast].every(copy)&&arr(p.examples,1,12)&&p.examples.every(x=>isObject(x)&&keys(x,['eu','translation'])&&text(x.eu)&&copy(x.translation));
+function libraryReading(p:Record<string,unknown>,grammarIds:Set<string>){
+ if(!keys(p,['id','version','kind','title','summary','topic','paragraphs','glosses','grammarIds','sourceUrl','sourceLabel'])||!id(p.id)||!Number.isSafeInteger(p.version)||Number(p.version)<1||!['original','adapted','licensed','external'].includes(String(p.kind))||!copy(p.title)||!copy(p.summary)||!LIBRARY_TOPICS.some(t=>t.id===p.topic))return false;
+ if(!strings(p.paragraphs,p.kind==='external'?0:1,40,1200)||!arr(p.glosses,0,40)||!p.glosses.every(g=>isObject(g)&&keys(g,['word','meaning'])&&text(g.word,80)&&copy(g.meaning))||new Set((p.glosses as Record<string,unknown>[]).map(g=>g.word)).size!==p.glosses.length)return false;
+ if(!arr(p.grammarIds,0,20)||!p.grammarIds.every(g=>typeof g==='string'&&grammarIds.has(g))||new Set(p.grammarIds).size!==p.grammarIds.length)return false;
+ if(p.sourceUrl!==undefined&&!isAllowedPressUrl(p.sourceUrl)||p.sourceLabel!==undefined&&(!p.sourceUrl||!text(p.sourceLabel,120)))return false;
+ return p.kind!=='external'||isAllowedPressUrl(p.sourceUrl)&&p.paragraphs.length===0;
+}
 function extraPractice(p:Record<string,unknown>,grammarIds:Set<string>){
  if(!id(p.id)||!Number.isSafeInteger(p.version)||Number(p.version)<1||!LAB_TOPICS.some(t=>t.id===p.topic)||!LAB_MECHANICS.some(m=>m.id===p.mechanic)||![p.title,p.prompt,p.hint,p.feedback].every(copy))return false;
  if(p.cardId!==undefined&&(typeof p.cardId!=='string'||!grammarIds.has(p.cardId)))return false;
@@ -85,6 +93,7 @@ export function validateRelease(value:unknown,previous:CatalogRow[]=baseline):Ca
  for(const r of additional){
   if(r.kind==='grammar'&&grammar(r.payload))continue;
   if(r.kind==='lab_practice'&&extraPractice(r.payload,grammarIds))continue;
+  if(r.kind==='library_reading'&&libraryReading(r.payload,grammarIds))continue;
   throw Error('Unsupported or invalid catalog extension: '+r.kind+':'+r.id);
  }
  return {schemaVersion:1,revision:value.revision,items};
@@ -109,6 +118,7 @@ function installRelease(release:CatalogRelease){
  BIRA_MISSIONS.splice(0,BIRA_MISSIONS.length,...select(approved,'mission') as unknown as typeof BIRA_MISSIONS);
  STORY_CHAPTERS.splice(0,STORY_CHAPTERS.length,...select(approved,'story_chapter') as unknown as typeof STORY_CHAPTERS);
  BIRA_TOPICS.splice(0,BIRA_TOPICS.length,...select(approved,'enrichment_topic') as unknown as typeof BIRA_TOPICS);
+ BIRA_LIBRARY_READINGS.splice(0,BIRA_LIBRARY_READINGS.length,...select(approved,'library_reading') as unknown as LibraryReading[]);
  active=approved;
 }
 export const CATALOG_CACHE_KEY='ikasigune:bira:approved-catalog:v1';
