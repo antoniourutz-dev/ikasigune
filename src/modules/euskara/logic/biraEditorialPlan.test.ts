@@ -25,7 +25,7 @@ test('editorial plan covers all five provisional stages without treating planned
     known.add(unit.id);
   }
   assert.deepEqual(plan.units.filter(unit=>unit.coverage==='guided').map(unit=>unit.missionId),BIRA_MISSIONS.map(m=>m.id));
-  assert.equal(plan.units.filter(unit=>unit.coverage==='practice-only').length,9);
+  assert.equal(plan.units.filter(unit=>unit.coverage==='practice-only').length,6);
   assert.equal(plan.units.filter(unit=>unit.coverage==='planned').length,50);
   for(const unit of plan.units.filter(unit=>unit.coverage==='planned'))assert.equal(unit.existingTopics.length,0);
 });
@@ -46,11 +46,11 @@ test('every editorial candidate references a known source and remains outside pu
   assert.equal(plan.sources.find(source=>source.id==='db-smx')?.policy,'hold-draft');
   assert.equal(plan.sources.find(source=>source.id==='drive-bank')?.policy,'hold-draft');
   assert.equal(plan.sources.find(source=>source.id==='db-reading')?.policy,'reuse-method-only');
-  assert.equal(plan.nextBatch.state,'candidate');
+  assert.equal(plan.nextBatch.state,'implemented-candidate');
   assert.equal(plan.nextBatch.gate,'not-approved');
   assert.ok(ids.has(plan.nextBatch.sourceId));
   const next=plan.units.find(unit=>unit.id===plan.nextBatch.unitId);
-  assert.equal(next?.coverage,'practice-only');
+  assert.equal(next?.coverage,'guided');
   assert.ok(plan.nextBatch.reuseTopics.every(topic=>next?.existingTopics.includes(topic)));
   assert.equal(new Set(plan.nextBatch.selectedLexemes).size,12);
   assert.ok(plan.releaseGate.mandatory.includes('separate-release-decision'));

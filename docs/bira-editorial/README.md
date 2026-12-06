@@ -18,3 +18,6 @@ Family and friends. Twelve verified individual lexical terms are selected as a *
 ## Validation and release boundary
 
 The automated test verifies source IDs, topic/card and chapter anchors, completeness of the proposed plan, prerequisite ordering, coverage labels and no silent approval. It is not a linguistic or pedagogical audit. An actual source-by-item locator, rights check, language review, age review, accepted variants, prerequisite evidence and tested interaction must be present in future content releases; publication is a separate explicit decision. Entzumena and mintzamena remain deferred. No changes to authentication, progress, Supabase or production in BIRA-13.
+
+## BIRA-14 development candidate
+Three additional guided missions, 6 new notebook cards and 9 guided reading steps (not included in the original serialized story). The first selection has moved to implemented-candidate; no publication is approved.

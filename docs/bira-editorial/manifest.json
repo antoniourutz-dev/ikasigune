@@ -3,14 +3,16 @@
   "asOf": "2026-12-06",
   "scope": "Planning only. A1–C1 labels are internal provisional targets, not certification or learner-visible data. Listening and speaking are deferred; no complete CEFR qualification is claimed.",
   "baseline": {
-    "revision": "70362b8a26b126fc83319f93beb4e842cd076bc6",
-    "grammarCards": 20,
+    "revision": "BIRA-14 development candidate",
+    "grammarCards": 26,
     "labPractice": 100,
     "labChecks": 44,
     "storyChapters": 14,
     "prologues": 1,
     "topics": 22,
-    "guidedMissions": 1
+    "guidedMissions": 4,
+    "previousRevision": "70362b8a26b126fc83319f93beb4e842cd076bc6",
+    "guidedReadingSteps": 9
   },
   "sources": [
     {
@@ -199,7 +201,7 @@
         "etxe-txikia",
         "mendiko-bidea"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-01"
       ],
@@ -211,7 +213,8 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "familia-eta-lagunak"
     },
     {
       "id": "a1-03",
@@ -238,7 +241,7 @@
         "bidegurutzea",
         "dorrea-sekretua"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-02"
       ],
@@ -250,7 +253,8 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "etxea"
     },
     {
       "id": "a1-04",
@@ -272,7 +276,7 @@
       "existingChapters": [
         "kutxa"
       ],
-      "coverage": "practice-only",
+      "coverage": "guided",
       "prerequisites": [
         "a1-03"
       ],
@@ -284,7 +288,8 @@
         "sr-reading"
       ],
       "editorialState": "planning",
-      "publication": "not-approved"
+      "publication": "not-approved",
+      "missionId": "eskola"
     },
     {
       "id": "a1-05",
@@ -2153,7 +2158,7 @@
   "nextBatch": {
     "id": "BIRA-13-001",
     "unitId": "a1-02",
-    "state": "candidate",
+    "state": "implemented-candidate",
     "selectedLexemes": [
       "familia",
       "aita",
@@ -2192,7 +2197,8 @@
       "original grammar additions and practice",
       "independent check and transfer"
     ],
-    "gate": "not-approved"
+    "gate": "not-approved",
+    "deliverablesStatus": "implemented in development; independent review pending"
   },
   "releaseGate": {
     "mandatory": [

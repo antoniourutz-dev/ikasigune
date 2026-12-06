@@ -1,3 +1,4 @@
+import { EARLY_ADVENTURES, EARLY_GRAMMAR } from './biraEarlyAdventures';
 import { SUMMIT_GRAMMAR } from './biraSummit';
 import { PLAZA_GRAMMAR } from './biraPlaza';
 import { FOREST_GRAMMAR } from './biraForest';
@@ -34,6 +35,7 @@ export const BIRA_GRAMMAR: GrammarCard[] = [
   ...FOREST_GRAMMAR,
   ...PLAZA_GRAMMAR,
   ...SUMMIT_GRAMMAR,
+  ...EARLY_GRAMMAR,
 ];
 export type BiraPhase = 'discover'|'practice'|'apply';
 export const BIRA_PHASES: {id:BiraPhase;title:Copy}[] = [
@@ -43,15 +45,15 @@ export const BIRA_PHASES: {id:BiraPhase;title:Copy}[] = [
 ];
 type BaseStep = { id: string; title: Copy; phase: BiraPhase };
 export type DialogueLine = {speaker:string;eu:string;translation:Copy};
-type QuestionBase = BaseStep & { prompt: Copy; sentence: string; correct: string; accepted?: string[]; hint: Copy; feedback: Copy };
+type QuestionBase = BaseStep & { prompt: Copy; sentence: string; correct: string; accepted?: string[]; hint: Copy; feedback: Copy; cardId?: string };
 export type BiraStep =
   | (BaseStep & { kind: 'learn'; story: DialogueLine[]; help: Copy; vocab: { eu: string; gloss: Copy }[] })
   | (BaseStep & { kind: 'grammar'; cardId: string })
-  | (QuestionBase & { kind: 'choice'; options: string[] })
+  | (QuestionBase & { kind: 'choice'; options: string[]; reading?: { paragraphs:string[]; evidence:string } })
   | (QuestionBase & { kind: 'write' })
   | (QuestionBase & { kind: 'listen'; audioText: string; options: string[] })
   | (BaseStep & { kind: 'speak'; prompt: Copy; model: string });
-export type BiraReviewItem = { id: string; prompt: Copy; sentence: string; correct: string; accepted?: string[]; feedback: Copy };
+export type BiraReviewItem = { id: string; prompt: Copy; sentence: string; correct: string; accepted?: string[]; feedback: Copy; cardId?: string };
 export type BiraMission = {
   id: string; version: number; level: 'A1'|'A2'|'B1'|'B2'|'C1'; world: EuskaraWorldId;
   title: Copy; goal: Copy; prerequisites: string[];
@@ -126,15 +128,15 @@ export const BIRA_MISSIONS: BiraMission[] = [{
     {id:'review-question',prompt:['Galdetu zuzenean nor den beste pertsona.','Pregunta directamente a la otra persona quién es.','Ask the other person directly who they are.'],sentence:'Egun on! …',correct:'Nor zara?',accepted:['Eta zu, nor zara?','Eta zu nor zara?','Zu nor zara?'],feedback:['Nor zara? Zu izenordainarekin zara erabiltzen dugu.','Nor zara? Con zu usamos zara.','Nor zara? With zu we use zara.']},
     {id:'review-other',prompt:['Erantzun esaldi oso batean. Pertsonaiaren izena Xabier da.','Responde con una frase completa. El personaje se llama Xabier.','Answer with a complete sentence. The character is called Xabier.'],sentence:'Nor da? — …',correct:'Xabier da.',accepted:['Bera Xabier da.'],feedback:['Xabier da. Hirugarren pertsonan da.','Xabier da. Tercera persona: da.','Xabier da. Third person: da.']},
   ],
-}];
+},...EARLY_ADVENTURES];
 export const FIRST_BIRA_MISSION = BIRA_MISSIONS[0];
 // Internal curricular metadata. Only titles and availability are rendered.
 export const BIRA_CURRICULUM = [
   {level:'A1',themes:[
     {title:['Nor naiz?', 'Quién soy', 'Who I am'] as Copy, missionId:'kaixo-bira'},
-    {title:['Familia eta lagunak','Familia y amigos','Family and friends'] as Copy},
-    {title:['Etxea','La casa','Home'] as Copy},
-    {title:['Eskola','La escuela','School'] as Copy},
+    {title:['Familia eta lagunak','Familia y amigos','Family and friends'] as Copy, missionId:'familia-eta-lagunak'},
+    {title:['Etxea','La casa','Home'] as Copy, missionId:'etxea'},
+    {title:['Eskola','La escuela','School'] as Copy, missionId:'eskola'},
     {title:['Eguneroko bizimodua','Vida cotidiana','Everyday life'] as Copy},
     {title:['Janaria eta edaria','Comida y bebida','Food and drink'] as Copy},
     {title:['Herria eta garraioa','Pueblo y transporte','Town and transport'] as Copy},

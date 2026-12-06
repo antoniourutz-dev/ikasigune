@@ -31,7 +31,7 @@ function modes(step: BiraStep): EvidenceMode[] {
     case 'learn': return ['instruction'];
     case 'grammar': return ['grammar'];
     case 'speak': return ['oral-self-practice'];
-    case 'choice': return ['recognition'];
+    case 'choice': return [step.reading?'reading':'recognition'];
     case 'write': return ['recall'];
     case 'listen': return ['listening','reading'];
   }
@@ -55,6 +55,8 @@ export function normalizeBiraLearning(raw: unknown): BiraLearningState {
   const value=raw as Partial<BiraLearningState>;
   if(value.version!==1||!value.missions||typeof value.missions!=='object')return clean;
   for(const mission of BIRA_MISSIONS){
+    // Retain a later mission only when its prerequisites are completed.
+    if(!mission.prerequisites.every(id=>{const p=BIRA_MISSIONS.find(m=>m.id===id);return !!p&&clean.missions[id]?.records.filter(row=>row.confirmed).length===p.steps.length;}))continue;
     const previous=value.missions[mission.id];
     if(!previous||previous.version!==mission.version||!Array.isArray(previous.records))continue;
     const records: StepEvidence[]=[];
@@ -230,4 +232,21 @@ export function markBiraReviewHelp(raw:unknown,missionId:string,today=localBiraD
 }
 export function biraReviewHelpIds(raw:unknown,missionId:string):string[] {
   return normalizeBiraLearning(raw).missions[missionId]?.reviewHelpItemIds??[];
+}
+
+export function recommendedBiraAction(raw:unknown,today=localBiraDay()){
+  const review=BIRA_MISSIONS.find(m=>biraReviewStatus(raw,m.id,today).available);
+  if(review)return {mission:review,view:'gogoratu' as const};
+  const next=BIRA_MISSIONS.find(m=>{const s=missionStatus(raw,m.id);return s.unlocked&&!s.complete;})??BIRA_MISSIONS[BIRA_MISSIONS.length-1];
+  return {mission:next,view:'abentura' as const};
+}
+export function newMissionRecommendations(raw:unknown){
+ const state=normalizeBiraLearning(raw);
+ return BIRA_MISSIONS.slice(1).flatMap(m=>{
+  const row=state.missions[m.id];if(!row)return [];
+  const cards=new Set<string>();let errors=0;
+  for(const record of row.records){const step=m.steps.find(s=>s.id===record.stepId);if(record.firstCorrect===false){errors++;if(step&&isQuestion(step)&&step.cardId)cards.add(step.cardId);}}
+  for(const record of row.review?.records??[]){const item=m.reviewItems.find(s=>s.id===record.itemId);if(!record.correct){errors++;if(item?.cardId)cards.add(item.cardId);}}
+  return errors?[{mission:m,errors,cardIds:[...cards]}]:[];
+ });
 }
