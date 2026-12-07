@@ -101,7 +101,7 @@ export const CAMPUS_UI_CLASSES = {
   buttonBase:
     'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A]',
   buttonPrimary:
-    'bg-[#4B6E2A] text-white hover:bg-[#3B5720] dark:bg-[#5E8636] dark:hover:bg-[#4E722B]',
+    'bg-[#4B6E2A] text-white hover:bg-[#3B5720] dark:bg-[#4B6E2A] dark:hover:bg-[#3B5720]',
   buttonSecondary:
     'border border-stone-200 bg-white text-slate-800 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
   buttonGhost:

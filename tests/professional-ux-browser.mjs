@@ -39,25 +39,26 @@ try {
       const first=await next.boundingBox();
       const subjects=await page.getByTestId('campus-subjects').boundingBox();
       assert.ok(first&&subjects&&first.y<subjects.y,'Primary action must precede exploration');
+      assert.ok(first.y+first.height<=viewport.height,'The first learning action should fit in the initial viewport: '+JSON.stringify(first));
       await fits(page,name+' campus');
       await page.screenshot({path:artifacts+'/'+name+'-campus.png',fullPage:true});
-      await plan.locator('summary').click();
+      await plan.locator(':scope > summary').click();
       await plan.getByText('Tiempo disponible',{exact:true}).waitFor();
       const options=plan.locator('button[aria-pressed]');
       assert.ok(await options.count()>=2);
       await options.last().click();
       assert.equal(await options.last().getAttribute('aria-pressed'),'true');
-      await plan.locator('summary').click();
-      await week.locator('summary').click();
+      await plan.locator(':scope > summary').click();
+      await week.locator(':scope > summary').click();
       await week.getByRole('heading',{name:'Mi semana con Kimu',exact:true}).waitFor();
-      await week.locator('summary').first().click();
-      await daily.locator('summary').click();
+      await week.locator(':scope > summary').click();
+      await daily.locator(':scope > summary').click();
       assert.equal(await daily.locator('a').count(),3);
-      await daily.locator('summary').click();
+      await daily.locator(':scope > summary').click();
       if(name==='mobile'||name==='desktop'){
-        await map.locator('summary').click();
+        await map.locator(':scope > summary').click();
         await map.locator('img').first().waitFor();
-        await map.locator('summary').click();
+        await map.locator(':scope > summary').click();
       }
       if(viewport.width<1280){
         const menu=page.getByRole('button',{name:'Abrir menú',exact:true});
@@ -107,11 +108,11 @@ try {
       await family.waitFor();
       assert.equal(await family.getAttribute('aria-current'),'page');
       assert.match(await page.getByTestId('panel-local-notice').innerText(),/no son cuentas protegidas ni aulas sincronizadas/);
-      await local.click();await page.waitForFunction(()=>location.hash==='#/panel?tab=docente');
+      await local.click();await page.waitForFunction(()=>location.hash==='#/panel?tab=docente'&&document.querySelector('[data-testid="panel-audience"] a[href="#/panel?tab=docente"]')?.getAttribute('aria-current')==='page');
       assert.equal(await local.getAttribute('aria-current'),'page');
       await page.reload();await local.waitFor();
       assert.equal(await local.getAttribute('aria-current'),'page');
-      await family.click();await page.waitForFunction(()=>location.hash==='#/panel?tab=alumno');
+      await family.click();await page.waitForFunction(()=>location.hash==='#/panel?tab=alumno'&&document.querySelector('[data-testid="panel-audience"] a[href="#/panel?tab=alumno"]')?.getAttribute('aria-current')==='page');
       assert.equal(await family.getAttribute('aria-current'),'page');
       if(name==='mobile'||name==='desktop')await page.screenshot({path:artifacts+'/'+name+'-panel.png',fullPage:true});
       assert.deepEqual(errors,[]);

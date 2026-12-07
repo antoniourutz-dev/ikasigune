@@ -193,7 +193,7 @@ export function CampusHomeView({
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}
-          imageAlt="Diorama 3D de El bosque del conocimiento de Kimu con miradores hacia las montañas de Ku, el valle de Doinu y el río de Bira"
+          imageAlt={t('El bosque de Kimu y los caminos hacia Ku, Doinu y Bira', 'Kimuren basoa eta Ku, Doinu eta Birarengana doazen bideak', 'Kimu’s forest and the paths to Ku, Doinu and Bira')}
           regionTitle={campusWorldName}
           regionTag={copy.home.subjectsCount}
           regionTagline={guardianCopy.introduction}
