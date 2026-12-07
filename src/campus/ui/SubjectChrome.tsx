@@ -41,12 +41,12 @@ export const SUBJECT_BOTTOM_NAV_PADDING: Record<SubjectTabsBreakpoint, string> =
 
 /** Action button without a display value, for buttons shown only from some width up. */
 export const SUBJECT_ACTION_BUTTON_BASE =
-  'h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+  'h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 export const SUBJECT_ACTION_BUTTON = `inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`;
 
 export function subjectPrimaryButton(themeKey: SubjectThemeKey): string {
   const theme = SUBJECT_CHROMATIC_THEMES[themeKey];
-  return `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 sm:text-sm ${theme.accentBgClass} ${theme.accentHoverBgClass}`;
+  return `inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-white whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 sm:text-sm ${theme.accentBgClass} ${theme.accentHoverBgClass}`;
 }
 
 export function SubjectBar<T extends string>({
@@ -77,11 +77,11 @@ export function SubjectBar<T extends string>({
       aria-label={label}
       className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95"
     >
-      <div className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-3`}>
+      <div className={`${CAMPUS_UI_CLASSES.container} flex h-16 items-center justify-between gap-3`}>
         <button
           type="button"
           onClick={onBrandClick}
-          className="flex min-h-[40px] min-w-0 shrink items-center gap-2.5 rounded-lg text-left text-slate-950 transition-colors hover:opacity-85 cursor-pointer dark:text-white"
+          className="flex min-h-[44px] min-w-0 shrink items-center gap-2.5 rounded-lg text-left text-slate-950 transition-colors hover:opacity-85 cursor-pointer dark:text-white"
         >
           {brand}
         </button>

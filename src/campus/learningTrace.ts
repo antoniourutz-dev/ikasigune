@@ -8,7 +8,7 @@ export type ModeCount=[LearningMode,number,number]; // mode, attempts (or blocks
 export type EvidenceDay={day:string;modes:ModeCount[];gap?:number|null;previousDay?:string};
 export type LearningTrace={version:1;days:EvidenceDay[]};
 export const KU_MODES=['choice','written','guided','retrieval'] as const;
-export const BIRA_MODES=['choice','retrieval'] as const;
+export const BIRA_MODES=['choice','retrieval','guided'] as const;
 export const DOINU_MODES=['reading','listening','dictation','theory','timing'] as const;
 export function evidenceDay(value:unknown):value is string{
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;

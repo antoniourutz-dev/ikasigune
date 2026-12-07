@@ -1,16 +1,20 @@
+import { musicLearningGoal } from '../../../../campus/learningGoals';
+import { LearningGoalCard } from '../../../../campus/ui/LearningGoalCard';
+import { activityStyles } from '../../../../campus/ui/activityStyles';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Music2 } from 'lucide-react';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
 import { useI18n } from '../../i18n';
 import type { GameLaunchConfig, UserProgress } from '../../types/music';
 import { DOINU_DOMAINS, DOINU_SKILLS, DOINU_TOLERANCE, getDoinuSkill, type DoinuDomain } from '../../logic/doinuCompetencies';
-import { doinuDueSkills, doinuPrerequisite, doinuStatus, normalizeDoinu } from '../../logic/doinuTutor';
+import { doinuDueSkills, doinuNextSkill, doinuPrerequisite, doinuStatus, normalizeDoinu } from '../../logic/doinuTutor';
 import { getTodayDateString } from '../../store/progressLogic';
 import { scrollBehavior } from '../../../../campus/motion';
 
-const card='rounded-2xl border border-[#EBDCB8] bg-white p-4 sm:p-5 dark:border-[#3B2E1E] dark:bg-[#181410]';
-const button='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#965414] px-4 py-2 text-sm font-bold text-white hover:bg-[#7D450F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#965414]';
-const secondary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#EBDCB8] px-3 py-2 text-sm font-semibold text-[#965414] hover:bg-[#FAF3E6] dark:border-[#3B2E1E] dark:text-[#F0B469] dark:hover:bg-[#261D14]';
+const activity=activityStyles('musica');
+const card=activity.surface;
+const button=activity.primary;
+const secondary=activity.secondary;
 type Props={progress:UserProgress;initialSkill?:string;onLaunch:(config:GameLaunchConfig,skillId:string)=>void;onBack:()=>void};
 export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
  const {language}=useI18n();
@@ -22,6 +26,7 @@ export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
  const skill=getDoinuSkill(selected)!;
  const row=state.entries.find(e=>e.skillId===selected);
  const base=doinuPrerequisite(selected,progress,day);
+ const nextSkill=doinuNextSkill(selected,progress,day);
  const future=state.entries.filter(e=>e.dueDay>day).sort((a,b)=>a.dueDay.localeCompare(b.dueDay));
  const fmt=(d:string)=>new Intl.DateTimeFormat(language==='eu'?'eu-ES':language==='en'?'en-GB':'es-ES',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  const status=(id:string)=>{const s=doinuStatus(state.entries.find(e=>e.skillId===id),day);return s==='unobserved'?t('Por explorar','Aztertzeke','Not yet observed'):s==='due'?t('Repaso pendiente','Errepasatzeko','Review due'):s==='retention'?t('Evidencia de retención','Atxikipen-ebidentzia','Retention evidence'):t('En aprendizaje','Ikasten','Learning');};
@@ -38,6 +43,8 @@ export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t('Practicar con Doinu','Doinurekin praktikatu','Practise with Doinu')}</h2>
    <label className="mt-3 block text-sm font-semibold text-slate-700 dark:text-slate-200">{t('Objetivo','Helburua','Goal')}<select value={selected} onChange={e=>setSelected(e.target.value)} className="mt-1 block w-full rounded-xl border border-[#EBDCB8] bg-white p-3 text-sm text-slate-900 dark:border-[#3B2E1E] dark:bg-slate-900 dark:text-slate-100">{Object.entries(DOINU_DOMAINS).map(([domain,label])=><optgroup key={domain} label={label[language]}>{DOINU_SKILLS.filter(s=>s.domain===domain).map(s=><option key={s.id} value={s.id}>{s.title[language]}</option>)}</optgroup>)}</select></label>
    <div className="mt-3 rounded-xl bg-[#FAF3E6] p-3 dark:bg-[#261D14]"><p className="text-sm font-bold text-[#965414] dark:text-[#F0B469]">{status(selected)}</p>{row&&<p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{row.sessions} {t('bloques registrados','bloke erregistratu','recorded blocks')} · {t('Último resultado','Azken emaitza','Last result')}: {row.lastScore}% · {t('Etapa de repaso','Errepaso-etapa','Review stage')} {row.stage}/5</p>}{row?.dueDay&&<p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t('Repaso','Errepasoa','Review')}: {row.dueDay<=day?t('hoy','gaur','today'):fmt(row.dueDay)}</p>}</div>
+   <div className="mt-3"><LearningGoalCard subject="musica" goal={musicLearningGoal(skill,language)} language={language}/></div>
+   {nextSkill&&<div data-testid="doinu-next-skill" className="mt-3 space-y-2 rounded-xl border border-[#EBDCB8] p-3 dark:border-[#3B2E1E]"><p className="text-sm font-bold">{t('Siguiente objetivo sugerido','Hurrengo helburu gomendatua','Suggested next goal')}: {nextSkill.title[language]}</p><p className="text-xs text-slate-600 dark:text-slate-300">{t('El objetivo actual y sus bases tienen evidencia de retención vigente. Puedes explorar un objetivo relacionado sin cambiar el calendario de repaso.','Uneko helburuak eta oinarriek atxikipen-ebidentzia indarrean dute. Lotutako helburua araka dezakezu errepaso-egutegia aldatu gabe.','Current goal and prerequisites have current retention evidence. You may explore a related goal without changing the review calendar.')}</p><button type="button" className={secondary} onClick={()=>select(nextSkill.id)}>{t('Explorar objetivo','Helburua arakatu','Explore goal')}</button></div>}
    {base&&<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EBDCB8] p-3 text-sm dark:border-[#3B2E1E]"><div><p className="font-bold text-slate-800 dark:text-slate-100">{t('Comprobar una base','Oinarria egiaztatu','Check a prerequisite')}: {base.title[language]}</p><p className="text-xs text-slate-600 dark:text-slate-300">{t('Recomendación, no bloqueo de acceso.','Gomendioa, ez sarbide-blokeoa.','Recommendation, not an access gate.')}</p></div><button type="button" className={secondary} onClick={()=>select(base.id)}>{t('Seleccionar','Hautatu','Select')}</button></div>}
    {(skill.domain==='ear'||skill.domain==='rhythm')&&<p className="mt-3 flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300"><Headphones size={18} className="shrink-0"/>{t('Activa el sonido y escucha cada estímulo completo antes de responder. Los bloques sin reproducción registrada no avanzan el repaso.','Aktibatu soinua eta entzun estimulu osoa erantzun aurretik. Erreprodukzioa erregistratu gabe, errepasoak ez du aurrera egiten.','Turn on sound and listen to each full stimulus before responding. Blocks without playback evidence do not advance review.')}</p>}
    {skill.domain==='performance'&&<div className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300"><p>{t('Para comparar la interpretación: 80 BPM, tolerancia','Interpretazioa alderatzeko: 80 BPM, tolerantzia','For comparable performance: 80 BPM, tolerance')} ±{DOINU_TOLERANCE[skill.config.level??1]} ms. {t('Puedes calibrar la latencia; la medición depende del dispositivo.','Latentzia kalibra dezakezu; neurketa gailuaren araberakoa da.','You can calibrate latency; measurements depend on the device.')}</p>{row?.timing&&<p>{t('Última ejecución','Azken interpretazioa','Last performance')}: {row.timing.correct} {t('a tiempo','garaiz','on time')} · {row.timing.early} {t('adelantadas','aurreratu','early')} · {row.timing.late} {t('tardías','berandu','late')} · {row.timing.missed} {t('omitidas','falta','missed')} · {row.timing.extra} {t('extra','soberan','extra')}</p>}</div>}

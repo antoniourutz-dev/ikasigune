@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { CAMPUS_UI_CLASSES } from '../../campus/designTokens';
 import {
   BookOpen,
   Gamepad2,

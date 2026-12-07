@@ -20,5 +20,6 @@ export const EuskaraMobileNav: React.FC<EuskaraMobileNavProps> = ({
     items={getEuskaraNavItems(supportLanguage)}
     activeId={activeView}
     onNavigate={onNavigate}
+    tabsFrom="xl"
   />
 );

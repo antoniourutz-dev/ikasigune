@@ -17,6 +17,7 @@ import {
 } from '../modules/abaco/game/adventureChapters';
 import { getTotalAdventureStars, getOverallAccuracy as getAbacoAccuracy } from '../modules/abaco/math/progressStore';
 import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
+import { doinuStatus } from '../modules/musika/logic/doinuTutor';
 import { getTotalEuskaraChapterStars, normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
 import { SUBJECT_GUARDIANS, type GuardianId } from '../guardians/guardianCatalog';
 import { getWorldName, type PedagogicalState } from '../guardians/worldThemes';
@@ -59,6 +60,7 @@ export interface MasteryEvidenceSummary {
   mathLabsExplored: number;
   mathAccuracyPercent: number | null;
   musicLessonsCompleted: number;
+  musicGoalsRetained: number;
   musicCompositions: number;
   musicAccuracyPercent: number | null;
   euskaraUnitsCompleted: number;
@@ -276,9 +278,14 @@ export function buildHoyConKimuPlan(params: {
   const overallAccuracyPercent =
     weightedTotal > 0 ? Math.round((weightedCorrect / weightedTotal) * 100) : null;
 
+  // A lesson may be marked as read without any assessment. Doinu owns the
+  // spaced-verification evidence; only retained, not overdue, goals count.
+  const musicGoalsRetained = (musika.doinuTutor?.entries ?? []).filter(
+    (entry) => entry.lastDay <= todayKey && doinuStatus(entry, todayKey) === 'retention'
+  ).length;
   const totalMasteredMilestones =
     mathTopicsMastered +
-    musika.completedLessonIds.length +
+    musicGoalsRetained +
     euskara.completedUnitIds.length +
     euskara.completedReadingIds.length;
 
@@ -297,6 +304,7 @@ export function buildHoyConKimuPlan(params: {
     mathLabsExplored: abaco.labsExplored.length,
     mathAccuracyPercent,
     musicLessonsCompleted: musika.completedLessonIds.length,
+    musicGoalsRetained,
     musicCompositions: musika.savedCompositions.length,
     musicAccuracyPercent,
     euskaraUnitsCompleted: euskara.completedUnitIds.length,
@@ -780,16 +788,16 @@ function buildNextConcreteGoal(params: {
   return {
     title:
       language === 'eu'
-        ? `Sendotu ${nextMasteryTarget} ikaskuntza-mugarri`
+        ? `Lortu ${nextMasteryTarget} ikaskuntza-mugarri`
         : language === 'en'
-        ? `Consolidate ${nextMasteryTarget} mastery milestones`
-        : `Consolidar ${nextMasteryTarget} hitos de dominio real`,
+        ? `Reach ${nextMasteryTarget} learning milestones`
+        : `Alcanzar ${nextMasteryTarget} hitos de aprendizaje`,
     detail:
       language === 'eu'
-        ? `${current} / ${nextMasteryTarget} gai, ikasgai edo irakurmen menperatuta`
+        ? `${current} / ${nextMasteryTarget} ikaskuntza-mugarri erregistratuta`
         : language === 'en'
-        ? `${current} / ${nextMasteryTarget} mastered topics, lessons, or readings`
-        : `${current} de ${nextMasteryTarget} temas, lecciones o lecturas consolidados`,
+        ? `${current} / ${nextMasteryTarget} recorded learning milestones`
+        : `${current} de ${nextMasteryTarget} hitos de aprendizaje registrados`,
     current,
     target: nextMasteryTarget,
     percent: Math.min(100, Math.round((current / nextMasteryTarget) * 100)),

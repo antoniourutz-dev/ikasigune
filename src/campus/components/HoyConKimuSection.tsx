@@ -72,12 +72,12 @@ const UI_TEXT: Record<
       'Sin alertas de refuerzo por ahora. Cuando practiques ejercicios, Kimu detectará aquí los temas que conviene consolidar.',
     gameLabel: 'Juego recomendado para tu nivel',
     nextGoalLabel: 'Siguiente objetivo concreto',
-    masteryTitle: 'Dominio real',
-    masteryHint: 'Temas, lecciones, unidades y precisión demostrada',
+    masteryTitle: 'Evidencias de aprendizaje',
+    masteryHint: 'Progreso en temas, objetivos musicales con retención y unidades o lecturas completadas',
     pointsTitle: 'Puntos y constancia',
     pointsHint: 'Recompensa lúdica independiente del dominio',
-    milestonesLabel: 'hitos consolidados',
-    accuracyLabel: 'Precisión real',
+    milestonesLabel: 'hitos registrados',
+    accuracyLabel: 'Precisión de las respuestas',
     noAccuracyYet: 'Aún sin intentos',
     sessionTitle: 'Sesión guiada en 6 pasos',
     sessionSubtitle: 'Sigue el ritmo pedagógico paso a paso y marca cada fase al completarla.',
@@ -96,12 +96,12 @@ const UI_TEXT: Record<
       'Oraingoz ez dago indartzeko alertarik. Ariketak egin ahala, Kimuk hemen erakutsiko ditu sendotu beharreko gaiak.',
     gameLabel: 'Zure mailarako gomendatutako jolasa',
     nextGoalLabel: 'Hurrengo helburu zehatza',
-    masteryTitle: 'Benetako menderatzea',
-    masteryHint: 'Gaiak, ikasgaiak, unitateak eta erakutsitako zehaztasuna',
+    masteryTitle: 'Ikaskuntzaren ebidentziak',
+    masteryHint: 'Gaien aurrerapena, atxikitako musika-helburuak eta osatutako unitateak edo irakurketak',
     pointsTitle: 'Puntuak eta jarraitutasuna',
     pointsHint: 'Jolas-saria, menderatzetik bereizia',
-    milestonesLabel: 'mugarri sendotuta',
-    accuracyLabel: 'Benetako zehaztasuna',
+    milestonesLabel: 'mugarri erregistratuta',
+    accuracyLabel: 'Erantzunen zehaztasuna',
     noAccuracyYet: 'Saiakerarik ez oraindik',
     sessionTitle: '6 pausoko saio gidatua',
     sessionSubtitle: 'Jarraitu erritmo pedagogikoa pausoz pauso eta markatu amaitutako faseak.',
@@ -120,12 +120,12 @@ const UI_TEXT: Record<
       'No reinforcement alerts right now. As you practise exercises, Kimu will surface topics worth consolidating here.',
     gameLabel: 'Recommended game for your level',
     nextGoalLabel: 'Next concrete goal',
-    masteryTitle: 'Real mastery',
-    masteryHint: 'Consolidated topics, lessons, units, and demonstrated accuracy',
+    masteryTitle: 'Learning evidence',
+    masteryHint: 'Topic progress, retained musical goals, and completed units or readings',
     pointsTitle: 'Points & streak',
     pointsHint: 'Playful motivation tracked separately from mastery',
-    milestonesLabel: 'mastered milestones',
-    accuracyLabel: 'Real accuracy',
+    milestonesLabel: 'recorded milestones',
+    accuracyLabel: 'Answer accuracy',
     noAccuracyYet: 'No attempts yet',
     sessionTitle: '6-step guided session',
     sessionSubtitle: 'Follow the pedagogical rhythm step by step and check off each stage.',
@@ -176,33 +176,18 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
   return (
     <section
       aria-labelledby="hoy-con-kimu-heading"
-      className="space-y-6 rounded-2xl border border-[#DCE4CE] bg-white p-6 shadow-xs sm:p-8 dark:border-[#2A3B2B] dark:bg-slate-900"
+      className="space-y-3 rounded-2xl border border-[#DCE4CE] bg-white p-2.5 shadow-xs sm:p-5 dark:border-[#2A3B2B] dark:bg-slate-900"
       data-testid="hoy-con-kimu"
     >
-      {/* Header row with Kimu & clear Mastery vs. Points strip */}
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-        <div className="flex items-start gap-4">
-          <div className="shrink-0 rounded-2xl border border-[#DCE4CE] bg-[#F2F5EA] p-2 dark:border-[#2A3B2B] dark:bg-[#172118]">
-            <GuardianAvatar guardian="kimu" mood="wave" size={64} />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">
-              {t.kicker}
-            </p>
-            <h2
-              id="hoy-con-kimu-heading"
-              className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl"
-            >
-              {t.title}
-            </h2>
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {t.subtitle}
-            </p>
-          </div>
+      <div className="flex items-center gap-3">
+        <GuardianAvatar guardian="kimu" mood="wave" size={44}/>
+        <div className="min-w-0">
+          <h2 id="hoy-con-kimu-heading" className="font-display text-lg font-bold text-slate-950 dark:text-white sm:text-xl">{t.kicker}</h2>
         </div>
-
+      </div>
+      <KimuDirectorPanel key={plan.todayKey} context={plan.director} language={language}/>
         {/* Explicit Separation: Real Learning Mastery vs. Game Points/XP */}
-        <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:min-w-[420px]">
+        <div className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl border border-[#DCE4CE] bg-[#F7F9F2] px-4 py-3 dark:border-[#2A3B2B] dark:bg-[#141D15]">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
               <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -240,9 +225,6 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
             </p>
           </div>
         </div>
-      </div>
-
-      <KimuDirectorPanel key={plan.todayKey} context={plan.director} language={language}/>
       <details className="space-y-4 rounded-xl border border-stone-200 p-3 dark:border-slate-800">
         <summary className="cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200">{language==='eu'?'Baliabide eta gomendio gehiago':language==='en'?'More resources and recommendations':'Más recursos y recomendaciones'}</summary>
       {/* Core Today Grid: One clear primary recommendation + Reinforcement & Game */}

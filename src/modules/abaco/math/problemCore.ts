@@ -178,7 +178,8 @@ export function lcm(a: number, b: number): number {
 
 export function primeFactors(n: number): number[] {
   const factors: number[] = [];
-  let rem = Math.max(2, Math.floor(Math.abs(n)));
+  if(!Number.isSafeInteger(n)||Math.abs(n)<2)return [];
+  let rem = Math.abs(n);
   let d = 2;
   while (d * d <= rem) {
     while (rem % d === 0) {
@@ -216,21 +217,21 @@ export function evaluateAnswer(problem: MathProblem, userInput: string): boolean
   if (parsed === null) return false;
   if (Math.abs(parsed - problem.expectedValue) >= 1e-3) return false;
 
-  // When the prompt explicitly asks for a simplified/irreducible fraction and the student
-  // entered a fraction a/b, verify that gcd(|a|, |b|) === 1 (e.g. reject 6/12 when 1/2 is asked).
-  const asksSimplified =
-    /^\s*(?:simplifica|reduce)\b|\birreducible\b/i.test(problem.prompt) &&
-    problem.expectedDisplay.includes('/');
-  if (asksSimplified) {
-    const trimmed = userInput.trim().replace(/[\u2212\u2013]/g, '-');
-    const frac = trimmed.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
-    if (frac) {
-      const a = Math.abs(Number(frac[1]));
-      const b = Math.abs(Number(frac[2]));
-      if (b > 0 && gcd(a, b) > 1) {
-        return false;
-      }
+  // When a simplified fraction is explicitly requested, enforce its
+  // representation, not just approximate numeric equivalence. General
+  // fraction arithmetic continues to accept equivalent values.
+  const asksSimplified=problem.answerType==='fraction'&&
+    /\bsimplific(?:a|ada|ado|adas|ados)\b|\birreducible\b|\breduce\b/i.test(problem.prompt);
+  if(asksSimplified){
+    const trimmed=userInput.trim().replace(/[\u2212\u2013]/g,'-');
+    if(!problem.expectedDisplay.includes('/')){
+      return /^[+-]?\d+$/.test(trimmed)&&Number(trimmed)===problem.expectedValue;
     }
+    const frac=trimmed.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+    if(!frac)return false;
+    const a=Number(frac[1]),b=Number(frac[2]);
+    const [n,d]=problem.expectedDisplay.split('/').map(Number);
+    return Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>0&&gcd(a,b)===1&&a===n&&b===d;
   }
 
   return true;

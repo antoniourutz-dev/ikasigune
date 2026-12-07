@@ -14,6 +14,7 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
       items={ABACO_NAV_ITEMS}
       activeId={abacoActiveTab(activeView)}
       onNavigate={onNavigate}
+      tabsFrom="lg"
     />
   );
 }
