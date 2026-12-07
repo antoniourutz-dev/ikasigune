@@ -352,8 +352,7 @@ export function PracticeView({
 
   return (
     <section className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
-      {/* Top Breadcrumb & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <header>
         <button
           type="button"
           onClick={onBackToCurriculum}
@@ -362,289 +361,8 @@ export function PracticeView({
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Volver a la ruta
         </button>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Practice mode toggle: Adaptive series vs 8-format Activity Workshop */}
-          <div
-            role="tablist"
-            aria-label="Modalidad de práctica"
-            className="inline-flex items-center gap-1 p-1 bg-[#F0EFF6] rounded-lg border border-[#DCD9EA]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={practiceTab === 'adaptativa'}
-              onClick={() => setPracticeTab('adaptativa')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                practiceTab === 'adaptativa'
-                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
-            >
-              Práctica adaptativa
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={practiceTab === 'taller'}
-              onClick={() => setPracticeTab('taller')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                practiceTab === 'taller'
-                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
-            >
-              Taller (8 formatos)
-            </button>
-          </div>
-
-          {/* 15-Interest Personalization Selector */}
-          <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <label htmlFor="practice-interest-select" className="text-xs font-medium text-slate-600 whitespace-nowrap">
-              Tema:
-            </label>
-            <select
-              id="practice-interest-select"
-              value={selectedInterest}
-              onChange={(e) => onSelectInterest(e.target.value as InterestId)}
-              className="text-xs font-semibold text-slate-900 bg-transparent focus:outline-none"
-            >
-              {INTEREST_THEMES.map((theme) => (
-                <option key={theme.id} value={theme.id}>
-                  {theme.shortName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {practiceTab === 'adaptativa' && (
-            <div
-              role="group"
-              aria-label="Nivel de dificultad"
-              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/80"
-            >
-              {DIFFICULTY_LABELS.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => handleChangeDifficulty(d.id)}
-                  disabled={feedback !== null || triedWrongValues.length > 0 || sessionFinished}
-                  aria-pressed={difficulty === d.id}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    difficulty === d.id
-                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Scratchpad Toggle */}
-          {practiceTab === 'adaptativa' && !sessionFinished && (
-            <button
-              type="button"
-              onClick={() => setShowScratchpad((v) => !v)}
-              aria-pressed={showScratchpad}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
-                showScratchpad
-                  ? 'bg-amber-50 text-amber-900 border-amber-300'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <PenTool className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
-              Borrador
-            </button>
-          )}
-
-          {/* Sound Toggle */}
-          <button
-            type="button"
-            onClick={() => onToggleSound(!progress.soundEnabled)}
-            aria-label={progress.soundEnabled ? 'Silenciar efectos de sonido' : 'Activar efectos de sonido'}
-            title={progress.soundEnabled ? 'Sonido activado' : 'Sonido silenciado'}
-            className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shrink-0"
-          >
-            {progress.soundEnabled ? (
-              <Volume2 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenLab(topic.labId)}
-            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
-          >
-            <FlaskConical className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
-            Laboratorio
-          </button>
-        </div>
-      </div>
-
-      {/* Topic Header + Session Progress */}
-      <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="text-xs text-slate-500">
-              <span>{topic.branch}</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Indicador de práctica {topicProgress?.mastery ?? 0}%</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Racha {progress.currentStreak}</span>
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">
-              {topic.title}
-            </h1>
-          </div>
-
-          {practiceTab === 'adaptativa' && (
-            <button
-              type="button"
-              onClick={() => {if(!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
-              aria-expanded={showConceptGuide}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-            >
-              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              {showConceptGuide ? 'Ocultar guía rápida' : 'Cómo pensarlo'}
-            </button>
-          )}
-        </div>
-
-        {practiceTab==='adaptativa'&&<LearningGoalCard subject="matematicas" goal={mathLearningGoal(topicId)}/>}
-        {/* Session Progress Bar (Adaptive mode only) */}
-        {practiceTab === 'adaptativa' && (
-          <div className="space-y-1.5">
-            <ActivityProgress subject="matematicas" label={sessionFinished?'Serie completada':`Ejercicio ${questionIndex+1} de ${SESSION_LENGTH}`} completed={sessionFinished?SESSION_LENGTH:questionIndex+(feedback?1:0)} total={SESSION_LENGTH} detail={<>{sessionCorrect} {sessionCorrect===1?'acierto':'aciertos'} · +{sessionXp} XP en esta serie</>}/>
-
-            {adaptiveNotice && !sessionFinished && (
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
-                <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span role="status">{adaptiveNotice}</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Collapsible Original Concept Guide (Story Metaphor + CPA + Interactive Micro-Challenge) */}
-        {practiceTab === 'adaptativa' && showConceptGuide && (
-          <div className="pt-4 border-t border-[#ECEAF4] space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#232033]">
-                <Sparkles className="w-4 h-4 text-[#58527A] shrink-0" aria-hidden="true" />
-                <span>{storyGuide.metaphorTitle}</span>
-              </div>
-
-              <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-                {(
-                  [
-                    ['historia', 'Idea y truco'],
-                    ['cpa', 'Pasos CPA'],
-                    ['reto', 'Mini-reto rápido'],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setGuideTab(id)}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                      guideTab === id
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {guideTab === 'historia' && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1">
-                  <div className="font-semibold text-[#1D4ED8]">Imagínalo así</div>
-                  <p className="text-slate-700 leading-relaxed">{storyGuide.metaphorStory}</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-                  <div className="font-semibold text-[#047857] inline-flex items-center gap-1">
-                    <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
-                    Truco ninja mental
-                  </div>
-                  <p className="text-slate-700 leading-relaxed">{storyGuide.mentalTrick}</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/70 space-y-1">
-                  <div className="font-semibold text-amber-900">¡Ojo con la trampa!</div>
-                  <p className="text-amber-950/90 leading-relaxed">{storyGuide.commonTrap}</p>
-                </div>
-              </div>
-            )}
-
-            {guideTab === 'cpa' && (
-              <div className="space-y-2.5 text-xs text-slate-600">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div className="font-semibold text-slate-900">1. Concreto</div>
-                    <p className="leading-relaxed">{topic.cpaStages.concreto}</p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div className="font-semibold text-slate-900">2. Pictórico</div>
-                    <p className="leading-relaxed">{topic.cpaStages.pictorico}</p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div className="font-semibold text-slate-900">3. Abstracto · {topic.keyFormula}</div>
-                    <p className="leading-relaxed">{topic.cpaStages.abstracto}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600">
-                  <strong className="text-slate-900">En la vida real:</strong> {topic.realWorldHook}
-                </p>
-              </div>
-            )}
-
-            {guideTab === 'reto' && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                <p className="text-sm font-semibold text-slate-900">
-                  {storyGuide.microChallenge.question}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {storyGuide.microChallenge.options.map((opt, idx) => {
-                    const isPicked = microChoice === idx;
-                    const isRight = idx === storyGuide.microChallenge.correctIndex;
-                    let cls = 'bg-white border-slate-200 text-slate-800 hover:border-[#2563EB]';
-                    if (microChoice !== null) {
-                      if (isRight) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
-                      else if (isPicked) cls = 'bg-red-50 border-red-400 text-red-950';
-                      else cls = 'bg-white border-slate-200 text-slate-400';
-                    }
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setMicroChoice(idx)}
-                        className={`p-3 text-left text-xs sm:text-sm rounded-xl border-2 transition-colors ${cls}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-                {microChoice !== null && (
-                  <p className="text-xs text-slate-700 leading-relaxed pt-1">
-                    <strong className={microChoice === storyGuide.microChallenge.correctIndex ? 'text-emerald-700' : 'text-amber-800'}>
-                      {microChoice === storyGuide.microChallenge.correctIndex ? '¡Exacto! ' : 'Buen intento: '}
-                    </strong>
-                    {storyGuide.microChallenge.why}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">{topic.title}</h1>
+      </header>
       {/* Main Area: 8-Format Activity Workshop OR Adaptive Practice Session */}
       {practiceTab === 'taller' ? (
         <ActivityWorkshop
@@ -666,6 +384,7 @@ export function PracticeView({
               compact={stageTheme.companionCompact}
               equippedAccessoryId={progress.kiboAccessoryId}
             />
+
           </div>
           <div className="space-y-2 max-w-md mx-auto">
             <h2 className="font-display text-3xl font-bold text-slate-900">
@@ -765,53 +484,11 @@ export function PracticeView({
             {/* Optional Tactile Math Scratchpad */}
             {showScratchpad && <ScratchpadCanvas resetNonce={scratchpadNonce} />}
 
-            {/* Socratic Hints Panel */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">
-                  ¿Necesitas orientación sin revelar la respuesta?
-                </span>
-                <button
-                  type="button"
-                  disabled={hintLevel >= 2 || feedback !== null}
-                  onClick={() => setHintLevel((lvl) => (lvl < 2 ? ((lvl + 1) as 1 | 2) : 2))}
-                  aria-expanded={hintLevel>0} className={activity.secondary+' text-xs'}
-                >
-                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  {hintLevel === 0
-                    ? 'Pedir pista 1'
-                    : hintLevel === 1
-                    ? 'Pedir pista 2'
-                    : 'Todas las pistas visibles'}
-                </button>
-              </div>
-
-              {hintLevel >= 1 && (
-                <ActivityHint>
-                  <p>
-                    <strong>Pista 1 (Estrategia):</strong> {problem.hints[0]}
-                  </p>
-                  {hintLevel >= 2 && (
-                    <p className="pt-2 border-t border-amber-200/70">
-                      <strong>Pista 2 (Primer paso):</strong> {problem.hints[1]}
-                    </p>
-                  )}
-                </ActivityHint>
-              )}
-            </div>
           </ActivitySurface>
 
           {/* Right: Reactive Peer Companion + Answer Deck & Feedback */}
           <div className="lg:col-span-5 space-y-4">
-            <MascotGuide
-              companionId={progress.selectedCompanion}
-              mood={mascotMood}
-              trackId={topic.trackId}
-              headline={mascotHeadline}
-              message={mascotMessage}
-              compact={true}
-              equippedAccessoryId={progress.kiboAccessoryId}
-            />
+
 
             <ActivitySurface subject="matematicas" kind="answer" className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -966,9 +643,338 @@ export function PracticeView({
                 </ActivityFeedback>
               )}
             </ActivitySurface>
+            {/* Socratic Hints Panel */}
+            <div className="space-y-3 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500">
+                  ¿Necesitas orientación sin revelar la respuesta?
+                </span>
+                <button
+                  type="button"
+                  disabled={hintLevel >= 2 || feedback !== null}
+                  onClick={() => setHintLevel((lvl) => (lvl < 2 ? ((lvl + 1) as 1 | 2) : 2))}
+                  aria-expanded={hintLevel>0} className={activity.secondary+' text-xs'}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  {hintLevel === 0
+                    ? 'Pedir pista 1'
+                    : hintLevel === 1
+                    ? 'Pedir pista 2'
+                    : 'Todas las pistas visibles'}
+                </button>
+              </div>
+
+              {hintLevel >= 1 && (
+                <ActivityHint>
+                  <p>
+                    <strong>Pista 1 (Estrategia):</strong> {problem.hints[0]}
+                  </p>
+                  {hintLevel >= 2 && (
+                    <p className="pt-2 border-t border-amber-200/70">
+                      <strong>Pista 2 (Primer paso):</strong> {problem.hints[1]}
+                    </p>
+                  )}
+                </ActivityHint>
+              )}
+            </div>
+            <MascotGuide
+              companionId={progress.selectedCompanion}
+              mood={mascotMood}
+              trackId={topic.trackId}
+              headline={mascotHeadline}
+              message={mascotMessage}
+              compact={true}
+              equippedAccessoryId={progress.kiboAccessoryId}
+            />
+
           </div>
         </div>
       )}
+
+      {/* Top Breadcrumb & Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Practice mode toggle: Adaptive series vs 8-format Activity Workshop */}
+          <div
+            role="tablist"
+            aria-label="Modalidad de práctica"
+            className="inline-flex items-center gap-1 p-1 bg-[#F0EFF6] rounded-lg border border-[#DCD9EA]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={practiceTab === 'adaptativa'}
+              onClick={() => setPracticeTab('adaptativa')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                practiceTab === 'adaptativa'
+                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
+                  : 'text-slate-700 hover:text-slate-900'
+              }`}
+            >
+              Práctica adaptativa
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={practiceTab === 'taller'}
+              onClick={() => setPracticeTab('taller')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                practiceTab === 'taller'
+                  ? 'bg-[#58527A] text-white shadow-xs font-semibold'
+                  : 'text-slate-700 hover:text-slate-900'
+              }`}
+            >
+              Taller (8 formatos)
+            </button>
+          </div>
+
+          {/* 15-Interest Personalization Selector */}
+          <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <label htmlFor="practice-interest-select" className="text-xs font-medium text-slate-600 whitespace-nowrap">
+              Tema:
+            </label>
+            <select
+              id="practice-interest-select"
+              value={selectedInterest}
+              onChange={(e) => onSelectInterest(e.target.value as InterestId)}
+              className="text-xs font-semibold text-slate-900 bg-transparent focus:outline-none"
+            >
+              {INTEREST_THEMES.map((theme) => (
+                <option key={theme.id} value={theme.id}>
+                  {theme.shortName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {practiceTab === 'adaptativa' && (
+            <div
+              role="group"
+              aria-label="Nivel de dificultad"
+              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/80"
+            >
+              {DIFFICULTY_LABELS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => handleChangeDifficulty(d.id)}
+                  disabled={feedback !== null || triedWrongValues.length > 0 || sessionFinished}
+                  aria-pressed={difficulty === d.id}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    difficulty === d.id
+                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Scratchpad Toggle */}
+          {practiceTab === 'adaptativa' && !sessionFinished && (
+            <button
+              type="button"
+              onClick={() => setShowScratchpad((v) => !v)}
+              aria-pressed={showScratchpad}
+              className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                showScratchpad
+                  ? 'bg-amber-50 text-amber-900 border-amber-300'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <PenTool className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+              Borrador
+            </button>
+          )}
+
+          {/* Sound Toggle */}
+          <button
+            type="button"
+            onClick={() => onToggleSound(!progress.soundEnabled)}
+            aria-label={progress.soundEnabled ? 'Silenciar efectos de sonido' : 'Activar efectos de sonido'}
+            title={progress.soundEnabled ? 'Sonido activado' : 'Sonido silenciado'}
+            className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shrink-0"
+          >
+            {progress.soundEnabled ? (
+              <Volume2 className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenLab(topic.labId)}
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <FlaskConical className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
+            Laboratorio
+          </button>
+        </div>
+      </div>
+
+      {/* Topic Header + Session Progress */}
+      <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs text-slate-500">
+              <span>{topic.branch}</span>
+              <span className="mx-1.5" aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">Indicador de práctica {topicProgress?.mastery ?? 0}%</span>
+              <span className="mx-1.5" aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">Racha {progress.currentStreak}</span>
+            </div>
+
+          </div>
+
+          {practiceTab === 'adaptativa' && (
+            <button
+              type="button"
+              onClick={() => {if(!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
+              aria-expanded={showConceptGuide}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+            >
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              {showConceptGuide ? 'Ocultar guía rápida' : 'Cómo pensarlo'}
+            </button>
+          )}
+        </div>
+
+        {practiceTab==='adaptativa'&&<LearningGoalCard subject="matematicas" goal={mathLearningGoal(topicId)}/>}
+        {/* Session Progress Bar (Adaptive mode only) */}
+        {practiceTab === 'adaptativa' && (
+          <div className="space-y-1.5">
+            <ActivityProgress subject="matematicas" label={sessionFinished?'Serie completada':`Ejercicio ${questionIndex+1} de ${SESSION_LENGTH}`} completed={sessionFinished?SESSION_LENGTH:questionIndex+(feedback?1:0)} total={SESSION_LENGTH} detail={<>{sessionCorrect} {sessionCorrect===1?'acierto':'aciertos'} · +{sessionXp} XP en esta serie</>}/>
+
+            {adaptiveNotice && !sessionFinished && (
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
+                <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span role="status">{adaptiveNotice}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Collapsible Original Concept Guide (Story Metaphor + CPA + Interactive Micro-Challenge) */}
+        {practiceTab === 'adaptativa' && showConceptGuide && (
+          <div className="pt-4 border-t border-[#ECEAF4] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#232033]">
+                <Sparkles className="w-4 h-4 text-[#58527A] shrink-0" aria-hidden="true" />
+                <span>{storyGuide.metaphorTitle}</span>
+              </div>
+
+              <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                {(
+                  [
+                    ['historia', 'Idea y truco'],
+                    ['cpa', 'Pasos CPA'],
+                    ['reto', 'Mini-reto rápido'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setGuideTab(id)}
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      guideTab === id
+                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {guideTab === 'historia' && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1">
+                  <div className="font-semibold text-[#1D4ED8]">Imagínalo así</div>
+                  <p className="text-slate-700 leading-relaxed">{storyGuide.metaphorStory}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
+                  <div className="font-semibold text-[#047857] inline-flex items-center gap-1">
+                    <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+                    Truco ninja mental
+                  </div>
+                  <p className="text-slate-700 leading-relaxed">{storyGuide.mentalTrick}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/70 space-y-1">
+                  <div className="font-semibold text-amber-900">¡Ojo con la trampa!</div>
+                  <p className="text-amber-950/90 leading-relaxed">{storyGuide.commonTrap}</p>
+                </div>
+              </div>
+            )}
+
+            {guideTab === 'cpa' && (
+              <div className="space-y-2.5 text-xs text-slate-600">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div className="font-semibold text-slate-900">1. Concreto</div>
+                    <p className="leading-relaxed">{topic.cpaStages.concreto}</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div className="font-semibold text-slate-900">2. Pictórico</div>
+                    <p className="leading-relaxed">{topic.cpaStages.pictorico}</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div className="font-semibold text-slate-900">3. Abstracto · {topic.keyFormula}</div>
+                    <p className="leading-relaxed">{topic.cpaStages.abstracto}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-600">
+                  <strong className="text-slate-900">En la vida real:</strong> {topic.realWorldHook}
+                </p>
+              </div>
+            )}
+
+            {guideTab === 'reto' && (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <p className="text-sm font-semibold text-slate-900">
+                  {storyGuide.microChallenge.question}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {storyGuide.microChallenge.options.map((opt, idx) => {
+                    const isPicked = microChoice === idx;
+                    const isRight = idx === storyGuide.microChallenge.correctIndex;
+                    let cls = 'bg-white border-slate-200 text-slate-800 hover:border-[#2563EB]';
+                    if (microChoice !== null) {
+                      if (isRight) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                      else if (isPicked) cls = 'bg-red-50 border-red-400 text-red-950';
+                      else cls = 'bg-white border-slate-200 text-slate-400';
+                    }
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setMicroChoice(idx)}
+                        className={`p-3 text-left text-xs sm:text-sm rounded-xl border-2 transition-colors ${cls}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                {microChoice !== null && (
+                  <p className="text-xs text-slate-700 leading-relaxed pt-1">
+                    <strong className={microChoice === storyGuide.microChallenge.correctIndex ? 'text-emerald-700' : 'text-amber-800'}>
+                      {microChoice === storyGuide.microChallenge.correctIndex ? '¡Exacto! ' : 'Buen intento: '}
+                    </strong>
+                    {storyGuide.microChallenge.why}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
     </section>
   );
 }
