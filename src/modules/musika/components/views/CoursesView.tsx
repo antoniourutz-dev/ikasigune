@@ -88,7 +88,7 @@ export const CoursesView: React.FC<{
         </div>
       </header>
 
-      {/* Overall Mastery Progress Bar */}
+      {/* Course coverage, not assessed mastery. */}
       <div
         data-testid="courses-mastery-bar"
         className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"

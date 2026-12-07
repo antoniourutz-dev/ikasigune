@@ -280,6 +280,7 @@ export function applyActivityResult(
     xpEarned,
     stars,
     mistakes: (params.mistakes ?? []).map((m) => m.conceptKey),
+    practicedConceptKeys: [...new Set((params.practicedConcepts??[]).map(c=>c.conceptKey).filter(k=>typeof k==='string'&&k.length>0&&k.length<=180))].slice(0,200),
   };
 
   const conceptStats: Record<string, ConceptStat> = { ...prev.conceptStats };
