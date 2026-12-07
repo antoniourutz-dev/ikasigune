@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, mejora-profesional, ux-profesional, diseno-actividades]
+    branches: [main, mejora-profesional, ux-profesional, diseno-actividades, seguimiento-pedagogico]
   pull_request:
 
 concurrency:
@@ -69,6 +69,7 @@ jobs:
           node tests/professional-phase0-browser.mjs
           node tests/professional-ux-browser.mjs
           node tests/professional-activity-browser.mjs
+          node --import tsx tests/professional-panel-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,5 +78,6 @@ jobs:
             test-results/professional/
             test-results/ux/
             test-results/activity/
+            test-results/panels/
             ${{ runner.temp }}/professional-preview.log
           if-no-files-found: warn
