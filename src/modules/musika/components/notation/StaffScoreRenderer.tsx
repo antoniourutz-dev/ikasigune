@@ -35,11 +35,11 @@ export interface StaffScoreProps {
   ariaLabel?: string;
 }
 
-function durationToVex(dur: RhythmDuration, isRest?: boolean): { vexDur: string; dotted: boolean } {
+export function durationToVex(dur: RhythmDuration, isRest?: boolean): { vexDur: string; dotted: boolean } {
   const dotted = dur === 'hd' || dur === 'qd';
   const base = dur === 'hd' ? 'h' : dur === 'qd' ? 'q' : dur;
   return {
-    vexDur: isRest ? `${base}r` : base,
+    vexDur: `${base}${dotted ? 'd' : ''}${isRest ? 'r' : ''}`,
     dotted,
   };
 }
@@ -123,8 +123,8 @@ export const StaffScore: React.FC<StaffScoreProps> = ({
         const { vexDur, dotted } = durationToVex(ev.duration, ev.isRest);
         const sn = new StaveNote({
           clef: 'percussion',
-          keys: [ev.isRest ? 'b/4' : 'b/4'],
-          duration: dotted ? `${vexDur}d` : vexDur,
+          keys: ['b/4'],
+          duration: vexDur,
           autoStem: true,
         });
         if (dotted) {
