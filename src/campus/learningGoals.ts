@@ -33,7 +33,7 @@ export const KU_GOALS:Partial<Record<TopicId,string>>={
 };
 export function mathLearningGoal(id:TopicId,tutor=false):LearningGoal{
  const topic=getTopicById(id);
- return tutor?{objective:KU_GOALS[id]??('Practicar '+topic.shortTitle+'.'),criterion:'Dos ejercicios distintos correctos, por escrito y sin pistas, en la fecha de repaso.',scope:'Comprobación de una habilidad concreta; no abarca todo el tema ni certifica dominio.'}
+ return tutor?{objective:KU_GOALS[id]??('Practicar '+topic.shortTitle+'.'),criterion:'Dos ejercicios distintos correctos, por escrito y sin pistas, cuando el repaso esté pendiente.',scope:'Comprobación de una habilidad concreta; no abarca todo el tema ni certifica dominio.'}
  :{objective:'Resolver ejercicios de '+topic.shortTitle.toLocaleLowerCase('es')+'.',criterion:'Intenta resolver cada ejercicio a la primera sin ayuda; si necesitas una pista, úsala y comprueba después qué recuerdas.',scope:'Serie de práctica adaptativa; no equivale por sí sola a retención.'};
 }
 export function musicLearningGoal(skill:DoinuSkill,lang:CampusLanguage):LearningGoal{
@@ -48,12 +48,12 @@ export function musicLearningGoal(skill:DoinuSkill,lang:CampusLanguage):Learning
        'Gutxienez '+Math.ceil((n??0)*DOINU_SUCCESS_RATE)+' erantzun zuzen, '+n+'ko bloke osoan.',
        'At least '+Math.ceil((n??0)*DOINU_SUCCESS_RATE)+' correct out of '+n+' in the complete block.')
       +(audible?' '+t(lang,'Reproducción registrada en todas las preguntas.','Galdera guztietan erreprodukzioa erregistratuta.','Playback recorded for every question.'):'');
- return {objective:skill.title[lang],criterion,scope:t(lang,'El criterio cuenta para el repaso solo en la fecha correspondiente; no acredita el nivel musical.','Irizpideak dagokion errepaso-egunean bakarrik balio du; ez du musika-maila egiaztatzen.','The criterion counts toward review only when due; it does not certify musical level.')};
+ return {objective:skill.title[lang],criterion,scope:t(lang,'El criterio permite avanzar el repaso cuando esté pendiente; no acredita el nivel musical.','Irizpideak egiteke dagoen errepasoan aurrera egiteko balio du; ez du musika-maila egiaztatzen.','The criterion advances review when due; it does not certify musical level.')};
 }
 export function biraLearningGoal(item:CatalogPracticeItem,mode:'write'|'context'|'transform'|'build',lang:CampusLanguage):LearningGoal{
  const build=mode==='build';
  return {objective:t(lang,build?'Reconstruir el orden de la frase modelo: ':'Recuperar la forma indicada: ',build?'Eredu-esaldiaren ordena berreraiki: ':'Adierazitako forma gogoratu: ',build?'Reconstruct the model sentence order: ':'Recall the specified form: ')+catalogPrompt(item,lang),
- criterion:build?t(lang,'Reconstruir el modelo; otros órdenes pueden ser correctos.','Eredua berreraiki; beste ordena batzuk zuzenak izan daitezke.','Rebuild the model; other orders may be correct.'):t(lang,'Escribir una forma admitida sin consultar pistas, en la fecha prevista para avanzar el repaso.','Onartutako forma idatzi pistarik gabe, aurreikusitako egunean errepasoan aurrera egiteko.','Write an accepted form without consulting hints, on the scheduled review day to advance.'),
+ criterion:build?t(lang,'Reconstruir el modelo; otros órdenes pueden ser correctos.','Eredua berreraiki; beste ordena batzuk zuzenak izan daitezke.','Rebuild the model; other orders may be correct.'):t(lang,'Escribir una forma admitida sin consultar pistas, cuando el repaso esté pendiente, para avanzar.','Onartutako forma idatzi pistarik gabe, errepasoa egiteke dagoenean aurrera egiteko.','Write an accepted form without consulting hints, when review is due, to advance.'),
  scope:build?t(lang,'Actividad de reconstrucción, no recuperación independiente.','Berreraikuntza-jarduera, ez berreskuratze independentea.','Reconstruction activity, not independent recall.'):t(lang,'Una pista es práctica guiada; consultar una solución no cuenta como acierto.','Pista erabiltzea praktika gidatua da; soluzioa ikustea ez da asmatzea.','A hint is guided practice; revealing an answer is not a correct response.')};
 }
 /** A first clue directs attention; the second supplies a more explicit

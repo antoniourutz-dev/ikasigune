@@ -504,7 +504,7 @@ export function PracticeView({
           {practiceTab === 'adaptativa' && (
             <button
               type="button"
-              onClick={() => {if(!showConceptGuide&&!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
+              onClick={() => {if(!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
               aria-expanded={showConceptGuide}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >

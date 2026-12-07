@@ -81,7 +81,7 @@ export function buildProgressReportText(progress: StudentProgress): string {
     const avg = getTrackMasteryAverage(progress, track.id);
     const topics = getTopicsForTrack(track.id);
     const mastered = topics.filter((t) => (progress.topics[t.id]?.mastery ?? 0) >= 80).length;
-    return `- ${track.name} (${track.ageRange}): ${avg}% dominio medio · ${mastered}/${topics.length} temas dominados`;
+    return `- ${track.name} (${track.ageRange}): ${avg}% indicador medio de práctica · ${mastered}/${topics.length} temas con indicador ≥80%`;
   });
 
   const reviewSection =
@@ -98,7 +98,7 @@ export function buildProgressReportText(progress: StudentProgress): string {
     `Aventuras 2D: ${totalStars} estrellas · Laboratorios explorados: ${progress.labsExplored.length}`,
     `Logros desbloqueados: ${unlockedCount} de ${achievements.length}`,
     '',
-    'Dominio por etapa:',
+    'Indicadores históricos de práctica por etapa (no retención comprobada):',
     ...trackLines,
     '',
     reviewSection,

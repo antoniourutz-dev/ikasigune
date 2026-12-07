@@ -105,7 +105,7 @@ export function tutorSkills(state:TutorState,today:string):SkillEvidence[]{
     const item=resolveCatalogItem(entry.id);if(!item||entry.lastDay>today)continue;
     const id=skillId(item);
     const g=groups.get(id)??{id,item,observed:0,retained:0,due:0,misses:0,choiceAttempts:0,recallAttempts:0,recallCorrect:0,status:'learning'};
-    g.observed++;if(entry.stage>=2)g.retained++;
+    g.observed++;if(entry.stage>=2&&entry.dueDay>today)g.retained++;
     if(entry.dueDay<=today)g.due++;
     g.misses+=entry.misses;g.choiceAttempts+=entry.choiceAttempts;g.recallAttempts+=entry.recallAttempts;g.recallCorrect+=entry.recallCorrect;
     groups.set(id,g);
