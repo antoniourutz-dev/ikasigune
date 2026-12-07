@@ -556,7 +556,7 @@ export default function App() {
   );
 
   return (
-    <div className={`abaco-module-root min-h-[calc(100dvh-67px)] flex flex-col text-[#0F172A] transition-colors ${stageTheme.pageBgClass}`}>
+    <div lang="es" className={`abaco-module-root min-h-[calc(100dvh-67px)] flex flex-col text-[#0F172A] transition-colors ${stageTheme.pageBgClass}`}>
       <TopBar
         activeView={view}
         onNavigate={handleNavigate}
