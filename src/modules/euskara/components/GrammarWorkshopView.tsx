@@ -95,6 +95,7 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+      {activeTab === 'hitzbira-practice' && <BiraPracticeStudio progress={progress} exploreForm={exploreForm}/>}
       {/* Header Banner */}
       <section className="overflow-hidden rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] shadow-2xs">
         <div className="grid items-stretch md:grid-cols-12">
@@ -185,7 +186,6 @@ export const GrammarWorkshopView: React.FC<GrammarWorkshopViewProps> = ({
         </div>
       </section>
 
-      {activeTab === 'hitzbira-practice' && <BiraPracticeStudio progress={progress} exploreForm={exploreForm}/>}
       {activeTab === 'hitzbira-pilot' && <BiraCatalogLab lang={lang} soundOn={soundOn} />}
 
       {/* TAB 1: Interactive Declension Machine */}
