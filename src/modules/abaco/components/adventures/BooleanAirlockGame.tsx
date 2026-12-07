@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   CheckCircle2,
   Cpu,
@@ -173,7 +174,7 @@ function drawLogicGate(
     ctx.stroke();
 
     ctx.fillStyle = outputActive ? '#A7F3D0' : '#94A3B8';
-    ctx.font = '800 10px "JetBrains Mono", monospace';
+    ctx.font = '800 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('NOT', -9, 0);
@@ -215,7 +216,7 @@ function drawLogicGate(
   }
 
   ctx.fillStyle = outputActive ? '#E0F2FE' : '#94A3B8';
-  ctx.font = '800 12px "JetBrains Mono", monospace';
+  ctx.font = '800 12px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(gate, -2, 0);
@@ -425,7 +426,7 @@ export function BooleanAirlockGame({
         rafId = requestAnimationFrame(render);
         return;
       }
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const timeSec = nowMs / 1000;
@@ -493,7 +494,7 @@ export function BooleanAirlockGame({
       ctx.fillText(`SECTOR ${m.sectorNumber}/6 · CIRCUITO:`, 30, 32);
 
       ctx.fillStyle = '#38BDF8';
-      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.font = '800 13px "IBM Plex Mono", monospace';
       ctx.fillText(m.formulaLabel, 174, 32);
 
       // 2. Draw circuit wires & gates according to circuitId
@@ -586,7 +587,7 @@ export function BooleanAirlockGame({
         ctx.fillText(SWITCH_LABELS[idx], 0, -6);
 
         ctx.fillStyle = isOn ? '#FEF08A' : '#94A3B8';
-        ctx.font = '800 13px "JetBrains Mono", monospace';
+        ctx.font = '800 13px "IBM Plex Mono", monospace';
         ctx.fillText(isOn ? '1' : '0', 0, 9);
 
         if (isLocked) {
@@ -654,7 +655,7 @@ export function BooleanAirlockGame({
         ctx.stroke();
 
         ctx.fillStyle = finalOn ? '#6EE7B7' : '#FDA4AF';
-        ctx.font = '800 20px "JetBrains Mono", monospace';
+        ctx.font = '800 20px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(finalOn ? '1' : '0', doorX + doorW / 2, doorY + doorH / 2);

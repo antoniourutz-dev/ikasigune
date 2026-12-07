@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { Flame, Heart, Pause, Play, RotateCcw } from 'lucide-react';
 import type { GameLaunchConfig } from '../../types/music';
 import {
@@ -228,11 +229,11 @@ export const RhythmHighwayGame: React.FC<{
   const drawFrame = useCallback((dt: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 760, 360);
     if (!ctx) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = 760;
+    const H = 360;
 
     if (shakeRef.current > 0) {
       shakeRef.current = Math.max(0, shakeRef.current - dt * 3.4);
@@ -515,8 +516,8 @@ export const RhythmHighwayGame: React.FC<{
       const tapTime=songTimeRef.current+(arena?Math.min(0.05,Math.max(0,(performance.now()-lastFrameRef.current)/1000)):0);
       const res = evaluateHighwayTap(notesRef.current, lane, tapTime);
       const canvas = canvasRef.current;
-      const hitX = canvas ? canvas.width * (0.2 + lane * 0.2) : 300;
-      const hitY = canvas ? canvas.height - 58 : 300;
+      const hitX = canvas ? 760 * (0.2 + lane * 0.2) : 300;
+      const hitY = canvas ? 360 - 58 : 300;
 
       if (res.matchedNote) {
         comboRef.current += 1;

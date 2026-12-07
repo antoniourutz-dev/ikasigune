@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   Cog,
   Lightbulb,
@@ -116,7 +117,7 @@ export function PrimeVaultGame({
     const render = (nowMs: number) => {
       const canvas = canvasRef.current;
       if (canvas) {
-        const ctx = canvas.getContext('2d');
+        const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
         if (ctx) {
           const t = nowMs / 1000;
           const { lock, currentValue: val, factors } = liveRef.current;
