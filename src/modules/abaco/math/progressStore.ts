@@ -842,6 +842,15 @@ export function migrateAbacoProgress(raw: unknown): StudentProgress {
   const rawSessions = Array.isArray(parsed.recentSessions) ? parsed.recentSessions : [];
   const migratedSessions: SessionRecord[] = rawSessions.map((ses) => {
     if (
+      ses?.mode === 'practica' &&
+      typeof ses.firstTryCorrect !== 'number' &&
+      typeof ses.challengesCompleted !== 'number'
+    ) {
+      // Earlier practice summaries only stored final outcomes; they cannot
+      // establish the actual number of submitted responses.
+      return { ...ses, metricsLegacy: true };
+    }
+    if (
       sourceVersion < ABACO_PROGRESS_SCHEMA_VERSION &&
       ses &&
       ses.mode === 'desafio' &&

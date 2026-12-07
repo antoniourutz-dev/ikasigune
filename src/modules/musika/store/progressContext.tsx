@@ -1,3 +1,4 @@
+import { clearTransferForSubject } from '../../../campus/transferChecks';
 import { useMusicArena } from '../games/musicSocial';
 import { profileStorage } from '../../../campus/localProfiles';
 import { normalizeDoinu } from '../logic/doinuTutor';
@@ -193,6 +194,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetProgress = useCallback(() => {
+    clearTransferForSubject(profileStorage,'musica');
     const fresh = createInitialProgress();
     progressRef.current = fresh;
     setProgress(fresh);

@@ -1,5 +1,7 @@
+import { ActivityFeedback, ActivityHint } from '../../../../campus/ui/ActivityUI';
+import { activityStyles, canUseActivityShortcut } from '../../../../campus/ui/activityStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, Volume2, XCircle } from 'lucide-react';
+import { ArrowRight, Volume2 } from 'lucide-react';
 import type { ClefType, GameLaunchConfig, MusicalNote, PitchClass } from '../../types/music';
 import {
   formatNoteName,
@@ -14,6 +16,7 @@ import { GameShell } from './GameShell';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
+const activity=activityStyles('musica');
 const TOTAL_QUESTIONS = 8;
 
 function pickRandomNote(pool: MusicalNote[], prevId?: string): MusicalNote {
@@ -161,7 +164,7 @@ export const NoteReadingGame: React.FC<{
   // Keyboard support: C D E F G A B to answer, Enter for next
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (summary) return;
+      if (summary || !canUseActivityShortcut(e)) return;
       if (isAnswered && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         handleNext();
@@ -252,7 +255,8 @@ export const NoteReadingGame: React.FC<{
     >
       <div className="space-y-6">
         {/* Real VexFlow Staff */}
-        <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]">
+        <div className="flex min-w-0 flex-col items-center gap-3 p-2 sm:p-5 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]">
+          <h2 className={activity.prompt}>{t('noteReading.prompt')}</h2>
           <div className="w-full max-w-sm">
             <StaffScore
               clef={clef}
@@ -265,7 +269,7 @@ export const NoteReadingGame: React.FC<{
           <button
             type="button"
             onClick={() => audioEngine.playNote(currentNote, '2n', 'piano')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] transition-colors cursor-pointer"
+            className={activity.secondary}
           >
             <Volume2 className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
             <span>{t('noteReading.listenNote')}</span>
@@ -274,7 +278,8 @@ export const NoteReadingGame: React.FC<{
 
         {/* Answer buttons */}
         <div
-          className={`grid gap-3 ${
+          data-activity-ui="answer"
+          className={`grid gap-2 sm:gap-3 ${
             level === 3 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6' : 'grid-cols-4 sm:grid-cols-7'
           }`}
         >
@@ -302,7 +307,7 @@ export const NoteReadingGame: React.FC<{
                 type="button"
                 disabled={isAnswered}
                 onClick={() => handleAnswer(opt.key)}
-                className={`py-3.5 px-3 rounded-xl border-2 text-base font-bold transition-all cursor-pointer disabled:cursor-default ${stateClasses}`}
+                className={`${activity.choice} min-h-[48px] py-2 px-1 border-2 text-base font-bold ${stateClasses}`}
               >
                 {opt.label}
               </button>
@@ -311,44 +316,14 @@ export const NoteReadingGame: React.FC<{
         </div>
 
         {level < 3 && !isAnswered && (
-          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-            {t('noteReading.keyboardHint')}
-          </p>
+          <ActivityHint>{t('noteReading.keyboardHint')}</ActivityHint>
         )}
 
         {/* Instant Feedback Banner */}
         {isAnswered && (
-          <div
-            className={`flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border ${
-              isCorrect
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100'
-                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              {isCorrect ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              ) : (
-                <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
-              )}
-              <span className="text-sm font-semibold">
-                {isCorrect
-                  ? `${t('games.correctFeedback')} (${formatNoteName(currentNote, notation, true)})`
-                  : t('games.incorrectFeedback', {
-                      answer: formatNoteName(currentNote, notation, true),
-                    })}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
-            >
-              <span>{t('games.nextQuestion')}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
+          <ActivityFeedback outcome={isCorrect?'correct':'incorrect'}
+            title={isCorrect?`${t('games.correctFeedback')} (${formatNoteName(currentNote,notation,true)})`:t('games.incorrectFeedback',{answer:formatNoteName(currentNote,notation,true)})}
+            action={<button type="button" onClick={handleNext} className={activity.primary}><span>{t('games.nextQuestion')}</span><ArrowRight className="size-4" aria-hidden="true"/></button>}/>
         )}
       </div>
     </GameShell>

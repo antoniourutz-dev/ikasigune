@@ -83,8 +83,10 @@ test('Doinu counts a new related game attempt with questions, not a click, stale
   assert.equal(blockEvidence(b,c),0);
   c.music.attempts.push({...attempt,id:'wrong-game',gameId:'note-reading'}, {...attempt,id:'old',timestamp:now-86400000},{...attempt,id:'empty',total:0});
   assert.equal(blockEvidence(b,c),0);
-  c.music.attempts.push({...attempt,id:'new',score:0});
-  assert.equal(blockEvidence(b,c),1); // practice, not certified learning
+  c.music.attempts.push({...attempt,id:'new-legacy',score:0},{...attempt,id:'wrong-mode',practicedConceptKeys:['ear:chord:major']});
+  assert.equal(blockEvidence(b,c),0);
+  c.music.attempts.push({...attempt,id:'new',score:0,practicedConceptKeys:['ear:interval:P5']});
+  assert.equal(blockEvidence(b,c),1); // matching practice, not certified learning
 });
 
 test('Bira requires new written attempts on the originally due forms, not multiple choice',()=>{
@@ -116,9 +118,9 @@ test('a short plan rotates ties by date and considers neglected subjects without
   assert.equal(subjects.size,3);
   weakBira(c);c.math.lastActiveDate='2026-11-15';c.music.lastActiveDate=D;
   const p=buildDirectorSession(c,5);
-  assert.equal(p.blocks[0].subject,'matematicas');
+  assert.equal(p.blocks[0].subject,'euskara'); // a due review takes precedence over coverage
   c.math.xp=9999999;c.music.xp=500000;
-  assert.equal(buildDirectorSession(c,5).blocks[0].subject,'matematicas');
+  assert.equal(buildDirectorSession(c,5).blocks[0].subject,'euskara');
 });
 
 test('finished daily missions do not create compulsory extra work; a mission needs today’s recorded completion',()=>{

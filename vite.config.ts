@@ -4,6 +4,8 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig({
+  // scripts/startup-budget.mjs reads dist/.vite/manifest.json.
+  build: {manifest: true},
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

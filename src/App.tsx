@@ -1,4 +1,5 @@
 import { profileStorage } from './campus/localProfiles';
+import { skipToCampusContent } from './campus/skipNavigation';
 import {
   Component,
   lazy,
@@ -45,7 +46,7 @@ import { CampusHeader } from './campus/components/CampusHeader';
 import { CampusHomeView } from './campus/components/CampusHomeView';
 import { CampusFooter } from './campus/components/CampusFooter';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
-import { CampusAccountPanel } from './campus/components/CampusAccountPanel';
+
 import { STORAGE_KEYS } from './campus/storageKeys';
 import {
   getDueSrsCards,
@@ -53,6 +54,7 @@ import {
   syncSrsDeckFromProgress,
 } from './campus/srsEngine';
 
+const LazyCampusAccountPanel=lazy(()=>import('./campus/components/CampusAccountPanel').then(m=>({default:m.CampusAccountPanel})));
 const LazyStudentPanelView = lazy(() =>
   import('./campus/components/StudentPanelView').then((m) => ({ default: m.StudentPanelView }))
 );
@@ -157,7 +159,7 @@ class SubjectErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Error al cargar aula de IkasiGune:', error, info);
+    if(import.meta.env.DEV)console.error('Error al cargar aula de IkasiGune:', error, info);
   }
 
   render() {
@@ -389,19 +391,23 @@ export default function App() {
   const ActiveSubjectComponent =
     isActiveSubjectRoute(route) ? LAZY_SUBJECT_MODULES[route] : null;
 
+  const skipToMainLabel =
+    language === 'eu'
+      ? 'Joan eduki nagusira'
+      : language === 'en'
+      ? 'Skip to main content'
+      : 'Saltar al contenido principal';
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
-      {/* Hash routing owns location.hash, so the skip link moves focus instead of navigating. */}
       <a
         href="#ikasigune-main"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById('ikasigune-main')?.focus();
-        }}
+        onClick={(event) => skipToCampusContent(event, document.getElementById('ikasigune-main'))}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#4B6E2A] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
       >
-        {copy.a11y.skipToContent}
+        {skipToMainLabel}
       </a>
+
       <CampusHeader
         route={route}
         language={language}
@@ -414,7 +420,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {window.location.origin==='https://ikasigune.vercel.app' && <CampusAccountPanel language={language}/>}
+      {window.location.origin==='https://ikasigune.vercel.app' && <Suspense fallback={null}><LazyCampusAccountPanel language={language}/></Suspense>}
 
       <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
 
