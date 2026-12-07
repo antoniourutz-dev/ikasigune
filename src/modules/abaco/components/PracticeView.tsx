@@ -930,7 +930,7 @@ export function PracticeView({
                 <ActivityFeedback
                   outcome={feedback.status==='correct'?(hintLevel>0||feedback.secondTrySuccess?'assisted':'correct'):'incorrect'}
                   title={feedback.status==='correct'?(feedback.secondTrySuccess?'¡Lo clavaste en el 2.º intento!':progress.currentStreak>=5?'¡Racha legendaria! Imparable':progress.currentStreak>=3?`¡En racha de ${progress.currentStreak}! Mente afilada`:'¡Correcto!'):<span>Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit?` ${problem.unit}`:''}</span></span>}
-                  detail={feedback.xpDelta>0?`+${feedback.xpDelta} XP`:undefined}
+                  detail={<>{feedback.status==='correct'&&(hintLevel>0||feedback.secondTrySuccess)&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
                   action={<button type="button" onClick={handleNextQuestion} className={activity.primary+' w-full'}>{questionIndex+1>=SESSION_LENGTH?'Ver resumen de la serie':'Siguiente ejercicio'}<ArrowRight className="size-4" aria-hidden="true"/></button>}
                 >
                   <p className="text-sm leading-relaxed">

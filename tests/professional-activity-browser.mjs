@@ -51,6 +51,7 @@ try{
       await button(page,'Comprobar 2.º intento').click();
       await feedback(page).getByText('¡Lo clavaste en el 2.º intento!',{exact:true}).waitFor();
       assert.equal(await feedback(page).getAttribute('data-outcome'),'assisted');
+      await feedback(page).getByText('Con ayuda registrada',{exact:true}).waitFor();
       await assertProgress(page,'matematicas',1,5);
       assert.equal(await feedback(page).getByRole('status').count(),1);
       await assertTarget(button(page,'Siguiente ejercicio'));
@@ -101,6 +102,7 @@ try{
       await screenshot(page,name+'-doinu-results');
     });
     await scenario(name,viewport,'bira',async page=>{
+      await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
       await page.goto(url+'#/euskara?view=hasiera');
       await button(page,'EU + ES').click();
       await button(page,'Empezar aventura').click();
@@ -116,6 +118,7 @@ try{
       await page.getByRole('radio',{name:'Kaixo!',exact:true}).check();
       await button(page,'Comprobar').click();await feedback(page).getByText('¡Muy bien!',{exact:true}).waitFor();
       assert.equal(await feedback(page).getAttribute('data-outcome'),'assisted');
+      await feedback(page).getByText('Tras un reintento',{exact:true}).waitFor();
       await screenshot(page,name+'-bira-assisted');
       await button(page,'Continuar').click();
       const write=async value=>{await page.getByRole('textbox',{name:'Tu respuesta',exact:true}).fill(value);await button(page,'Comprobar').click();await button(page,'Continuar').click();};
@@ -136,6 +139,20 @@ try{
       assert.equal(records.find(x=>x.stepId==='listen').mode,'reading');
       await result.getByText('No se registró un acierto auditivo al primer intento.',{exact:true}).waitFor();
       await screenshot(page,name+'-bira-results');
+      await page.clock.setFixedTime(new Date('2026-12-07T12:00:00Z'));
+      await page.goto(url+'#/euskara?view=hasiera');await page.reload();
+      await button(page,'Repasar lo aprendido').click();
+      await assertProgress(page,'euskara',0,3);
+      const reviewWrite=async value=>{await page.getByRole('textbox',{name:'Tu respuesta',exact:true}).fill(value);await button(page,'Comprobar').click();};
+      await reviewWrite('June naiz.');
+      assert.equal(await page.getByText('June naiz. El pronombre ni es opcional.',{exact:true}).count(),0);
+      await assertProgress(page,'euskara',1,3);
+      await reviewWrite('Nor da?');
+      assert.equal(await page.getByText('Nor zara? Con zu usamos zara.',{exact:true}).count(),0);
+      await reviewWrite('Bera Xabier da.');
+      await page.getByText('2/3 aciertos',{exact:true}).waitFor();
+      await page.getByText('Nor zara? Con zu usamos zara.',{exact:true}).waitFor();
+      await screenshot(page,name+'-bira-review');
     });
   }
 }finally{await browser.close();}

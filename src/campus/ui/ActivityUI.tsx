@@ -37,7 +37,7 @@ export function ActivityFeedback({outcome,title,children,action,detail,className
         <div className="flex min-w-0 flex-1 items-start gap-2 text-sm font-bold leading-relaxed">
           <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true"/><div className="min-w-0 break-words">{title}</div>
         </div>
-        {detail!=null&&<div className="shrink-0 text-xs font-semibold tabular-nums">{detail}</div>}
+        {detail!=null&&<div className="min-w-0 max-w-full break-words text-xs font-semibold tabular-nums">{detail}</div>}
       </div>
       {children!=null&&<div className="space-y-2 text-sm leading-relaxed">{children}</div>}
     </div>

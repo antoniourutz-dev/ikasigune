@@ -5,7 +5,7 @@ Los componentes de `src/campus/ui/ActivityUI.tsx` son presentacionales. No deter
 - `activityStyles(subject)`: superficies, preguntas, campos, opciones, acción primaria y secundaria. Ku conserva violeta, Doinu cobre y Bira turquesa; los estados de respuesta son independientes del color de materia. Controles de al menos 44 px de alto y foco visible.
 - `ActivityProgress`: posición y recuento real de pasos completados (0…total), proporcionados por la materia.
 - `ActivityHint`: orientación o aviso, no registra ayuda por sí solo.
-- `ActivityFeedback`: texto e icono para correcto, asistido, reintento, incorrecto y solución consultada; anuncio de estado y acción separada.
+- `ActivityFeedback`: texto e icono para correcto, asistido, reintento, incorrecto y solución consultada; anuncio de estado y acción separada. Mostrar con texto los reintentos, ayudas registradas y cambios de modalidad cuando el evaluador disponga de esos datos.
 - `ActivityMetrics`: valores y denominadores proporcionados por el evaluador. Los XP tienen categoría de recompensa, no calificación.
 - `ActivitySurface`: estructura visual de pregunta, respuesta y resultado. Se conservan partituras, audio, diagramas, textos y personajes.
 - `canUseActivityShortcut`: no interceptar activación nativa ni edición de controles.
