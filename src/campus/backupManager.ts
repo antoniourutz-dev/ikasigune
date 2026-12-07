@@ -1,4 +1,6 @@
-import { profileStorage } from './localProfiles';
+import { TRANSFER_KEY, normalizeTransfer, type TransferState } from './transferChecks';
+import { profileStorageForRestore, profileStorage } from './localProfiles';
+import { replaceStorage, type ReplaceResult } from './storageTransaction';
 /**
  * IkasiGune Local Progress Backup & Restore Engine
  *
@@ -31,6 +33,7 @@ import { STORAGE_KEYS } from './storageKeys';
 export { STORAGE_KEYS };
 export const BACKUP_FORMAT_ID = 'ikasigune-backup' as const;
 export const BACKUP_SCHEMA_VERSION = 1 as const;
+export const MAX_BACKUP_FILE_BYTES=5*1024*1024;
 
 export interface IkasiGuneBackupV1 {
   format: typeof BACKUP_FORMAT_ID;
@@ -40,7 +43,7 @@ export interface IkasiGuneBackupV1 {
   profile: CampusProfileStorage;
   lastSubject?: string;
   srs?: SrsDeckState;
-  learning?: {biraTutor?:TutorState;weekly?:WeeklyState};
+  learning?: {biraTutor?:TutorState;weekly?:WeeklyState;transfer?:TransferState};
   subjects: {
     matematicas?: Record<string, unknown>;
     musica?: Record<string, unknown>;
@@ -128,6 +131,11 @@ export function createCampusBackupPayload(
     const learning:NonNullable<IkasiGuneBackupV1['learning']>={};
     if(subjects.euskara&&isPlainRecord(input.learning.biraTutor))learning.biraTutor=normalizeTutor(input.learning.biraTutor);
     if(subjects.euskara&&subjects.matematicas&&subjects.musica&&isPlainRecord(input.learning.weekly))learning.weekly=normalizeWeek(input.learning.weekly,getTodayDateKey());
+    if(isPlainRecord(input.learning.transfer)){
+      const included=(['matematicas','musica','euskara'] as const).filter(subject=>subjects[subject]);
+      const transfer=normalizeTransfer(input.learning.transfer,getTodayDateKey(),included);
+      if(transfer.records.length)learning.transfer=transfer;
+    }
     if(Object.keys(learning).length)backup.learning=learning;
   }
   if (typeof input.lastSubject === 'string' && input.lastSubject.trim()) {
@@ -152,6 +160,7 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
     return { ok: false, errorCode: 'invalid_json' };
   }
 
+  if(new TextEncoder().encode(rawText).byteLength>MAX_BACKUP_FILE_BYTES)return {ok:false,errorCode:'invalid_format'};
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
@@ -172,6 +181,15 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
   }
 
   const rawSubjects = parsed.subjects;
+  for(const key of ['matematicas','musica','musikaPrefs','euskara']){
+    if(Object.hasOwn(rawSubjects,key)&&!isPlainRecord(rawSubjects[key]))return {ok:false,errorCode:'invalid_format'};
+  }
+  for(const key of ['profile','srs','learning']){
+    if(Object.hasOwn(parsed,key)&&!isPlainRecord(parsed[key]))return {ok:false,errorCode:'invalid_format'};
+  }
+  if(isPlainRecord(parsed.learning))for(const key of ['biraTutor','weekly','transfer']){
+    if(Object.hasOwn(parsed.learning,key)&&!isPlainRecord(parsed.learning[key]))return {ok:false,errorCode:'invalid_format'};
+  }
   const subjectsIncluded: ('matematicas' | 'musica' | 'euskara')[] = [];
   let totalXpEstimate = 0;
 
@@ -261,7 +279,7 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
     musica: safeParseJson(ls.getItem(STORAGE_KEYS.musika)),
     musikaPrefs: safeParseJson(ls.getItem(STORAGE_KEYS.musikaPrefs)),
     euskara: safeParseJson(ls.getItem(STORAGE_KEYS.euskara)),
-    learning:{biraTutor:readTutor(),weekly:safeParseJson(ls.getItem(KIMU_WEEK_KEY))},
+    learning:{biraTutor:readTutor(),weekly:safeParseJson(ls.getItem(KIMU_WEEK_KEY)),transfer:safeParseJson(ls.getItem(TRANSFER_KEY))},
   });
 }
 
@@ -270,72 +288,39 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
  */
 export function applyCampusBackupToStorage(
   backup: IkasiGuneBackupV1,
-  storageOverride?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-): void {
-  if (!storageOverride && typeof window === 'undefined') return;
-  const ls = storageOverride ?? profileStorage;
-
-  try {
-    ls.setItem(STORAGE_KEYS.campusLang, backup.language);
-    if (backup.profile.displayName) {
-      ls.setItem(STORAGE_KEYS.campusProfile, JSON.stringify(backup.profile));
-    }
-    if (backup.lastSubject) {
-      ls.setItem(STORAGE_KEYS.lastSubject, backup.lastSubject);
-    }
-    if (backup.srs) {
-      ls.setItem(STORAGE_KEYS.srs, JSON.stringify(backup.srs));
-    } else {
-      ls.removeItem(STORAGE_KEYS.srs);
-    }
-    if (backup.subjects.matematicas) {
-      ls.setItem(STORAGE_KEYS.abaco, JSON.stringify(backup.subjects.matematicas));
-    } else {
-      ls.removeItem(STORAGE_KEYS.abaco);
-    }
-    if (backup.subjects.musica) {
-      ls.setItem(STORAGE_KEYS.musika, JSON.stringify(backup.subjects.musica));
-    } else {
-      ls.removeItem(STORAGE_KEYS.musika);
-    }
-    if (backup.subjects.musikaPrefs) {
-      ls.setItem(STORAGE_KEYS.musikaPrefs, JSON.stringify(backup.subjects.musikaPrefs));
-    } else {
-      ls.removeItem(STORAGE_KEYS.musikaPrefs);
-    }
-    if (backup.subjects.euskara) {
-      ls.setItem(STORAGE_KEYS.euskara, JSON.stringify(backup.subjects.euskara));
-      // A restored subject replaces its tutor evidence rather than mixing learners.
-      ls.removeItem(BIRA_REVIEW_KEY);
-      if (backup.learning?.biraTutor) {
-        ls.setItem(BIRA_TUTOR_KEY, JSON.stringify(normalizeTutor(backup.learning.biraTutor)));
-      } else {
-        ls.removeItem(BIRA_TUTOR_KEY);
-      }
-    } else {
-      ls.removeItem(STORAGE_KEYS.euskara);
-      ls.removeItem(BIRA_REVIEW_KEY);
-      ls.removeItem(BIRA_TUTOR_KEY);
-    }
-    ls.removeItem('ikasigune_hoy_session_v1');
-    ls.removeItem(KIMU_DIRECTOR_KEY);
-    if (
-      backup.subjects.matematicas &&
-      backup.subjects.musica &&
-      backup.subjects.euskara &&
-      backup.learning?.weekly
-    ) {
-      ls.setItem(KIMU_WEEK_KEY, JSON.stringify(normalizeWeek(backup.learning.weekly, getTodayDateKey())));
-    } else {
-      ls.removeItem(KIMU_WEEK_KEY);
-    }
-    if (typeof window !== 'undefined') {
+  storageOverride?: Pick<Storage,'getItem'|'setItem'|'removeItem'>
+): ReplaceResult {
+  try{
+    if(!storageOverride&&typeof window==='undefined')return {ok:false,reason:'read',rolledBack:true};
+    // Bypass per-key progress notifications during replacement. Notify
+    // only after the whole scoped restore succeeds; no account keys touched.
+    const ls=storageOverride??profileStorageForRestore();
+    const json=(value:unknown):string|null=>value===undefined||value===null?null:JSON.stringify(value)??null;
+    const included=(['matematicas','musica','euskara'] as const).filter(subject=>backup.subjects[subject]);
+    const transfer=normalizeTransfer(backup.learning?.transfer,getTodayDateKey(),included);
+    const writes=new Map<string,string|null>([
+      [STORAGE_KEYS.campusLang,backup.language],
+      [STORAGE_KEYS.campusProfile,backup.profile.displayName?json(backup.profile):null],
+      [STORAGE_KEYS.lastSubject,backup.lastSubject??null],
+      [STORAGE_KEYS.srs,json(backup.srs)],
+      [STORAGE_KEYS.abaco,json(backup.subjects.matematicas)],
+      [STORAGE_KEYS.musika,json(backup.subjects.musica)],
+      [STORAGE_KEYS.musikaPrefs,json(backup.subjects.musikaPrefs)],
+      [STORAGE_KEYS.euskara,json(backup.subjects.euskara)],
+      [BIRA_REVIEW_KEY,null],
+      [BIRA_TUTOR_KEY,backup.subjects.euskara&&backup.learning?.biraTutor?json(normalizeTutor(backup.learning.biraTutor)):null],
+      ['ikasigune_hoy_session_v1',null],
+      [KIMU_DIRECTOR_KEY,null],
+      [KIMU_WEEK_KEY,included.length===3&&backup.learning?.weekly?json(normalizeWeek(backup.learning.weekly,getTodayDateKey())):null],
+      [TRANSFER_KEY,transfer.records.length?json(transfer):null],
+    ]);
+    const result=replaceStorage(ls,writes);
+    if(!storageOverride&&typeof window!=='undefined'&&(result.ok||!result.rolledBack)){
       window.dispatchEvent(new Event('ikasigune:backup-restored'));
       window.dispatchEvent(new Event('ikasigune:prefs-changed'));
     }
-  } catch {
-    // Ignore storage quota restrictions
-  }
+    return result;
+  }catch{return {ok:false,reason:'read',rolledBack:true};}
 }
 
 /**

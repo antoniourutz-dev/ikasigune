@@ -62,6 +62,8 @@ export const DOINU_SKILLS:readonly DoinuSkill[]=skills;
 const byId=new Map(skills.map(s=>[s.id,s]));
 export function getDoinuSkill(id:unknown):DoinuSkill|undefined{return typeof id==='string'?byId.get(id):undefined;}
 export const DOINU_TOLERANCE:Record<DoinuLevel,number>={1:135,2:90,3:55};
+export const DOINU_SUCCESS_RATE=.8;
+export const DOINU_BLOCK_QUESTIONS:Partial<Record<GameId,number>>={'note-reading':8,'note-placement':6,'ear-training':6,'rhythm-dictation':5,'measure-surgeon':6,'chord-scale-lab':6};
 export type DoinuTiming={patternId:string;bpm:number;toleranceMs:number;correct:number;early:number;late:number;missed:number;extra:number;offsetMs:number;latencyOffsetMs:number};
 export type DoinuCapture={level?:DoinuLevel;audioQuestions?:number;timing?:DoinuTiming};
 export type DoinuSessionInput={gameId:GameId;score:number;total:number;practicedConcepts?:{conceptKey:string}[];mistakes?:{conceptKey:string}[];doinuCapture?:DoinuCapture};
@@ -96,10 +98,9 @@ export function extractDoinuEvidence(input:DoinuSessionInput):DoinuEvidence|unde
    const pattern=PERFORMANCE_PATTERNS.find(p=>p.id===t.patternId)!;
    if(input.practicedConcepts?.length!==1||input.practicedConcepts[0].conceptKey!=='rhythm-perf:'+pattern.id)return;
    const total=t.correct+t.early+t.late+t.missed;
-   return {skillId:'perform:'+pattern.id,questions:total,correct:t.correct,success:t.correct/total>=.8&&t.extra===0,timing:t};
+   return {skillId:'perform:'+pattern.id,questions:total,correct:t.correct,success:t.correct/total>=DOINU_SUCCESS_RATE&&t.extra===0,timing:t};
  }
- const expected:Partial<Record<GameId,number>>={'note-reading':8,'note-placement':6,'ear-training':6,'rhythm-dictation':5,'measure-surgeon':6,'chord-scale-lab':6};
- const total=expected[input.gameId];
+ const total=DOINU_BLOCK_QUESTIONS[input.gameId];
  // Ear training's exact total is also verified at source: require the actual full block.
  if(!total||input.total!==total||!positive(input.score)||input.score>total||!Array.isArray(input.practicedConcepts)||input.practicedConcepts.length!==total)return;
  if(!Array.isArray(input.mistakes)||input.mistakes.length!==total-input.score)return;
@@ -110,7 +111,7 @@ export function extractDoinuEvidence(input:DoinuSessionInput):DoinuEvidence|unde
  if(!scope||!getDoinuSkill(scope)||keys.some(k=>keyScope(input.gameId,k,level)!==scope))return;
  const counts=new Map<string,number>();for(const k of keys)counts.set(k,(counts.get(k)??0)+1);
  for(const miss of input.mistakes){const n=counts.get(miss?.conceptKey)??0;if(n===0)return;counts.set(miss.conceptKey,n-1);}
- return {skillId:scope,questions:total,correct:input.score,success:input.score/total>=.8};
+ return {skillId:scope,questions:total,correct:input.score,success:input.score/total>=DOINU_SUCCESS_RATE};
 }
 
 /** Legacy concept keys are only used to suppress stale overlapping recommendations. */

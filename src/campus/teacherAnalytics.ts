@@ -1,3 +1,5 @@
+import { TRANSFER_CHECKS } from './transferChecks';
+import { buildPedagogicalPanel, readPedagogicalContext, PANEL_SUBJECTS, panelSubjectName, type PedagogicalPanelData } from './pedagogicalPanel';
 /**
  * IkasiGune Unified Teacher Analytics & CSV Export Engine
  *
@@ -45,6 +47,7 @@ export interface TeacherWeakSpot {
 }
 
 export interface TeacherStudentReport {
+  pedagogy: PedagogicalPanelData;
   profileId: string;
   studentName: string;
   isActive: boolean;
@@ -205,6 +208,7 @@ export function buildTeacherStudentReportFromStorage(input: {
     }));
 
   return {
+    pedagogy: buildPedagogicalPanel(readPedagogicalContext(input.storage,todayKey),language,input.storage),
     profileId: input.profileId,
     studentName: input.studentName,
     isActive: input.isActive,
@@ -312,7 +316,7 @@ export function buildClassroomCsvReport(
           'Musika Ikasgaiak',
           'Musika Zehaztasuna (%)',
           'Musika Indartzeko Kontzeptuak',
-          'Euskara CEFR',
+          'Euskara hautatutako ibilbidea (ez egiaztagiria)',
           'Euskara XP',
           'Euskara Zehaztasuna (%)',
           'Euskara Izarrak',
@@ -335,7 +339,7 @@ export function buildClassroomCsvReport(
           'Music Lessons',
           'Music Accuracy (%)',
           'Music Weak Concepts',
-          'Basque CEFR',
+          'Basque selected path (not certification)',
           'Basque XP',
           'Basque Accuracy (%)',
           'Basque Stars',
@@ -357,7 +361,7 @@ export function buildClassroomCsvReport(
           'Lecciones Música',
           'Precisión Música (%)',
           'Conceptos a Reforzar (Mús)',
-          'Nivel Euskara CEFR',
+          'Itinerario Euskara elegido (no acreditación)',
           'XP Euskara',
           'Precisión Euskara (%)',
           'Estrellas Euskara',
@@ -412,4 +416,48 @@ export function downloadClassroomCsvReport(
   anchor.click();
   document.body.removeChild(anchor);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+/** Separate local evidence report. Legacy activity CSV remains available. */
+export function buildPedagogicalCsv(reports:TeacherStudentReport[],language:CampusLanguage='es'):string{
+  const t=(es:string,eu:string,en:string)=>language==='eu'?eu:language==='en'?en:es;
+  const headers=[
+    t('Perfil local','Tokiko profila','Local profile'),t('Materia','Ikasgaia','Subject'),
+    t('Fecha del informe','Txostenaren data','Report date'),t('Unidad','Unitatea','Unit'),
+    t('Objetivos observados','Behatutako helburuak','Observed goals'),t('Criterio inicial','Hasierako irizpidea','Initial criterion'),
+    t('Retención actual (tutor)','Uneko atxikipena (tutorea)','Current tutor retention'),
+    t('Repasos pendientes','Egiteke dauden errepasoak','Reviews due'),
+    t('Comprobación histórica >=14 días','>=14 eguneko egiaztapena','Historical check >=14 days'),
+    t('Dificultades en >=2 fechas','Zailtasunak >=2 datatan','Difficulties on >=2 dates'),
+    t('Fechas con evidencia','Ebidentziadun datak','Evidence dates'),
+    t('Objetivos pendientes','Egiteke dauden helburuak','Due goals'),
+    t('Objetivos con dificultad repetida','Zailtasun errepikatuko helburuak','Recurring difficulty goals'),
+    t('Aventuras Bira observadas (fuente separada)','Behatutako Biraren abenturak (iturri bereizia)','Observed Bira adventures (separate source)'),
+    t('Repasos guiados Bira completos (no retención de tutor)','Biraren errepaso gidatu osatuak (ez tutorearen atxikipena)','Completed Bira guided reviews (not tutor retention)'),
+    t('Aplicación piloto: primeras respuestas','Aplikazio-proba: lehen erantzunak','Pilot application: first responses'),
+    t('Aplicación piloto: primeras respuestas correctas','Aplikazio-proba: lehen erantzun zuzenak','Pilot application: correct first responses'),
+  ];
+  const rows=reports.flatMap(r=>PANEL_SUBJECTS.map(subject=>{
+    const s=r.pedagogy.profile.subjects.find(x=>x.subject===subject)!;
+    const dates=new Set(s.objectives.flatMap(x=>x.checks.map(d=>d.day))).size;
+    const unit=subject==='matematicas'?t('temas','gaiak','topics'):subject==='musica'?t('objetivos','helburuak','goals'):t('formas','formak','forms');
+    const transfer=r.pedagogy.transfer.records.filter(row=>TRANSFER_CHECKS.some(item=>item.id===row.id&&item.subject===subject));
+    return [r.studentName,panelSubjectName(subject,language),r.pedagogy.profile.today,unit,
+      s.objectives.length,s.initial,s.retained,s.due,s.longVerified,s.recurrent.length,dates,
+      s.objectives.filter(x=>x.status==='due').map(x=>x.title).join('; '),
+      s.recurrent.map(x=>x.title).join('; '),
+      subject==='euskara'?r.pedagogy.missions.length:'',
+      subject==='euskara'?r.pedagogy.missions.filter(m=>m.review&&m.review.answered===m.review.total).length:'',
+      transfer.length,transfer.filter(x=>x.correct).length];
+  }));
+  // Defend against spreadsheet formula interpretation, including leading whitespace.
+  const safe=(v:string|number)=>escapeCsvCell(typeof v==='string'&&/^\s+[=+\-@]/.test(v)?"'"+v:v);
+  return '\uFEFF'+[headers,...rows].map(row=>row.map(safe).join(',')).join('\r\n');
+}
+export function downloadPedagogicalCsv(reports:TeacherStudentReport[],language:CampusLanguage,dateKey:string=getTodayDateKey()):void{
+  if(typeof document==='undefined')return;
+  const url=URL.createObjectURL(new Blob([buildPedagogicalCsv(reports,language)],{type:'text/csv;charset=utf-8'}));
+  const anchor=document.createElement('a');anchor.href=url;anchor.download='ikasigune-seguimiento-local-'+dateKey+'.csv';
+  document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
