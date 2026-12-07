@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FolderOpen, Play, Save, Square, Trash2 } from 'lucide-react';
 import type { MusicalNote, SavedComposition } from '../../types/music';
 import { formatNoteName } from '../../music/theory';
+import { StudioTimeline, type StudioEvent } from '../../audio/StudioTimeline';
 import { audioEngine } from '../../audio/audioEngine';
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
@@ -97,87 +98,36 @@ export const GridSequencer: React.FC = () => {
 
   const scaleNotes = useMemo(() => SCALES[scale], [scale]);
 
-  const melodyRef = useRef(melodyGrid);
-  const drumRef = useRef(drumGrid);
-  const scaleRef = useRef(scaleNotes);
-  const timerRef = useRef<number | null>(null);
-  const stepRef = useRef(0);
-
-  useEffect(() => {
-    melodyRef.current = melodyGrid;
-  }, [melodyGrid]);
-
-  useEffect(() => {
-    drumRef.current = drumGrid;
-  }, [drumGrid]);
-
-  useEffect(() => {
-    scaleRef.current = scaleNotes;
-  }, [scaleNotes]);
-
+  const [timeline] = useState(() => new StudioTimeline());
+  const beatRef = useRef(0);
   const stop = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    timeline.reset();
+    audioEngine.stopAll();
+    beatRef.current = 0;
     setIsPlaying(false);
     setCurrentStep(-1);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      stop();
-      audioEngine.stopAll();
-    };
-  }, [stop]);
-
-  const playStep = useCallback(() => {
-    const s = stepRef.current;
-    setCurrentStep(s);
-
-    const notesToPlay: MusicalNote[] = [];
-    melodyRef.current.forEach((row, rIdx) => {
-      if (row[s] && scaleRef.current[rIdx]) {
-        notesToPlay.push(scaleRef.current[rIdx]);
-      }
-    });
-    if (notesToPlay.length === 1) {
-      audioEngine.playNote(notesToPlay[0], '16n', 'xylophone');
-    } else if (notesToPlay.length > 1) {
-      audioEngine.playChord(notesToPlay, '16n', 'xylophone');
-    }
-
-    DRUM_TRACKS.forEach((tr, dIdx) => {
-      if (drumRef.current[dIdx]?.[s]) {
-        audioEngine.playDrum(tr.id);
-      }
-    });
-
-    stepRef.current = (s + 1) % STEPS;
-  }, []);
-
-  const start = async () => {
-    await audioEngine.ensureStarted();
-    stepRef.current = 0;
-    setIsPlaying(true);
-  };
-
-  // Single unified playback interval — cleanly updates when BPM changes without double-triggering
+  }, [timeline]);
+  useEffect(() => () => timeline.stop(), [timeline]);
+  const start = () => { beatRef.current = 0; setIsPlaying(true); };
   useEffect(() => {
     if (!isPlaying) return;
-    if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    if (stepRef.current === 0) {
-      playStep();
+    const events: StudioEvent[] = [];
+    for (let step = 0; step < STEPS; step++) {
+      melodyGrid.forEach((row, i) => {
+        if (row[step] && scaleNotes[i]) events.push({ id: `m${i}-${step}`, beat: step / 4,
+          duration: 0.23, instrument: 'xylophone' as const, note: scaleNotes[i] });
+      });
+      drumGrid.forEach((row, i) => {
+        if (row[step]) events.push({ id: `d${i}-${step}`, beat: step / 4,
+          duration: 0.2, instrument: 'drums' as const, drum: DRUM_TRACKS[i].id });
+      });
     }
-    const stepMs = 60000 / bpm / 4; // 16th-note resolution
-    timerRef.current = window.setInterval(playStep, stepMs);
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [bpm, isPlaying, playStep]);
+    void timeline.start({ key: 'grid', bpm, length: 4, loop: true, events }, {
+      position: (beat) => { beatRef.current = beat; setCurrentStep(Math.min(15, Math.floor(beat * 4))); },
+      cancel: () => { setIsPlaying(false); setCurrentStep(-1); },
+    }, beatRef.current);
+    return () => timeline.stop();
+  }, [isPlaying, bpm, melodyGrid, drumGrid, scaleNotes, timeline]);
 
   const handleScaleChange = (nextScale: 'pentatonic' | 'major') => {
     setScale(nextScale);
@@ -231,7 +181,7 @@ export const GridSequencer: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div data-testid="grid-sequencer" data-playing={isPlaying} className="space-y-6">
       {/* Transport & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E]">
         <div className="flex flex-wrap items-center gap-3">

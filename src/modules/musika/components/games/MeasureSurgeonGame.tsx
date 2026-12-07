@@ -46,6 +46,10 @@ export const MeasureSurgeonGame: React.FC<{
 
   useEffect(() => () => audioEngine.stopAll(), []);
 
+  useEffect(() => audioEngine.subscribe((snapshot) => {
+    if (snapshot.muted) { setIsPlaying(false); setActiveBeatIdx(-1); }
+  }), []);
+
   const restart = useCallback(
     (nextMode: 'complete-bar' | 'identify-meter', nextLevel: 1 | 2 | 3) => {
       audioEngine.stopAll();

@@ -8,8 +8,10 @@ import { profileStorage } from './localProfiles';
  */
 
 export type CampusLanguage = 'es' | 'eu' | 'en';
+export type CampusTheme = 'light' | 'dark';
 
 export const CAMPUS_LANG_KEY = 'ikasigune_lang_v1';
+export const CAMPUS_THEME_KEY = 'ikasigune_theme_v1';
 export const MUSIKA_PREFS_KEY = 'musikalab_prefs_v1';
 export const CAMPUS_PROFILE_KEY = 'ikasigune_profile_v1';
 export const CAMPUS_LAST_SUBJECT_KEY = 'ikasigune_last_subject_v1';
@@ -30,6 +32,41 @@ export function isValidCampusAgeBand(value: unknown): value is CampusAgeBand {
 
 export function isValidCampusLanguage(value: unknown): value is CampusLanguage {
   return value === 'es' || value === 'eu' || value === 'en';
+}
+
+export function loadCampusTheme(): CampusTheme {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const stored = profileStorage.getItem(CAMPUS_THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+    const musikaRaw = profileStorage.getItem(MUSIKA_PREFS_KEY);
+    if (musikaRaw) {
+      const parsed = JSON.parse(musikaRaw) as { theme?: unknown };
+      if (parsed.theme === 'dark' || parsed.theme === 'light') return parsed.theme;
+    }
+  } catch {
+    // Storage unavailable
+  }
+  return 'light';
+}
+
+export function saveCampusTheme(theme: CampusTheme): void {
+  if (typeof window === 'undefined') return;
+  try {
+    profileStorage.setItem(CAMPUS_THEME_KEY, theme);
+    const musikaRaw = profileStorage.getItem(MUSIKA_PREFS_KEY);
+    const parsed = musikaRaw ? (JSON.parse(musikaRaw) as Record<string, unknown>) : {};
+    const nextPrefs = {
+      language: isValidCampusLanguage(parsed.language) ? parsed.language : loadCampusLanguage(),
+      notation: parsed.notation === 'anglo' ? 'anglo' : 'latin',
+      ...parsed,
+      theme,
+    };
+    profileStorage.setItem(MUSIKA_PREFS_KEY, JSON.stringify(nextPrefs));
+    window.dispatchEvent(new Event('ikasigune:prefs-changed'));
+  } catch {
+    // Ignore storage quota/privacy failures
+  }
 }
 
 export function loadCampusLanguage(): CampusLanguage {

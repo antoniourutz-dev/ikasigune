@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   CheckCircle2,
   Flame,
@@ -274,7 +275,7 @@ export function PolynomialForgeGame({
         rafId = requestAnimationFrame(render);
         return;
       }
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const timeSec = nowMs / 1000;
@@ -354,7 +355,7 @@ export function PolynomialForgeGame({
       );
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillText(`SECTOR ${m.sectorNumber}/6`, 608, 33);
 
@@ -370,7 +371,7 @@ export function PolynomialForgeGame({
 
       // Dimension header ticks (Top: x and p)
       ctx.fillStyle = '#93C5FD';
-      ctx.font = '800 15px "JetBrains Mono", monospace';
+      ctx.font = '800 15px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('x', originX + xSize / 2, originY - 18);
@@ -410,7 +411,7 @@ export function PolynomialForgeGame({
         ctx.stroke();
 
         ctx.fillStyle = '#F8FAFC';
-        ctx.font = '800 20px "JetBrains Mono", monospace';
+        ctx.font = '800 20px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(titleText, x + w / 2, y + h / 2 - (subText ? 9 : 0));
@@ -496,7 +497,7 @@ export function PolynomialForgeGame({
       ctx.stroke();
 
       ctx.fillStyle = '#F8FAFC';
-      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.font = '800 13px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(liveSumLabel, 362, 351);

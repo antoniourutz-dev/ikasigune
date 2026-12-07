@@ -67,6 +67,7 @@ interface CampusHomeViewProps {
   copy: CampusCopy;
   summary: AggregatedStudentSummary;
   lastVisitedSubject: ActiveSubjectId | null;
+  srsDueCount?: number;
   onOpenSearch: () => void;
   profile: CampusProfileStorage;
   onSaveProfile: (profile: { displayName: string; ageBand?: CampusAgeBand }) => void;
@@ -79,6 +80,7 @@ export function CampusHomeView({
   copy,
   summary,
   lastVisitedSubject,
+  srsDueCount = 0,
   onOpenSearch,
   profile,
   onSaveProfile,
@@ -247,6 +249,56 @@ export function CampusHomeView({
           }}
         />
       </section>
+
+      {/* 2b. Smart Spaced-Repetition Callout (Leitner / SM-2) */}
+      {srsDueCount > 0 && (
+        <section
+          aria-label={
+            language === 'eu'
+              ? 'Gaurko errepaso adimenduna (SRS)'
+              : language === 'en'
+              ? 'Smart spaced review due today'
+              : 'Repaso inteligente pendiente hoy (SRS)'
+          }
+        >
+          <a
+            href="#/panel?tab=alumno&focus=srs"
+            className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300/80 bg-amber-50/85 px-5 py-4 transition-colors hover:border-amber-400 hover:bg-amber-50 dark:border-amber-800/80 dark:bg-amber-950/35 dark:hover:border-amber-700"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-600 font-mono text-sm font-bold text-white tabular-nums">
+                {srsDueCount}
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-sm font-bold text-amber-950 dark:text-amber-100">
+                  {language === 'eu'
+                    ? `Errepaso Adimenduna (SRS): ${srsDueCount} kontzeptu gaur prest`
+                    : language === 'en'
+                    ? `Smart Spaced Review (SRS): ${srsDueCount} concept${srsDueCount === 1 ? '' : 's'} due today`
+                    : `Repaso Inteligente (SRS): ${srsDueCount} ${srsDueCount === 1 ? 'concepto listo' : 'conceptos listos'} hoy`}
+                </p>
+                <p className="text-xs text-amber-900/80 dark:text-amber-200/80">
+                  {language === 'eu'
+                    ? 'Leitner / SM-2 algoritmoak indartzeko puntuak hauteman ditu zure ikasgaietan.'
+                    : language === 'en'
+                    ? 'Leitner / SM-2 spaced repetition prioritized weak spots across your subjects.'
+                    : 'Repetición espaciada Leitner / SM-2 basada en tus errores recientes entre asignaturas.'}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-amber-800 whitespace-nowrap shrink-0">
+              <span>
+                {language === 'eu'
+                  ? 'Hasi errepasoa'
+                  : language === 'en'
+                  ? 'Review now'
+                  : 'Repasar ahora'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </a>
+        </section>
+      )}
 
       {/* 3. Active Subject Worlds — Las montañas de Ku · El valle de los sonidos · El río de las palabras */}
       <section id="asignaturas" className="scroll-mt-24 space-y-6" aria-labelledby="campus-subjects-heading">

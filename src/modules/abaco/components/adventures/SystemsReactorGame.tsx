@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   ArrowDown,
   ArrowLeft,
@@ -281,7 +282,7 @@ export function SystemsReactorGame({
     const render = (now: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const t = now / 1000;
@@ -334,7 +335,7 @@ export function SystemsReactorGame({
 
         if (g !== 0 && g % 2 === 0) {
           ctx.fillStyle = '#94A3B8';
-          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
           ctx.textAlign = 'center';
           ctx.fillText(String(g), px, toCy(0) + 15);
           ctx.textAlign = 'right';
@@ -344,7 +345,7 @@ export function SystemsReactorGame({
 
       // Axis arrows / labels
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.font = '700 12px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('x', CANVAS_W - PAD + 14, toCy(0) + 4);
       ctx.fillText('y', toCx(0), PAD - 12);
@@ -426,7 +427,7 @@ export function SystemsReactorGame({
 
       // Coordinate pill next to reticle
       const pill = `(${st.cursorX}, ${st.cursorY})`;
-      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.font = '800 11px "IBM Plex Mono", monospace';
       const labelX = st.cursorX > 3 ? cx - 34 : cx + 34;
       const labelY = st.cursorY > 4 ? cy + 24 : cy - 20;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';

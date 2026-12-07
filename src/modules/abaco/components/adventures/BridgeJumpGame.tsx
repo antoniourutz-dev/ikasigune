@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { Flame, Lightbulb } from 'lucide-react';
 import {
   ADVENTURE_ASSETS,
@@ -303,7 +304,7 @@ export function BridgeJumpGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 880, 360);
     if (!ctx) return;
 
     let rafId = 0;
@@ -405,8 +406,8 @@ export function BridgeJumpGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 880;
+      const h = 360;
       const anim = animRef.current;
 
       ctx.clearRect(0, 0, w, h);
@@ -587,8 +588,8 @@ export function BridgeJumpGame({
       e.clientX,
       e.clientY,
       canvas.getBoundingClientRect(),
-      canvas.width,
-      canvas.height
+      880,
+      360
     );
     if (!coords) return;
 
