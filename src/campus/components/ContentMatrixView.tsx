@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { buildContentMatrix, contentMatrixCsv } from '../contentMatrix';
 import type { ActiveSubjectId } from '../studentAggregator';
@@ -9,7 +9,7 @@ export function ContentMatrixView({language}:{language:CampusLanguage}){
  const t=(es:string,eu:string,en:string)=>language==='eu'?eu:language==='en'?en:es;
  const [subject,setSubject]=useState<ActiveSubjectId>('matematicas');
  const [query,setQuery]=useState('');
- const rows=useMemo(()=>buildContentMatrix(language),[language]);
+ const rows=buildContentMatrix(language);
  const filtered=rows.filter(r=>r.subject===subject&&[r.title,r.id,r.competency,r.goal].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  const btn=CAMPUS_UI_CLASSES.buttonBase+' '+CAMPUS_UI_CLASSES.buttonSecondary;
  const download=()=>{const url=URL.createObjectURL(new Blob([contentMatrixCsv(rows)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ikasigune-matriz-curricular.csv';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);};

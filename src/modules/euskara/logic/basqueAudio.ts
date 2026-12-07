@@ -42,7 +42,7 @@ export function playBasqueAudio(text:string,onResult:(result:AudioOutcome)=>void
  const source=basqueAudioSource(text);
  if(!source){onResult('unavailable');return null;}
  let timeout:ReturnType<typeof setTimeout>|undefined,cleanup=()=>{};
- const close=()=>{if(timeout!==undefined)clearTimeout(timeout);cleanup();if(cancelCurrent===cancel)cancelCurrent=undefined;};
+ const close=()=>{if(timeout!==undefined)clearTimeout(timeout);try{cleanup();}catch{/* platform cleanup cannot create a success */}if(cancelCurrent===cancel)cancelCurrent=undefined;};
  const gate=playbackGate(result=>{close();onResult(result);});
  const cancel=()=>{gate.cancel();close();};
  cancelCurrent=cancel;

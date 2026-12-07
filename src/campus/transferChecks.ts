@@ -16,7 +16,7 @@ export const TRANSFER_CHECKS:readonly Check[]=[
  instruction:tx('Escribe un número entero, sin unidad.','Idatzi zenbaki osoa, unitaterik gabe.','Write a whole number, without units.'),
  answer:'15',format:'integer',explanation:tx('24 ÷ 8 × 3 = 9 libros prestados; 24 − 9 = 15 libros que quedan.','24 ÷ 8 × 3 = 9 liburu maileguan; 24 − 9 = 15 liburu geratzen dira.','24 ÷ 8 × 3 = 9 borrowed; 24 − 9 = 15 remaining.')},
  {id:'doinu-silence-meter-v1',subject:'musica',prerequisite:'meter:complete-bar:1',
- title:tx('Preparar un acompañamiento','Akordio erritmikoa prestatu','Plan an accompaniment'),
+ title:tx('Preparar un acompañamiento','Erritmo-laguntza prestatu','Plan an accompaniment'),
  prompt:tx('En una marcha de 4/4, una percusionista toca una negra y dos corcheas en un compás. Quiere completar el compás con un silencio. ¿Cuántos tiempos de negra debe durar el silencio?','4/4ko martxa batean, perkusionista batek beltz bat eta bi kortxea jotzen ditu konpas batean. Konpasa isilune batez osatu nahi du. Zenbat beltz-pultsu iraun behar du isiluneak?','In a 4/4 march, a percussionist plays one quarter note and two eighth notes in a bar. They want to fill the rest of the bar with a rest. How many quarter-note beats must the rest last?'),
  instruction:tx('Escribe un número entero; es una comprobación de teoría, no de escucha.','Idatzi zenbaki osoa; teoria-egiaztapena da, ez entzumena.','Write a whole number; this checks theory, not listening.'),
  answer:'2',format:'integer',explanation:tx('Una negra más dos corcheas suman dos tiempos. Quedan dos tiempos de negra hasta completar los cuatro del compás.','Beltz batek eta bi kortxeak bi pultsu osatzen dituzte. Bi beltz-pultsu geratzen dira lauak osatzeko.','One quarter plus two eighths equals two beats. Two quarter-note beats remain to make four.')},
@@ -56,4 +56,15 @@ export function submitTransfer(raw:unknown,id:string,response:string,profile:Lea
  const item=TRANSFER_CHECKS.find(c=>c.id===id);
  if(!item||!evidenceDay(profile.today)||typeof response!=='string'||!response.trim()||response.length>120||state.records.some(r=>r.id===id)||!eligibleTransfer(item,profile,completedMissions))return state;
  return normalizeTransfer({version:1,records:[...state.records,{id,day:profile.today,correct:evaluateTransfer(item,response)}]},profile.today);
+}
+
+/** Subject resets also clear the corresponding pilot result, not other subjects. */
+export function clearTransferForSubject(storage:Pick<Storage,'getItem'|'setItem'|'removeItem'>,subject:ActiveSubjectId){
+ try{
+  const prior=readTransfer(storage);
+  const records=prior.records.filter(r=>!TRANSFER_CHECKS.some(c=>c.id===r.id&&c.subject===subject));
+  if(records.length===prior.records.length)return;
+  if(records.length)storage.setItem(TRANSFER_KEY,JSON.stringify({version:1,records}));
+  else storage.removeItem(TRANSFER_KEY);
+ }catch{/* Same local storage limitations as ordinary progress. */}
 }

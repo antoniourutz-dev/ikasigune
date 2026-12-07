@@ -1,3 +1,5 @@
+import { clearTransferForSubject } from '../../campus/transferChecks';
+import { profileStorage } from '../../campus/localProfiles';
 import { BiraLibraryView } from './components/BiraLibraryView';
 import { BiraStoryView, BiraStoryEntry } from './components/BiraStoryView';
 import { BiraLabView } from './components/BiraLabView';
@@ -357,6 +359,7 @@ export default function EuskaraApp() {
   };
 
   const handleResetProgress = () => {
+    clearTransferForSubject(profileStorage,'euskara');
     clearReview();
     setStartWithReview(false);
     stopBasqueSpeech();

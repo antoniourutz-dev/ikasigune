@@ -1,3 +1,5 @@
+import { clearTransferForSubject } from '../../campus/transferChecks';
+import { profileStorage } from '../../campus/localProfiles';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AgeTrackId, LabId, TopicId, TOPICS, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
@@ -502,6 +504,7 @@ export default function App() {
   }, [detectAndCelebrateMilestone]);
 
   const handleResetProgress = useCallback(() => {
+    clearTransferForSubject(profileStorage,'matematicas');
     const fresh = createInitialProgress();
     setProgress(fresh);
   }, []);
