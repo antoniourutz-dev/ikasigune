@@ -1,3 +1,4 @@
+import { TRANSFER_KEY, normalizeTransfer, type TransferState } from './transferChecks';
 import { profileStorage } from './localProfiles';
 /**
  * IkasiGune Local Progress Backup & Restore Engine
@@ -40,7 +41,7 @@ export interface IkasiGuneBackupV1 {
   profile: CampusProfileStorage;
   lastSubject?: string;
   srs?: SrsDeckState;
-  learning?: {biraTutor?:TutorState;weekly?:WeeklyState};
+  learning?: {biraTutor?:TutorState;weekly?:WeeklyState;transfer?:TransferState};
   subjects: {
     matematicas?: Record<string, unknown>;
     musica?: Record<string, unknown>;
@@ -128,6 +129,11 @@ export function createCampusBackupPayload(
     const learning:NonNullable<IkasiGuneBackupV1['learning']>={};
     if(subjects.euskara&&isPlainRecord(input.learning.biraTutor))learning.biraTutor=normalizeTutor(input.learning.biraTutor);
     if(subjects.euskara&&subjects.matematicas&&subjects.musica&&isPlainRecord(input.learning.weekly))learning.weekly=normalizeWeek(input.learning.weekly,getTodayDateKey());
+    if(isPlainRecord(input.learning.transfer)){
+      const included=(['matematicas','musica','euskara'] as const).filter(subject=>subjects[subject]);
+      const transfer=normalizeTransfer(input.learning.transfer,getTodayDateKey(),included);
+      if(transfer.records.length)learning.transfer=transfer;
+    }
     if(Object.keys(learning).length)backup.learning=learning;
   }
   if (typeof input.lastSubject === 'string' && input.lastSubject.trim()) {
@@ -261,7 +267,7 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
     musica: safeParseJson(ls.getItem(STORAGE_KEYS.musika)),
     musikaPrefs: safeParseJson(ls.getItem(STORAGE_KEYS.musikaPrefs)),
     euskara: safeParseJson(ls.getItem(STORAGE_KEYS.euskara)),
-    learning:{biraTutor:readTutor(),weekly:safeParseJson(ls.getItem(KIMU_WEEK_KEY))},
+    learning:{biraTutor:readTutor(),weekly:safeParseJson(ls.getItem(KIMU_WEEK_KEY)),transfer:safeParseJson(ls.getItem(TRANSFER_KEY))},
   });
 }
 
@@ -329,6 +335,10 @@ export function applyCampusBackupToStorage(
     } else {
       ls.removeItem(KIMU_WEEK_KEY);
     }
+    const included=(['matematicas','musica','euskara'] as const).filter(subject=>backup.subjects[subject]);
+    const transfer=normalizeTransfer(backup.learning?.transfer,getTodayDateKey(),included);
+    if(transfer.records.length)ls.setItem(TRANSFER_KEY,JSON.stringify(transfer));
+    else ls.removeItem(TRANSFER_KEY);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('ikasigune:backup-restored'));
       window.dispatchEvent(new Event('ikasigune:prefs-changed'));

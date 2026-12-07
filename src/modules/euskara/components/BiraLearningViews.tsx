@@ -1,3 +1,4 @@
+import { basqueAudioSource, playBasqueAudio, type AudioSource } from '../logic/basqueAudio';
 import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
 import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
 import { activityStyles } from '../../../campus/ui/activityStyles';
@@ -184,22 +185,23 @@ function StoryDialogue({story,lang}:{story:DialogueLine[];lang:SupportLanguage})
 
 type QuestionStep=Extract<BiraStep,{kind:'choice'|'write'|'listen'}>;
 function QuestionActivity({step,evidence,helpConsulted,lang,onSubmit,onContinue,transcriptRevealed,onRevealTranscript}:{step:QuestionStep;evidence?:StepEvidence;helpConsulted:boolean;lang:SupportLanguage;onSubmit:(value:string,mode:EvidenceMode)=>void;onContinue:()=>void;transcriptRevealed:boolean;onRevealTranscript:()=>void}){
-  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(transcriptRevealed||evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[voiceAvailable,setVoiceAvailable]=useState(false);
+  const [answer,setAnswer]=useState(''),[transcript,setTranscript]=useState(transcriptRevealed||evidence?.mode==='reading'),[heard,setHeard]=useState(false),[playing,setPlaying]=useState(false),[audioError,setAudioError]=useState(false),[audioSource,setAudioSource]=useState<AudioSource|null>(null);
   useEffect(()=>{
-    if(step.kind!=='listen'||typeof window==='undefined'||!('speechSynthesis' in window))return;
-    const update=()=>setVoiceAvailable(window.speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith('eu')));
-    update();window.speechSynthesis.addEventListener('voiceschanged',update);
-    return ()=>{window.speechSynthesis.removeEventListener('voiceschanged',update);stopBasqueSpeech();};
-  },[step.kind]);
+    if(step.kind!=='listen'||typeof window==='undefined')return;
+    const update=()=>setAudioSource(basqueAudioSource(step.audioText));
+    update();
+    const synth='speechSynthesis' in window?window.speechSynthesis:undefined;
+    synth?.addEventListener('voiceschanged',update);
+    return ()=>{synth?.removeEventListener('voiceschanged',update);stopBasqueSpeech();};
+  },[step]);
   const play=()=>{
-    if(step.kind!=='listen'||!('speechSynthesis' in window))return;
-    const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('eu'));
-    if(!voice){setAudioError(true);return;}
-    stopBasqueSpeech();setPlaying(true);setAudioError(false);
-    const utterance=new SpeechSynthesisUtterance(step.audioText);utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.9;
-    utterance.onend=()=>{setPlaying(false);setHeard(true);};
-    utterance.onerror=()=>{setPlaying(false);setAudioError(true);};
-    try{window.speechSynthesis.speak(utterance);}catch{setPlaying(false);setAudioError(true);}
+    if(step.kind!=='listen')return;
+    setPlaying(true);setAudioError(false);
+    playBasqueAudio(step.audioText,result=>{
+      setPlaying(false);
+      if(result==='completed')setHeard(true);
+      else setAudioError(true);
+    });
   };
   const passed=evidence?.passed===true;
   const canAnswer=step.kind!=='listen'||heard||transcript;
@@ -209,8 +211,9 @@ function QuestionActivity({step,evidence,helpConsulted,lang,onSubmit,onContinue,
     <p className={activity.prompt}>{copy(step.prompt,lang)}</p>
     {step.kind==='choice'&&step.reading?<div aria-label={tr(lang,'Irakurgaia','Texto de lectura','Reading passage')} lang="eu" className="space-y-3 rounded-xl bg-[#F0F7F6] p-4 text-base leading-relaxed">{step.reading.paragraphs.map((p,i)=><p key={i} className={passed&&p===step.reading?.evidence?'rounded-lg bg-white p-2 ring-2 ring-[#0F7E86]':''}>{p}</p>)}</div>:<p lang="eu" className="rounded-xl bg-[#E8F4F1] p-4 text-xl font-bold text-[#0B636A]">{step.sentence}</p>}
     {step.kind==='listen'&&!passed&&<div className="space-y-2 rounded-xl border border-[#CCE6E7] p-3">
-      <div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={play} disabled={!voiceAvailable||playing}><Headphones className="h-4 w-4"/>{playing?tr(lang,'Entzuten…','Reproduciendo…','Playing…'):tr(lang,'Entzun','Escuchar','Listen')}</button><button type="button" className={secondary} onClick={()=>{stopBasqueSpeech();setPlaying(false);setTranscript(true);onRevealTranscript();}}>{tr(lang,'Irakurri ordez','Leer en su lugar','Read instead')}</button></div>
-      {(!voiceAvailable||audioError)&&<ActivityHint>{tr(lang,'Euskarazko ahotsik ez dago erabilgarri; testua irakur dezakezu.','No hay una voz vasca disponible o ha fallado. Puedes leer el texto; no contará como comprensión oral.','No Basque voice is available or playback failed. You can read the text; this will not count as listening evidence.')}</ActivityHint>}
+      <div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={play} disabled={!audioSource||playing}><Headphones className="h-4 w-4"/>{playing?tr(lang,'Entzuten…','Reproduciendo…','Playing…'):tr(lang,'Entzun','Escuchar','Listen')}</button><button type="button" className={secondary} onClick={()=>{stopBasqueSpeech();setPlaying(false);setTranscript(true);onRevealTranscript();}}>{tr(lang,'Irakurri ordez','Leer en su lugar','Read instead')}</button></div>
+      {audioSource&&<p data-testid="bira-audio-source" className="text-xs text-slate-600 dark:text-slate-300">{audioSource==='recording'?tr(lang,'Berrikusitako grabazioa','Grabación revisada','Reviewed recording'):tr(lang,'Nabigatzaileko euskarazko ahots sintetikoa','Voz sintética vasca del navegador','Browser Basque synthetic voice')}</p>}
+      {(!audioSource||audioError)&&<ActivityHint>{tr(lang,'Ez dago euskarazko audiorik erabilgarri edo erreprodukzioak huts egin du. Saiatu berriro edo irakurri testua; irakurketa ez da entzumen gisa zenbatuko.','No hay audio vasco disponible o la reproducción ha fallado. Puedes reintentar o leer el texto; la lectura no contará como comprensión oral.','Basque audio is unavailable or playback failed. Retry or read the text; reading will not count as listening evidence.')}</ActivityHint>}
       {transcript&&<p lang="eu" className="font-semibold text-[#0B636A]">{step.audioText}</p>}
     </div>}
     {!passed&&<form data-activity-ui="answer" className="space-y-3" onSubmit={e=>{e.preventDefault();if(answer.trim()&&canAnswer){onSubmit(answer,mode);setAnswer('');}}}>

@@ -1,3 +1,4 @@
+import { TRANSFER_CHECKS } from './transferChecks';
 import { buildPedagogicalPanel, readPedagogicalContext, PANEL_SUBJECTS, panelSubjectName, type PedagogicalPanelData } from './pedagogicalPanel';
 /**
  * IkasiGune Unified Teacher Analytics & CSV Export Engine
@@ -207,7 +208,7 @@ export function buildTeacherStudentReportFromStorage(input: {
     }));
 
   return {
-    pedagogy: buildPedagogicalPanel(readPedagogicalContext(input.storage,todayKey),language),
+    pedagogy: buildPedagogicalPanel(readPedagogicalContext(input.storage,todayKey),language,input.storage),
     profileId: input.profileId,
     studentName: input.studentName,
     isActive: input.isActive,
@@ -434,17 +435,21 @@ export function buildPedagogicalCsv(reports:TeacherStudentReport[],language:Camp
     t('Objetivos con dificultad repetida','Zailtasun errepikatuko helburuak','Recurring difficulty goals'),
     t('Aventuras Bira observadas (fuente separada)','Behatutako Biraren abenturak (iturri bereizia)','Observed Bira adventures (separate source)'),
     t('Repasos guiados Bira completos (no retención de tutor)','Biraren errepaso gidatu osatuak (ez tutorearen atxikipena)','Completed Bira guided reviews (not tutor retention)'),
+    t('Aplicación piloto: primeras respuestas','Aplikazio-proba: lehen erantzunak','Pilot application: first responses'),
+    t('Aplicación piloto: primeras respuestas correctas','Aplikazio-proba: lehen erantzun zuzenak','Pilot application: correct first responses'),
   ];
   const rows=reports.flatMap(r=>PANEL_SUBJECTS.map(subject=>{
     const s=r.pedagogy.profile.subjects.find(x=>x.subject===subject)!;
     const dates=new Set(s.objectives.flatMap(x=>x.checks.map(d=>d.day))).size;
     const unit=subject==='matematicas'?t('temas','gaiak','topics'):subject==='musica'?t('objetivos','helburuak','goals'):t('formas','formak','forms');
+    const transfer=r.pedagogy.transfer.records.filter(row=>TRANSFER_CHECKS.some(item=>item.id===row.id&&item.subject===subject));
     return [r.studentName,panelSubjectName(subject,language),r.pedagogy.profile.today,unit,
       s.objectives.length,s.initial,s.retained,s.due,s.longVerified,s.recurrent.length,dates,
       s.objectives.filter(x=>x.status==='due').map(x=>x.title).join('; '),
       s.recurrent.map(x=>x.title).join('; '),
       subject==='euskara'?r.pedagogy.missions.length:'',
-      subject==='euskara'?r.pedagogy.missions.filter(m=>m.review&&m.review.answered===m.review.total).length:''];
+      subject==='euskara'?r.pedagogy.missions.filter(m=>m.review&&m.review.answered===m.review.total).length:'',
+      transfer.length,transfer.filter(x=>x.correct).length];
   }));
   // Defend against spreadsheet formula interpretation, including leading whitespace.
   const safe=(v:string|number)=>escapeCsvCell(typeof v==='string'&&/^\s+[=+\-@]/.test(v)?"'"+v:v);

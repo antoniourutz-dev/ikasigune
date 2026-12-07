@@ -1,3 +1,4 @@
+import { ContentMatrixView } from './ContentMatrixView';
 import { useState } from 'react';
 import { PedagogicalOverview } from './PedagogicalOverview';
 import { LearningProfilePanel } from './LearningProfilePanel';
@@ -482,6 +483,9 @@ export function TeacherDashboardView(props:TeacherDashboardViewProps){
     <PedagogicalOverview key={selected.profileId} data={selected.pedagogy} language={language} audience="teacher" name={selected.studentName}/>
     <CampusDisclosure key={'history-'+selected.profileId} testId="teacher-detailed-evidence" title={t('Historial por objetivos y fechas del perfil consultado','Kontsultatutako profilaren helburu eta daten historia','Dated goal history for the selected profile')}>
       <LearningProfilePanel profile={selected.pedagogy.profile} language={language}/>
+    </CampusDisclosure>
+    <CampusDisclosure testId="teacher-content-matrix" defer title={t('Matriz curricular y revisión de contenidos','Curriculum-matrizea eta edukien berrikuspena','Curriculum matrix and content review')} description={t('Inventario de objetivos, actividades y criterios. No contiene datos personales.','Helburuen, jardueren eta irizpideen inbentarioa. Ez du datu pertsonalik.','Inventory of goals, activities and criteria. No personal data.')}>
+      <ContentMatrixView language={language}/>
     </CampusDisclosure>
     <CampusDisclosure testId="teacher-legacy-activity" defer title={t('Actividad y recompensas (informe anterior)','Jarduerak eta sariak (aurreko txostena)','Activity and rewards (previous report)')} description={t('Contadores de participación, estrellas e itinerarios elegidos. No equivalen a competencias ni acreditaciones.','Parte-hartzearen kontagailuak, izarrak eta hautatutako ibilbideak. Ez dira gaitasunak edo egiaztagiriak.','Participation counters, stars and selected paths. Not competencies or certifications.')}>
       <LegacyActivityDashboard {...props}/>
