@@ -88,6 +88,7 @@ export class MusikaMidiEngine {
   private tracks: MidiTrackControlState[] = [];
   private title = '';
   private originalBpm = 100;
+  private sourceBpm = 100;
   private bpm = 100;
   private transposeSemitones = 0;
   private timeSignature = { numerator: 4, denominator: 4 };
@@ -113,7 +114,6 @@ export class MusikaMidiEngine {
   private playOriginAudioTime = 0;
   private playOriginSongSec = 0;
   private lastScheduledSongSec = -0.001;
-  private scheduledVoiceCount = 0;
 
   private listeners = new Set<MidiSnapshotListener>();
 
@@ -154,7 +154,7 @@ export class MusikaMidiEngine {
   }
 
   private getTempoScale(): number {
-    return this.originalBpm > 0 ? this.originalBpm / Math.max(30, this.bpm) : 1;
+    return this.sourceBpm > 0 ? this.sourceBpm / Math.max(30, this.bpm) : 1;
   }
 
   private getMeasureDurationOriginalSec(): number {
@@ -162,7 +162,7 @@ export class MusikaMidiEngine {
       this.timeSignature.denominator === 8
         ? this.timeSignature.numerator / 2
         : this.timeSignature.numerator;
-    return beatsPerBar * (60 / Math.max(30, this.originalBpm));
+    return beatsPerBar * (60 / Math.max(30, this.sourceBpm));
   }
 
   private getScaledDurationSec(): number {
@@ -183,7 +183,9 @@ export class MusikaMidiEngine {
 
     const midi = new Midi(bytes);
     const tempoEvent = midi.header.tempos[0];
-    this.originalBpm = tempoEvent ? Math.round(tempoEvent.bpm) : 100;
+    // MIDI stores microseconds per beat: retain its exact value for note/range alignment.
+    this.sourceBpm = tempoEvent ? tempoEvent.bpm : 100;
+    this.originalBpm = Math.round(this.sourceBpm);
     this.bpm = this.originalBpm;
 
     const tsEvent = midi.header.timeSignatures[0];
@@ -347,50 +349,24 @@ export class MusikaMidiEngine {
 
       this.playOriginSongSec = startOrigSec;
       this.playOriginAudioTime = ctx.currentTime + 0.05;
-      this.lastScheduledSongSec = startOrigSec - 0.001;
-      this.scheduledVoiceCount = 0;
+      this.lastScheduledSongSec = startOrigSec - 1e-7;
       this.isPreloading = false;
       this.isPlaying = true;
       this.emit();
 
       this.scheduleLookahead(ctx);
+      if (!this.isPlaying || requestId !== this.requestId) return;
       this.schedulerTimer = window.setInterval(() => {
         this.scheduleLookahead(ctx);
       }, 35);
 
       const tickVisual = () => {
         if (!this.isPlaying) return;
-        const elapsedScaled = Math.max(0, ctx.currentTime - this.playOriginAudioTime);
-        const scaleNow = this.getTempoScale();
-        const songOrig = this.playOriginSongSec + elapsedScaled / scaleNow;
-        const mSec = this.getMeasureDurationOriginalSec();
-        const endOrig = this.loopEnabled
-          ? this.loopEndMeasure * mSec
-          : this.durationSec;
-
-        if (songOrig >= endOrig) {
-          if (this.loopEnabled) {
-            const loopStartOrig = (this.loopStartMeasure - 1) * mSec;
-            this.playOriginSongSec = loopStartOrig;
-            this.playOriginAudioTime = ctx.currentTime + 0.03;
-            this.lastScheduledSongSec = loopStartOrig - 0.001;
-            this.currentTimeSec = loopStartOrig * scaleNow;
-            this.currentMeasure = this.loopStartMeasure;
-          } else {
-            this.stop();
-            return;
-          }
-        } else {
-          this.currentTimeSec = songOrig * scaleNow;
-          this.currentMeasure = Math.max(
-            1,
-            Math.min(this.totalMeasures, Math.floor(songOrig / mSec) + 1)
-          );
-        }
-
-        this.updateSyncScoreForMeasure(this.currentMeasure, songOrig);
+        this.updatePosition(ctx);
         this.emit();
-        this.rafId = window.requestAnimationFrame(tickVisual);
+        if (this.isPlaying && requestId === this.requestId) {
+          this.rafId = window.requestAnimationFrame(tickVisual);
+        }
       };
       this.rafId = window.requestAnimationFrame(tickVisual);
     } catch (error) {
@@ -399,74 +375,82 @@ export class MusikaMidiEngine {
     }
   }
 
+  /** Unwrapped original-song seconds; never reset the origin at loop boundaries. */
+  private unwrappedPosition(ctx: AudioContext): number {
+    return this.playOriginSongSec +
+      Math.max(0, ctx.currentTime - this.playOriginAudioTime) / this.getTempoScale();
+  }
+
+  private loopBounds(): { start: number; end: number; length: number } {
+    const measure = this.getMeasureDurationOriginalSec();
+    const start = (this.loopStartMeasure - 1) * measure;
+    const end = this.loopEndMeasure * measure;
+    return { start, end, length: end - start };
+  }
+
+  private updatePosition(ctx: AudioContext): void {
+    const raw = this.unwrappedPosition(ctx);
+    const bounds = this.loopBounds();
+    const song = this.loopEnabled && raw >= bounds.end
+      ? bounds.start + (raw - bounds.end) % bounds.length
+      : Math.min(raw, this.durationSec);
+    this.currentTimeSec = song * this.getTempoScale();
+    this.currentMeasure = Math.max(1, Math.min(this.totalMeasures,
+      Math.floor(song / this.getMeasureDurationOriginalSec()) + 1));
+    this.updateSyncScoreForMeasure(this.currentMeasure, song);
+  }
+
   private scheduleLookahead(ctx: AudioContext): void {
+    if (!this.isPlaying || ctx.state !== 'running') return;
+    const current = this.unwrappedPosition(ctx);
+    // Completion is independent of requestAnimationFrame, retaining stop/reset semantics.
+    if (!this.loopEnabled && current >= this.durationSec) {
+      this.stop();
+      return;
+    }
+    this.updatePosition(ctx);
+    this.emit();
     if (!this.isPlaying) return;
     const scale = this.getTempoScale();
-    const lookaheadOrigSec = 0.22 / scale;
-    const elapsedScaled = Math.max(0, ctx.currentTime - this.playOriginAudioTime);
-    const currentOrig = this.playOriginSongSec + elapsedScaled / scale;
-    const mSec = this.getMeasureDurationOriginalSec();
-    const windowEndOrig = Math.min(
-      this.loopEnabled ? this.loopEndMeasure * mSec : this.durationSec,
-      currentOrig + lookaheadOrigSec
-    );
-
+    const bounds = this.loopBounds();
+    const windowEnd = this.loopEnabled ? current + 0.22 / scale
+      : Math.min(this.durationSec, current + 0.22 / scale);
+    const firstCycle = this.loopEnabled
+      ? Math.max(0, Math.floor((Math.max(current, this.lastScheduledSongSec) - bounds.start) / bounds.length)) : 0;
+    const lastCycle = this.loopEnabled
+      ? Math.max(0, Math.floor((windowEnd - bounds.start) / bounds.length)) : 0;
     const hasSolo = this.tracks.some((tr) => tr.solo);
-    const maxPoly = musikaAudioEngine.getMaxPolyphony();
 
-    for (const note of this.parsedNotes) {
-      if (note.timeSec <= this.lastScheduledSongSec) continue;
-      if (note.timeSec > windowEndOrig) break;
-
-      const track = this.tracks[note.trackIndex];
-      if (!track) continue;
-      const enabled = hasSolo ? track.solo : !track.muted;
-      if (!enabled) continue;
-
-      if (this.scheduledVoiceCount >= maxPoly) {
-        this.scheduledVoiceCount = Math.max(0, this.scheduledVoiceCount - 4);
+    for (let cycle = firstCycle; cycle <= lastCycle; cycle++) {
+      for (const note of this.parsedNotes) {
+        if (this.loopEnabled && (note.timeSec < bounds.start || note.timeSec >= bounds.end)) continue;
+        const absolute = note.timeSec + (this.loopEnabled ? cycle * bounds.length : 0);
+        if (absolute <= this.lastScheduledSongSec || absolute > windowEnd) continue;
+        const audioTime = this.playOriginAudioTime + (absolute - this.playOriginSongSec) * scale;
+        // Skip missed onsets after a long stall instead of bursting them at currentTime.
+        if (audioTime < ctx.currentTime) continue;
+        const track = this.tracks[note.trackIndex];
+        if (!track || !(hasSolo ? track.solo : !track.muted)) continue;
+        const duration = this.loopEnabled
+          ? Math.min(note.durationSec, bounds.end - note.timeSec) : note.durationSec;
+        const velocity = Math.max(10, Math.min(127, Math.round(note.velocity * 127 * track.volume)));
+        if (track.isPercussion) {
+          const drum = note.midi <= 37 ? 'kick' : note.midi <= 40 ? 'snare' : note.midi <= 46 ? 'hihat' : 'clave';
+          void musikaAudioEngine.playDrum(drum, audioTime);
+        } else {
+          musikaAudioEngine.scheduleMidiNote(track.instrumentId, note.midi + this.transposeSemitones, {
+            time: audioTime, durationSec: Math.max(0.06, duration * scale), velocity,
+          });
+        }
       }
-
-      const audioTime =
-        this.playOriginAudioTime + (note.timeSec - this.playOriginSongSec) * scale;
-      const durSec = Math.max(0.06, note.durationSec * scale);
-      const transposedMidi = track.isPercussion
-        ? note.midi
-        : note.midi + this.transposeSemitones;
-      const velocity = Math.max(
-        10,
-        Math.min(127, Math.round(note.velocity * 127 * track.volume))
-      );
-
-      if (track.isPercussion) {
-        const drumType =
-          note.midi <= 37
-            ? 'kick'
-            : note.midi <= 40
-              ? 'snare'
-              : note.midi <= 46
-                ? 'hihat'
-                : 'clave';
-        void musikaAudioEngine.playDrum(drumType, Math.max(ctx.currentTime, audioTime));
-      } else {
-        musikaAudioEngine.scheduleMidiNote(track.instrumentId, transposedMidi, {
-          time: Math.max(ctx.currentTime, audioTime),
-          durationSec: durSec,
-          velocity,
-        });
-      }
-      this.scheduledVoiceCount++;
     }
-
-    this.lastScheduledSongSec = Math.max(this.lastScheduledSongSec, windowEndOrig);
+    this.lastScheduledSongSec = Math.max(this.lastScheduledSongSec, windowEnd);
   }
 
   private cancelPlayback(): void {
     // Capture position from the audio clock even if rendering was delayed.
     if (this.isPlaying && this.audioContext) {
-      this.currentTimeSec = Math.min(this.getScaledDurationSec(),
-        this.playOriginSongSec * this.getTempoScale() +
-        Math.max(0, this.audioContext.currentTime - this.playOriginAudioTime));
+      this.updatePosition(this.audioContext);
     }
     this.requestId++;
     this.isPlaying = false;
@@ -530,21 +514,24 @@ export class MusikaMidiEngine {
   }
 
   setLoopRange(startMeasure: number, endMeasure: number, enabled = true): void {
+    const wasPlaying = this.isPlaying;
+    if (wasPlaying || this.isPreloading) this.pause();
     const s = Math.max(1, Math.min(this.totalMeasures, Math.round(startMeasure)));
     const e = Math.max(s, Math.min(this.totalMeasures, Math.round(endMeasure)));
     this.loopStartMeasure = s;
     this.loopEndMeasure = e;
     this.loopEnabled = enabled;
-    if (this.currentMeasure < s || this.currentMeasure > e) {
-      this.seekToMeasure(s);
-    } else {
-      this.emit();
+    if (enabled && (this.currentMeasure < s || this.currentMeasure > e)) {
+      this.currentMeasure = s;
+      this.currentTimeSec = (s - 1) * this.getMeasureDurationOriginalSec() * this.getTempoScale();
     }
+    this.updateSyncScoreForMeasure(this.currentMeasure, -1);
+    this.emit();
+    if (wasPlaying) void this.play();
   }
 
   setLoopEnabled(enabled: boolean): void {
-    this.loopEnabled = enabled;
-    this.emit();
+    this.setLoopRange(this.loopStartMeasure, this.loopEndMeasure, enabled);
   }
 
   toggleTrackMute(trackIndex: number): void {
