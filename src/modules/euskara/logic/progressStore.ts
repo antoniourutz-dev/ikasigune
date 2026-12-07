@@ -1,6 +1,8 @@
-import { emptyBiraLearning, normalizeBiraLearning } from './biraLearning';
+import { emptyBiraLearning, normalizeBiraLearning, type BiraLearningState } from './biraLearning';
+import { BIRA_MISSIONS, copy } from '../data/biraCurriculum';
 import { profileStorage } from '../../../campus/localProfiles';
-import { computeNextDailyStreak, getTodayDateKey } from '../../abaco/math/dailyBasics';
+import { computeNextDailyStreak, getTodayDateKey } from '../../../campus/dateUtils';
+import { getBiraConfirmedStepsCount } from './euskaraSummaryStore';
 import type {
   EuskaraAccessoryId,
   EuskaraAchievement,
@@ -13,7 +15,7 @@ import type {
   EuskaraSessionRecord,
   SupportLanguage,
 } from '../types';
-import { EUSKARA_DAILY_XP } from './dailyBasics';
+import { EUSKARA_DAILY_XP } from './euskaraDailyMeta';
 
 export const EUSKARA_STORAGE_KEY = 'euskara_gunea_progress_v1';
 export const TOTAL_EUSKARA_CHAPTER_STARS = 36;
@@ -341,8 +343,127 @@ export function recordCompanionInteraction(
   return { next, xpEarned: rawBonus };
 }
 
+function countBiraTotals(state: BiraLearningState | undefined) {
+  const missions = state?.missions ?? {};
+  let confirmedSteps = 0;
+  let reviewAnswered = 0;
+  let reviewCorrect = 0;
+  const completedMissionIds = new Set<string>();
+
+  for (const [missionId, row] of Object.entries(missions)) {
+    if (!row) continue;
+    const confirmed = (row.records ?? []).filter((r) => r.confirmed).length;
+    confirmedSteps += confirmed;
+    if (typeof row.completedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.completedOn)) {
+      completedMissionIds.add(missionId);
+    }
+    for (const rev of row.review?.records ?? []) {
+      reviewAnswered += 1;
+      if (rev.correct) reviewCorrect += 1;
+    }
+  }
+
+  const labSolved = Object.values(state?.lab?.items ?? {}).filter((item) => item?.solved).length;
+  const readingAnswered = state?.reading?.records?.length ?? 0;
+  const storyAnswered = Object.values(state?.story?.chapters ?? {}).reduce(
+    (sum, ch) => sum + (ch?.records?.length ?? 0),
+    0
+  );
+  const practicePassed = Object.values(state?.practice ?? {}).reduce(
+    (sum, recs) => sum + (recs ?? []).filter((r) => r.passed).length,
+    0
+  );
+
+  return {
+    confirmedSteps,
+    reviewAnswered,
+    reviewCorrect,
+    completedMissionIds,
+    labSolved,
+    readingAnswered,
+    storyAnswered,
+    practicePassed,
+  };
+}
+
+/**
+ * Syncs verified BIRA-20 guided learning progress into unified EuskaraProgress
+ * (XP, daily streak, and mission completion sessions) so TopBar, Campus Home,
+ * StudentPanel, and TeacherDashboard reflect BIRA-20 study immediately.
+ */
+export function applyBiraLearningDelta(
+  prev: EuskaraProgress,
+  nextBira: BiraLearningState,
+  todayKey: string = getTodayDateKey()
+): EuskaraProgress {
+  const before = countBiraTotals(prev.biraLearning);
+  const after = countBiraTotals(nextBira);
+
+  const deltaSteps = Math.max(0, after.confirmedSteps - before.confirmedSteps);
+  const deltaReviews = Math.max(0, after.reviewAnswered - before.reviewAnswered);
+  const deltaReviewCorrect = Math.max(0, after.reviewCorrect - before.reviewCorrect);
+  const deltaLab = Math.max(0, after.labSolved - before.labSolved);
+  const deltaReading = Math.max(0, after.readingAnswered - before.readingAnswered);
+  const deltaStory = Math.max(0, after.storyAnswered - before.storyAnswered);
+  const deltaPractice = Math.max(0, after.practicePassed - before.practicePassed);
+
+  const newlyCompletedMissions: string[] = [];
+  for (const id of after.completedMissionIds) {
+    if (!before.completedMissionIds.has(id)) {
+      newlyCompletedMissions.push(id);
+    }
+  }
+
+  const xpGain =
+    deltaSteps * 10 +
+    newlyCompletedMissions.length * 35 +
+    deltaReviews * 8 +
+    deltaReviewCorrect * 4 +
+    deltaLab * 12 +
+    deltaReading * 8 +
+    deltaStory * 8 +
+    deltaPractice * 8;
+
+  if (xpGain <= 0 && newlyCompletedMissions.length === 0) {
+    return { ...prev, biraLearning: nextBira };
+  }
+
+  let updated = touchActivity(
+    {
+      ...prev,
+      biraLearning: nextBira,
+      xp: prev.xp + xpGain,
+    },
+    todayKey
+  );
+
+  for (const missionId of newlyCompletedMissions) {
+    const missionDef = BIRA_MISSIONS.find((m) => m.id === missionId);
+    const records = nextBira.missions[missionId]?.records ?? [];
+    const questions = records.filter((r) => r.attempts > 0);
+    const firstCorrect = questions.filter((r) => r.firstCorrect).length;
+    const totalQ = Math.max(1, questions.length);
+    const stars = calculateEuskaraStars(questions.length > 0 ? firstCorrect : 1, totalQ);
+    const title = missionDef
+      ? `Bira · ${copy(missionDef.title, prev.supportLanguage)}`
+      : `Bira · ${missionId}`;
+
+    updated = prependSession(updated, {
+      mode: 'ibilbidea',
+      title,
+      correct: questions.length > 0 ? firstCorrect : 1,
+      total: totalQ,
+      xpEarned: xpGain,
+      stars: Math.max(1, stars) as 1 | 2 | 3,
+    });
+  }
+
+  return updated;
+}
+
 export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAchievement[] {
   const worldStars = getTotalEuskaraChapterStars(progress);
+  const biraSteps = getBiraConfirmedStepsCount(progress);
 
   return [
     {
@@ -353,8 +474,8 @@ export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAc
       descEu: 'Osatu zure lehen jarduera Euskara Gunean.',
       descEs: 'Completa tu primera actividad en Euskara Gunea.',
       descEn: 'Complete your first activity in Euskara Gunea.',
-      unlocked: progress.recentSessions.length >= 1 || progress.totalCorrect >= 1,
-      progressLabel: `${Math.min(1, progress.recentSessions.length)} / 1`,
+      unlocked: progress.recentSessions.length >= 1 || progress.totalCorrect >= 1 || biraSteps >= 1,
+      progressLabel: `${Math.min(1, progress.recentSessions.length + (biraSteps > 0 ? 1 : 0))} / 1`,
     },
     {
       id: 'hiztegi-esploratzailea',

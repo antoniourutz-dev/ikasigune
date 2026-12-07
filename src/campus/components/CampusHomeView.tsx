@@ -1,5 +1,4 @@
-import { profileStorageKey } from '../localProfiles';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import {
   ArrowRight,
   Award,
@@ -42,10 +41,8 @@ import {
   type ScenarioStationNode,
 } from '../../guardians/WorldScenarioStage';
 import { getWorldName } from '../../guardians/worldThemes';
-import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
-import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
-import { getTodayDateKey } from '../../modules/abaco/math/dailyBasics';
-import { HoyConKimuSection } from './HoyConKimuSection';
+
+const LazyHoyConKimuWidget = lazy(() => import('./HoyConKimuWidget'));
 import { srcSetFor } from '../../assets/images';
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
@@ -86,20 +83,6 @@ export function CampusHomeView({
 
   const snapshotById = new Map(summary.subjects.map((s) => [s.subjectId, s]));
   const campusWorldName = getWorldName('campus', language);
-
-  const [tutorRevision,setTutorRevision]=useState(0);
-  const [todayKey,setTodayKey]=useState(getTodayDateKey);
-  useEffect(()=>{
-    const refresh=()=>{setTutorRevision(n=>n+1);setTodayKey(getTodayDateKey());};
-    const storage=(event:StorageEvent)=>{if(event.key===profileStorageKey(BIRA_TUTOR_KEY)||event.key===null)refresh();};
-    window.addEventListener(BIRA_TUTOR_EVENT,refresh);window.addEventListener('storage',storage);window.addEventListener('focus',refresh);
-    const timer=window.setInterval(()=>setTodayKey(getTodayDateKey()),60000);
-    return()=>{window.removeEventListener(BIRA_TUTOR_EVENT,refresh);window.removeEventListener('storage',storage);window.removeEventListener('focus',refresh);window.clearInterval(timer);};
-  },[]);
-  const hoyPlan = useMemo(
-    () => buildHoyConKimuFromStorage(summary, language,todayKey),
-    [summary, language,todayKey,tutorRevision]
-  );
 
   const campusStations: ScenarioStationNode[] = useMemo(() => {
     const coords: Record<
@@ -192,7 +175,16 @@ export function CampusHomeView({
           </div>
         </div>
 
-        <HoyConKimuSection key={hoyPlan.todayKey} plan={hoyPlan} language={language}/>
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-28 w-full animate-pulse rounded-3xl border border-[#DCE4CE] bg-[#F5F7F0] dark:border-[#253327] dark:bg-[#141B15]"
+            />
+          }
+        >
+          <LazyHoyConKimuWidget summary={summary} language={language} />
+        </Suspense>
         <WorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}

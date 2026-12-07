@@ -374,7 +374,12 @@ export function TeacherDashboardView({
                 </span>
                 <div>
                   <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">Euskara Gunea</h3>
-                  <p className={`text-xs font-semibold ${SUBJECT_CHROMATIC_THEMES.euskara.accentTextClass}`}>CEFR {activeReport.euskara.cefrCode}</p>
+                  <p className={`text-xs font-semibold ${SUBJECT_CHROMATIC_THEMES.euskara.accentTextClass}`}>
+                    CEFR {activeReport.euskara.cefrCode}
+                    {activeReport.euskara.biraStepsCompleted > 0
+                      ? ` · BIRA ${activeReport.euskara.biraMissionsCompleted}m/${activeReport.euskara.biraStepsCompleted}u`
+                      : ''}
+                  </p>
                 </div>
               </div>
               <span className={`font-mono text-xs font-bold ${SUBJECT_CHROMATIC_THEMES.euskara.accentTextClass}`}>{activeReport.euskara.xp} XP</span>
