@@ -13,32 +13,17 @@ import {
   type CountdownState,
 } from '../../utils/playCountdownLogic';
 
-/** Subtle synthesized woodblock/metronome cue for 3-2-1 prep (non-blocking, safe if muted/unavailable). */
+import { musikaAudioEngine } from '../../audio/MusikaAudioEngine';
+
+/** Subtle metronome cue for 3-2-1 prep via the shared audio engine (respects master mute, zero AudioContext leaks). */
 function playCountdownTick(stepRemaining: number): void {
   if (typeof window === 'undefined') return;
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = stepRemaining === 1 ? 880 : 660;
-    const now = ctx.currentTime;
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.12);
-    window.setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 180);
+    void musikaAudioEngine.playClick(stepRemaining === 1, false).catch(() => {
+      // AudioContext blocked or unavailable in headless browser; countdown continues silently.
+    });
   } catch {
-    // AudioContext blocked or unavailable in headless browser; countdown continues silently.
+    // Countdown continues silently if audio is unavailable.
   }
 }
 

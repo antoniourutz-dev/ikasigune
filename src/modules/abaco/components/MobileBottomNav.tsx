@@ -18,7 +18,7 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
   return (
     <nav
       aria-label="Navegación móvil inferior"
-      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#DCD9EA] pb-safe"
+      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 dark:bg-[#141B15]/95 backdrop-blur-md border-t border-[#DCD9EA] dark:border-[#29362B] pb-safe"
     >
       <div className="grid grid-cols-5 h-[58px]">
         {MOBILE_TABS.map((tab) => {
@@ -32,13 +32,15 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
               onClick={() => onNavigate(tab.id)}
               aria-current={isCurrent ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
-                isCurrent ? 'text-[#524E72] font-bold' : 'text-[#6A6587] hover:text-[#232037] font-medium'
+                isCurrent
+                  ? 'text-[#524E72] dark:text-[#C4B5FD] font-bold'
+                  : 'text-[#6A6587] dark:text-slate-400 hover:text-[#232037] dark:hover:text-slate-100 font-medium'
               }`}
             >
               {isCurrent && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-3 right-3 h-0.5 rounded-full bg-[#524E72]"
+                  className="absolute top-0 left-3 right-3 h-0.5 rounded-full bg-[#524E72] dark:bg-[#C4B5FD]"
                 />
               )}
               <Icon
