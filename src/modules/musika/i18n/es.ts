@@ -1,6 +1,6 @@
 export const es = {
   app: {
-    name: 'MusikalaB',
+    name: 'MusikaLab',
     tagline: 'Aprende lenguaje musical, ritmo y oído tocando',
     fullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',

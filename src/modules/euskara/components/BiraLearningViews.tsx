@@ -94,7 +94,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,
             className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#CCE6E7] bg-white px-3 text-xs font-bold text-[#0B636A] transition-colors hover:border-[#0F7E86] hover:bg-[#F0FAFA] cursor-pointer"
           >
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{tr(lang,'Maila-proba (A1–C1)','Test de nivel A1–C1','CEFR Placement Test')}</span>
+            <span>{tr(lang,'Maila-proba','Prueba de orientación','Placement test')}</span>
           </button>
         )}
         <div role="group" aria-label={tr(lang,'Laguntza-hizkuntza','Idioma de ayuda','Support language')} className="flex rounded-xl border border-[#CCE6E7] bg-white p-1">
