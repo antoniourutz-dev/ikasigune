@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   Lightbulb,
   Zap,
@@ -209,7 +210,7 @@ export function PemdasCircuitGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 880, 325);
     if (!ctx) return;
 
     let rafId = 0;
@@ -217,8 +218,8 @@ export function PemdasCircuitGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 880;
+      const h = 325;
       const anim = animRef.current;
 
       ctx.clearRect(0, 0, w, h);

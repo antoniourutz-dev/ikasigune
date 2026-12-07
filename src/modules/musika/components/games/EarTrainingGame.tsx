@@ -308,6 +308,15 @@ export const EarTrainingGame: React.FC<{
 
   useEffect(() => () => {audioTicket.current++;if(readyTimer.current!==null)window.clearTimeout(readyTimer.current);audioEngine.stopAll();}, []);
 
+  useEffect(() => audioEngine.subscribe((snapshot) => {
+    if (!snapshot.muted) return;
+    audioTicket.current++;
+    audioEvidence.current = null;
+    if (readyTimer.current !== null) window.clearTimeout(readyTimer.current);
+    readyTimer.current = null;
+    setArenaAudioReady(false);
+  }), []);
+
   const restart = useCallback((nextMode: EarMode) => {
     audioEngine.stopAll();
     setIdx(0);

@@ -348,7 +348,7 @@ export default function EuskaraApp() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[#F4F9F9] world-river-bg text-zinc-900">
+    <div className="euskara-module-root min-h-[calc(100dvh-67px)] bg-[#F4F9F9] world-river-bg text-zinc-900">
       <EuskaraTopBar
         activeView={activeView}
         progress={progress}
@@ -359,7 +359,15 @@ export default function EuskaraApp() {
 
       <main>
         {activeView === 'hasiera' && (
-          <BiraStudyHome progress={progress} onNavigate={handleNavigate} onOpenWorld={handleOpenWorld} onSelectLanguage={handleSelectSupportLang} />
+          <BiraStudyHome
+            progress={progress}
+            onNavigate={handleNavigate}
+            onOpenWorld={handleOpenWorld}
+            onSelectLanguage={handleSelectSupportLang}
+            onSelectLevel={(selectedLevel) =>
+              setProgress((prev) => ({ ...prev, selectedLevel }))
+            }
+          />
         )}
 
         {activeView === 'munduak' && (
