@@ -16,10 +16,8 @@ import {
   hasLegacyAbacoAccuracySessions,
   migrateAbacoProgress,
 } from '../modules/abaco/math/progressStore';
-import {
-  getDailyChallengeHeadline as getAbacoDailyHeadline,
-  getTodayDateKey,
-} from '../modules/abaco/math/dailyBasics';
+import { getTodayDateKey } from './dateUtils';
+import { getAbacoDailyChallengeMeta } from '../modules/abaco/math/dailyChallengeMeta';
 import {
   ACHIEVEMENTS as MUSIKA_ACHIEVEMENTS,
   createInitialProgress as createInitialMusikaProgress,
@@ -27,17 +25,17 @@ import {
   getLevelInfo as getMusikaLevelInfo,
 } from '../modules/musika/store/progressLogic';
 import type { UserProgress as MusikaProgress } from '../modules/musika/types/music';
-import * as musikaEs from '../modules/musika/i18n/summary/es';
-import * as musikaEu from '../modules/musika/i18n/summary/eu';
-import * as musikaEn from '../modules/musika/i18n/summary/en';
+import { MUSIKA_CAMPUS_SUMMARY_DICTS } from '../modules/musika/i18n/campusSummaryLabels';
+import { getMusicGameTitle } from '../modules/musika/logic/conceptCatalog';
 import {
   computeEuskaraAchievements,
+  getBiraConfirmedStepsCount,
   getEuskaraLevelInfo,
   getTotalEuskaraChapterStars,
-  normalizeEuskaraProgress,
+  normalizeEuskaraProgressLite as normalizeEuskaraProgress,
   TOTAL_EUSKARA_CHAPTER_STARS,
-} from '../modules/euskara/logic/progressStore';
-import { getEuskaraDailyHeadline } from '../modules/euskara/logic/dailyBasics';
+} from '../modules/euskara/logic/euskaraSummaryStore';
+import { getEuskaraDailyMeta } from '../modules/euskara/logic/euskaraDailyMeta';
 import { GUARDIANS } from '../guardians/guardianCatalog';
 import type { CampusLanguage, CampusProfileStorage } from './i18n';
 import type { SubjectThemeKey } from './designTokens';
@@ -163,20 +161,7 @@ export interface AggregatedStudentSummary {
   hasLegacyMathAccuracy?: boolean;
 }
 
-// Only the MusikaLab sections the campus reads, shaped like the full dictionary.
-function toMusikaDict(summary: typeof musikaEs): Record<string, unknown> {
-  return {
-    achievements: summary.achievements,
-    daily: summary.daily,
-    games: { catalog: summary.catalog },
-  };
-}
-
-const MUSIKA_DICTS: Record<CampusLanguage, Record<string, unknown>> = {
-  es: toMusikaDict(musikaEs),
-  eu: toMusikaDict(musikaEu),
-  en: toMusikaDict(musikaEn),
-};
+const MUSIKA_DICTS = MUSIKA_CAMPUS_SUMMARY_DICTS;
 
 function resolveDictPath(dict: Record<string, unknown>, path: string): string {
   const parts = path.split('.');
@@ -286,7 +271,7 @@ export function buildMathSnapshot(
   const levelInfo = getAbacoLevelInfo(progress.xp);
   const accuracy = getAbacoAccuracy(progress);
   const adventureStars = getTotalAdventureStars(progress);
-  const dailyChallenge = getAbacoDailyHeadline(progress.selectedTrack, todayKey);
+  const dailyChallenge = getAbacoDailyChallengeMeta(progress.selectedTrack, todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =
@@ -463,12 +448,12 @@ export function buildMusicSnapshot(
   });
 
   const recentActivities: CampusActivityItem[] = progress.attempts.slice(0, 6).map((attempt) => {
-    const gameName = resolveDictPath(dict, `games.catalog.${attempt.gameId}.title`);
+    const gameName = getMusicGameTitle(attempt.gameId, language);
     return {
       id: `music:${attempt.id}`,
       subjectId: 'musica',
       subjectLabel,
-      title: gameName !== `games.catalog.${attempt.gameId}.title` ? gameName : attempt.gameId,
+      title: gameName || attempt.gameId,
       detail: `${attempt.score}/${attempt.total} · ${attempt.stars}★`,
       xpEarned: attempt.xpEarned,
       timestampMs: Number.isFinite(attempt.timestamp) ? attempt.timestamp : 0,
@@ -553,7 +538,7 @@ export function buildEuskaraSnapshot(
 ): SubjectProgressSnapshot {
   const progress = normalizeEuskaraProgress(rawProgress);
   const levelInfo = getEuskaraLevelInfo(progress.xp);
-  const daily = getEuskaraDailyHeadline(todayKey);
+  const daily = getEuskaraDailyMeta(todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =
@@ -661,7 +646,8 @@ export function buildEuskaraSnapshot(
       progress.totalAttempted > 0 ||
       progress.completedUnitIds.length > 0 ||
       progress.completedReadingIds.length > 0 ||
-      progress.recentSessions.length > 0,
+      progress.recentSessions.length > 0 ||
+      getBiraConfirmedStepsCount(progress) > 0,
   };
 }
 
