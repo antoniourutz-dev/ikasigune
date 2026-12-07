@@ -1,9 +1,12 @@
+import { mathLearningGoal } from '../../../campus/learningGoals';
+import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
+import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
+import { activityStyles, canUseActivityShortcut } from '../../../campus/ui/activityStyles';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   FlaskConical,
   HelpCircle,
   Lightbulb,
@@ -13,10 +16,9 @@ import {
   TrendingUp,
   Volume2,
   VolumeX,
-  XCircle,
 } from 'lucide-react';
 import { gameSfx } from '../game/soundFx';
-import { computeNextAdaptiveDifficulty } from '../math/adaptiveEngine';
+import { computeNextAdaptiveDifficulty, nextAdaptiveStreak } from '../math/adaptiveEngine';
 import { Difficulty, LabId, TopicId, getTopicById } from '../math/curriculum';
 import { MathProblem, evaluateAnswer, generateProblem } from '../math/problemGenerator';
 import {
@@ -27,6 +29,7 @@ import {
 } from '../math/interests';
 import { getStoryGuide } from '../math/storyGuides';
 import { StudentProgress } from '../math/progressStore';
+import { addPracticeResponse, emptyPracticeSession, type PracticeSessionMetrics } from '../math/practiceSession';
 import { parseKuAnswer } from '../math/kuCompetencies';
 import type { KuObservation } from '../math/kuTutor';
 import { getTodayDateKey } from '../math/dailyChallenge';
@@ -36,6 +39,8 @@ import { MascotGuide } from './MascotGuide';
 import { ScratchpadCanvas } from './ScratchpadCanvas';
 import { getCompanionPracticeReaction, getStageTheme } from '../math/stageTheme';
 
+const activity = activityStyles('matematicas');
+
 interface PracticeViewProps {
   topicId: TopicId;
   progress: StudentProgress;
@@ -44,7 +49,7 @@ interface PracticeViewProps {
   onToggleSound: (enabled: boolean) => void;
   onFirstAttempt?: (observation:KuObservation)=>void;
   onAnswerSubmitted: (topicId: TopicId, isCorrect: boolean, usedHint: boolean, usedSecondChance?: boolean) => { xpDelta: number };
-  onSessionComplete: (topicTitle: string, correct: number, total: number, xpEarned: number) => void;
+  onSessionComplete: (topicTitle: string, session: PracticeSessionMetrics, totalChallenges: number) => void;
   onOpenLab: (labId: LabId) => void;
   onBackToCurriculum: () => void;
 }
@@ -83,8 +88,10 @@ export function PracticeView({
     [rawProblem, selectedInterest]
   );
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [sessionCorrect, setSessionCorrect] = useState(0);
-  const [sessionXp, setSessionXp] = useState(0);
+  const [sessionMetrics, setSessionMetrics] = useState(emptyPracticeSession);
+  const { correct: sessionCorrect, xpEarned: sessionXp } = sessionMetrics;
+  const sessionRecorded = useRef(false);
+  const submissionGuard = useRef<{ problem: MathProblem; firstWrong: string | null; finished: boolean } | null>(null);
   const [sessionFinished, setSessionFinished] = useState(false);
 
   // Real adaptive difficulty counters & subtle notice
@@ -101,6 +108,8 @@ export function PracticeView({
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [showConceptGuide, setShowConceptGuide] = useState(progress.viewMode === 'docente');
+  // A consulted guide stays recorded for the current exercise even if closed.
+  const guideConsulted=useRef(false);
   const [showScratchpad, setShowScratchpad] = useState(false);
   const [scratchpadNonce, setScratchpadNonce] = useState(0);
   const [guideTab, setGuideTab] = useState<'historia' | 'cpa' | 'reto'>('historia');
@@ -112,6 +121,7 @@ export function PracticeView({
     xpDelta: number;
     submitted: string;
     secondTrySuccess?: boolean;
+    assisted: boolean;
   }>(null);
 
   // Reset session when topicId changes
@@ -119,8 +129,8 @@ export function PracticeView({
     setDifficulty('inicial');
     setRawProblem(generateProblem(topicId, 'inicial'));
     setQuestionIndex(0);
-    setSessionCorrect(0);
-    setSessionXp(0);
+    setSessionMetrics(emptyPracticeSession());
+    sessionRecorded.current = false;
     setSessionFinished(false);
     setCleanStreak(0);
     setMissStreak(0);
@@ -129,7 +139,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setGuideTab('historia');
     setMicroChoice(null);
@@ -137,6 +147,9 @@ export function PracticeView({
   }, [topicId]);
 
   const handleChangeDifficulty = (nextDiff: Difficulty) => {
+    // Don't replace an already answered exercise in the middle of a series.
+    if (feedback !== null || triedWrongValues.length > 0 || sessionFinished) return;
+    if (nextDiff === difficulty) return;
     setDifficulty(nextDiff);
     setRawProblem(generateProblem(topicId, nextDiff));
     setCleanStreak(0);
@@ -146,7 +159,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   };
@@ -157,17 +170,28 @@ export function PracticeView({
       const trimmed = value.trim();
       if (!trimmed) return;
       if (triedWrongValues.includes(trimmed)) return;
+      if (submissionGuard.current?.problem !== rawProblem) {
+        submissionGuard.current = { problem: rawProblem, firstWrong: null, finished: false };
+      }
+      const guard = submissionGuard.current;
+      if (guard.finished || guard.firstWrong === trimmed) return;
 
       const isCorrect = evaluateAnswer(problem, trimmed);
+      const helpUsed=hintLevel>0||guideConsulted.current||showConceptGuide;
       // Record the initial numeric response, before guided second chance hides the error.
       // Ordinary practice never advances spaced retrieval stages, even in writing mode.
       if(observedProblem.current!==rawProblem){
         observedProblem.current=rawProblem;
-        if(problem.topicId===topicId&&parseKuAnswer(trimmed)!==null)onFirstAttempt?.({topicId,day:getTodayDateKey(),mode:inputMode==='teclado'?'written':'choice',correct:isCorrect,assisted:hintLevel>0});
+        if(problem.topicId===topicId&&parseKuAnswer(trimmed)!==null)onFirstAttempt?.({topicId,day:getTodayDateKey(),mode:inputMode==='teclado'?'written':'choice',correct:isCorrect,assisted:helpUsed});
       }
 
       // Guided Second Chance: on the first mistake, unlock Hint 1 and let the student retry!
-      if (!isCorrect && triedWrongValues.length === 0) {
+      if (!isCorrect && guard.firstWrong === null) {
+        guard.firstWrong = trimmed;
+        const assisted = helpUsed;
+        const { xpDelta } = onAnswerSubmitted(topicId, false, assisted);
+        setSessionMetrics((session) => addPracticeResponse(session, false, assisted, xpDelta));
+        setCleanStreak(0);
         gameSfx.gentleRetry(progress.soundEnabled);
         setTriedWrongValues([trimmed]);
         setHintLevel((lvl) => (lvl < 1 ? 1 : lvl));
@@ -178,9 +202,11 @@ export function PracticeView({
         return;
       }
 
-      const usedSecondChance = triedWrongValues.length > 0;
-      const usedAnyHint = hintLevel > 0 || usedSecondChance;
+      const usedSecondChance = guard.firstWrong !== null;
+      const usedAnyHint = helpUsed || usedSecondChance;
+      guard.finished = true;
       const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint, usedSecondChance);
+      setSessionMetrics((session) => addPracticeResponse(session, isCorrect, usedAnyHint, xpDelta));
 
       setSelectedChoice(trimmed);
       setSecondChancePrompt(null);
@@ -189,21 +215,17 @@ export function PracticeView({
         xpDelta,
         submitted: trimmed,
         secondTrySuccess: isCorrect && usedSecondChance,
+        assisted:usedAnyHint,
       });
 
-      if (isCorrect) {
-        gameSfx.success(progress.soundEnabled);
-        setSessionCorrect((c) => c + 1);
-        setSessionXp((x) => x + xpDelta);
-        setMissStreak(0);
-        setCleanStreak((s) => (usedSecondChance ? 0 : s + 1));
-      } else {
-        gameSfx.gentleRetry(progress.soundEnabled);
-        setCleanStreak(0);
-        setMissStreak((m) => m + 1);
-      }
+      if (isCorrect) gameSfx.success(progress.soundEnabled);
+      else gameSfx.gentleRetry(progress.soundEnabled);
+      // One decision per resolved exercise; needing help is a reason to
+      // offer a more accessible next problem, not an incorrect final answer.
+      setCleanStreak(s=>nextAdaptiveStreak(s,0,isCorrect,usedAnyHint).clean);
+      setMissStreak(s=>nextAdaptiveStreak(0,s,isCorrect,usedAnyHint).support);
     },
-    [feedback, hintLevel, inputMode, onFirstAttempt, onAnswerSubmitted, problem, rawProblem, progress.soundEnabled, topicId, triedWrongValues]
+    [feedback, hintLevel, inputMode, showConceptGuide, onFirstAttempt, onAnswerSubmitted, problem, rawProblem, progress.soundEnabled, topicId, triedWrongValues]
   );
 
   const handleFormSubmit = (e: FormEvent) => {
@@ -213,9 +235,11 @@ export function PracticeView({
 
   const handleNextQuestion = useCallback(() => {
     if (questionIndex + 1 >= SESSION_LENGTH) {
+      if (sessionRecorded.current) return;
+      sessionRecorded.current = true;
       gameSfx.victory(progress.soundEnabled);
       setSessionFinished(true);
-      onSessionComplete(topic.title, sessionCorrect, SESSION_LENGTH, sessionXp);
+      onSessionComplete(topic.title, sessionMetrics, SESSION_LENGTH);
       return;
     }
 
@@ -237,7 +261,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   }, [
@@ -247,8 +271,7 @@ export function PracticeView({
     onSessionComplete,
     progress.soundEnabled,
     questionIndex,
-    sessionCorrect,
-    sessionXp,
+    sessionMetrics,
     topic.title,
     topicId,
   ]);
@@ -257,13 +280,7 @@ export function PracticeView({
   useEffect(() => {
     if (practiceTab !== 'adaptativa' || sessionFinished) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isTyping =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT');
-      if (isTyping) return;
+      if (!canUseActivityShortcut(e)) return;
 
       if (feedback !== null && e.key === 'Enter') {
         e.preventDefault();
@@ -293,8 +310,8 @@ export function PracticeView({
 
   const handleRestartSession = () => {
     setQuestionIndex(0);
-    setSessionCorrect(0);
-    setSessionXp(0);
+    setSessionMetrics(emptyPracticeSession());
+    sessionRecorded.current = false;
     setSessionFinished(false);
     setCleanStreak(0);
     setMissStreak(0);
@@ -304,7 +321,7 @@ export function PracticeView({
     setRawProblem(generateProblem(topicId, difficulty));
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   };
@@ -328,7 +345,7 @@ export function PracticeView({
   const mascotMessage = secondChancePrompt
     ? secondChancePrompt
     : feedback?.secondTrySuccess
-    ? '¡Eso es! Usar la pista y probar otra vez hace que el truco se quede para siempre.'
+    ? '¡Eso es! La pista te ha ayudado a resolverlo. Vuelve a practicar más adelante para comprobar qué recuerdas.'
     : companionReaction.message;
 
   const mascotMood = secondChancePrompt ? 'thinking' : companionReaction.mood;
@@ -411,6 +428,7 @@ export function PracticeView({
                   key={d.id}
                   type="button"
                   onClick={() => handleChangeDifficulty(d.id)}
+                  disabled={feedback !== null || triedWrongValues.length > 0 || sessionFinished}
                   aria-pressed={difficulty === d.id}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     difficulty === d.id
@@ -474,7 +492,7 @@ export function PracticeView({
             <div className="text-xs text-slate-500">
               <span>{topic.branch}</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Dominio {topicProgress?.mastery ?? 0}%</span>
+              <span className="font-mono tabular-nums">Indicador de práctica {topicProgress?.mastery ?? 0}%</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">Racha {progress.currentStreak}</span>
             </div>
@@ -486,7 +504,7 @@ export function PracticeView({
           {practiceTab === 'adaptativa' && (
             <button
               type="button"
-              onClick={() => setShowConceptGuide((v) => !v)}
+              onClick={() => {if(!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
               aria-expanded={showConceptGuide}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
@@ -496,32 +514,16 @@ export function PracticeView({
           )}
         </div>
 
+        {practiceTab==='adaptativa'&&<LearningGoalCard subject="matematicas" goal={mathLearningGoal(topicId)}/>}
         {/* Session Progress Bar (Adaptive mode only) */}
         {practiceTab === 'adaptativa' && (
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span>
-                {sessionFinished
-                  ? 'Serie completada'
-                  : `Ejercicio ${questionIndex + 1} de ${SESSION_LENGTH}`}
-              </span>
-              <span className="font-mono tabular-nums">
-                {sessionCorrect} {sessionCorrect === 1 ? 'acierto' : 'aciertos'} · +{sessionXp} XP en esta serie
-              </span>
-            </div>
-            <div className="h-2 w-full bg-[#ECEAF4] rounded-full overflow-hidden">
-              <div
-                style={{
-                  width: `${((sessionFinished ? SESSION_LENGTH : questionIndex + (feedback ? 1 : 0)) / SESSION_LENGTH) * 100}%`,
-                }}
-                className="h-full bg-[#58527A] transition-all duration-200 rounded-full"
-              />
-            </div>
+            <ActivityProgress subject="matematicas" label={sessionFinished?'Serie completada':`Ejercicio ${questionIndex+1} de ${SESSION_LENGTH}`} completed={sessionFinished?SESSION_LENGTH:questionIndex+(feedback?1:0)} total={SESSION_LENGTH} detail={<>{sessionCorrect} {sessionCorrect===1?'acierto':'aciertos'} · +{sessionXp} XP en esta serie</>}/>
 
             {adaptiveNotice && !sessionFinished && (
               <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
                 <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{adaptiveNotice}</span>
+                <span role="status">{adaptiveNotice}</span>
               </div>
             )}
           </div>
@@ -653,7 +655,7 @@ export function PracticeView({
           onActivitySolved={onAnswerSubmitted}
         />
       ) : sessionFinished ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
+        <ActivitySurface subject="matematicas" kind="result" testId="math-practice-summary" className="text-center space-y-5">
           <div className="max-w-lg mx-auto text-left">
             <MascotGuide
               companionId={progress.selectedCompanion}
@@ -671,35 +673,21 @@ export function PracticeView({
             </h2>
             <p className="text-sm text-[#58536B]">
               Resolviste <strong className="font-mono text-[#232033]">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#58527A]">+{sessionXp} XP</strong>.
+              {' '}De ellos, <strong>{sessionCorrect - sessionMetrics.firstTryCorrect}</strong> con ayuda o en el segundo intento.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-[#ECEAF4]">
-            <div>
-              <div className="text-xs text-[#6E6A85]">Precisión</div>
-              <div className="font-mono text-xl font-bold text-[#232033] tabular-nums mt-0.5">
-                {Math.round((sessionCorrect / SESSION_LENGTH) * 100)}%
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[#6E6A85]">Dominio del tema</div>
-              <div className="font-mono text-xl font-bold text-[#059669] tabular-nums mt-0.5">
-                {topicProgress?.mastery ?? 0}%
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[#6E6A85]">XP ganados</div>
-              <div className="font-mono text-xl font-bold text-[#58527A] tabular-nums mt-0.5">
-                +{sessionXp}
-              </div>
-            </div>
-          </div>
+          <ActivityMetrics subject="matematicas" metrics={[
+            {label:'Precisión por intento',value:`${sessionMetrics.attempts>0?Math.round(sessionCorrect/sessionMetrics.attempts*100):0}%`,detail:`${sessionCorrect}/${sessionMetrics.attempts} respuestas`,kind:'evidence'},
+            {label:'A la primera sin ayuda',value:`${sessionMetrics.firstTryCorrect}/${SESSION_LENGTH}`,kind:'evidence'},
+            {label:'XP ganados',value:`+${sessionXp}`,detail:'Recompensa de la serie',kind:'reward'},
+          ]}/>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleRestartSession}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors"
+              className={activity.primary}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Nueva serie de 5 ejercicios
@@ -711,8 +699,8 @@ export function PracticeView({
                   const nextDiff = difficulty === 'inicial' ? 'intermedio' : 'desafio';
                   setDifficulty(nextDiff);
                   setQuestionIndex(0);
-                  setSessionCorrect(0);
-                  setSessionXp(0);
+                  setSessionMetrics(emptyPracticeSession());
+                  sessionRecorded.current = false;
                   setSessionFinished(false);
                   setCleanStreak(0);
                   setMissStreak(0);
@@ -722,10 +710,10 @@ export function PracticeView({
                   setRawProblem(generateProblem(topicId, nextDiff));
                   setTypedAnswer('');
                   setSelectedChoice(null);
-                  setHintLevel(0);
+                  setHintLevel(0); guideConsulted.current=false;
                   setFeedback(null);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                className={activity.secondary}
               >
                 Subir a nivel {difficulty === 'inicial' ? 'Intermedio' : 'Desafío'}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -734,16 +722,16 @@ export function PracticeView({
             <button
               type="button"
               onClick={onBackToCurriculum}
-              className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+              className={activity.secondary}
             >
               Elegir otro tema
             </button>
           </div>
-        </div>
+        </ActivitySurface>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left: Visual Diagram + Question Prompt + Optional Scratchpad */}
-          <div className="lg:col-span-7 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-5 sm:p-6 space-y-5">
+          <ActivitySurface subject="matematicas" className="lg:col-span-7 space-y-4">
             <div className="space-y-2">
               <div className="text-xs font-medium text-[#6E6A85]">
                 Problema {questionIndex + 1} · Nivel {difficulty}
@@ -754,11 +742,11 @@ export function PracticeView({
                   </>
                 )}
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#232033] leading-snug">
+              <h2 className={activity.prompt}>
                 {problem.prompt}
               </h2>
               {problem.expression && (
-                <div className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
+                <div data-testid="math-practice-expression" className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
                   {problem.expression}
                 </div>
               )}
@@ -787,7 +775,7 @@ export function PracticeView({
                   type="button"
                   disabled={hintLevel >= 2 || feedback !== null}
                   onClick={() => setHintLevel((lvl) => (lvl < 2 ? ((lvl + 1) as 1 | 2) : 2))}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:cursor-not-allowed border border-amber-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  aria-expanded={hintLevel>0} className={activity.secondary+' text-xs'}
                 >
                   <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   {hintLevel === 0
@@ -799,7 +787,7 @@ export function PracticeView({
               </div>
 
               {hintLevel >= 1 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 text-sm text-amber-950 space-y-2">
+                <ActivityHint>
                   <p>
                     <strong>Pista 1 (Estrategia):</strong> {problem.hints[0]}
                   </p>
@@ -808,10 +796,10 @@ export function PracticeView({
                       <strong>Pista 2 (Primer paso):</strong> {problem.hints[1]}
                     </p>
                   )}
-                </div>
+                </ActivityHint>
               )}
             </div>
-          </div>
+          </ActivitySurface>
 
           {/* Right: Reactive Peer Companion + Answer Deck & Feedback */}
           <div className="lg:col-span-5 space-y-4">
@@ -825,14 +813,14 @@ export function PracticeView({
               equippedAccessoryId={progress.kiboAccessoryId}
             />
 
-            <div className={`rounded-2xl p-5 sm:p-6 space-y-5 ${stageTheme.cardSurfaceClass}`}>
+            <ActivitySurface subject="matematicas" kind="answer" className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-slate-900">Tu respuesta</h3>
                 <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setInputMode('opciones')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    aria-pressed={inputMode==='opciones'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
                       inputMode === 'opciones'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -843,7 +831,7 @@ export function PracticeView({
                   <button
                     type="button"
                     onClick={() => setInputMode('teclado')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    aria-pressed={inputMode==='teclado'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
                       inputMode === 'teclado'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -884,7 +872,7 @@ export function PracticeView({
                           type="button"
                           disabled={feedback !== null || wasTriedWrong}
                           onClick={() => submitAnswerValue(choice)}
-                          className={`relative min-h-[58px] px-4 py-3 rounded-xl border-2 font-mono text-lg font-bold tabular-nums transition-all disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58527A] ${btnStyle}`}
+                          className={`${activity.choice} relative min-h-[58px] px-3 py-3 border-2 font-mono text-lg font-bold tabular-nums ${btnStyle}`}
                         >
                           <span
                             aria-hidden="true"
@@ -917,7 +905,7 @@ export function PracticeView({
                       disabled={feedback !== null}
                       onChange={(e) => setTypedAnswer(e.target.value)}
                       placeholder={problem.answerType === 'fraction' ? 'Ej. 3/4' : 'Ej. 12'}
-                      className="flex-1 px-4 py-3 text-lg font-mono font-semibold text-[#232033] bg-[#F5F4FA] border border-[#DCD9EA] rounded-xl focus:outline-none focus:border-[#58527A] focus:bg-white"
+                      className={activity.input+' flex-1 font-mono font-semibold text-lg'}
                     />
                     {problem.unit && (
                       <span className="font-mono text-sm font-semibold text-slate-600">
@@ -928,7 +916,7 @@ export function PracticeView({
                   <button
                     type="submit"
                     disabled={feedback !== null || typedAnswer.trim().length === 0}
-                    className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] disabled:bg-slate-200 disabled:text-slate-500 rounded-xl transition-colors"
+                    className={activity.primary+' w-full'}
                   >
                     {triedWrongValues.length > 0 ? 'Comprobar 2.º intento' : 'Comprobar respuesta'}
                   </button>
@@ -937,61 +925,20 @@ export function PracticeView({
 
               {/* Gentle Second-Chance Banner (1st miss) */}
               {secondChancePrompt && !feedback && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2"
-                >
-                  <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>
-                    <strong className="font-bold">¡Tienes otra oportunidad!</strong> Mira la Pista 1 en el panel izquierdo y prueba de nuevo.
-                  </span>
-                </div>
+                <ActivityFeedback outcome="retry" title="¡Tienes otra oportunidad!">
+                  Mira la Pista 1 en el panel de la pregunta y prueba de nuevo.
+                </ActivityFeedback>
               )}
 
               {/* Immediate Dual-Coded Feedback & Worked Solution */}
               {feedback && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`p-4 rounded-xl border space-y-3 ${
-                    feedback.status === 'correct'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                      : 'bg-red-50 border-red-200 text-red-950'
-                  }`}
+                <ActivityFeedback
+                  outcome={feedback.status==='correct'?(feedback.assisted?'assisted':'correct'):'incorrect'}
+                  title={feedback.status==='correct'?(feedback.secondTrySuccess?'¡Lo clavaste en el 2.º intento!':progress.currentStreak>=5?'¡Racha legendaria! Imparable':progress.currentStreak>=3?`¡En racha de ${progress.currentStreak}! Mente afilada`:'¡Correcto!'):<span>Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit?` ${problem.unit}`:''}</span></span>}
+                  detail={<>{feedback.status==='correct'&&feedback.assisted&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
+                  action={<button type="button" onClick={handleNextQuestion} className={activity.primary+' w-full'}>{questionIndex+1>=SESSION_LENGTH?'Ver resumen de la serie':'Siguiente ejercicio'}<ArrowRight className="size-4" aria-hidden="true"/></button>}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-semibold text-sm">
-                      {feedback.status === 'correct' ? (
-                        <>
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden="true" />
-                          <span>
-                            {feedback.secondTrySuccess
-                              ? '¡Lo clavaste en el 2.º intento!'
-                              : progress.currentStreak >= 5
-                              ? '¡Racha legendaria! Imparable'
-                              : progress.currentStreak >= 3
-                              ? `¡En racha de ${progress.currentStreak}! Mente afilada`
-                              : '¡Correcto!'}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-5 h-5 text-red-600 shrink-0" aria-hidden="true" />
-                          <span>
-                            Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit ? ` ${problem.unit}` : ''}</span>
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    {feedback.xpDelta > 0 && (
-                      <span className="font-mono text-xs font-bold text-emerald-700 tabular-nums">
-                        +{feedback.xpDelta} XP
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-slate-800">
+                  <p className="text-sm leading-relaxed">
                     <strong>Explicación:</strong> {problem.explanation}
                   </p>
 
@@ -1016,17 +963,9 @@ export function PracticeView({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleNextQuestion}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors"
-                  >
-                    {questionIndex + 1 >= SESSION_LENGTH ? 'Ver resumen de la serie' : 'Siguiente ejercicio'}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
+                </ActivityFeedback>
               )}
-            </div>
+            </ActivitySurface>
           </div>
         </div>
       )}

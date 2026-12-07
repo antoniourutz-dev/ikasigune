@@ -18,7 +18,7 @@ export function biraExploreItem(level:EuskaraLevelId,id:string|undefined){
  return id?pool(level).find(i=>i.id===id):undefined;
 }
 export function nextBiraExplore(level:EuskaraLevelId,tutor:TutorState,day:string){
- const rows=normalizeTutor(tutor).entries;
+ const rows=normalizeTutor(tutor).entries.filter(e=>e.lastDay<=day);
  const observed=new Map(rows.map(e=>[e.id,e]));
  const counts=new Map<string,number>();
  const items=pool(level);

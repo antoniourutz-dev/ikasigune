@@ -1,3 +1,4 @@
+import { playBasqueAudio, stopBasqueAudio } from './basqueAudio';
 let sharedCtx: AudioContext | null = null;
 
 function getCtx(): AudioContext | null {
@@ -68,36 +69,8 @@ export const euskaraSfx = {
   },
 };
 
-/**
- * Optional browser speech synthesis helper for Basque words/sentences.
- * Fails silently in headless browsers or when speechSynthesis is unavailable.
- */
-export function speakBasqueText(text: string, enabled: boolean): void {
-  if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    // Only on-device voices: network voices (e.g. Chrome's "Google …" voices) would send
-    // the learner's text to a third-party service.
-    const voices = window.speechSynthesis.getVoices().filter((v) => v.localService);
-    const euVoice = voices.find((v) => v.lang.toLowerCase().startsWith('eu'));
-    const esVoice = voices.find((v) => v.lang.toLowerCase().startsWith('es'));
-    const voice = euVoice ?? esVoice ?? voices[0];
-    if (!voice) return;
-    utterance.voice = voice;
-    utterance.lang = euVoice ? euVoice.lang : 'eu-ES';
-    utterance.rate = 0.92;
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    // Graceful silent fallback
-  }
+/** Optional Basque-only pronunciation. Other languages are not substitutes. */
+export function speakBasqueText(text:string,enabled:boolean):void{
+  if(enabled)playBasqueAudio(text);
 }
-
-export function stopBasqueSpeech(): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // Ignore
-  }
-}
+export function stopBasqueSpeech():void{stopBasqueAudio();}
