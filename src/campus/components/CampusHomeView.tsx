@@ -9,9 +9,10 @@ import { CampusDisclosure } from '../ui/CampusDisclosure';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { GUARDIANS, SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
 import { GUARDIAN_COPY } from '../../guardians/guardianCopy';
-import { WorldScenarioStage, type AmbientSparkPoint, type ScenarioStationNode } from '../../guardians/WorldScenarioStage';
+import type { AmbientSparkPoint, ScenarioStationNode } from '../../guardians/WorldScenarioStage';
 import { getWorldName } from '../../guardians/worldThemes';
 
+const LazyWorldScenarioStage=lazy(()=>import('../../guardians/WorldScenarioStage').then(m=>({default:m.WorldScenarioStage})));
 const LazyHoyConKimuWidget = lazy(() => import('./HoyConKimuWidget'));
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
@@ -190,7 +191,7 @@ export function CampusHomeView({
           </div>
         </CampusDisclosure>
         <CampusDisclosure testId="campus-world-map" title={t('Mapa de los mundos', 'Munduen mapa', 'World map')} description={t('Descubre el bosque de Kimu, Ku, Doinu y Bira.', 'Ezagutu Kimu, Ku, Doinu eta Biraren munduak.', 'Discover the worlds of Kimu, Ku, Doinu and Bira.')} defer>
-        <WorldScenarioStage
+        <Suspense fallback={<p role="status" className="p-4 text-sm">{t('Cargando mapa…','Mapa kargatzen…','Loading map…')}</p>}><LazyWorldScenarioStage
           worldTheme="campus"
           imageSrc={CAMPUS_MEDIA.heroCampus}
           imageAlt={t('El bosque de Kimu y los caminos hacia Ku, Doinu y Bira', 'Kimuren basoa eta Ku, Doinu eta Birarengana doazen bideak', 'Kimu’s forest and the paths to Ku, Doinu and Bira')}
@@ -228,7 +229,7 @@ export function CampusHomeView({
                   : 'Cerrar detalle',
           }}
         />
-        </CampusDisclosure>
+        </Suspense></CampusDisclosure>
         <CampusDisclosure testId="campus-roadmap" title={t('Próximamente en el campus', 'Laster campusean', 'Coming to the campus')}>
           {plannedSubjects.map(planned => <div key={planned.id} className="space-y-1 p-2"><p className={`text-xs font-bold ${planned.theme.accentTextClass}`}>{copy.home.plannedStatus}</p><p className="text-base font-bold text-slate-900 dark:text-white">{copy.home.plannedTitle}</p><p className="text-sm text-slate-600 dark:text-slate-300">{copy.home.plannedDescription}</p><p className="text-xs text-slate-500 dark:text-slate-400">{copy.home.plannedNote}</p></div>)}
         </CampusDisclosure>

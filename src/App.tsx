@@ -43,7 +43,7 @@ import { CampusHeader } from './campus/components/CampusHeader';
 import { CampusHomeView } from './campus/components/CampusHomeView';
 import { CampusFooter } from './campus/components/CampusFooter';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
-import { CampusAccountPanel } from './campus/components/CampusAccountPanel';
+
 import { STORAGE_KEYS } from './campus/storageKeys';
 import {
   getDueSrsCards,
@@ -51,6 +51,7 @@ import {
   syncSrsDeckFromProgress,
 } from './campus/srsEngine';
 
+const LazyCampusAccountPanel=lazy(()=>import('./campus/components/CampusAccountPanel').then(m=>({default:m.CampusAccountPanel})));
 const LazyStudentPanelView = lazy(() =>
   import('./campus/components/StudentPanelView').then((m) => ({ default: m.StudentPanelView }))
 );
@@ -396,7 +397,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {window.location.origin==='https://ikasigune.vercel.app' && <CampusAccountPanel language={language}/>}
+      {window.location.origin==='https://ikasigune.vercel.app' && <Suspense fallback={null}><LazyCampusAccountPanel language={language}/></Suspense>}
 
       <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
 

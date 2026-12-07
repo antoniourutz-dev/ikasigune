@@ -1,5 +1,5 @@
-import { ContentMatrixView } from './ContentMatrixView';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+const LazyContentMatrixView=lazy(()=>import('./ContentMatrixView').then(m=>({default:m.ContentMatrixView})));
 import { PedagogicalOverview } from './PedagogicalOverview';
 import { LearningProfilePanel } from './LearningProfilePanel';
 import { CampusDisclosure } from '../ui/CampusDisclosure';
@@ -485,7 +485,7 @@ export function TeacherDashboardView(props:TeacherDashboardViewProps){
       <LearningProfilePanel profile={selected.pedagogy.profile} language={language}/>
     </CampusDisclosure>
     <CampusDisclosure testId="teacher-content-matrix" defer title={t('Matriz curricular y revisión de contenidos','Curriculum-matrizea eta edukien berrikuspena','Curriculum matrix and content review')} description={t('Inventario de objetivos, actividades y criterios. No contiene datos personales.','Helburuen, jardueren eta irizpideen inbentarioa. Ez du datu pertsonalik.','Inventory of goals, activities and criteria. No personal data.')}>
-      <ContentMatrixView language={language}/>
+      <Suspense fallback={<p role="status" className="text-sm">{t('Cargando matriz…','Matrizea kargatzen…','Loading matrix…')}</p>}><LazyContentMatrixView language={language}/></Suspense>
     </CampusDisclosure>
     <CampusDisclosure testId="teacher-legacy-activity" defer title={t('Actividad y recompensas (informe anterior)','Jarduerak eta sariak (aurreko txostena)','Activity and rewards (previous report)')} description={t('Contadores de participación, estrellas e itinerarios elegidos. No equivalen a competencias ni acreditaciones.','Parte-hartzearen kontagailuak, izarrak eta hautatutako ibilbideak. Ez dira gaitasunak edo egiaztagiriak.','Participation counters, stars and selected paths. Not competencies or certifications.')}>
       <LegacyActivityDashboard {...props}/>

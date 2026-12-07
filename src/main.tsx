@@ -16,12 +16,14 @@ if (loadCampusTheme() === 'dark') {
 
 // Recover automatically once if a browser tab holds a stale chunk URL after a rebuild.
 window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault();
-  const reloadKey = 'ikasigune_preload_retry';
-  if (!window.sessionStorage.getItem(reloadKey)) {
-    window.sessionStorage.setItem(reloadKey, '1');
-    window.location.reload();
-  }
+  const reloadKey='ikasigune_preload_retry';
+  try{
+    if(window.navigator.onLine!==false&&!window.sessionStorage.getItem(reloadKey)){
+      window.sessionStorage.setItem(reloadKey,'1');
+      event.preventDefault();
+      window.location.reload();
+    }
+  }catch{/* Let the import reject and show the error boundary. */}
 });
 
 class AppErrorBoundary extends Component<
@@ -38,7 +40,8 @@ class AppErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Error en IkasiGune:', error, info);
+    // No error objects, user input, or component props in production logs.
+    if(import.meta.env.DEV)console.error('Error en IkasiGune:', error, info);
     const msg = error?.message ?? '';
     const isDynamicImportError =
       msg.includes('Failed to fetch dynamically imported module') ||
@@ -47,7 +50,7 @@ class AppErrorBoundary extends Component<
     if (isDynamicImportError) {
       const reloadKey = 'ikasigune_preload_retry';
       try {
-        if (!window.sessionStorage.getItem(reloadKey)) {
+        if (window.navigator.onLine!==false&&!window.sessionStorage.getItem(reloadKey)) {
           window.sessionStorage.setItem(reloadKey, '1');
           window.location.reload();
         }
