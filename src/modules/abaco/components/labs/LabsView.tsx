@@ -61,10 +61,13 @@ export function LabsView({
   const inquiryAlreadyDone = completedLabInquiries.includes(activeLab.id);
 
   useEffect(() => {
-    onLabExplored(activeLab.id);
     setHypothesisChoice(null);
     setHypothesisChecked(false);
-  }, [activeLab.id, onLabExplored]);
+  }, [activeLab.id]);
+
+  const handleLabInteraction = () => {
+    onLabExplored(activeLab.id);
+  };
 
   const handleStageFilterChange = (nextFilter: 'todos' | AgeTrackId) => {
     setStageFilter(nextFilter);
@@ -80,6 +83,7 @@ export function LabsView({
   const handleVerifyHypothesis = () => {
     if (hypothesisChoice === null) return;
     setHypothesisChecked(true);
+    onLabExplored(activeLab.id);
     if (hypothesisChoice === activeLab.guidedInquiry.correctHypothesisIndex) {
       onLabInquiryCompleted(activeLab.id);
     }
@@ -268,15 +272,19 @@ export function LabsView({
                   } else if (picked) {
                     style = 'bg-blue-50 border-[#2563EB] text-slate-900 font-semibold';
                   }
+                  const hypothesisSolved =
+                    hypothesisChecked &&
+                    hypothesisChoice === activeLab.guidedInquiry.correctHypothesisIndex;
                   return (
                     <button
                       key={opt}
                       type="button"
+                      disabled={hypothesisSolved}
                       onClick={() => {
                         setHypothesisChoice(idx);
                         setHypothesisChecked(false);
                       }}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm transition-colors ${style}`}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm transition-colors disabled:cursor-default ${style}`}
                     >
                       {opt}
                     </button>
@@ -393,7 +401,7 @@ export function LabsView({
       )}
 
       {/* Interactive Lab Stage (All 16 Labs) */}
-      <div>
+      <div onPointerDown={handleLabInteraction} onKeyDown={handleLabInteraction}>
         {activeLab.id === 'tablas-multiplicar' && <MultiplicationTablesLab />}
         {activeLab.id === 'base-diez-abaco' && <BaseTenAbacusLab />}
         {activeLab.id === 'fracciones-areas' && <FractionAreaLab />}

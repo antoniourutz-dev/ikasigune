@@ -16,20 +16,29 @@ interface PrefsState {
 }
 
 function loadPrefs(): PrefsState {
+  let language: Language = 'es';
+  let notation: NotationSystem = 'latin';
+  let theme: ThemeMode = 'light';
   try {
     const raw = profileStorage.getItem(PREFS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PrefsState>;
-      return {
-        language: parsed.language === 'eu' || parsed.language === 'en' ? parsed.language : 'es',
-        notation: parsed.notation === 'anglo' ? 'anglo' : 'latin',
-        theme: parsed.theme === 'dark' ? 'dark' : 'light',
-      };
+      language = parsed.language === 'eu' || parsed.language === 'en' ? parsed.language : 'es';
+      notation = parsed.notation === 'anglo' ? 'anglo' : 'latin';
+      theme = parsed.theme === 'dark' ? 'dark' : 'light';
+    }
+    const campusLang = profileStorage.getItem('ikasigune_lang_v1');
+    if (campusLang === 'es' || campusLang === 'eu' || campusLang === 'en') {
+      language = campusLang;
+    }
+    const campusTheme = profileStorage.getItem('ikasigune_theme_v1');
+    if (campusTheme === 'dark' || campusTheme === 'light') {
+      theme = campusTheme;
     }
   } catch {
     // Ignore storage access failures
   }
-  return { language: 'es', notation: 'latin', theme: 'light' };
+  return { language, notation, theme };
 }
 
 interface I18nContextValue {
@@ -75,10 +84,15 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
+      const prevLang = profileStorage.getItem('ikasigune_lang_v1');
+      const prevTheme = profileStorage.getItem('ikasigune_theme_v1');
       profileStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-      profileStorage.setItem('ikasigune_lang_v1', prefs.language);
-      profileStorage.setItem('ikasigune_theme_v1', prefs.theme);
-      window.dispatchEvent(new Event('ikasigune:prefs-changed'));
+      const changedCampusPrefs = prevLang !== prefs.language || prevTheme !== prefs.theme;
+      if (changedCampusPrefs) {
+        profileStorage.setItem('ikasigune_lang_v1', prefs.language);
+        profileStorage.setItem('ikasigune_theme_v1', prefs.theme);
+        window.dispatchEvent(new Event('ikasigune:prefs-changed'));
+      }
     } catch {
       // Ignore storage quota errors
     }
@@ -90,6 +104,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
   }, [prefs]);
+
+  useEffect(() => {
+    const syncFromCampus = () => {
+      const next = loadPrefs();
+      setPrefs((prev) =>
+        prev.language === next.language &&
+        prev.theme === next.theme &&
+        prev.notation === next.notation
+          ? prev
+          : next
+      );
+    };
+    window.addEventListener('ikasigune:prefs-changed', syncFromCampus);
+    return () => window.removeEventListener('ikasigune:prefs-changed', syncFromCampus);
+  }, []);
 
   const value = useMemo<I18nContextValue>(() => {
     const dict = DICTIONARIES[prefs.language] as unknown as Record<string, unknown>;

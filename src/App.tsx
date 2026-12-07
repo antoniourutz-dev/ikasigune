@@ -163,12 +163,12 @@ class SubjectErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="grid min-h-[65vh] place-items-center bg-[#F7F8F4] p-6">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-stone-200 bg-white p-6 text-center">
-            <h2 className="font-display text-lg font-bold text-slate-900">
+        <div className="grid min-h-[65vh] place-items-center bg-[#F7F8F4] dark:bg-[#0D130E] p-6">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-stone-200 dark:border-[#253327] bg-white dark:bg-[#141B15] p-6 text-center">
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-[#F1F5F0]">
               No se pudo cargar este módulo
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Puede deberse a una actualización reciente del servidor. Inténtalo de nuevo o recarga
               la página.
             </p>
