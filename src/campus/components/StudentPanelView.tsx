@@ -38,6 +38,7 @@ import {
 import {
   STORAGE_KEYS,
   applyCampusBackupToStorage,
+  MAX_BACKUP_FILE_BYTES,
   downloadCampusBackupFile,
   exportCampusBackupFromStorage,
   parseCampusBackupJson,
@@ -90,7 +91,6 @@ const LazyTeacherDashboardView = lazy(() =>
   import('./TeacherDashboardView').then((m) => ({ default: m.TeacherDashboardView }))
 );
 
-const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024;
 
 interface StudentPanelViewProps {
   language: CampusLanguage;
@@ -166,6 +166,7 @@ export function StudentPanelView({
     message: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [pendingBackup,setPendingBackup]=useState<Extract<ReturnType<typeof parseCampusBackupJson>,{ok:true}>|null>(null);
 
   const t = (es: string, eu: string, en: string) =>
     language === 'eu' ? eu : language === 'en' ? en : es;
@@ -258,50 +259,33 @@ export function StudentPanelView({
   };
 
   const handleExportBackup = () => {
-    const payload = exportCampusBackupFromStorage();
-    downloadCampusBackupFile(payload, getTodayDateKey());
-    setBackupFeedback({
-      kind: 'success',
-      message: copy.panel.backupExportedMsg,
-    });
+    try{
+      const payload=exportCampusBackupFromStorage();
+      downloadCampusBackupFile(payload,getTodayDateKey());
+      setBackupFeedback({kind:'success',message:copy.panel.backupExportedMsg});
+    }catch{setBackupFeedback({kind:'error',message:t('No se pudo leer o exportar el progreso local.','Ezin izan da tokiko aurrerapena irakurri edo esportatu.','Could not read or export local progress.')});}
   };
-
-  const handleImportFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (file.size > MAX_BACKUP_FILE_BYTES) {
-      setBackupFeedback({
-        kind: 'error',
-        message: copy.panel.backupErrorInvalidFormat,
-      });
-      return;
-    }
-    try {
-      const text = await file.text();
-      const parsed = parseCampusBackupJson(text);
-      if (parsed.ok === false) {
-        const message =
-          parsed.errorCode === 'invalid_json'
-            ? copy.panel.backupErrorInvalidJson
-            : parsed.errorCode === 'empty_backup'
-            ? copy.panel.backupErrorEmpty
-            : copy.panel.backupErrorInvalidFormat;
-        setBackupFeedback({ kind: 'error', message });
-        return;
+  const handleImportFileChange=async(event:ChangeEvent<HTMLInputElement>)=>{
+    const file=event.target.files?.[0];event.target.value='';
+    setPendingBackup(null);setBackupFeedback(null);
+    if(!file)return;
+    if(file.size>MAX_BACKUP_FILE_BYTES){setBackupFeedback({kind:'error',message:copy.panel.backupErrorInvalidFormat});return;}
+    try{
+      const parsed=parseCampusBackupJson(await file.text());
+      if(parsed.ok===false){
+        setBackupFeedback({kind:'error',message:parsed.errorCode==='invalid_json'?copy.panel.backupErrorInvalidJson:parsed.errorCode==='empty_backup'?copy.panel.backupErrorEmpty:copy.panel.backupErrorInvalidFormat});return;
       }
-      applyCampusBackupToStorage(parsed.backup);
-      onBackupRestored();
-      setBackupFeedback({
-        kind: 'success',
-        message: copy.panel.backupImportedMsg,
-      });
-    } catch {
-      setBackupFeedback({
-        kind: 'error',
-        message: copy.panel.backupErrorInvalidJson,
-      });
-    }
+      setPendingBackup(parsed);
+    }catch{setBackupFeedback({kind:'error',message:copy.panel.backupErrorInvalidJson});}
+  };
+  const confirmBackup=()=>{
+    if(!pendingBackup)return;
+    const result=applyCampusBackupToStorage(pendingBackup.backup);
+    setPendingBackup(null);
+    if(result.ok){onBackupRestored();setBackupFeedback({kind:'success',message:copy.panel.backupImportedMsg});}
+    else setBackupFeedback({kind:'error',message:result.rolledBack?
+      t('No se pudo restaurar la copia. Los datos anteriores se han conservado. Comprueba el espacio y los permisos del navegador.','Ezin izan da kopia leheneratu. Aurreko datuak gorde dira. Egiaztatu nabigatzailearen lekua eta baimenak.','Restore failed. Previous data was preserved. Check browser space and permissions.'):
+      t('La restauración falló y no se pudo recuperar todo el estado anterior. No continúes practicando hasta revisar tus copias.','Leheneratzeak huts egin du eta ezin izan da aurreko egoera osoa berreskuratu. Ez jarraitu praktikatzen kopiak berrikusi arte.','Restore failed and not all previous state could be recovered. Check your backups before continuing practice.')});
   };
 
   const maxWeeklySessions = Math.max(
@@ -1206,13 +1190,20 @@ export function StudentPanelView({
                 accept="application/json,.json"
                 onChange={handleImportFileChange}
                 aria-label={copy.panel.backupImportCta}
+                tabIndex={-1}
                 className="sr-only"
               />
             </div>
+            {pendingBackup&&<section data-testid="backup-confirmation" className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100" aria-label={t('Confirmar restauración','Berretsi leheneratzea','Confirm restore')}>
+              <h3 className="font-bold">{t('Revisar antes de restaurar','Berrikusi leheneratu aurretik','Review before restoring')}</h3>
+              <p>{t('La copia sustituirá el progreso del perfil activo, incluidas las materias no presentes en el archivo. No modifica la cuenta remota ni otros perfiles locales. Exporta antes la copia actual.','Kopiak profil aktiboaren aurrerapena ordeztuko du, fitxategian falta diren ikasgaiak barne. Ez du urruneko kontua edo beste tokiko profilak aldatuko. Esportatu uneko kopia lehenik.','This backup replaces the active profile’s progress, including subjects absent from the file. It does not change the remote account or other local profiles. Export the current backup first.')}</p>
+              <p className="break-words">{t('Alias de la copia','Kopiaren izengoitia','Backup nickname')}: {pendingBackup.summary.displayName??'—'} · {t('Materias incluidas','Barneko ikasgaiak','Included subjects')}: {pendingBackup.summary.subjectsIncluded.join(', ')||'—'}</p>
+              <div className="flex flex-wrap gap-2"><button type="button" className={CAMPUS_UI_CLASSES.buttonBase+' '+CAMPUS_UI_CLASSES.buttonSecondary} onClick={()=>setPendingBackup(null)}>{t('Cancelar','Utzi','Cancel')}</button><button type="button" className={CAMPUS_UI_CLASSES.buttonBase+' '+CAMPUS_UI_CLASSES.buttonPrimary} onClick={confirmBackup}>{t('Sustituir progreso local','Ordeztu tokiko aurrerapena','Replace local progress')}</button></div>
+            </section>}
 
             {backupFeedback && (
               <div
-                role="status"
+                role={backupFeedback.kind==='error'?'alert':'status'}
                 className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
                   backupFeedback.kind === 'success'
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300'
