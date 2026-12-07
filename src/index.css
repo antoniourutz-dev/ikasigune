@@ -157,11 +157,51 @@
 /* Music module's notation and keyboard accessibility. */
 @layer base {
   h1, h2, h3, .font-display { text-wrap: balance; }
-  button, a, select, input {
+  button, a, select, input, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"] {
     &:focus-visible { outline: 2px solid #4B6E2A; outline-offset: 2px; }
   }
 }
 .vexflow-score svg { max-width: 100%; height: auto; display: block; }
+
+/* Unified Dark Mode surfaces for light-authored Ábaco Vivo & Euskara Gunea modules (WCAG AA) */
+.dark .abaco-module-root,
+.dark .euskara-module-root {
+  background-color: #0d130e !important;
+  color: #f1f5f0 !important;
+}
+.dark .abaco-module-root .bg-white,
+.dark .euskara-module-root .bg-white {
+  background-color: #161f18 !important;
+  color: #f1f5f0;
+}
+.dark .abaco-module-root .bg-slate-50,
+.dark .euskara-module-root .bg-zinc-50,
+.dark .euskara-module-root .bg-\[\#F4F9F9\],
+.dark .euskara-module-root .bg-\[\#FAF8F5\] {
+  background-color: #111813 !important;
+}
+.dark .abaco-module-root .text-slate-900,
+.dark .abaco-module-root .text-slate-950,
+.dark .euskara-module-root .text-zinc-900,
+.dark .euskara-module-root .text-zinc-950 {
+  color: #f1f5f0 !important;
+}
+.dark .abaco-module-root .text-slate-700,
+.dark .abaco-module-root .text-slate-600,
+.dark .euskara-module-root .text-zinc-700,
+.dark .euskara-module-root .text-zinc-600 {
+  color: #cbd5e1 !important;
+}
+.dark .abaco-module-root .text-slate-500,
+.dark .euskara-module-root .text-zinc-500 {
+  color: #94a3b8 !important;
+}
+.dark .abaco-module-root .border-slate-200,
+.dark .abaco-module-root .border-slate-100,
+.dark .euskara-module-root .border-zinc-200,
+.dark .euskara-module-root .border-emerald-200\/80 {
+  border-color: #29362b !important;
+}
 
 /* Deliberate, one-shot gestures; never animate an idle guardian. */
 .guardian-gesture[data-mood="wave"], .guardian-gesture[data-mood="encourage"] { animation: guardian-wave 650ms ease-out both; }

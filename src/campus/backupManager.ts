@@ -21,6 +21,11 @@ import {
   normalizeAbacoProgress,
   normalizeMusikaProgress,
 } from './studentAggregator';
+import {
+  CAMPUS_SRS_KEY,
+  normalizeSrsDeck,
+  type SrsDeckState,
+} from './srsEngine';
 import { normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
 import { BIRA_TUTOR_KEY, normalizeTutor, readTutor, type TutorState } from '../modules/euskara/logic/biraTutor';
 import { BIRA_REVIEW_KEY } from '../modules/euskara/logic/biraReviewStore';
@@ -39,6 +44,7 @@ export const STORAGE_KEYS = {
   campusProfile: CAMPUS_PROFILE_KEY,
   campusLang: CAMPUS_LANG_KEY,
   lastSubject: CAMPUS_LAST_SUBJECT_KEY,
+  srs: CAMPUS_SRS_KEY,
 } as const;
 
 export interface IkasiGuneBackupV1 {
@@ -48,6 +54,7 @@ export interface IkasiGuneBackupV1 {
   language: CampusLanguage;
   profile: CampusProfileStorage;
   lastSubject?: string;
+  srs?: SrsDeckState;
   learning?: {biraTutor?:TutorState;weekly?:WeeklyState};
   subjects: {
     matematicas?: Record<string, unknown>;
@@ -96,6 +103,7 @@ export function createCampusBackupPayload(
     language?: unknown;
     profile?: unknown;
     lastSubject?: unknown;
+    srs?: unknown;
     matematicas?: unknown;
     musica?: unknown;
     musikaPrefs?: unknown;
@@ -142,6 +150,12 @@ export function createCampusBackupPayload(
   }
   if (typeof input.lastSubject === 'string' && input.lastSubject.trim()) {
     backup.lastSubject = input.lastSubject.trim();
+  }
+  if (isPlainRecord(input.srs)) {
+    const normalizedSrs = normalizeSrsDeck(input.srs);
+    if (Object.keys(normalizedSrs.cards).length > 0) {
+      backup.srs = normalizedSrs;
+    }
   }
 
   return backup;
@@ -231,6 +245,7 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
           : {}),
       },
       lastSubject: parsed.lastSubject,
+      srs: parsed.srs,
       matematicas: cleanSubjects.matematicas,
       musica: cleanSubjects.musica,
       musikaPrefs: cleanSubjects.musikaPrefs,
@@ -264,6 +279,7 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
     language: ls.getItem(STORAGE_KEYS.campusLang),
     profile: safeParseJson(ls.getItem(STORAGE_KEYS.campusProfile)),
     lastSubject: ls.getItem(STORAGE_KEYS.lastSubject),
+    srs: safeParseJson(ls.getItem(STORAGE_KEYS.srs)),
     matematicas: safeParseJson(ls.getItem(STORAGE_KEYS.abaco)),
     musica: safeParseJson(ls.getItem(STORAGE_KEYS.musika)),
     musikaPrefs: safeParseJson(ls.getItem(STORAGE_KEYS.musikaPrefs)),
@@ -289,6 +305,11 @@ export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
     }
     if (backup.lastSubject) {
       ls.setItem(STORAGE_KEYS.lastSubject, backup.lastSubject);
+    }
+    if (backup.srs) {
+      ls.setItem(STORAGE_KEYS.srs, JSON.stringify(backup.srs));
+    } else {
+      ls.removeItem(STORAGE_KEYS.srs);
     }
     if (backup.subjects.matematicas) {
       ls.setItem(STORAGE_KEYS.abaco, JSON.stringify(backup.subjects.matematicas));

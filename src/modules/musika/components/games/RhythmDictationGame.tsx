@@ -46,6 +46,13 @@ export const RhythmDictationGame: React.FC<{
   const heardTarget=useRef<RhythmBlock[]|null>(null);
   const audibleCount=useRef(0);
 
+  React.useEffect(() => audioEngine.subscribe((snapshot) => {
+    if (!snapshot.muted) return;
+    heardTarget.current = null;
+    setIsPlaying(false);
+    setActiveEventIdx(-1);
+  }), []);
+
   const capacity = getMeasureCapacity(timeSig);
   const filledBeats = userBlocks.reduce((s, b) => s + b.beats, 0);
   const remainingBeats = Math.max(0, capacity - filledBeats);
