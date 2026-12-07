@@ -25,6 +25,7 @@ import {
   getUnlockedEuskaraAccessories,
 } from './data/companions';
 import {
+  applyBiraLearningDelta,
   computeEuskaraAchievements,
   createInitialEuskaraProgress,
   getEuskaraLevelInfo,
@@ -248,6 +249,17 @@ export default function EuskaraApp() {
     []
   );
 
+  const handleBiraLearningChange = useCallback((biraLearning: BiraLearningState) => {
+    setProgress((prev) => {
+      const next = applyBiraLearningDelta(prev, biraLearning);
+      const notice = detectMilestone(prev, next);
+      if (notice) {
+        setMilestone(notice);
+      }
+      return next;
+    });
+  }, []);
+
   const currentMissionId=BIRA_MISSIONS.some(m=>m.id===biraFocus)?biraFocus!:recommendedBiraAction(progress.biraLearning).mission.id;
   const handleNavigate = (view: EuskaraViewId,focusId?:string) => {
     if((view==='abentura'||view==='gogoratu')&&!focusId)focusId=recommendedBiraAction(progress.biraLearning).mission.id;
@@ -405,11 +417,11 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'abentura' && (
-          <BiraAdventureView key={currentMissionId} missionId={currentMissionId} progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
+          <BiraAdventureView key={currentMissionId} missionId={currentMissionId} progress={progress} onNavigate={handleNavigate} onChange={handleBiraLearningChange} />
         )}
 
         {activeView === 'gogoratu' && (
-          <BiraReviewView key={currentMissionId} missionId={currentMissionId} progress={progress} onNavigate={handleNavigate} onChange={(biraLearning: BiraLearningState) => setProgress(prev => ({...prev,biraLearning}))} />
+          <BiraReviewView key={currentMissionId} missionId={currentMissionId} progress={progress} onNavigate={handleNavigate} onChange={handleBiraLearningChange} />
         )}
 
         {activeView === 'bira-liburutegia' && <BiraLibraryView key={biraFocus??'library'} progress={progress} onNavigate={handleNavigate} focusId={biraFocus}/>}
@@ -419,10 +431,10 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'bira-tutorea' && <BiraTutorView progress={progress} onNavigate={handleNavigate}/>}
-        {activeView === 'bira-istorioa' && <BiraStoryView key={biraFocus??'library'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
-        {activeView === 'bira-irakurri' && <BiraReadingView progress={progress} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
-        {activeView === 'bira-lab' && <BiraLabView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
-        {activeView === 'bira-praktika' && <BiraPracticeView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={biraLearning=>setProgress(prev=>({...prev,biraLearning}))}/>}
+        {activeView === 'bira-istorioa' && <BiraStoryView key={biraFocus??'library'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={handleBiraLearningChange}/>}
+        {activeView === 'bira-irakurri' && <BiraReadingView progress={progress} onNavigate={handleNavigate} onChange={handleBiraLearningChange}/>}
+        {activeView === 'bira-lab' && <BiraLabView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={handleBiraLearningChange}/>}
+        {activeView === 'bira-praktika' && <BiraPracticeView key={biraFocus??'all'} progress={progress} focusId={biraFocus} onNavigate={handleNavigate} onChange={handleBiraLearningChange}/>}
 
         {activeView === 'tailerra' && (
           <GrammarWorkshopView
@@ -460,7 +472,7 @@ export default function EuskaraApp() {
         onDismiss={() => setMilestone(null)}
       />
 
-      <EuskaraMobileNav activeView={activeView} onNavigate={handleNavigate} />
+      <EuskaraMobileNav activeView={activeView} onNavigate={handleNavigate} language={progress.supportLanguage} />
     </div>
   );
 }

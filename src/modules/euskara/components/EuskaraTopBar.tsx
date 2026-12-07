@@ -10,9 +10,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyBasics';
-import { missionStatus, biraReviewStatus } from '../logic/biraLearning';
-import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
+import { missionStatus, recommendedBiraAction } from '../logic/biraLearning';
+import { BIRA_MISSIONS } from '../data/biraCurriculum';
 import {
   TOTAL_EUSKARA_CHAPTER_STARS,
   getEuskaraLevelInfo,
@@ -55,11 +54,29 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const worldStars = getTotalEuskaraChapterStars(progress);
-  const dailyDoneToday = missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).complete;
+  const recommended = recommendedBiraAction(progress.biraLearning);
+  const reviewDue = recommended.view === 'gogoratu';
+  const dailyDoneToday =
+    !reviewDue && BIRA_MISSIONS.every((m) => missionStatus(progress.biraLearning, m.id).complete);
   const lang = progress.supportLanguage;
 
-  const reviewDue=biraReviewStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).available;
-  const dailyCtaLabel = reviewDue?(lang==='eu'?'Gogoratu':lang==='en'?'Review today':'Repasar hoy'):dailyDoneToday ? (lang==='eu'?'Egindakoa':lang==='en'?'Review':'Ver lo aprendido') : (lang==='eu'?'Gaurko saioa':lang==='en'?'Study today':'Estudiar hoy');
+  const dailyCtaLabel = reviewDue
+    ? lang === 'eu'
+      ? 'Gogoratu'
+      : lang === 'en'
+        ? 'Review today'
+        : 'Repasar hoy'
+    : dailyDoneToday
+      ? lang === 'eu'
+        ? 'Egindakoa'
+        : lang === 'en'
+          ? 'Review'
+          : 'Ver lo aprendido'
+      : lang === 'eu'
+        ? 'Gaurko saioa'
+        : lang === 'en'
+          ? 'Study today'
+          : 'Estudiar hoy';
 
   const worldName =
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
@@ -100,12 +117,12 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             const Icon = item.icon;
             const isActive = activeView === item.id;
             const label =
-              lang === 'eu' ? item.labelEu : lang === 'en' ? item.labelEn : item.labelEu;
+              lang === 'eu' ? item.labelEu : lang === 'en' ? item.labelEn : item.labelEs;
             const titleTooltip =
               lang === 'es'
-                ? `${item.labelEu} (${item.labelEs})`
+                ? `${item.labelEs} · ${item.labelEu}`
                 : lang === 'en'
-                  ? `${item.labelEu} (${item.labelEn})`
+                  ? `${item.labelEn} · ${item.labelEu}`
                   : item.labelEu;
 
             return (
@@ -132,7 +149,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('aurrerapena')}
-            aria-label="Aurrerapena"
+            aria-label={lang === 'eu' ? 'Aurrerapena' : lang === 'en' ? 'Progress' : 'Progreso'}
             className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
               activeView === 'aurrerapena'
                 ? 'border-[#0F7E86] bg-[#0F7E86] text-white'
@@ -169,8 +186,32 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            aria-label={progress.soundEnabled ? 'Desactivar sonido' : 'Activar sonido'}
-            title={progress.soundEnabled ? 'Soinua aktibatuta' : 'Soinua isilduta'}
+            aria-label={
+              progress.soundEnabled
+                ? lang === 'eu'
+                  ? 'Soinua isildu'
+                  : lang === 'en'
+                    ? 'Mute sound'
+                    : 'Desactivar sonido'
+                : lang === 'eu'
+                  ? 'Soinua aktibatu'
+                  : lang === 'en'
+                    ? 'Enable sound'
+                    : 'Activar sonido'
+            }
+            title={
+              progress.soundEnabled
+                ? lang === 'eu'
+                  ? 'Soinua aktibatuta'
+                  : lang === 'en'
+                    ? 'Sound on'
+                    : 'Sonido activado'
+                : lang === 'eu'
+                  ? 'Soinua isilduta'
+                  : lang === 'en'
+                    ? 'Sound muted'
+                    : 'Sonido silenciado'
+            }
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-[#94CDD1] hover:text-[#0F7E86]"
           >
             {progress.soundEnabled ? (
@@ -191,7 +232,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">{dailyCtaLabel}</span>
-            <span className="sm:hidden">Ikasi</span>
+            <span className="sm:hidden">{lang === 'eu' ? 'Ikasi' : lang === 'en' ? 'Study' : 'Estudiar'}</span>
           </button>
         </div>
       </div>

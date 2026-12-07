@@ -1,5 +1,5 @@
 import { missionStatus, missionSummary, notebookCards } from '../logic/biraLearning';
-import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
+import { BIRA_MISSIONS } from '../data/biraCurriculum';
 import React, { useState } from 'react';
 import {
   Award,
@@ -55,8 +55,20 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
     lang === 'eu' ? eu : lang === 'en' ? en : es;
 
   const levelInfo = getEuskaraLevelInfo(progress.xp);
-  const mission=missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id);
-  const guided=missionSummary(progress.biraLearning,FIRST_BIRA_MISSION.id);
+  const biraTotals = BIRA_MISSIONS.reduce(
+    (acc, m) => {
+      const status = missionStatus(progress.biraLearning, m.id);
+      const summary = missionSummary(progress.biraLearning, m.id);
+      return {
+        missionsComplete: acc.missionsComplete + (status.complete ? 1 : 0),
+        stepsDone: acc.stepsDone + status.index,
+        stepsTotal: acc.stepsTotal + m.steps.length,
+        firstCorrect: acc.firstCorrect + summary.firstCorrect,
+        questions: acc.questions + summary.questions,
+      };
+    },
+    { missionsComplete: 0, stepsDone: 0, stepsTotal: 0, firstCorrect: 0, questions: 0 }
+  );
   const achievements = computeEuskaraAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
   const worldStars = getTotalEuskaraChapterStars(progress);
@@ -139,11 +151,16 @@ export const EuskaraProgressView: React.FC<EuskaraProgressViewProps> = ({
       />
 
       <section className="rounded-2xl border border-[#CCE6E7] bg-white p-5 space-y-3">
-        <h2 className="font-display text-lg font-bold">{t('Birarekin ikasitakoa','Aprendizaje con Bira','Learning with Bira')}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-bold">{t('Birarekin ikasitakoa','Aprendizaje con Bira','Learning with Bira')}</h2>
+          <span className="rounded-full bg-[#E8F4F1] px-3 py-1 text-xs font-semibold text-[#0B636A] tabular-nums">
+            {biraTotals.missionsComplete}/{BIRA_MISSIONS.length} {t('misio osatuta', 'misiones completadas', 'missions completed')}
+          </span>
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{mission.index}/{FIRST_BIRA_MISSION.steps.length}</strong><p className="text-sm">{t('Urrats eginda','Pasos realizados','Steps completed')}</p></div>
-          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{guided.firstCorrect}/{guided.questions}</strong><p className="text-sm">{t('Lehen saiakeran zuzen','Aciertos al primer intento','First-attempt correct')}</p></div>
-          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong>{notebookCards(progress.biraLearning).filter(c=>c.studied).length}</strong><p className="text-sm">{t('Gramatika-gako landuta','Reglas trabajadas','Grammar rules studied')}</p></div>
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong className="tabular-nums">{biraTotals.stepsDone}/{biraTotals.stepsTotal}</strong><p className="text-sm">{t('Urrats eginda','Pasos realizados','Steps completed')}</p></div>
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong className="tabular-nums">{biraTotals.firstCorrect}/{biraTotals.questions}</strong><p className="text-sm">{t('Lehen saiakeran zuzen','Aciertos al primer intento','First-attempt correct')}</p></div>
+          <div className="rounded-xl bg-[#E8F4F1] p-3"><strong className="tabular-nums">{notebookCards(progress.biraLearning).filter(c=>c.studied).length}</strong><p className="text-sm">{t('Gramatika-gako landuta','Reglas trabajadas','Grammar rules studied')}</p></div>
         </div>
       </section>
       {/* Metrics Grid */}

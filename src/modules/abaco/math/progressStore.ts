@@ -1,19 +1,15 @@
 import { profileStorage } from '../../../campus/localProfiles';
-import type { AgeTrackId, TopicId } from './curriculum';
-import { TOPIC_INDEX } from './topicIndex';
+import { AgeTrackId, TOPICS, TopicId } from './curriculum';
 import { emptyKu, normalizeKu, type KuState } from './kuTutor';
-import {
-  DAILY_CHALLENGE_XP,
-  computeNextDailyStreak,
-  getTodayDateKey,
-} from './dailyBasics';
-import type { InterestId } from './interests';
+import { computeNextDailyStreak, getTodayDateKey } from '../../../campus/dateUtils';
+import { ADVENTURE_CHAPTER_TITLES, DAILY_CHALLENGE_XP } from './dailyChallengeMeta';
+import { InterestId } from './interests';
 import {
   CompanionId,
   KiboAccessoryId,
   getDefaultCompanionForTrack,
 } from './stageTheme';
-import { type AdventureChapterId, getAdventureChapterById } from '../game/adventureChapters';
+import type { AdventureChapterId } from '../game/adventureEngine';
 
 export type ViewMode = 'alumno' | 'docente';
 
@@ -121,7 +117,7 @@ const LEVEL_TITLES = [
 
 export function createInitialProgress(): StudentProgress {
   const topics = {} as Record<TopicId, TopicProgress>;
-  for (const topic of TOPIC_INDEX) {
+  for (const topic of TOPICS) {
     topics[topic.id] = {
       mastery: 0,
       solved: 0,
@@ -359,7 +355,7 @@ export function recordAdventureComplete(
 ): { next: StudentProgress; isBestStars: boolean } {
   const prevStars = progress.adventureStars[chapterId] ?? 0;
   const isBestStars = stars > prevStars;
-  const chapter = getAdventureChapterById(chapterId);
+  const chapterTitle = ADVENTURE_CHAPTER_TITLES[chapterId] ?? chapterId;
 
   const safeSolved = Math.max(0, Math.floor(solvedCount));
   const safeMistakes = Math.max(0, Math.floor(metrics?.mistakes ?? 0));
@@ -397,7 +393,7 @@ export function recordAdventureComplete(
     }),
     {
       mode: 'desafio',
-      topicTitle: `Aventura: ${chapter.title}`,
+      topicTitle: `Aventura: ${chapterTitle}`,
       correct: safeSolved,
       total: attempts,
       challengesCompleted,
@@ -619,7 +615,7 @@ export function getUnlockedKiboAccessories(progress: StudentProgress): KiboAcces
 }
 
 export function getTrackMasteryAverage(progress: StudentProgress, trackId: AgeTrackId): number {
-  const trackTopics = TOPIC_INDEX.filter((t) => t.trackId === trackId);
+  const trackTopics = TOPICS.filter((t) => t.trackId === trackId);
   if (trackTopics.length === 0) return 0;
   const sum = trackTopics.reduce((acc, t) => acc + (progress.topics[t.id]?.mastery ?? 0), 0);
   return Math.round(sum / trackTopics.length);
@@ -919,7 +915,7 @@ export function migrateAbacoProgress(raw: unknown): StudentProgress {
       : [],
     reviewTopics: Array.isArray(parsed.reviewTopics)
       ? (parsed.reviewTopics.filter((id) =>
-          TOPIC_INDEX.some((t) => t.id === id)
+          TOPICS.some((t) => t.id === id)
         ) as TopicId[]).slice(0, 6)
       : [],
     kiboHighFives: typeof parsed.kiboHighFives === 'number' ? parsed.kiboHighFives : 0,
