@@ -38,11 +38,36 @@ export function createScopedStorage(storage:StorageLike,id:string):StorageLike{
   removeItem:key=>storage.removeItem(scopedKey(key,id)),
  };
 }
-export const profileStorage:StorageLike={
+/** Only for a multi-key backup replacement; the caller emits a single
+ * event after verification or recovery. The active namespace is unchanged. */
+export function profileStorageForRestore():StorageLike{
+ return createScopedStorage(window.localStorage,ACTIVE_PROFILE_ID);
+}
+const SUBJECT_PROGRESS_KEYS = new Set([
+ 'abaco_vivo_progress_v1', 'musikalab_progress_v1', 'euskara_gunea_progress_v1', 'ikasigune_transfer_v1',
+]);
+/** A same-tab storage write does not emit a browser storage event. Notify the
+ * campus only after a changed subject value has been persisted successfully. */
+export function withProgressNotifications(storage:StorageLike,notify:()=>void):StorageLike{
+ return {
+  getItem:key=>storage.getItem(key),
+  setItem:(key,value)=>{
+   const changed=SUBJECT_PROGRESS_KEYS.has(key)&&storage.getItem(key)!==value;
+   storage.setItem(key,value);
+   if(changed)notify();
+  },
+  removeItem:key=>{
+   const changed=SUBJECT_PROGRESS_KEYS.has(key)&&storage.getItem(key)!==null;
+   storage.removeItem(key);
+   if(changed)notify();
+  },
+ };
+}
+export const profileStorage:StorageLike=withProgressNotifications({
  getItem:key=>window.localStorage.getItem(profileStorageKey(key)),
  setItem:(key,value)=>window.localStorage.setItem(profileStorageKey(key),value),
  removeItem:key=>window.localStorage.removeItem(profileStorageKey(key)),
-};
+},()=>window.dispatchEvent(new Event('ikasigune:progress-changed')));
 export function listLocalProfiles(storage:StorageLike,active=ACTIVE_PROFILE_ID):LocalProfile[]{
  const registry=parseProfileRegistry(storage);
  const ids=registry.ids.includes(active)||!validProfileId(active)?registry.ids:[...registry.ids,active];

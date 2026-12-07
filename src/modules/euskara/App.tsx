@@ -1,3 +1,5 @@
+import { clearTransferForSubject } from '../../campus/transferChecks';
+import { profileStorage } from '../../campus/localProfiles';
 import { BiraLibraryView } from './components/BiraLibraryView';
 import { BiraStoryView, BiraStoryEntry } from './components/BiraStoryView';
 import { BiraLabView } from './components/BiraLabView';
@@ -159,7 +161,10 @@ export default function EuskaraApp() {
     if (params.get('world') || params.get('chapter')) return 'munduak';
     return 'hasiera';
   });
-  const [biraFocus,setBiraFocus]=useState<string|undefined>(undefined);
+  const [biraFocus,setBiraFocus]=useState<string|undefined>(()=>{
+    const params=readEuskaraHashParams(),mission=params.get('mission');
+    return (params.get('view')==='abentura'||params.get('view')==='gogoratu')&&BIRA_MISSIONS.some(m=>m.id===mission)?mission!:undefined;
+  });
   const [grammarReturn,setGrammarReturn]=useState<EuskaraViewId>('abentura');
   const [grammarReturnFocus,setGrammarReturnFocus]=useState<string|undefined>(undefined);
   const [pendingWorld, setPendingWorld] = useState<EuskaraWorldId | null>(
@@ -214,6 +219,10 @@ export default function EuskaraApp() {
       }
       if (viewParam && VALID_EUSKARA_VIEWS.includes(viewParam)) {
         stopBasqueSpeech();
+        if(viewParam==='abentura'||viewParam==='gogoratu'){
+          const mission=params.get('mission');
+          setBiraFocus(BIRA_MISSIONS.some(m=>m.id===mission)?mission!:undefined);
+        }
         setActiveView(viewParam);
       }
     };
@@ -351,6 +360,7 @@ export default function EuskaraApp() {
   };
 
   const handleResetProgress = () => {
+    clearTransferForSubject(profileStorage,'euskara');
     clearReview();
     setStartWithReview(false);
     stopBasqueSpeech();
@@ -369,7 +379,7 @@ export default function EuskaraApp() {
         onToggleSound={handleToggleSound}
       />
 
-      <main>
+      <main className="pb-[64px] xl:pb-0">
         {activeView === 'hasiera' && (
           <BiraStudyHome
             progress={progress}

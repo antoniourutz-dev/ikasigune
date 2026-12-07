@@ -1,3 +1,4 @@
+import { CAMPUS_UI_CLASSES } from '../../../campus/designTokens';
 import React from 'react';
 import {
   BookOpen,
@@ -81,22 +82,22 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 
   return (
     <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-1 sm:px-6">
         {/* Zone 1: Brand Identity */}
         <button
           type="button"
           onClick={() => onNavigate('hasiera')}
-          className="flex shrink-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85"
+          className={`${CAMPUS_UI_CLASSES.navigationControl} flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-85`}
         >
-          <EuskaraCompanionAvatar
+          <span className="max-[374px]:hidden"><EuskaraCompanionAvatar
             companionId={progress.selectedCompanion}
             accessory={progress.equippedAccessory}
             size="xs"
-          />
+          /></span>
           <div className="leading-tight">
             <div className="font-display text-sm font-bold tracking-tight text-zinc-900 whitespace-nowrap">
               Euskara Gunea{' '}
-              <span className="hidden font-sans text-xs font-medium text-[#0B636A] lg:inline">
+              <span className="hidden font-sans text-xs font-medium text-[#0B636A] 2xl:inline">
                 · {worldName}
               </span>
             </div>
@@ -109,7 +110,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
         {/* Zone 2: Primary Navigation (Desktop/Tablet) */}
         <nav
           aria-label="Euskara Gunea"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 xl:flex"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -129,7 +130,8 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                 type="button"
                 title={titleTooltip}
                 onClick={() => onNavigate(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`${CAMPUS_UI_CLASSES.navigationControl} inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-[#0F7E86] text-white shadow-xs'
                     : 'text-zinc-600 hover:bg-[#EBF6F6] hover:text-[#0B636A]'
@@ -148,7 +150,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             type="button"
             onClick={() => onNavigate('aurrerapena')}
             aria-label={lang === 'eu' ? 'Aurrerapena' : lang === 'en' ? 'Progress' : 'Progreso'}
-            className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold tabular-nums md:hidden ${
+            className={`${CAMPUS_UI_CLASSES.navigationControl} inline-flex items-center gap-1 border px-2 text-xs font-semibold tabular-nums xl:hidden ${
               activeView === 'aurrerapena'
                 ? 'border-[#0F7E86] bg-[#0F7E86] text-white'
                 : 'border-zinc-200 bg-white text-zinc-700'
@@ -187,7 +189,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
                     ? 'Sound muted'
                     : 'Sonido silenciado'
             }
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-[#94CDD1] hover:text-[#0F7E86]"
+            className={`${CAMPUS_UI_CLASSES.navigationControl} inline-flex w-11 shrink-0 items-center justify-center border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-[#94CDD1] hover:text-[#0F7E86]`}
           >
             {progress.soundEnabled ? (
               <Volume2 className="h-4 w-4" />
@@ -199,7 +201,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <button
             type="button"
             onClick={onStartDaily}
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`${CAMPUS_UI_CLASSES.navigationControl} inline-flex shrink-0 items-center gap-1.5 px-2 text-xs font-semibold whitespace-nowrap transition-colors ${
               dailyDoneToday
                 ? 'border border-[#CCE6E7] bg-[#EBF6F6] text-[#0B636A] hover:bg-[#DCF0F1]'
                 : 'bg-[#0F7E86] text-white shadow-xs hover:bg-[#0B636A]'

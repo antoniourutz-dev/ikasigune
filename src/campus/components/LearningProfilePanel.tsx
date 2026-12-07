@@ -2,20 +2,20 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, BookOpenCheck, CalendarDays, History } from 'lucide-react';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { SUBJECT_GUARDIANS } from '../../guardians/guardianCatalog';
-import { buildLearningProfile, learningModeLabel, type LearningObjective, type LearningStatus } from '../learningProfile';
+import { buildLearningProfile, learningModeLabel, type LearningObjective, type LearningStatus, type LearningProfile } from '../learningProfile';
 import { buildDirectorSession, describeBlock, readDirectorSession, blockEvidence, type DirectorContext } from '../kimuDirector';
 import { buildWeeklyPlan, readWeeklyState } from '../kimuWeekly';
 import type { ActiveSubjectId } from '../studentAggregator';
 import type { CampusLanguage } from '../i18n';
 
-type Props={context:DirectorContext;language:CampusLanguage};
+type Props={language:CampusLanguage}&({context:DirectorContext;profile?:LearningProfile}|{context?:never;profile:LearningProfile});
 const card='rounded-2xl border border-[#DCE4CE] bg-white p-4 sm:p-6 dark:border-[#2A3B2B] dark:bg-[#141D15]';
 const subcard='rounded-xl border border-stone-200 p-3 dark:border-slate-800';
-const btn='min-h-[40px] rounded-lg border px-3 text-xs font-semibold';
+const btn='min-h-[44px] rounded-lg border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2';
 const colors:Record<ActiveSubjectId,string>={matematicas:'text-[#58527A] dark:text-[#B6A9E1]',musica:'text-[#965414] dark:text-[#F0B469]',euskara:'text-[#0B666D] dark:text-[#80D0D0]'};
 const order:ActiveSubjectId[]=['matematicas','musica','euskara'];
 type Filter='all'|LearningStatus|'long'|'recurrent';
-export function LearningProfilePanel({context,language}:Props){
+export function LearningProfilePanel({context,profile:providedProfile,language}:Props){
  const t=(es:string,eu:string,en:string)=>language==='eu'?eu:language==='en'?en:es;
  const names:Record<ActiveSubjectId,string>={matematicas:t('Matemáticas','Matematika','Mathematics'),musica:t('Música','Musika','Music'),euskara:'Euskara'};
  const units:Record<ActiveSubjectId,string>={matematicas:t('temas','gai','topics'),musica:t('objetivos','helburu','goals'),euskara:t('formas','forma','forms')};
@@ -23,13 +23,15 @@ export function LearningProfilePanel({context,language}:Props){
  const [subject,setSubject]=useState<ActiveSubjectId>('matematicas');
  const [filter,setFilter]=useState<Filter>('all');
  const [page,setPage]=useState(0);
- const profile=useMemo(()=>buildLearningProfile(context,language),[context,language]);
+ const profile=useMemo(()=>providedProfile??buildLearningProfile(context!,language),[context,language,providedProfile]);
  const current=profile.subjects.find(s=>s.subject===subject)!;
  const filtered=current.objectives.filter(r=>filter==='all'||(filter==='long'?!!r.longVerification:filter==='recurrent'?r.errorDays>=2:r.status===filter));
  const pageCount=Math.max(1,Math.ceil(filtered.length/8)),currentPage=Math.min(page,pageCount-1);
- const week=buildWeeklyPlan(readWeeklyState(context.today),context);
- const plan=readDirectorSession(context)??buildDirectorSession(context,week.recommendedBudget,week.policy);
- const next=plan.blocks.filter(b=>blockEvidence(b,context)<b.target);
+ const next=context?(()=>{
+  const week=buildWeeklyPlan(readWeeklyState(context.today),context);
+  const plan=readDirectorSession(context)??buildDirectorSession(context,week.recommendedBudget,week.policy);
+  return plan.blocks.filter(b=>blockEvidence(b,context)<b.target);
+ })():[];
  const format=(day:string)=>new Intl.DateTimeFormat(language==='eu'?'eu-ES':language==='en'?'en-GB':'es-ES',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'));
  const choose=(s:ActiveSubjectId)=>{setSubject(s);setFilter('all');setPage(0);};
  const filters:[Filter,string][]=[['all',t('Todos','Denak','All')],['due',status.due],['retention',status.retention],['long',t('14+ días comprobados','14+ egun egiaztatuta','14+ days checked')],['recurrent',t('Dificultades repetidas','Zailtasun errepikatuak','Recurring difficulties')]];
@@ -43,7 +45,7 @@ export function LearningProfilePanel({context,language}:Props){
   {r.patterns.map(p=><p key={p} className="text-xs text-slate-500 dark:text-slate-400">{t('Indicio de ejercicios de Ku','Kuren ariketen zantzua','Ku exercise indication')}: {p}</p>)}
  </div>;
  return <section className={card} aria-labelledby="learning-profile-title">
-  <div className="flex items-start gap-3"><GuardianAvatar guardian="kimu" mood="encourage" size={62}/><div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">Kimu · {t('Memoria de aprendizaje','Ikaskuntza-memoria','Learning memory')}</p><h2 id="learning-profile-title" className="mt-1 text-2xl font-bold text-slate-950 dark:text-white">{t('Mi perfil de aprendizaje','Nire ikaskuntza-profila','My learning profile')}</h2><p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t('Descubre qué has practicado, qué has recuperado y qué conviene comprobar otra vez. Tus puntos y premios no determinan estos resultados.','Ikusi zer landu duzun, zer berreskuratu duzun eta zer egiaztatu behar duzun berriro. Puntuek eta sariek ez dituzte emaitza hauek zehazten.','See what you practised, recalled and should check again. Points and rewards do not determine these results.')}</p></div></div>
+  <div className="flex items-start gap-3"><GuardianAvatar guardian="kimu" mood="encourage" size={62}/><div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">Kimu · {t('Memoria de aprendizaje','Ikaskuntza-memoria','Learning memory')}</p><h2 id="learning-profile-title" className="mt-1 text-2xl font-bold text-slate-950 dark:text-white">{context?t('Mi perfil de aprendizaje','Nire ikaskuntza-profila','My learning profile'):t('Historial de aprendizaje','Ikaskuntza-historia','Learning history')}</h2><p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t('Descubre qué has practicado, qué has recuperado y qué conviene comprobar otra vez. Tus puntos y premios no determinan estos resultados.','Ikusi zer landu duzun, zer berreskuratu duzun eta zer egiaztatu behar duzun berriro. Puntuek eta sariek ez dituzte emaitza hauek zehazten.','See what you practised, recalled and should check again. Points and rewards do not determine these results.')}</p></div></div>
   <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400"><History size={15} className="shrink-0"/>{profile.firstRecordedDay?t('Fechas con nueva evidencia:','Ebidentzia berriko datak:','Dates with new evidence:')+' '+profile.recordedDays+' · '+format(profile.firstRecordedDay)+' – '+format(profile.lastRecordedDay!):t('El historial fechado comienza con las nuevas actividades. No se inventan fechas a partir de las estadísticas anteriores.','Datadun historia jarduera berriekin hasten da. Ez da aurreko estatistiketatik datarik asmatzen.','Dated history starts with new activities. Dates are not invented from earlier statistics.')}</p>
   <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">{profile.subjects.map(s=><button type="button" key={s.subject} aria-pressed={subject===s.subject} onClick={()=>choose(s.subject)} className={'rounded-xl border p-3 text-left '+(subject===s.subject?'border-[#4B6E2A] bg-[#F0F6E9] dark:bg-[#243023]':'border-stone-200 bg-stone-50 dark:border-slate-800 dark:bg-slate-900')}>
    <div className="flex items-center gap-2"><GuardianAvatar guardian={SUBJECT_GUARDIANS[s.subject]} mood="encourage" size={36}/><div><p className={'text-sm font-bold '+colors[s.subject]}>{names[s.subject]}</p><p className="text-xs text-slate-600 dark:text-slate-300">{s.objectives.length} {units[s.subject]} {t('observados','behatuak','observed')}</p></div></div>
@@ -65,10 +67,10 @@ export function LearningProfilePanel({context,language}:Props){
     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('Las dificultades repetidas requieren resultados no satisfactorios en dos fechas registradas. No identifican por sí solas la causa de un error.','Zailtasun errepikatuek bi datatan emaitza desegokiak behar dituzte. Ez dute errorearen kausa berez identifikatzen.','Recurring difficulties require unsuccessful results on two recorded dates. They do not identify the cause of an error.')}</p>
    </div>
   </div>
-  <div className="mt-5 rounded-xl border border-[#DCE4CE] bg-[#F7F9F2] p-4 dark:border-[#2A3B2B] dark:bg-[#1A261A]"><h3 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100"><CalendarDays size={18}/>{t('Próximos objetivos con Kimu','Hurrengo helburuak Kimurekin','Next goals with Kimu')}</h3>
+  {context&&<div className="mt-5 rounded-xl border border-[#DCE4CE] bg-[#F7F9F2] p-4 dark:border-[#2A3B2B] dark:bg-[#1A261A]"><h3 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100"><CalendarDays size={18}/>{t('Próximos objetivos con Kimu','Hurrengo helburuak Kimurekin','Next goals with Kimu')}</h3>
    {next.length?<div className="mt-2 divide-y divide-[#DCE4CE] dark:divide-[#2A3B2B]">{next.map(b=>{const d=describeBlock(b,context,language);return <div key={b.subject} className="py-3"><p className={'text-xs font-bold '+colors[b.subject]}>{names[b.subject]} · {d.reason}</p><p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{d.title}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{d.detail}</p></div>;})}</div>:<p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{t('No hay bloques pendientes en la propuesta de hoy.','Ez dago gaurko proposamenean egiteko blokerik.','No pending blocks in today’s suggestion.')}</p>}
    <a href="#/" className="mt-3 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#4B6E2A] px-4 py-2 text-sm font-bold text-white">{t('Ver mi itinerario','Nire ibilbidea ikusi','View my path')}<ArrowRight size={16}/></a>
-  </div>
+  </div>}
   <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t('Datos locales de este navegador: la vista muestra hasta 16 fechas por objetivo de los últimos 180 días. Los registros anteriores solo aportan sus contadores y etapas originales. No es una evaluación escolar ni un perfil comparativo entre alumnos.','Nabigatzaileko tokiko datuak: ikuspegiak azken 180 egunetako 16 data erakusten ditu gehienez helburuko. Aurreko erregistroek jatorrizko kontagailuak eta etapak soilik ematen dituzte.','Local browser data: this view shows up to 16 dates per goal from the past 180 days. Earlier records contribute only their original counters and stages. Not a school assessment or a comparison between students.')}</p>
  </section>;
 }
