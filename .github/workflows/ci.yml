@@ -78,6 +78,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/professional-preview.log" 2>&1 &
           node tests/professional-phase0-browser.mjs
           node tests/professional-ux-browser.mjs
+          node tests/math-writing-browser.mjs
           node tests/professional-activity-browser.mjs
           node --import tsx tests/professional-panel-browser.mjs
           node --import tsx tests/professional-tutor-browser.mjs
