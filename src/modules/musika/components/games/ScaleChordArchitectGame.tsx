@@ -333,6 +333,56 @@ export const ScaleChordArchitectGame: React.FC<{
 
   const whiteWidthPct = 100 / keyboard.whites.length;
 
+  const notationStage = (
+    <div className="p-5 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center gap-3">
+      <div className="w-full max-w-lg">
+        {mode === 'key-signature' && challenge.keySig ? (
+          <StaffScore
+            clef="treble"
+            keySignature={challenge.keySig.vexKey}
+            notes={checked ? challenge.expectedNotes : undefined}
+            width={380}
+            height={145}
+          />
+        ) : (
+          <StaffScore
+            clef="treble"
+            notes={checked ? challenge.expectedNotes : selectedNotes}
+            asChord={mode === 'chord'}
+            width={460}
+            height={145}
+          />
+        )}
+      </div>
+
+      {mode !== 'key-signature' && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={selectedNotes.length === 0}
+            onClick={playBuilt}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
+          >
+            <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <span>{t('architect.playBuilt')}</span>
+          </button>
+          {!checked && (
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedMidis(challenge.root ? [noteToMidi(challenge.root)] : [])
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#6B543F] dark:text-[#C7AE8D] hover:bg-[#FAF1DF] cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('architect.clearSelection')}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <GameShell
       title={t('games.catalog.chord-scale-lab.title')}
@@ -397,54 +447,7 @@ export const ScaleChordArchitectGame: React.FC<{
           )}
         </div>
 
-        {/* Live VexFlow Notation Stage */}
-        <div className="p-5 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center gap-3">
-          <div className="w-full max-w-lg">
-            {mode === 'key-signature' && challenge.keySig ? (
-              <StaffScore
-                clef="treble"
-                keySignature={challenge.keySig.vexKey}
-                notes={checked ? challenge.expectedNotes : undefined}
-                width={380}
-                height={145}
-              />
-            ) : (
-              <StaffScore
-                clef="treble"
-                notes={checked ? challenge.expectedNotes : selectedNotes}
-                asChord={mode === 'chord'}
-                width={460}
-                height={145}
-              />
-            )}
-          </div>
-
-          {mode !== 'key-signature' && (
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                disabled={selectedNotes.length === 0}
-                onClick={playBuilt}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#5B3C1C] dark:text-[#F5E6CE] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
-              >
-                <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
-                <span>{t('architect.playBuilt')}</span>
-              </button>
-              {!checked && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedMidis(challenge.root ? [noteToMidi(challenge.root)] : [])
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] text-[#6B543F] dark:text-[#C7AE8D] hover:bg-[#FAF1DF] cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t('architect.clearSelection')}</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        {mode === 'key-signature' && notationStage}
 
         {/* Interactive Construction Keyboard OR Key Signature Picker */}
         {mode === 'key-signature' ? (
@@ -487,7 +490,7 @@ export const ScaleChordArchitectGame: React.FC<{
         ) : (
           <>
             <div className="overflow-x-auto pb-1">
-              <div className="relative h-40 min-w-[540px] select-none rounded-xl border-2 border-[#6B4A2E] bg-[#2B1E14] p-1.5 shadow-sm">
+              <div className="relative h-32 sm:h-40 [@media(max-height:500px)]:h-24 min-w-0 select-none rounded-xl border-2 border-[#6B4A2E] bg-[#2B1E14] p-1.5 shadow-sm">
                 <div className="relative flex h-full w-full">
                   {keyboard.whites.map((wk) => {
                     const isSel = selectedMidis.includes(wk.midi);
@@ -566,6 +569,8 @@ export const ScaleChordArchitectGame: React.FC<{
             )}
           </>
         )}
+
+        {mode !== 'key-signature' && notationStage}
 
         {/* Feedback Banner */}
         {checked && (
