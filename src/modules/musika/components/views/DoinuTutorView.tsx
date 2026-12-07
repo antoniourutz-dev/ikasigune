@@ -1,3 +1,4 @@
+import { activityStyles } from '../../../../campus/ui/activityStyles';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Music2 } from 'lucide-react';
 import { GuardianAvatar } from '../../../../guardians/GuardianAvatar';
@@ -7,9 +8,10 @@ import { DOINU_DOMAINS, DOINU_SKILLS, DOINU_TOLERANCE, getDoinuSkill, type Doinu
 import { doinuDueSkills, doinuPrerequisite, doinuStatus, normalizeDoinu } from '../../logic/doinuTutor';
 import { getTodayDateString } from '../../store/progressLogic';
 
-const card='rounded-2xl border border-[#EBDCB8] bg-white p-4 sm:p-5 dark:border-[#3B2E1E] dark:bg-[#181410]';
-const button='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#965414] px-4 py-2 text-sm font-bold text-white hover:bg-[#7D450F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#965414]';
-const secondary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#EBDCB8] px-3 py-2 text-sm font-semibold text-[#965414] hover:bg-[#FAF3E6] dark:border-[#3B2E1E] dark:text-[#F0B469] dark:hover:bg-[#261D14]';
+const activity=activityStyles('musica');
+const card=activity.surface;
+const button=activity.primary;
+const secondary=activity.secondary;
 type Props={progress:UserProgress;initialSkill?:string;onLaunch:(config:GameLaunchConfig,skillId:string)=>void;onBack:()=>void};
 export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
  const {language}=useI18n();

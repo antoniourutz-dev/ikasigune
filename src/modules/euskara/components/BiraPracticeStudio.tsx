@@ -1,3 +1,5 @@
+import { ActivityFeedback, ActivitySurface } from '../../../campus/ui/ActivityUI';
+import { activityStyles } from '../../../campus/ui/activityStyles';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Volume2 } from 'lucide-react';
 import { contextFor, filledContext, transformationFor, constructionFor } from '../logic/catalogContexts';
@@ -14,10 +16,11 @@ import type { EuskaraProgress,EuskaraWorldId,SupportLanguage } from '../types';
 
 export type PracticeMode='write'|'context'|'transform'|'build';
 type T=(eu:string,es:string,en:string)=>string;
-const section='rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-4 sm:p-6 shadow-2xs';
-const button='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#CFE7E6] bg-white px-3 py-2 text-sm font-bold text-[#0B666D] hover:bg-[#E9F5F4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86] disabled:opacity-50';
-const primary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#0F7E86] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B666D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86] disabled:opacity-50';
-const field='w-full rounded-xl border border-[#CFE7E6] bg-white p-3 text-base text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F7E86]';
+const activity=activityStyles('euskara');
+const section=activity.surface;
+const button=activity.secondary;
+const primary=activity.primary;
+const field=activity.input;
 const worlds=[['kostaldea','Itsasaldea'],['basoa','Basoa'],['plaza','Plaza'],['gailurra','Gailurra']] as const;
 function modes(t:T):{id:PracticeMode;label:string;desc:string}[]{return [
   {id:'write',label:t('Idatzi','Escribir','Write'),desc:t('Idatzi adizkia edo forma.','Recupera la forma sin opciones.','Recall the form without choices.')},
@@ -54,9 +57,9 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
     if(mode!=='build'){recordReviewAttempt(item,ok,'laboratory');onRecorded();}
   };
   const reveal=()=>{if(locked.current)return;locked.current=true;setResult('revealed');};
-  return <section className={section}>
+  return <ActivitySurface subject="euskara">
     <p className="text-xs font-bold uppercase tracking-wider text-[#0B666D]">{modes(t).find(m=>m.id===mode)?.label}</p>
-    <h3 className="mt-2 text-lg font-bold text-slate-900">{catalogPrompt(item,lang)}</h3>
+    <h3 className={activity.prompt+' mt-2'}>{catalogPrompt(item,lang)}</h3>
     {mode==='context'&&context&&<p className="my-4 rounded-xl bg-[#E9F5F4] p-4 text-xl font-bold leading-relaxed text-slate-900">{context.template.replace('____','_______')}</p>}
     {mode==='transform'&&pair&&<div className="my-4 rounded-xl bg-[#E9F5F4] p-4"><p className="text-sm text-slate-600">{catalogPrompt(pair.from,lang)}</p><p className="mt-2 text-2xl font-bold text-[#0B666D]">{pair.from.answer} → ?</p><p className="mt-2 text-sm text-slate-600">{t('Adierazitako formara aldatu, ez esaldi osoa.','Transforma la forma indicada, no una frase completa.','Transform the specified form, not a whole sentence.')}</p></div>}
     {mode==='build'&&chunks&&<div className="mt-4 space-y-3">
@@ -74,15 +77,13 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
       <input id="bira-practice-answer" value={answer} className={field} onChange={e=>setAnswer(e.target.value)} disabled={!!result} autoComplete="off" spellCheck={false}/>
       <div className="flex flex-wrap gap-2"><button className={primary} type="submit" disabled={!!result||!answer.trim()}>{t('Egiaztatu','Comprobar','Check')}</button><button type="button" className={button} disabled={!!result} onClick={reveal}>{t('Ikusi eredua','Ver solución','Show answer')}</button></div>
     </form>}
-    {result&&<div className="mt-4 rounded-xl bg-[#F2F9F8] p-4" aria-live="polite">
-      <p className="font-bold text-slate-900">{result==='correct'?t('Oso ondo!','¡Correcto!','Correct!'):result==='wrong'?(mode==='build'?t('Ez dator bat ereduarekin.','No coincide con el modelo.','Does not match the model.'):t('Berrikusteko forma','Forma para reforzar','Form to review')):t('Eredua','Solución consultada','Answer revealed')}</p>
-      <p className="mt-2 text-xl font-bold text-[#0B666D]">{mode==='build'||mode==='context'?full:item.answer}</p>
-      {mode!=='build'&&<p className="mt-1 text-sm text-slate-600">{catalogFeedback(item,lang)}</p>}
-      {soundOn&&<button type="button" className={button+' mt-2'} onClick={()=>speakBasqueText(mode==='context'||mode==='build'?full:item.answer,true)}><Volume2 size={16}/>{t('Entzun','Escuchar','Listen')}</button>}
-      <div className="mt-4"><button className={primary} type="button" onClick={onNext}>{t('Hurrengoa','Siguiente','Next')}<ArrowRight size={16}/></button></div>
-    </div>}
+    {result&&<ActivityFeedback className="mt-4" outcome={result==='correct'?'correct':result==='wrong'?'incorrect':'revealed'} title={result==='correct'?t('Oso ondo!','¡Correcto!','Correct!'):result==='wrong'?(mode==='build'?t('Ez dator bat ereduarekin.','No coincide con el modelo.','Does not match the model.'):t('Berrikusteko forma','Forma para reforzar','Form to review')):t('Eredua','Solución consultada','Answer revealed')}
+      action={<>{soundOn&&<button type="button" className={button} onClick={()=>speakBasqueText(mode==='context'||mode==='build'?full:item.answer,true)}><Volume2 size={16} aria-hidden="true"/>{t('Entzun','Escuchar','Listen')}</button>}<button className={primary} type="button" onClick={onNext}>{t('Hurrengoa','Siguiente','Next')}<ArrowRight size={16} aria-hidden="true"/></button></>}>
+      <p className="text-xl font-bold" lang="eu">{mode==='build'||mode==='context'?full:item.answer}</p>
+      {mode!=='build'&&<p>{catalogFeedback(item,lang)}</p>}
+    </ActivityFeedback>}
     {context&&(mode==='context'||mode==='build')&&<p className="mt-3 text-xs text-slate-500">{context.origin??'HitzBira'} · {t('Proba-adibidea','Ejemplo piloto','Pilot example')}</p>}
-  </section>;
+  </ActivitySurface>;
 }
 
 export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgress;exploreForm?:string}){
