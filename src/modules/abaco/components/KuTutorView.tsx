@@ -1,3 +1,5 @@
+import { ActivityFeedback, ActivityHint, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
+import { activityStyles } from '../../../campus/ui/activityStyles';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, Lightbulb } from 'lucide-react';
 import { GuardianAvatar } from '../../../guardians/GuardianAvatar';
@@ -8,9 +10,10 @@ import { kuDueTopics, kuInitialTopic, kuPrerequisite, kuTopicStatus, nextKuQuest
 import { getTodayDateKey } from '../math/dailyChallenge';
 
 type Props={progress:StudentProgress;initialTopicId?:TopicId;onObserve:(o:KuObservation)=>void;onPractice:(id:TopicId)=>void;onBack:()=>void};
-const card='rounded-2xl border border-[#DCD9EA] bg-white p-4 sm:p-5';
-const button='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#58527A] px-4 py-2 text-sm font-bold text-white hover:bg-[#454063] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58527A] disabled:opacity-50';
-const secondary='inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#DCD9EA] bg-white px-3 py-2 text-sm font-semibold text-[#454063] hover:bg-[#F3F1F8] disabled:opacity-50';
+const activity=activityStyles('matematicas');
+const card=activity.surface;
+const button=activity.primary;
+const secondary=activity.secondary;
 const statusLabels={unobserved:'Por explorar',learning:'En aprendizaje',due:'Repaso pendiente',retention:'Evidencia de retención'};
 const categoryLabels={numeros:'Sentido numérico y cálculo','medidas-geometria':'Medida y geometría','algebra-funciones':'Álgebra, datos y razonamiento',problemas:'Resolución de problemas'};
 export function KuTutorView({progress,initialTopicId,onObserve,onPractice,onBack}:Props){
@@ -67,18 +70,20 @@ export function KuTutorView({progress,initialTopicId,onObserve,onPractice,onBack
       {base&&<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F3F1F8] p-3 text-sm"><div><p className="font-bold text-slate-800">Comprobar base: {base.shortTitle}</p><p className="text-xs text-slate-600">Recomendación orientativa, no requisito de acceso.</p></div><button className={secondary} type="button" onClick={()=>onPractice(base.id)}>Practicar base</button></div>}
       {nextDate&&<p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><CalendarDays size={16}/>Próximo repaso: {fmt(nextDate)}</p>}
       {!question&&selected&&<button type="button" className={button+' mt-4'} onClick={()=>load(selected,true)}>{completed?'Practicar otro bloque':'Empezar 3 ejercicios'}<ArrowRight size={17}/></button>}
-      {completed&&<p role="status" className="mt-3 rounded-xl bg-[#F3F1F8] p-3 text-sm text-slate-700">Bloque terminado. Tu calendario se ha actualizado con las respuestas registradas. Puedes volver a Kimu o seguir practicando.</p>}
+      {completed&&<ActivitySurface subject="matematicas" kind="result" className="mt-3"><p role="status" className="text-sm">Bloque terminado. Tu calendario se ha actualizado con las respuestas registradas. Puedes volver a Kimu o seguir practicando.</p></ActivitySurface>}
       {question&&<div className="mt-5 space-y-4 border-t border-[#DCD9EA] pt-4">
-        <p className="text-xs font-bold text-slate-500">Ejercicio {index+1}/3 · respuesta escrita</p>
-        <p className="text-lg font-bold leading-relaxed text-slate-900">{question.prompt}</p>
+        <ActivityProgress subject="matematicas" label={`Ejercicio ${index+1} de 3`} completed={index+(result?1:0)} total={3} detail="Respuesta escrita"/>
+        <p className={activity.prompt}>{question.prompt}</p>
         <form className="space-y-3" onSubmit={e=>{e.preventDefault();submit();}}>
           <label htmlFor="ku-tutor-input" className="block text-sm font-semibold">Tu respuesta</label>
-          <input id="ku-tutor-input" className="w-full rounded-xl border border-[#DCD9EA] p-3 text-lg" value={input} disabled={!!result} autoComplete="off" spellCheck={false} onChange={e=>{setInput(e.target.value);setInvalid(false);}} placeholder="Escribe un número o fracción"/>
+          <input id="ku-tutor-input" className={activity.input+' text-lg'} value={input} disabled={!!result} autoComplete="off" spellCheck={false} onChange={e=>{setInput(e.target.value);setInvalid(false);}} placeholder="Escribe un número o fracción"/>
           {invalid&&<p role="alert" className="text-sm text-slate-600">Escribe una respuesta numérica válida, por ejemplo 12, 2,5 o 3/4.</p>}
           <div className="flex flex-wrap gap-2"><button type="submit" className={button} disabled={!input.trim()||!!result}>Comprobar</button><button type="button" className={secondary} disabled={hint||!!result} onClick={()=>setHint(true)}><Lightbulb size={16}/>Pista</button></div>
         </form>
-        {hint&&<p className="rounded-xl bg-[#F3F1F8] p-3 text-sm text-slate-700">{question.hint}</p>}
-        {result&&<div aria-live="polite" className="rounded-xl bg-[#F3F1F8] p-4"><p className="font-bold text-slate-900">{result.correct?(hint?'Correcto con ayuda':'Correcto sin pista'):'Vamos a revisar el procedimiento'}</p><p className="mt-2 text-xl font-bold text-[#454063]">{question.display}</p><p className="mt-2 text-sm text-slate-700">{question.explanation}</p>{!result.correct&&result.pattern&&!hint&&<p className="mt-2 text-sm text-slate-600">Posible aspecto a comprobar: {KU_PATTERN_LABELS[result.pattern]}. Una sola respuesta no permite saber qué ha ocurrido.</p>}<button type="button" className={button+' mt-3'} onClick={advance}>{index===2?'Terminar bloque':'Siguiente'}<ArrowRight size={16}/></button></div>}
+        {hint&&<ActivityHint title="Pista">{question.hint}</ActivityHint>}
+        {result&&<ActivityFeedback outcome={result.correct?(hint?'assisted':'correct'):'incorrect'} title={result.correct?(hint?'Correcto con ayuda':'Correcto sin pista'):'Vamos a revisar el procedimiento'} action={<button type="button" className={button} onClick={advance}>{index===2?'Terminar bloque':'Siguiente'}<ArrowRight size={16} aria-hidden="true"/></button>}>
+          <p className="text-xl font-bold">{question.display}</p><p>{question.explanation}</p>{!result.correct&&result.pattern&&!hint&&<p>Posible aspecto a comprobar: {KU_PATTERN_LABELS[result.pattern]}. Una sola respuesta no permite saber qué ha ocurrido.</p>}
+        </ActivityFeedback>}
       </div>}
       <p className="mt-4 text-xs leading-relaxed text-slate-500">Dos ejercicios diferentes, correctos sin pista en una fecha de repaso, avanzan una etapa (1, 3, 7, 14 y 30 días). Repetir el mismo ejercicio o usar pistas no aporta ese crédito.</p>
     </section>

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, mejora-profesional, ux-profesional]
+    branches: [main, mejora-profesional, ux-profesional, diseno-actividades]
   pull_request:
 
 concurrency:
@@ -68,6 +68,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/professional-preview.log" 2>&1 &
           node tests/professional-phase0-browser.mjs
           node tests/professional-ux-browser.mjs
+          node tests/professional-activity-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,5 +76,6 @@ jobs:
           path: |
             test-results/professional/
             test-results/ux/
+            test-results/activity/
             ${{ runner.temp }}/professional-preview.log
           if-no-files-found: warn
