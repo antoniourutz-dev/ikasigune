@@ -199,7 +199,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                 {t.milestonesLabel}
               </span>
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
               {t.accuracyLabel}:{' '}
               <strong className="font-mono text-slate-800 dark:text-slate-200">
                 {plan.masteryEvidence.overallAccuracyPercent !== null
@@ -220,7 +220,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                 · {plan.gameRewards.totalStars} ★
               </span>
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
               {t.pointsHint}
             </p>
           </div>

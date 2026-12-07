@@ -21,7 +21,7 @@ const rows=await Promise.all([...files].sort().map(async file=>{
 }));
 const entryBytes=rows.find(x=>x.file===manifest[entry].file).bytes;
 const staticGzip=rows.reduce((n,x)=>n+x.gzipBytes,0);
-const budgets={entryBytes:600000,staticGzipBytes:650*1024};
+const budgets={entryBytes:560000,staticGzipBytes:250*1024};
 const report={entryBytes,staticGzipBytes:staticGzip,budgets,files:rows};
 await mkdir('test-results/performance',{recursive:true});
 await writeFile('test-results/performance/startup.json',JSON.stringify(report,null,2));

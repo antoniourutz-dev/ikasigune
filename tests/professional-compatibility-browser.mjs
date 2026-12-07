@@ -22,10 +22,10 @@ try{
   const audit=async(label)=>{
    const result=await page.evaluate(async()=>{const r=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))};});
    reports.push({name,route:label,...result});
-   console.log('A11Y_SAMPLE '+JSON.stringify({engine,name,route:label,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}));
+   console.log('A11Y_SAMPLE '+JSON.stringify({engine,name,route:label,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,targets:v.nodes.map(n=>n.target)}))}));
    // Initial report, not a claim of conformance. Gate route-independent
-   // essentials only; remaining findings must be triaged before release.
-   const blocking=new Set(['document-title','html-has-lang','html-lang-valid']);
+   // essentials and measured contrast; remaining findings must be triaged before release.
+   const blocking=new Set(['document-title','html-has-lang','html-lang-valid','color-contrast']);
    assert.deepEqual(result.violations.filter(v=>blocking.has(v.id)),[]);
   };
   try{
@@ -35,8 +35,8 @@ try{
    console.log('LOCAL_LOAD_SAMPLE '+JSON.stringify({engine,name,...perf}));
    // Open a deferred disclosure and verify its lazy content actually mounts.
    const map=page.getByTestId('campus-world-map');await map.locator(':scope > summary').click();await map.locator('img').first().waitFor();await measure('map');
-   await page.goto(url+'#/matematicas?view=tutor&topic=tablas-multiplicar');await page.getByTestId('learning-goal').waitFor();await measure('math');
-   await page.goto(url+'#/musica?section=tutor&skill=read%3Atreble%3A1');await page.getByTestId('learning-goal').waitFor();await measure('music');
+   await page.goto(url+'#/matematicas?view=tutor&topic=tablas-multiplicar');await page.getByTestId('learning-goal').filter({hasText:'Resolver multiplicaciones'}).waitFor();await measure('math');
+   await page.goto(url+'#/musica?section=tutor&skill=read%3Atreble%3A1');await page.getByTestId('learning-goal').filter({hasText:'7 de 8 respuestas correctas'}).waitFor();await measure('music');
    await page.goto(url+'#/euskara?view=tailerra&review=1');await page.locator('h1,h2').first().waitFor();await measure('euskara');
    await page.goto(url+'#/panel?tab=familia');await page.getByTestId('pedagogical-overview-family').waitFor();await measure('family');await audit('family');
    await page.screenshot({path:artifacts+'/'+engine+'-'+name+'.png',fullPage:true});
