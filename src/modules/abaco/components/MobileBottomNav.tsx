@@ -1,3 +1,4 @@
+import { CAMPUS_UI_CLASSES } from '../../../campus/designTokens';
 import { BarChart3, Compass, FlaskConical, Gamepad2, Map as MapIcon } from 'lucide-react';
 import { AppView } from './TopBar';
 
@@ -18,7 +19,7 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
   return (
     <nav
       aria-label="Navegación móvil inferior"
-      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 dark:bg-[#141B15]/95 backdrop-blur-md border-t border-[#DCD9EA] dark:border-[#29362B] pb-safe"
+      className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 dark:bg-[#141B15]/95 backdrop-blur-md border-t border-[#DCD9EA] dark:border-[#29362B] pb-safe"
     >
       <div className="grid grid-cols-5 h-[58px]">
         {MOBILE_TABS.map((tab) => {
@@ -31,7 +32,7 @@ export function MobileBottomNav({ activeView, onNavigate }: MobileBottomNavProps
               type="button"
               onClick={() => onNavigate(tab.id)}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors ${
+              className={`${CAMPUS_UI_CLASSES.navigationControl} relative flex min-w-0 flex-col items-center justify-center gap-0.5 transition-colors ${
                 isCurrent
                   ? 'text-[#524E72] dark:text-[#C4B5FD] font-bold'
                   : 'text-[#6A6587] dark:text-slate-400 hover:text-[#232037] dark:hover:text-slate-100 font-medium'
