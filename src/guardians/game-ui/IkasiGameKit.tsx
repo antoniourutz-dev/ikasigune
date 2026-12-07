@@ -59,7 +59,7 @@ export function WorldTransition({
       )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/92 via-[#FFFDF9]/82 to-[#FFFDF9]/65"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/92 via-[#FFFDF9]/82 to-[#FFFDF9]/65 dark:from-[#121914]/92 dark:via-[#121914]/84 dark:to-[#121914]/68"
       />
       <div className="relative flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
         <div className="flex items-center gap-2 min-w-0">
@@ -70,11 +70,11 @@ export function WorldTransition({
               <span aria-hidden="true" className="text-slate-400">
                 /
               </span>
-              <span className="font-semibold text-slate-800 truncate">{resolvedLandmark}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">{resolvedLandmark}</span>
             </>
           )}
         </div>
-        <span className="hidden sm:inline text-[11px] font-medium text-slate-600">
+        <span className="hidden sm:inline text-[11px] font-medium text-slate-600 dark:text-slate-300">
           {theme.worldLabel} · {GUARDIANS[guardian].name}
         </span>
       </div>
@@ -211,7 +211,7 @@ export function GameHUD({
         <button
           type="button"
           onClick={onBack}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-800 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer`}
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer`}
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="sm:hidden">{compactBackLabel}</span>
@@ -224,7 +224,7 @@ export function GameHUD({
             <p className={`text-[11px] sm:text-xs font-semibold truncate ${theme.textAccentClass}`}>
               {resolvedEyebrow}
             </p>
-            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
               {title}
             </h2>
           </div>
@@ -233,7 +233,7 @@ export function GameHUD({
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 ml-auto">
         {statsSlot && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono font-semibold text-slate-700 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
             {statsSlot}
           </div>
         )}
@@ -245,7 +245,7 @@ export function GameHUD({
               onClick={onRestart}
               aria-label={restartLabel}
               title={restartLabel}
-              className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-xs font-semibold text-slate-700 transition-all whitespace-nowrap cursor-pointer`}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all whitespace-nowrap cursor-pointer`}
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden md:inline">{restartLabel}</span>
@@ -258,7 +258,7 @@ export function GameHUD({
               onClick={onToggleMute}
               aria-label={muted ? 'Activar sonido' : 'Silenciar sonido'}
               title={muted ? 'Activar sonido' : 'Silenciar sonido'}
-              className={`inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-slate-700 transition-all cursor-pointer`}
+              className={`inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-slate-700 dark:text-slate-200 transition-all cursor-pointer`}
             >
               {muted ? (
                 <VolumeX className="w-4 h-4" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function GameHUD({
                 isFocusMode ? 'Salir de pantalla completa' : 'Ampliar juego a pantalla completa'
               }
               title={isFocusMode ? 'Salir de pantalla completa' : 'Pantalla completa'}
-              className={`inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-slate-700 transition-all cursor-pointer`}
+              className={`inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl border ${theme.borderClass} ${theme.softSurfaceClass} hover:brightness-95 text-slate-700 dark:text-slate-200 transition-all cursor-pointer`}
             >
               {isFocusMode ? (
                 <Minimize2 className="w-4 h-4" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function GameProgress({
   const pct = Math.min(100, Math.max(0, Math.round((current / safeTotal) * 100)));
 
   return (
-    <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 tabular-nums">
+    <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
       {label && <span className="shrink-0">{label}</span>}
       <div
         role="progressbar"
@@ -409,10 +409,10 @@ export function GuardianCompanion({
 
   const toneClasses =
     resolvedTone === 'success'
-      ? 'bg-[#EEF7F1] border-[#BBE0C8] text-[#17462B]'
+      ? 'bg-[#EEF7F1] dark:bg-[#13261B] border-[#BBE0C8] dark:border-[#2B5A3E] text-[#17462B] dark:text-[#A7F3D0]'
       : resolvedTone === 'retry'
-        ? 'bg-[#FDF5E7] border-[#EBD1A7] text-[#6B3E0E]'
-        : `${theme.softSurfaceClass} ${theme.borderClass} text-slate-800`;
+        ? 'bg-[#FDF5E7] dark:bg-[#291F12] border-[#EBD1A7] dark:border-[#5C4422] text-[#6B3E0E] dark:text-[#FDE68A]'
+        : `${theme.softSurfaceClass} ${theme.borderClass} text-slate-800 dark:text-slate-100`;
 
   return (
     <div
@@ -500,13 +500,13 @@ export function AnswerOption({
   const resolvedShortcut = shortcut ?? indexLabel;
   const isWrong = state === 'wrong' || state === 'incorrect';
 
-  let visual = `${theme.cardBgClass} ${theme.borderClass} text-slate-900 hover:brightness-[0.98] border-b-[3px] active:border-b active:translate-y-[2px]`;
+  let visual = `${theme.cardBgClass} ${theme.borderClass} text-slate-900 dark:text-slate-100 hover:brightness-[0.98] dark:hover:brightness-110 border-b-[3px] active:border-b active:translate-y-[2px]`;
   if (state === 'correct') {
-    visual = 'bg-[#ECF7F0] border-[#4A9E6B] text-[#17462B] ring-2 ring-[#4A9E6B]/20';
+    visual = 'bg-[#ECF7F0] dark:bg-[#13291C] border-[#4A9E6B] text-[#17462B] dark:text-[#A7F3D0] ring-2 ring-[#4A9E6B]/20';
   } else if (isWrong) {
-    visual = 'bg-[#FDF1F0] border-[#D96B62] text-[#7A271E] ring-1 ring-[#D96B62]/30';
+    visual = 'bg-[#FDF1F0] dark:bg-[#2E1618] border-[#D96B62] text-[#7A271E] dark:text-[#FECDD3] ring-1 ring-[#D96B62]/30';
   } else if (state === 'muted') {
-    visual = 'bg-stone-50 border-stone-200 text-slate-400';
+    visual = 'bg-stone-50 dark:bg-slate-900/60 border-stone-200 dark:border-slate-800 text-slate-400 dark:text-slate-500';
   }
 
   return (
@@ -525,10 +525,10 @@ export function AnswerOption({
         <span className="leading-snug">{label}</span>
       </span>
       {state === 'correct' && (
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E7D4F]" aria-hidden="true" />
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E7D4F] dark:text-emerald-400" aria-hidden="true" />
       )}
       {isWrong && (
-        <XCircle className="h-5 w-5 shrink-0 text-[#C84B42]" aria-hidden="true" />
+        <XCircle className="h-5 w-5 shrink-0 text-[#C84B42] dark:text-rose-400" aria-hidden="true" />
       )}
     </button>
   );
@@ -621,8 +621,7 @@ export function GameResults({
 
       {eyebrow && (
         <div
-          style={{ color: theme.accentHex }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold"
+          className={`inline-flex items-center gap-1.5 text-xs font-bold ${theme.textAccentClass}`}
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
           <span>{eyebrow}</span>
@@ -630,8 +629,8 @@ export function GameResults({
       )}
 
       <div className="space-y-1.5">
-        <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900">{title}</h3>
-        {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
+        <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{title}</h3>
+        {subtitle && <p className="text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>}
       </div>
 
       <div
@@ -642,19 +641,19 @@ export function GameResults({
           <Star
             key={n}
             className={`w-8 h-8 ${
-              n <= stars ? 'text-amber-500 fill-amber-400' : 'text-stone-200 fill-stone-100'
+              n <= stars ? 'text-amber-500 fill-amber-400' : 'text-stone-200 dark:text-slate-700 fill-stone-100 dark:fill-slate-800'
             }`}
             aria-hidden="true"
           />
         ))}
       </div>
 
-      <p className="text-sm text-slate-700 tabular-nums">
-        <strong style={{ color: theme.accentHex }}>+{xpEarned} XP</strong>
+      <p className="text-sm text-slate-700 dark:text-slate-200 tabular-nums">
+        <strong className={theme.textAccentClass}>+{xpEarned} XP</strong>
         {rewardTitle && (
           <>
             {' '}
-            · <strong className="text-slate-900">{rewardTitle}</strong>
+            · <strong className="text-slate-900 dark:text-slate-100">{rewardTitle}</strong>
           </>
         )}
       </p>
@@ -662,12 +661,12 @@ export function GameResults({
       {(challengesSummary || accuracySummary) && (
         <div
           data-testid="game-results-metrics"
-          className={`rounded-2xl border ${theme.borderClass} ${theme.softSurfaceClass} px-3.5 py-2.5 text-xs text-slate-700 space-y-0.5 tabular-nums`}
+          className={`rounded-2xl border ${theme.borderClass} ${theme.softSurfaceClass} px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 space-y-0.5 tabular-nums`}
         >
           {challengesSummary && (
-            <p className="font-semibold text-slate-900">{challengesSummary}</p>
+            <p className="font-semibold text-slate-900 dark:text-slate-100">{challengesSummary}</p>
           )}
-          {accuracySummary && <p className="text-slate-600">{accuracySummary}</p>}
+          {accuracySummary && <p className="text-slate-600 dark:text-slate-300">{accuracySummary}</p>}
         </div>
       )}
 
@@ -686,7 +685,7 @@ export function GameResults({
         <button
           type="button"
           onClick={onRestart}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-800 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all cursor-pointer`}
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all cursor-pointer`}
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
           <span>{resolvedReplayLabel}</span>

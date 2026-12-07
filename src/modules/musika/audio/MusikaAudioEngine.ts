@@ -1,4 +1,3 @@
-import type * as Tone from 'tone';
 import {
   CacheStorage,
   DrumMachine,
@@ -53,7 +52,7 @@ export interface AudioEngineSnapshot {
 }
 
 export interface PlayNoteOptions {
-  duration?: number | Tone.Unit.Time;
+  duration?: number | string;
   velocity?: number; // 1..127
   instrument?: AudioInstrumentId;
   time?: number; // AudioContext time in seconds
@@ -112,10 +111,10 @@ function createConcertHallImpulse(
 }
 
 /**
- * Converts Tone.js notation ('4n', '8n', '2n', etc.) or numeric seconds into seconds.
+ * Converts rhythmic notation ('4n', '8n', '2n', etc.) or numeric seconds into seconds.
  */
 function resolveDurationSec(
-  duration: number | Tone.Unit.Time | undefined,
+  duration: number | string | undefined,
   bpm: number,
   articulation?: 'sustain' | 'staccato'
 ): number {
@@ -149,7 +148,7 @@ function resolveDurationSec(
  * Uses real multi-sampled acoustic instruments via `smplr` (SplendidGrandPiano,
  * Versilian VCSL Mallet, MusyngKite Soundfonts, and LM-2 DrumMachine), routed
  * through a studio-grade Web Audio bus (Convolver Reverb + DynamicsCompressor
- * anti-clipping limiter) with lazy Tone.js clock integration.
+ * anti-clipping limiter).
  *
  * Strictly honors the rule: NEVER silently substitute an unavailable or failed
  * real acoustic recording with an artificial oscillator.
@@ -254,14 +253,6 @@ export class MusikaAudioEngine {
 
       this.buildMasterBus(rawCtx);
       if (rawCtx.state === 'suspended') await rawCtx.resume();
-
-      // Sync Tone.js context lazily ONLY after user gesture so zero autoplay warnings occur on load
-      try {
-        const ToneMod = await import('tone');
-        ToneMod.setContext(rawCtx);
-      } catch {
-        // Tone context sync optional if already set
-      }
     }
 
     if (this.ctx.state === 'suspended') {
@@ -568,7 +559,7 @@ export class MusikaAudioEngine {
    */
   async playNote(
     note: MusicalNote | string,
-    durationOrOpts: Tone.Unit.Time | number | PlayNoteOptions = '4n',
+    durationOrOpts: string | number | PlayNoteOptions = '4n',
     instrument?: AudioInstrumentId,
     time?: number
   ): Promise<boolean> {
@@ -586,7 +577,7 @@ export class MusikaAudioEngine {
     const opts: PlayNoteOptions = isOptsObj
       ? (durationOrOpts as PlayNoteOptions)
       : {
-          duration: durationOrOpts as Tone.Unit.Time | number,
+          duration: durationOrOpts as string | number,
           instrument,
           time,
         };
@@ -620,7 +611,7 @@ export class MusikaAudioEngine {
    */
   async playChord(
     notes: (MusicalNote | string)[],
-    durationOrOpts: Tone.Unit.Time | number | PlayNoteOptions = '2n',
+    durationOrOpts: string | number | PlayNoteOptions = '2n',
     instrument?: AudioInstrumentId
   ): Promise<boolean> {
     if (this.isMuted || notes.length === 0) return false;
@@ -637,7 +628,7 @@ export class MusikaAudioEngine {
     const opts: PlayNoteOptions = isOptsObj
       ? (durationOrOpts as PlayNoteOptions)
       : {
-          duration: durationOrOpts as Tone.Unit.Time | number,
+          duration: durationOrOpts as string | number,
           instrument,
         };
 
@@ -682,7 +673,7 @@ export class MusikaAudioEngine {
     stepMs = 420,
     instrument: AudioInstrumentId = this.activeInstrument,
     options?: {
-      duration?: Tone.Unit.Time | number;
+      duration?: string | number;
       velocity?: number;
       articulation?: 'sustain' | 'staccato';
       onStep?: (index: number) => void;
