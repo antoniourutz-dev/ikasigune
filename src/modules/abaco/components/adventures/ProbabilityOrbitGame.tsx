@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { Dices, Flame, HelpCircle, Sparkles } from 'lucide-react';
 import { PROBABILITY_MISSIONS } from '../../game/strategistAdventureEngine';
 import { gameSfx } from '../../game/soundFx';
@@ -247,7 +248,7 @@ export function ProbabilityOrbitGame({
     const render = (now: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const t = now / 1000;
@@ -346,7 +347,7 @@ export function ProbabilityOrbitGame({
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#38BDF8';
-      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.font = '800 13px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`n=${n}`, cx, cy + 0.5);

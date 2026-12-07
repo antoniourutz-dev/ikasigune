@@ -1,0 +1,2 @@
+# Versioned resources are checked against byte lengths and SHA-256 hashes.
+public/musika/library/**/assets/*.musicxml text eol=lf

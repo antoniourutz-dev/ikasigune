@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AgeTrackId, LabId, TopicId, TOPICS, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
 import {
@@ -34,16 +34,40 @@ import {
 import { AppView, TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { CurriculumView } from './components/CurriculumView';
-import { KnowledgeMapView } from './components/KnowledgeMapView';
-import { PracticeView } from './components/PracticeView';
-import { KuTutorView } from './components/KuTutorView';
 import { applyKuObservation, kuDueTopics, type KuObservation } from './math/kuTutor';
 import { hasKuDiagnostic } from './math/kuCompetencies';
 import { getTodayDateKey } from './math/dailyChallenge';
-import { LabsView } from './components/labs/LabsView';
-import { AdventureHubView } from './components/adventures/AdventureHubView';
-import { ProgressView } from './components/ProgressView';
 import { KiboMilestoneEvent, KiboMilestoneToast } from './components/KiboMilestoneToast';
+
+const KnowledgeMapView = lazy(() =>
+  import('./components/KnowledgeMapView').then((m) => ({ default: m.KnowledgeMapView }))
+);
+const PracticeView = lazy(() =>
+  import('./components/PracticeView').then((m) => ({ default: m.PracticeView }))
+);
+const KuTutorView = lazy(() =>
+  import('./components/KuTutorView').then((m) => ({ default: m.KuTutorView }))
+);
+const LabsView = lazy(() =>
+  import('./components/labs/LabsView').then((m) => ({ default: m.LabsView }))
+);
+const AdventureHubView = lazy(() =>
+  import('./components/adventures/AdventureHubView').then((m) => ({ default: m.AdventureHubView }))
+);
+const ProgressView = lazy(() =>
+  import('./components/ProgressView').then((m) => ({ default: m.ProgressView }))
+);
+
+function AbacoViewFallback() {
+  return (
+    <div role="status" className="grid min-h-[55vh] place-items-center p-8">
+      <div
+        aria-hidden="true"
+        className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"
+      />
+    </div>
+  );
+}
 import {
   CompanionId,
   KIBO_ACCESSORIES,
@@ -505,7 +529,7 @@ export default function App() {
   );
 
   return (
-    <div className={`min-h-screen flex flex-col text-[#0F172A] transition-colors ${stageTheme.pageBgClass}`}>
+    <div className={`abaco-module-root min-h-[calc(100dvh-67px)] flex flex-col text-[#0F172A] transition-colors ${stageTheme.pageBgClass}`}>
       <TopBar
         activeView={view}
         onNavigate={handleNavigate}
@@ -514,6 +538,7 @@ export default function App() {
 
       <main className={`flex-1 ${inActiveGameView ? '' : 'pb-[72px] md:pb-0'}`}>
         {view === 'ruta' && progress.onboardingCompleted && <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6"><section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCD9EA] bg-white p-4"><div><p className="text-xs font-bold uppercase text-[#58527A]">Ku · Tutor matemático</p><p className="mt-1 text-sm font-bold text-slate-900">{kuDueTopics(progress,getTodayDateKey()).length?kuDueTopics(progress,getTodayDateKey()).length+' temas con repaso pendiente':'Tu mapa de aprendizaje y práctica sin opciones'}</p></div><button type="button" className="min-h-[42px] rounded-xl bg-[#58527A] px-4 py-2 text-sm font-bold text-white" onClick={()=>openKuTutor()}>Abrir tutor de Ku</button></section></div>}
+        <Suspense fallback={<AbacoViewFallback />}>
         {view === 'tutor' && <KuTutorView key={progress.selectedTrack+':'+(kuTopic??'auto')} progress={progress} initialTopicId={kuTopic} onObserve={observeKu} onPractice={handleStartTopic} onBack={()=>setView('ruta')}/>}
         {view === 'ruta' && (
           <CurriculumView
@@ -599,6 +624,7 @@ export default function App() {
             onReopenOnboarding={handleReopenOnboarding}
           />
         )}
+        </Suspense>
       </main>
 
       <KiboMilestoneToast

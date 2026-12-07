@@ -5,14 +5,18 @@ import { FOREST_TOPICS } from '../data/biraForest';
 import { BiraStoryEntry } from './BiraStoryView';
 import { BiraReadingEntry, BiraTutorPanel, type BiraNavigation } from './BiraEnrichmentViews';
 import { TOPIC_BY_STEP, BIRA_TOPICS, getBiraTopic } from '../data/biraEnrichment';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Compass, Headphones, Lightbulb, Map, Mic, Play, Search, Sparkles } from 'lucide-react';
 import { BIRA_CURRICULUM, BIRA_GRAMMAR, BIRA_MISSIONS, FIRST_BIRA_MISSION, BIRA_PHASES, copy, type DialogueLine, type BiraStep, type BiraMission, type Copy, type GrammarCard } from '../data/biraCurriculum';
 import { EUSKARA_WORLDS } from '../data/c1AndWorldsContent';
 import { advanceBiraStep, isQuestion, recommendedBiraAction, missionStatus, missionSummary, notebookCards, submitBiraAnswer, guidedRecallEvidence, biraReviewStatus, submitBiraReview, markBiraTranscript, biraTranscriptRevealed, biraReviewHelpIds, type BiraLearningState, type EvidenceMode, type StepEvidence } from '../logic/biraLearning';
 import { stopBasqueSpeech } from '../logic/soundFx';
-import type { EuskaraProgress, EuskaraViewId, EuskaraWorldId, SupportLanguage } from '../types';
+import type { EuskaraLevelId, EuskaraProgress, EuskaraViewId, EuskaraWorldId, SupportLanguage } from '../types';
 import { EuskaraCompanionAvatar } from './EuskaraCompanionAvatar';
+
+const LazyEuskaraPlacementQuiz = lazy(() =>
+  import('./EuskaraPlacementQuiz').then((m) => ({ default: m.EuskaraPlacementQuiz }))
+);
 
 type Navigation = BiraNavigation;
 const m=FIRST_BIRA_MISSION;
@@ -53,8 +57,9 @@ function MissionCard({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:
     </div>
   </section>;
 }
-export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}:{progress:EuskaraProgress;onNavigate:Navigation;onOpenWorld:(world:EuskaraWorldId)=>void;onSelectLanguage:(lang:SupportLanguage)=>void}){
+export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,onSelectLevel}:{progress:EuskaraProgress;onNavigate:Navigation;onOpenWorld:(world:EuskaraWorldId)=>void;onSelectLanguage:(lang:SupportLanguage)=>void;onSelectLevel?:(level:EuskaraLevelId)=>void}){
   const lang=progress.supportLanguage;
+  const [placementOpen,setPlacementOpen]=useState(false);
   const links:{id:EuskaraViewId;title:Copy;description:Copy;icon:typeof BookOpen}[]=[
     {id:'ibilbidea',title:['Nire ibilbidea','Mi recorrido','My path'],description:['Ikusi hurrengo gaiak.','Descubre las próximas misiones.','Discover the upcoming topics.'],icon:Compass},
     {id:'gramatika',title:['Nire gramatika','Mi cuaderno de gramática','My grammar notebook'],description:['Kontsultatu hizkuntza-gakoak.','Consulta y repasa las reglas aprendidas.','Look up and review the rules.'],icon:BookOpen},
@@ -63,10 +68,33 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage}
     {id:'tailerra',title:['Praktika-tailerra','Taller de práctica','Practice studio'],description:['Landu aditzak eta deklinabidea.','Practica verbos y declinación.','Practise verbs and declension.'],icon:Sparkles},
   ];
   return <div className={layout}>
+    {placementOpen && onSelectLevel && (
+      <Suspense fallback={null}>
+        <LazyEuskaraPlacementQuiz
+          open={placementOpen}
+          supportLanguage={lang}
+          soundEnabled={progress.soundEnabled}
+          onApplyLevel={(lvl) => onSelectLevel(lvl)}
+          onClose={() => setPlacementOpen(false)}
+        />
+      </Suspense>
+    )}
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-wider text-[#0B636A]">Bira · Hitzen ibaia</p><h2 className="font-display text-2xl font-bold text-slate-900">{tr(lang,'Gaur Birarekin','Hoy con Bira','Today with Bira')}</h2></div>
-      <div role="group" aria-label={tr(lang,'Laguntza-hizkuntza','Idioma de ayuda','Support language')} className="flex rounded-xl border border-[#CCE6E7] bg-white p-1">
-        {(['eu','es','en'] as const).map(l=><button key={l} type="button" aria-pressed={lang===l} onClick={()=>onSelectLanguage(l)} className={'min-h-10 rounded-lg px-3 text-xs font-bold '+(lang===l?'bg-[#0F7E86] text-white':'text-slate-600')}>{l==='eu'?'EU':l==='es'?'EU + ES':'EU + EN'}</button>)}
+      <div className="flex flex-wrap items-center gap-2">
+        {onSelectLevel && (
+          <button
+            type="button"
+            onClick={() => setPlacementOpen(true)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#CCE6E7] bg-white px-3 text-xs font-bold text-[#0B636A] transition-colors hover:border-[#0F7E86] hover:bg-[#F0FAFA] cursor-pointer"
+          >
+            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{tr(lang,'Maila-proba (A1–C1)','Test de nivel A1–C1','CEFR Placement Test')}</span>
+          </button>
+        )}
+        <div role="group" aria-label={tr(lang,'Laguntza-hizkuntza','Idioma de ayuda','Support language')} className="flex rounded-xl border border-[#CCE6E7] bg-white p-1">
+          {(['eu','es','en'] as const).map(l=><button key={l} type="button" aria-pressed={lang===l} onClick={()=>onSelectLanguage(l)} className={'min-h-10 rounded-lg px-3 text-xs font-bold '+(lang===l?'bg-[#0F7E86] text-white':'text-slate-600')}>{l==='eu'?'EU':l==='es'?'EU + ES':'EU + EN'}</button>)}
+        </div>
       </div>
     </div>
     <MissionCard progress={progress} onNavigate={onNavigate}/>

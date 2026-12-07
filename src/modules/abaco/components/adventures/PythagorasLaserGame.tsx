@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { Flame, HelpCircle, Zap } from 'lucide-react';
 import { ADVENTURE_ASSETS } from '../../game/adventureEngine';
 import { PYTHAGORAS_MISSIONS } from '../../game/strategistAdventureEngine';
@@ -245,7 +246,7 @@ export function PythagorasLaserGame({
     const render = (now: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const t = now / 1000;
@@ -323,7 +324,7 @@ export function PythagorasLaserGame({
       ctx.lineWidth = 2;
       ctx.strokeRect(bx - sq, by - sq, sq, sq);
       ctx.fillStyle = '#BAE6FD';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillText('90°', bx - sq - 6, by - 6);
 
@@ -337,7 +338,7 @@ export function PythagorasLaserGame({
         ctx.arc(ax, ay, 44, -slopeAngle, 0);
         ctx.stroke();
         ctx.fillStyle = '#FDE047';
-        ctx.font = '800 13px "JetBrains Mono", monospace';
+        ctx.font = '800 13px "IBM Plex Mono", monospace';
         ctx.textAlign = 'left';
         ctx.fillText(cur.angleLabel, ax + 50, ay - 12);
         ctx.restore();
@@ -377,7 +378,7 @@ export function PythagorasLaserGame({
         highlight: boolean
       ) => {
         ctx.save();
-        ctx.font = '800 14px "JetBrains Mono", monospace';
+        ctx.font = '800 14px "IBM Plex Mono", monospace';
         const metrics = ctx.measureText(text);
         const padX = 11;
         const w = metrics.width + padX * 2;
