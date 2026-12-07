@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   ArrowDown,
   ArrowLeft,
@@ -229,7 +230,7 @@ export function MazeTreasureGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 410, 410);
     if (!ctx) return;
 
     let rafId = 0;
@@ -237,8 +238,8 @@ export function MazeTreasureGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 410;
+      const h = 410;
       const anim = animRef.current;
 
       const padLeft = 58;
@@ -434,8 +435,8 @@ export function MazeTreasureGame({
       e.clientX,
       e.clientY,
       canvas.getBoundingClientRect(),
-      canvas.width,
-      canvas.height
+      410,
+      410
     );
     if (!coords) return;
 

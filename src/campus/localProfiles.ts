@@ -92,3 +92,16 @@ export function createDeviceProfile(alias:string,language:'es'|'eu'|'en'){
   return profile;
  }catch{return null;}
 }
+export function readDeviceProfilesWithStorage(
+ storageOverride?:StorageLike,
+ active:string=ACTIVE_PROFILE_ID
+):{profile:LocalProfile;storage:StorageLike}[]{
+ try{
+  const ls=storageOverride??(typeof window!=='undefined'?window.localStorage:null);
+  if(!ls)return [];
+  return listLocalProfiles(ls,active).map(profile=>({
+   profile,
+   storage:createScopedStorage(ls,profile.id),
+  }));
+ }catch{return [];}
+}
