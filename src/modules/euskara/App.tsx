@@ -368,7 +368,7 @@ export default function EuskaraApp() {
         onToggleSound={handleToggleSound}
       />
 
-      <main>
+      <main className="pb-[64px] xl:pb-0">
         {activeView === 'hasiera' && (
           <BiraStudyHome
             progress={progress}

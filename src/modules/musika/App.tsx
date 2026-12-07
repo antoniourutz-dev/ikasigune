@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { CAMPUS_UI_CLASSES } from '../../campus/designTokens';
 import {
   BookOpen,
   Gamepad2,
@@ -192,6 +193,13 @@ function AppContent() {
     return tab && VALID_LAB_TABS.includes(tab) ? tab : 'rhythmLab';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const musicMenuButton=useRef<HTMLButtonElement>(null);
+  const musicNavLabel=language==='eu'?'MusikaLab nabigazioa':language==='en'?'MusikaLab navigation':'Navegación de MusikaLab';
+  useEffect(()=>{
+    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&mobileMenuOpen){setMobileMenuOpen(false);musicMenuButton.current?.focus();}};
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[mobileMenuOpen]);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
@@ -460,7 +468,7 @@ function AppContent() {
           </button>
 
           {/* Navigation */}
-          <nav aria-label="Main navigation" className="space-y-1">
+          <nav aria-label={musicNavLabel} className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = section === item.id && !activeGame;
@@ -469,7 +477,8 @@ function AppContent() {
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  aria-current={isActive?'page':undefined}
+                  className={`${CAMPUS_UI_CLASSES.navigationControl} w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
                       ? 'bg-[#FAF3E6] dark:bg-[#261D14] text-[#965414] dark:text-[#F0B469]'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-stone-100/80 dark:hover:bg-stone-800/70 hover:text-slate-900 dark:hover:text-slate-100'
@@ -528,67 +537,35 @@ function AppContent() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
-            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className={`${CAMPUS_UI_CLASSES.navigationControl} grid min-w-11 place-items-center p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
           >
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label="Menu"
+            ref={musicMenuButton}
+            aria-label={mobileMenuOpen?(language==='eu'?'Itxi MusikaLab menua':language==='en'?'Close MusikaLab menu':'Cerrar menú de MusikaLab'):(language==='eu'?'Ireki MusikaLab menua':language==='en'?'Open MusikaLab menu':'Abrir menú de MusikaLab')}
+            aria-controls="musika-mobile-navigation"
             aria-expanded={mobileMenuOpen}
-            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className={`${CAMPUS_UI_CLASSES.navigationControl} grid min-w-11 place-items-center p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Nonmodal disclosure, like the campus menu. No overlay or trapped focus. */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)}>
-          <div
-            className="w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 p-5 flex flex-col justify-between overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-                  {t('app.name')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close"
-                  className="p-1.5 rounded-lg text-slate-500"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <nav aria-label="Mobile navigation" className="space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = section === item.id && !activeGame;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => navigate(item.id)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
-                        isActive
-                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] text-[#965414] dark:text-[#F0B469]'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-            <SidebarControls />
-          </div>
+        <div id="musika-mobile-navigation" className="lg:hidden space-y-4 border-b border-[#EBDCB8] bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+          <nav aria-label={musicNavLabel} className="grid gap-1 sm:grid-cols-2">
+            {navItems.map(item=>{
+              const Icon=item.icon;
+              const isActive=section===item.id&&!activeGame;
+              return <button key={item.id} type="button" onClick={()=>navigate(item.id)} aria-current={isActive?'page':undefined} className={`${CAMPUS_UI_CLASSES.navigationControl} flex min-w-0 items-center gap-3 px-3 py-2 text-left text-sm font-semibold ${isActive?'bg-[#FAF3E6] text-[#965414] dark:bg-[#261D14] dark:text-[#F0B469]':'text-slate-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="size-4 shrink-0" aria-hidden="true"/><span>{item.label}</span></button>;
+            })}
+          </nav>
+          <SidebarControls/>
         </div>
       )}
 
