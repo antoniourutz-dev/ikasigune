@@ -169,38 +169,172 @@
   background-color: #0d130e !important;
   color: #f1f5f0 !important;
 }
-.dark .abaco-module-root .bg-white,
-.dark .euskara-module-root .bg-white {
+.dark .abaco-module-root :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-\[\#FFFDF9\],
+  .bg-\[\#FFFDF9\]\/95,
+  .bg-\[\#FFFDF8\],
+  .bg-\[\#FFFDF8\]\/96
+),
+.dark .euskara-module-root :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-\[\#FFFDF9\],
+  .bg-\[\#FFFDF9\]\/95,
+  .bg-\[\#FFFDF8\],
+  .bg-\[\#FFFDF8\]\/96
+) {
   background-color: #161f18 !important;
   color: #f1f5f0;
 }
-.dark .abaco-module-root .bg-slate-50,
-.dark .euskara-module-root .bg-zinc-50,
-.dark .euskara-module-root .bg-\[\#F4F9F9\],
-.dark .euskara-module-root .bg-\[\#FAF8F5\] {
-  background-color: #111813 !important;
+.dark .abaco-module-root :is(
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-stone-50,
+  .bg-\[\#F8FAFC\],
+  .bg-\[\#F4F8FC\],
+  .bg-\[\#F3F1F8\],
+  .bg-\[\#F5F4FA\],
+  .bg-\[\#F0EFF6\],
+  .bg-\[\#F6F5FA\],
+  .bg-\[\#F8F7FC\],
+  .bg-\[\#F2F1F8\],
+  .bg-\[\#F4F3F8\]
+),
+.dark .euskara-module-root :is(
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-zinc-50,
+  .bg-zinc-100,
+  .bg-zinc-100\/70,
+  .bg-stone-50,
+  .bg-\[\#F4F9F9\],
+  .bg-\[\#F4F9F9\]\/95,
+  .bg-\[\#FAF8F5\],
+  .bg-\[\#F0F7F6\],
+  .bg-\[\#E8F4F1\],
+  .bg-\[\#EEF7F5\],
+  .bg-\[\#EFF9F2\],
+  .bg-\[\#EBF6F6\],
+  .bg-\[\#EBF6F6\]\/60,
+  .bg-\[\#F2F9F8\],
+  .bg-\[\#F6FBFB\],
+  .bg-\[\#F4EFE1\],
+  .bg-\[\#E9F5F4\]
+) {
+  background-color: #121a14 !important;
 }
-.dark .abaco-module-root .text-slate-900,
-.dark .abaco-module-root .text-slate-950,
-.dark .euskara-module-root .text-zinc-900,
-.dark .euskara-module-root .text-zinc-950 {
+.dark .abaco-module-root :is(.bg-blue-50, .bg-blue-50\/70, .bg-indigo-50, .bg-violet-50),
+.dark .euskara-module-root :is(.bg-teal-50, .bg-cyan-50, .bg-sky-50) {
+  background-color: #15242a !important;
+}
+.dark .abaco-module-root :is(.bg-emerald-50, .bg-green-50),
+.dark .euskara-module-root :is(.bg-emerald-50, .bg-green-50) {
+  background-color: #13261b !important;
+}
+.dark .abaco-module-root :is(.bg-amber-50, .bg-orange-50, .bg-yellow-50),
+.dark .euskara-module-root :is(.bg-amber-50, .bg-orange-50, .bg-yellow-50) {
+  background-color: #292013 !important;
+}
+.dark .abaco-module-root :is(.bg-rose-50, .bg-red-50),
+.dark .euskara-module-root :is(.bg-rose-50, .bg-red-50) {
+  background-color: #2c1618 !important;
+}
+.dark .abaco-module-root :is(
+  .text-slate-950,
+  .text-slate-900,
+  .text-slate-800,
+  .text-zinc-950,
+  .text-zinc-900,
+  .text-zinc-800,
+  .text-\[\#232037\],
+  .text-\[\#221F33\]
+),
+.dark .euskara-module-root :is(
+  .text-slate-950,
+  .text-slate-900,
+  .text-slate-800,
+  .text-zinc-950,
+  .text-zinc-900,
+  .text-zinc-800,
+  .text-\[\#14282A\],
+  .text-\[\#084D52\]
+) {
   color: #f1f5f0 !important;
 }
-.dark .abaco-module-root .text-slate-700,
-.dark .abaco-module-root .text-slate-600,
-.dark .euskara-module-root .text-zinc-700,
-.dark .euskara-module-root .text-zinc-600 {
+.dark .abaco-module-root :is(.text-slate-700, .text-slate-600, .text-zinc-700, .text-zinc-600, .text-\[\#6A6587\]),
+.dark .euskara-module-root :is(.text-slate-700, .text-slate-600, .text-zinc-700, .text-zinc-600) {
   color: #cbd5e1 !important;
 }
-.dark .abaco-module-root .text-slate-500,
-.dark .euskara-module-root .text-zinc-500 {
+.dark .abaco-module-root :is(.text-slate-500, .text-zinc-500),
+.dark .euskara-module-root :is(.text-slate-500, .text-zinc-500) {
   color: #94a3b8 !important;
 }
-.dark .abaco-module-root .border-slate-200,
-.dark .abaco-module-root .border-slate-100,
-.dark .euskara-module-root .border-zinc-200,
-.dark .euskara-module-root .border-emerald-200\/80 {
+.dark .abaco-module-root :is(.text-emerald-950, .text-emerald-900, .text-emerald-800),
+.dark .euskara-module-root :is(.text-emerald-950, .text-emerald-900, .text-emerald-800) {
+  color: #a7f3d0 !important;
+}
+.dark .abaco-module-root :is(.text-amber-950, .text-amber-900, .text-amber-800),
+.dark .euskara-module-root :is(.text-amber-950, .text-amber-900, .text-amber-800) {
+  color: #fde68a !important;
+}
+.dark .abaco-module-root :is(.text-rose-950, .text-rose-900, .text-red-950, .text-red-900),
+.dark .euskara-module-root :is(.text-rose-950, .text-rose-900, .text-red-950, .text-red-900) {
+  color: #fecdd3 !important;
+}
+.dark .abaco-module-root :is(.text-\[\#58527A\], .text-\[\#524E72\], .text-\[\#4B456B\]),
+.dark .euskara-module-root :is(.text-\[\#0B636A\], .text-\[\#0B666D\], .text-\[\#0B6870\], .text-\[\#0F7E86\]) {
+  color: #7dd3cf !important;
+}
+.dark .abaco-module-root :is(.text-\[\#58527A\], .text-\[\#524E72\], .text-\[\#4B456B\]) {
+  color: #c4b5fd !important;
+}
+.dark .abaco-module-root :is(
+  .border-slate-200,
+  .border-slate-200\/90,
+  .border-slate-200\/80,
+  .border-slate-100,
+  .border-stone-200,
+  .border-teal-200,
+  .border-\[\#DCD9EA\],
+  .border-\[\#D7D4E6\],
+  .border-\[\#EEDFC8\]
+),
+.dark .euskara-module-root :is(
+  .border-slate-200,
+  .border-slate-100,
+  .border-zinc-200,
+  .border-zinc-200\/70,
+  .border-zinc-100,
+  .border-emerald-200,
+  .border-emerald-200\/80,
+  .border-\[\#CCE6E7\],
+  .border-\[\#DCEEEF\],
+  .border-\[\#CFE7E6\],
+  .border-\[\#C8E4E5\]
+) {
   border-color: #29362b !important;
+}
+.dark .abaco-module-root :is(input, textarea, select),
+.dark .euskara-module-root :is(input, textarea, select) {
+  background-color: #0f1711 !important;
+  color: #f1f5f0 !important;
+  border-color: #354739 !important;
+}
+.dark .abaco-module-root :is(input, textarea)::placeholder,
+.dark .euskara-module-root :is(input, textarea)::placeholder {
+  color: #94a3b8 !important;
 }
 
 /* Deliberate, one-shot gestures; never animate an idle guardian. */
