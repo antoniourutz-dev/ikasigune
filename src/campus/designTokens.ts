@@ -91,13 +91,15 @@ export const CAMPUS_MEDIA = {
 } as const;
 
 export const CAMPUS_UI_CLASSES = {
+  focusRing: 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
+  navigationControl: 'min-h-[44px] rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
   container: 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8',
   surfaceCard:
     'rounded-2xl border border-stone-200/90 bg-white dark:border-slate-800 dark:bg-slate-900',
   interactiveCard:
     'rounded-2xl border border-stone-200/90 bg-white transition-all duration-200 hover:border-stone-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700',
   buttonBase:
-    'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A]',
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B6E2A]',
   buttonPrimary:
     'bg-[#4B6E2A] text-white hover:bg-[#3B5720] dark:bg-[#5E8636] dark:hover:bg-[#4E722B]',
   buttonSecondary:

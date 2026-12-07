@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gamepad2, GraduationCap, Menu, Moon, Search, Sun, User, X } from 'lucide-react';
 import {
   CAMPUS_UI_CLASSES,
@@ -39,6 +39,16 @@ export function CampusHeader({
   onOpenSearch,
 }: CampusHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const close = () => setMobileOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && mobileOpen) { setMobileOpen(false); menuButton.current?.focus(); }
+    };
+    window.addEventListener('hashchange', close);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('hashchange', close); window.removeEventListener('keydown', onKey); };
+  }, [mobileOpen]);
 
   const activeSubjects = getActiveSubjects();
   const isInsideSubject = isActiveSubjectRoute(route);
@@ -104,7 +114,7 @@ export function CampusHeader({
           className="inline-flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-lg text-slate-950 transition-colors hover:text-[#3F5F22] dark:text-white dark:hover:text-[#A9CE7A] whitespace-nowrap"
         >
           <span
-            className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors max-[374px]:hidden ${activeTheme.softBorderClass} ${activeTheme.softSurfaceClass}`}
+            className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors max-[479px]:hidden ${activeTheme.softBorderClass} ${activeTheme.softSurfaceClass}`}
           >
             <GraduationCap className={`h-4 w-4 ${activeTheme.accentTextClass}`} aria-hidden="true" />
           </span>
@@ -175,7 +185,7 @@ export function CampusHeader({
                   ? 'Dark mode'
                   : 'Modo oscuro'
               }
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] max-[374px]:hidden items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -185,7 +195,7 @@ export function CampusHeader({
             </button>
           )}
 
-          <a href={routeToHref('arena')} onClick={()=>setMobileOpen(false)} aria-label={copy.nav.arena} aria-current={route==='arena'?'page':undefined} title={copy.nav.arena} className={'inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl border px-2 text-sm font-semibold xl:hidden '+(route==='arena'?'border-[#4B6E2A] bg-[#F0F6E9] text-[#3F5F22] dark:bg-[#243023] dark:text-[#A9CE7A]':'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300')}><Gamepad2 className="h-4 w-4" aria-hidden="true"/><span className="hidden sm:inline">{copy.nav.arena}</span></a>
+          <a href={routeToHref('arena')} onClick={()=>setMobileOpen(false)} aria-label={copy.nav.arena} aria-current={route==='arena'?'page':undefined} title={copy.nav.arena} className={'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2 text-sm font-semibold xl:hidden '+(route==='arena'?'border-[#4B6E2A] bg-[#F0F6E9] text-[#3F5F22] dark:bg-[#243023] dark:text-[#A9CE7A]':'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300')}><Gamepad2 className="h-4 w-4" aria-hidden="true"/><span className="hidden sm:inline">{copy.nav.arena}</span></a>
           <button
             type="button"
             onClick={() => {
@@ -194,7 +204,7 @@ export function CampusHeader({
             }}
             aria-label={copy.search.openLabel}
             title={`${copy.search.openLabel} (Ctrl+K)`}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 xl:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
@@ -207,7 +217,7 @@ export function CampusHeader({
             aria-label={primaryAction.label}
             title={primaryAction.label}
             onClick={() => setMobileOpen(false)}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-white sm:px-3.5 transition-colors whitespace-nowrap shrink-0 tabular-nums sm:text-sm ${activeTheme.accentBgClass} ${activeTheme.accentHoverBgClass}`}
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-white sm:px-3.5 transition-colors whitespace-nowrap shrink-0 tabular-nums sm:text-sm ${activeTheme.accentBgClass} ${activeTheme.accentHoverBgClass}`}
           >
             {route === 'panel' ? (
               <>
@@ -224,6 +234,8 @@ export function CampusHeader({
 
           <button
             type="button"
+            ref={menuButton}
+            aria-controls="campus-mobile-navigation"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={
               mobileOpen
@@ -239,7 +251,7 @@ export function CampusHeader({
                 : 'Abrir menú'
             }
             aria-expanded={mobileOpen}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 xl:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 xl:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -251,7 +263,7 @@ export function CampusHeader({
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 xl:hidden dark:border-slate-800 dark:bg-slate-900">
+        <div id="campus-mobile-navigation" className="border-t border-slate-200 bg-white px-4 py-4 xl:hidden dark:border-slate-800 dark:bg-slate-900">
           <nav aria-label={copy.nav.campusNavLabel} className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isCurrent = route === item.id;
@@ -283,7 +295,8 @@ export function CampusHeader({
             </a>
           </nav>
 
-          <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
+          {onToggleTheme && <button type="button" onClick={onToggleTheme} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary} mt-3 min-[375px]:hidden w-full`}>{theme==='dark'?<Sun className="size-4" aria-hidden="true"/>:<Moon className="size-4" aria-hidden="true"/>}{theme==='dark'?(language==='eu'?'Modu argia':language==='en'?'Light mode':'Modo claro'):(language==='eu'?'Modu iluna':language==='en'?'Dark mode':'Modo oscuro')}</button>}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.footer.languageLabel}
             </span>

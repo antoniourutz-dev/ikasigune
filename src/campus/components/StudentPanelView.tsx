@@ -311,44 +311,18 @@ export function StudentPanelView({
     .join('') || 'IK';
 
   return (
-    <main className={`${CAMPUS_UI_CLASSES.container} space-y-12 py-8 sm:space-y-14 sm:py-10`}>
-      {/* Mode Switcher Bar: Student Panel vs Unified Teacher Mode */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label={t('Modo de visualización del panel', 'Panelaren ikuspegi-modua', 'Panel view mode')}
-          className="inline-flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={panelTab === 'alumno'}
-            onClick={() => setPanelTab('alumno')}
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              panelTab === 'alumno'
-                ? 'bg-[#4B6E2A] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <User className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('Panel del Estudiante', 'Ikaslearen Panela', 'Student Panel')}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={panelTab === 'docente'}
-            onClick={() => setPanelTab('docente')}
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              panelTab === 'docente'
-                ? 'bg-[#4B6E2A] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('Modo Docente (Aula)', 'Irakasle Modua (Gela)', 'Teacher Mode')}</span>
-          </button>
-        </div>
-      </div>
+    <main className={`${CAMPUS_UI_CLASSES.container} space-y-7 py-5 sm:space-y-10 sm:py-8`}>
+      <section data-testid="panel-audience" aria-labelledby="panel-audience-title" className="space-y-3">
+        <h1 id="panel-audience-title" className="font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">{t('Seguimiento del aprendizaje','Ikaskuntzaren jarraipena','Learning progress')}</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{t('Consulta las evidencias del perfil activo o compara los perfiles de este navegador. Los XP son recompensas, no una calificación.','Ikusi profil aktiboaren ebidentziak edo alderatu nabigatzaile honetako profilak. XPak sariak dira, ez kalifikazioak.','View evidence for the active profile or compare profiles in this browser. XP is a reward, not a grade.')}</p>
+        <nav aria-label={t('Vistas de seguimiento','Jarraipenaren ikuspegiak','Progress views')} className="grid gap-2 sm:grid-cols-2">
+          {([
+            { id:'alumno', Icon:User, title:t('Alumno y familia','Ikaslea eta familia','Student and family'), detail:t('Progreso, actividad y repasos del perfil activo.','Profil aktiboaren aurrerapena, jarduera eta errepasoak.','Progress, activity and reviews for the active profile.') },
+            { id:'docente', Icon:GraduationCap, title:t('Aula local','Tokiko ikasgela','Local classroom'), detail:t('Perfiles de este equipo e informes de aula.','Gailu honetako profilak eta ikasgelako txostenak.','Profiles on this device and classroom reports.') },
+          ] as const).map(({id,Icon,title,detail})=><a key={id} href={`#/panel?tab=${id}`} aria-current={panelTab===id?'page':undefined} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 ${CAMPUS_UI_CLASSES.focusRing} ${panelTab===id?'border-[#4B6E2A] bg-[#F0F6E9] dark:border-[#84B354] dark:bg-[#243023]':'border-stone-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}><Icon className="mt-1 size-5 shrink-0 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true"/><span className="min-w-0"><span className="block text-sm font-bold text-slate-950 dark:text-white">{title}</span><span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{detail}</span></span></a>)}
+        </nav>
+        <p data-testid="panel-local-notice" className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t('Los datos de aprendizaje se guardan en este navegador. Los perfiles locales no son cuentas protegidas ni aulas sincronizadas.','Ikaskuntzaren datuak nabigatzaile honetan gordetzen dira. Tokiko profilak ez dira babestutako kontuak, ezta ikasgela sinkronizatuak ere.','Learning data stays in this browser. Local profiles are not protected accounts or synchronized classrooms.')}</p>
+      </section>
 
       {panelTab === 'docente' ? (
         <Suspense
@@ -423,9 +397,9 @@ export function StudentPanelView({
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
                     {summary.displayName}
-                  </h1>
+                  </h2>
                   <button
                     type="button"
                     onClick={() => {
