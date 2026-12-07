@@ -245,7 +245,7 @@ export function StudentPanelView({
     [summary, language,day,evidenceRevision]
   );
 
-  const pedagogy=useMemo(()=>buildPedagogicalPanel(hoyPlan.director,language),[hoyPlan.director,language]);
+  const pedagogy=useMemo(()=>buildPedagogicalPanel(hoyPlan.director,language,profileStorage),[hoyPlan.director,language,evidenceRevision]);
 
   const handleSubmitName = (e: FormEvent) => {
     e.preventDefault();

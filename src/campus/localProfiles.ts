@@ -39,7 +39,7 @@ export function createScopedStorage(storage:StorageLike,id:string):StorageLike{
  };
 }
 const SUBJECT_PROGRESS_KEYS = new Set([
- 'abaco_vivo_progress_v1', 'musikalab_progress_v1', 'euskara_gunea_progress_v1',
+ 'abaco_vivo_progress_v1', 'musikalab_progress_v1', 'euskara_gunea_progress_v1', 'ikasigune_transfer_v1',
 ]);
 /** A same-tab storage write does not emit a browser storage event. Notify the
  * campus only after a changed subject value has been persisted successfully. */

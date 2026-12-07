@@ -1,3 +1,4 @@
+import { readTransfer, type TransferState } from './transferChecks';
 /** Local, read-only pedagogical projection. No XP, inferred grades, or writes. */
 import { buildLearningProfile, type LearningObjective, type LearningProfile, type SubjectLearning } from './learningProfile';
 import { normalizeAbacoProgress, normalizeMusikaProgress, type ActiveSubjectId } from './studentAggregator';
@@ -86,9 +87,9 @@ export function guidedMissionEvidence(ctx:DirectorContext,lang:CampusLanguage):G
     }];
   });
 }
-export type PedagogicalPanelData={profile:LearningProfile;missions:GuidedMissionEvidence[]};
-export function buildPedagogicalPanel(ctx:DirectorContext,lang:CampusLanguage):PedagogicalPanelData{
-  return {profile:buildLearningProfile(ctx,lang),missions:guidedMissionEvidence(ctx,lang)};
+export type PedagogicalPanelData={profile:LearningProfile;missions:GuidedMissionEvidence[];transfer:TransferState};
+export function buildPedagogicalPanel(ctx:DirectorContext,lang:CampusLanguage,storage?:Pick<Storage,'getItem'>):PedagogicalPanelData{
+  return {profile:buildLearningProfile(ctx,lang),missions:guidedMissionEvidence(ctx,lang),transfer:readTransfer(storage,ctx.today)};
 }
 export function readPedagogicalContext(storage:Pick<Storage,'getItem'>,today:string):DirectorContext{
   const read=(key:string):unknown=>{try{return JSON.parse(storage.getItem(key)??'null');}catch{return null;}};

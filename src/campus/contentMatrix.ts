@@ -61,7 +61,7 @@ export function buildContentMatrix(language:CampusLanguage):MatrixRow[]{
  for(const card of BIRA_GRAMMAR)add({id:'bira-grammar:'+card.id,subject:'euskara',kind:t('Gramática','Gramatika','Grammar'),competency:copy(card.category,language),title:copy(card.title,language),
   goal:copy(card.rule,language),understand:card.examples.map(x=>x.eu).join(' · '),practice:t('Consulta y ejemplos','Kontsulta eta adibideak','Reference and examples'),apply:pending,check:pending,
   source:'BIRA_GRAMMAR / '+card.id,href:'#/euskara?view=gramatika'});
- for(const topic of LAB_TOPICS)add({id:'bira-lab:'+topic.id,subject:'euskara',kind:t('Tema de laboratorio','Laborategiko gaia','Lab topic'),competency:t('Práctica lingüística','Hizkuntza-praktika','Language practice'),title:topic.id,
+ for(const topic of LAB_TOPICS)add({id:'bira-lab:'+topic.id,subject:'euskara',kind:t('Tema de laboratorio','Laborategiko gaia','Lab topic'),competency:t('Práctica lingüística','Hizkuntza-praktika','Language practice'),title:copy(topic.title,language),
   goal:t('Practicar formas del tema','Gaiko formak landu','Practise forms in this topic'),understand:pending,
   practice:BIRA_LAB.filter(x=>x.topic===topic.id).length+' '+t('ejercicios de laboratorio','laborategiko ariketa','lab exercises'),apply:pending,
   check:BIRA_BANK_CHECKS.filter(x=>x.topic===topic.id).length+' '+t('comprobaciones del banco; no acreditación','bankuko egiaztapen; ez egiaztagiria','bank checks; not certification'),

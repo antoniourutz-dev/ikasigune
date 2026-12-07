@@ -207,7 +207,7 @@ export function buildTeacherStudentReportFromStorage(input: {
     }));
 
   return {
-    pedagogy: buildPedagogicalPanel(readPedagogicalContext(input.storage,todayKey),language),
+    pedagogy: buildPedagogicalPanel(readPedagogicalContext(input.storage,todayKey),language,input.storage),
     profileId: input.profileId,
     studentName: input.studentName,
     isActive: input.isActive,
