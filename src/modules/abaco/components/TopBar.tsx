@@ -28,6 +28,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
     <SubjectBar
       themeKey="matematicas"
       label="Ábaco Vivo"
+      tabsFrom="lg"
       onBrandClick={() => onNavigate('ruta')}
       brand={
         <>

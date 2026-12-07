@@ -117,7 +117,8 @@ test('Low real mastery surfaces genuine reinforcement items and separates master
   assert.equal(plan.masteryEvidence.musicLessonsCompleted, 2);
   assert.equal(plan.masteryEvidence.euskaraUnitsCompleted, 1);
   assert.equal(plan.masteryEvidence.euskaraReadingsCompleted, 1);
-  assert.equal(plan.masteryEvidence.totalMasteredMilestones, 5);
+  assert.equal(plan.masteryEvidence.musicGoalsRetained, 0);
+  assert.equal(plan.masteryEvidence.totalMasteredMilestones, 3);
   assert.equal(plan.gameRewards.totalXp, 420 + 310 + 180);
 
   // Real reinforcement detected for both math and music, not euskara (80% accuracy)
@@ -214,4 +215,18 @@ test('Bira review has a guaranteed recommendation slot without crowding out othe
   const legacy={version:1,sourceCommit:tutor.sourceCommit,entries:[{id:item.id,misses:1,lastAt:0}]};
   const migrated=buildHoyConKimuPlan({summary,rawAbaco,rawBiraReview:legacy,language:'es',todayKey:FIXED_DATE});
   assert.ok(migrated.reinforceItems.some(r=>r.id==='euskara:bira-due'));
+});
+
+
+test('Marking a music lesson as seen cannot create mastery evidence', () => {
+  const rawMusika = { xp: 25, completedLessonIds: ['lesson-read-only'] };
+  const plan = buildHoyConKimuPlan({
+    summary: makeSummary({ rawMusika }), rawMusika, language: 'es', todayKey: FIXED_DATE,
+  });
+  assert.equal(plan.gameRewards.totalXp, 25);
+  assert.equal(plan.masteryEvidence.musicLessonsCompleted, 1);
+  assert.equal(plan.masteryEvidence.musicGoalsRetained, 0);
+  assert.equal(plan.masteryEvidence.totalMasteredMilestones, 0);
+  assert.equal(plan.masteryEvidence.hasRealEvidence, false);
+  assert.equal(plan.masteryEvidence.overallAccuracyPercent, null);
 });

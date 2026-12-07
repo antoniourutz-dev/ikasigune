@@ -117,6 +117,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
     <SubjectBar
       themeKey="euskara"
       label="Euskara Gunea"
+      tabsFrom="xl"
       onBrandClick={() => onNavigate('hasiera')}
       brand={
         <>
@@ -146,7 +147,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <div
             role="group"
             aria-label={LANGUAGE_LABEL[lang]}
-            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+            className="inline-flex h-11 shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
           >
             {(['eu', 'es', 'en'] as const).map((id) => (
               <button
@@ -211,7 +212,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
             aria-label={dailyCtaLabel}
             className={
               dailyDoneToday
-                ? 'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#CCE6E7] bg-[#EBF6F6] px-2 text-xs font-semibold text-[#0B6870] transition-colors hover:bg-[#D9EEEE] cursor-pointer'
+                ? 'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#CCE6E7] bg-[#EBF6F6] px-2 text-xs font-semibold text-[#0B6870] transition-colors hover:bg-[#D9EEEE] cursor-pointer'
                 : subjectPrimaryButton('euskara')
             }
           >
