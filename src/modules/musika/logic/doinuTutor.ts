@@ -54,15 +54,24 @@ export function applyDoinuSession(raw:unknown,input:DoinuSessionInput,day:string
  return {version:1,entries:[e,...state.entries.filter(x=>x.skillId!==e.skillId)]};
 }
 export function doinuDueSkills(progress:UserProgress,day:string){
- return normalizeDoinu(progress.doinuTutor).entries.filter(e=>e.dueDay<=day)
+ return normalizeDoinu(progress.doinuTutor).entries.filter(e=>e.lastDay<=day&&e.dueDay<=day)
    .sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||a.stage-b.stage||a.lastScore-b.lastScore||a.skillId.localeCompare(b.skillId));
 }
 export function doinuPrerequisite(skillId:string,progress:UserProgress,day:string){
  const skill=getDoinuSkill(skillId);if(!skill)return undefined;
  const state=normalizeDoinu(progress.doinuTutor);
- return skill.prerequisites.map(getDoinuSkill).find(s=>s&&!state.entries.some(e=>e.skillId===s.id&&e.stage>=2&&e.dueDay>day));
+ return skill.prerequisites.map(getDoinuSkill).find(s=>s&&!state.entries.some(e=>e.skillId===s.id&&e.lastDay<=day&&e.stage>=2&&e.dueDay>day));
 }
 export function doinuStatus(row:DoinuEntry|undefined,day:string):'unobserved'|'learning'|'due'|'retention'{
- if(!row)return 'unobserved';if(row.dueDay<=day)return 'due';return row.stage>=2?'retention':'learning';
+ if(!row||row.lastDay>day)return 'unobserved';if(row.dueDay<=day)return 'due';return row.stage>=2?'retention':'learning';
 }
 export function doinuTutorHref(skillId?:string){return '#/musica?section=tutor'+(getDoinuSkill(skillId)?'&skill='+encodeURIComponent(skillId!):'');}
+
+/** Advisory progression on a related scope only after current retention
+ * evidence and retained prerequisites. Never treat a single game as mastery. */
+export function doinuNextSkill(skillId:string,progress:UserProgress,day:string){
+ const rows=normalizeDoinu(progress.doinuTutor).entries.filter(e=>e.lastDay<=day);
+ if(doinuStatus(rows.find(e=>e.skillId===skillId),day)!=='retention')return undefined;
+ return DOINU_SKILLS.find(s=>s.prerequisites.includes(skillId)&&!rows.some(r=>r.skillId===s.id)&&
+  s.prerequisites.every(id=>doinuStatus(rows.find(r=>r.skillId===id),day)==='retention'));
+}

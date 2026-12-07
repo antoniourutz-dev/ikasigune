@@ -97,6 +97,8 @@ export interface ActivityAttempt {
   xpEarned: number;
   stars: 0 | 1 | 2 | 3;
   mistakes: string[];
+  /** Actual scopes encountered in a new round. Absent in older saved attempts. */
+  practicedConceptKeys?: string[];
 }
 
 export interface ConceptStat {

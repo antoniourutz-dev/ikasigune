@@ -1,3 +1,4 @@
+import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
 import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
 import { activityStyles } from '../../../campus/ui/activityStyles';
 import { BiraGrammarDeepStudy } from './BiraGrammarDeepStudy';
@@ -46,7 +47,7 @@ function MissionCard({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:
       <div className="space-y-3">
         <p className="text-xs font-bold uppercase tracking-wider text-[#0B636A]">{tr(lang,'Itsasaldeko herria · Gaurko saioa','Pueblo costero · Sesión guiada','Coastal village · Guided session')}</p>
         <h1 className="font-display text-3xl font-bold text-slate-900">{copy(m.title,lang)}</h1>
-        <p className="max-w-xl text-sm leading-relaxed text-slate-600">{copy(m.goal,lang)}</p>
+        <LearningGoalCard subject="euskara" language={lang} goal={{objective:copy(m.goal,lang),criterion:tr(lang,'Landu urratsak eta erantzun galderei; gero, egin oroimenaren egiaztapena dagokionean.','Completa los pasos y responde a las preguntas; después realiza la comprobación de recuerdo cuando corresponda.','Complete the steps and answer the questions; then take the recall check when due.'),scope:tr(lang,'Irakurketa, entzumena eta ahozko praktika bereizten dira.','Lectura, escucha y práctica oral se distinguen; finalizar la aventura no certifica el nivel.','Reading, listening and speaking practice are distinct; completing the adventure does not certify a level.')}}/>
         <div className="max-w-sm">
           <div className="mb-1 flex justify-between text-xs font-medium text-slate-600"><span>{tr(lang,'Egindako urratsak','Pasos realizados','Steps completed')}</span><span>{s.index}/{m.steps.length}</span></div>
           <div role="progressbar" aria-label={tr(lang,'Abenturaren aurrerapena','Avance de la aventura','Adventure progress')} aria-valuenow={s.index} aria-valuemax={m.steps.length} className="h-2 overflow-hidden rounded-full bg-[#E3F0F0]"><div className="h-full rounded-full bg-[#0F7E86]" style={{width:(100*s.index/m.steps.length)+'%'}}/></div>

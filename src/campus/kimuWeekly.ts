@@ -64,10 +64,10 @@ export function suggestedBudget(state:WeeklyState,today:string):{budget:Director
 }
 export type DueItem={subject:ActiveSubjectId;id:string;day:string};
 export function weeklyDueItems(ctx:DirectorContext):DueItem[]{
- const math=normalizeKu(ctx.math.kuTutor).entries.filter(e=>e.dueDay&&TOPICS.some(t=>t.id===e.topicId&&t.trackId===ctx.math.selectedTrack))
+ const math=normalizeKu(ctx.math.kuTutor).entries.filter(e=>e.lastDay<=ctx.today&&e.dueDay&&TOPICS.some(t=>t.id===e.topicId&&t.trackId===ctx.math.selectedTrack))
   .map(e=>({subject:'matematicas' as const,id:e.topicId,day:e.dueDay!}));
- const music=normalizeDoinu(ctx.music.doinuTutor).entries.map(e=>({subject:'musica' as const,id:e.skillId,day:e.dueDay}));
- const basque=normalizeTutor(ctx.tutor).entries.map(e=>({subject:'euskara' as const,id:e.id,day:e.dueDay}));
+ const music=normalizeDoinu(ctx.music.doinuTutor).entries.filter(e=>e.lastDay<=ctx.today).map(e=>({subject:'musica' as const,id:e.skillId,day:e.dueDay}));
+ const basque=normalizeTutor(ctx.tutor).entries.filter(e=>e.lastDay<=ctx.today).map(e=>({subject:'euskara' as const,id:e.id,day:e.dueDay}));
  return [...math,...music,...basque];
 }
 export type WeeklyDay={day:string;study:boolean;optional:boolean;budget:DirectorBudget;due:SubjectCounts;targets:DueItem[];focus:ActiveSubjectId[];record?:WeeklyRecord};
