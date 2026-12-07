@@ -1,6 +1,7 @@
 /** Pilot competence graph and deliberately small, inspectable diagnostic bank.
  * A matching wrong result is a hypothesis, never a diagnosis of a pupil. */
 import { TOPICS, type TopicId } from './curriculum';
+import { parseNumericOrFraction } from './problemGenerator';
 
 export type KuPattern='add-instead-of-multiply'|'compensation'|'place-value'|'fraction-part'|'fraction-product'|'conversion-direction'|'area-perimeter'|'omit-step'|'sign'|'precedence'|'percent-amount'|'inverse-operation'|'unit-rate'|'rounding'|'square-root';
 export const KU_PATTERN_LABELS:Record<KuPattern,string>={
@@ -81,10 +82,7 @@ export const KU_DIAGNOSTIC_TOPICS=Object.keys(BANK) as TopicId[];
 export const KU_MAP=TOPICS.map(t=>({topic:t,prerequisites:KU_PREREQUISITES[t.id]??[],diagnostic:Boolean(BANK[t.id])}));
 export function hasKuDiagnostic(topic:TopicId):boolean{return Object.hasOwn(BANK,topic);}
 export function parseKuAnswer(raw:string):number|null{
-  const s=raw.trim().replace(/\u2212/g,'-').replace(/,/g,'.');
-  const match=s.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)))?$/);
-  if(!match)return null;
-  const n=Number(match[1]),d=match[2]===undefined?1:Number(match[2]);return d!==0&&Number.isFinite(n/d)?n/d:null;
+  return parseNumericOrFraction(raw);
 }
 export function kuEqual(a:number,b:number){return Math.abs(a-b)<1e-8;}
 function fingerprint(text:string){let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return (h>>>0).toString(36);}

@@ -147,14 +147,24 @@ export function MascotGuide({
     window.setTimeout(() => setHighFiveBurst(false), 1100);
   };
 
+  const [solvedRiddleIndices, setSolvedRiddleIndices] = useState<number[]>([]);
+
   const handleAnswerRiddle = (choiceIdx: number) => {
+    if (riddleFeedback?.status === 'correct') return;
+    const currentIndex = riddleIdx % riddles.length;
     if (choiceIdx === currentRiddle.correctIndex) {
       gameSfx.victory(soundEnabled);
+      const alreadySolved = solvedRiddleIndices.includes(currentIndex);
       setRiddleFeedback({
         status: 'correct',
-        text: `${currentRiddle.celebration} (+10 XP)`,
+        text: alreadySolved
+          ? `${currentRiddle.celebration} (ya resuelto en esta sesión)`
+          : `${currentRiddle.celebration} (+10 XP)`,
       });
-      if (onRiddleSolved) onRiddleSolved();
+      if (!alreadySolved) {
+        setSolvedRiddleIndices((prev) => [...prev, currentIndex]);
+        if (onRiddleSolved) onRiddleSolved();
+      }
     } else {
       gameSfx.gentleRetry(soundEnabled);
       setRiddleFeedback({
