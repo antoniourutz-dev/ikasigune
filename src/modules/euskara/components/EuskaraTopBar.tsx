@@ -10,9 +10,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { getTodayDateKey } from '../../abaco/math/dailyBasics';
-import { missionStatus, biraReviewStatus } from '../logic/biraLearning';
-import { FIRST_BIRA_MISSION } from '../data/biraCurriculum';
+import { missionStatus, recommendedBiraAction } from '../logic/biraLearning';
+import { BIRA_MISSIONS } from '../data/biraCurriculum';
 import {
   TOTAL_EUSKARA_CHAPTER_STARS,
   getEuskaraLevelInfo,
@@ -60,13 +59,13 @@ export function getEuskaraNavItems(lang: SupportLanguage): SubjectNavItem<Euskar
   return NAV_ITEMS.map((item) => ({
     id: item.id,
     icon: item.icon,
-    label: lang === 'en' ? item.labelEn : item.labelEu,
-    shortLabel: lang === 'en' ? undefined : item.shortEu,
+    label: lang === 'eu' ? item.labelEu : lang === 'en' ? item.labelEn : item.labelEs,
+    shortLabel: lang === 'eu' ? item.shortEu : undefined,
     title:
       lang === 'es'
-        ? `${item.labelEu} (${item.labelEs})`
+        ? `${item.labelEs} · ${item.labelEu}`
         : lang === 'en'
-          ? `${item.labelEu} (${item.labelEn})`
+          ? `${item.labelEn} · ${item.labelEu}`
           : item.labelEu,
   }));
 }
@@ -87,11 +86,29 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 }) => {
   const levelInfo = getEuskaraLevelInfo(progress.xp);
   const worldStars = getTotalEuskaraChapterStars(progress);
-  const dailyDoneToday = missionStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).complete;
+  const recommended = recommendedBiraAction(progress.biraLearning);
+  const reviewDue = recommended.view === 'gogoratu';
+  const dailyDoneToday =
+    !reviewDue && BIRA_MISSIONS.every((m) => missionStatus(progress.biraLearning, m.id).complete);
   const lang = progress.supportLanguage;
 
-  const reviewDue=biraReviewStatus(progress.biraLearning,FIRST_BIRA_MISSION.id).available;
-  const dailyCtaLabel = reviewDue?(lang==='eu'?'Gogoratu':lang==='en'?'Review today':'Repasar hoy'):dailyDoneToday ? (lang==='eu'?'Egindakoa':lang==='en'?'Review':'Ver lo aprendido') : (lang==='eu'?'Gaurko saioa':lang==='en'?'Study today':'Estudiar hoy');
+  const dailyCtaLabel = reviewDue
+    ? lang === 'eu'
+      ? 'Gogoratu'
+      : lang === 'en'
+        ? 'Review today'
+        : 'Repasar hoy'
+    : dailyDoneToday
+      ? lang === 'eu'
+        ? 'Egindakoa'
+        : lang === 'en'
+          ? 'Review'
+          : 'Ver lo aprendido'
+      : lang === 'eu'
+        ? 'Gaurko saioa'
+        : lang === 'en'
+          ? 'Study today'
+          : 'Estudiar hoy';
 
   const worldName =
     lang === 'eu' ? 'Hitzen ibaia' : lang === 'en' ? 'The River of Words' : 'El río de las palabras';
@@ -152,7 +169,32 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            aria-label={progress.soundEnabled ? 'Soinua isildu' : 'Soinua aktibatu'}
+            aria-label={
+              progress.soundEnabled
+                ? lang === 'eu'
+                  ? 'Soinua isildu'
+                  : lang === 'en'
+                    ? 'Mute sound'
+                    : 'Desactivar sonido'
+                : lang === 'eu'
+                  ? 'Soinua aktibatu'
+                  : lang === 'en'
+                    ? 'Enable sound'
+                    : 'Activar sonido'
+            }
+            title={
+              progress.soundEnabled
+                ? lang === 'eu'
+                  ? 'Soinua aktibatuta'
+                  : lang === 'en'
+                    ? 'Sound on'
+                    : 'Sonido activado'
+                : lang === 'eu'
+                  ? 'Soinua isilduta'
+                  : lang === 'en'
+                    ? 'Sound muted'
+                    : 'Sonido silenciado'
+            }
             aria-pressed={!progress.soundEnabled}
             className={SUBJECT_ACTION_BUTTON}
           >
