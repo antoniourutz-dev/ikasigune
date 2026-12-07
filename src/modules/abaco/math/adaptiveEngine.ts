@@ -17,7 +17,7 @@ export interface AdaptiveStepResult {
 /**
  * Pure adaptive difficulty step rule for guided practice sessions:
  * - 2 consecutive first-try correct answers step difficulty up (inicial -> intermedio -> desafio).
- * - 2 consecutive missed problems gently step difficulty down to rebuild confidence.
+ * - 2 consecutive problems requiring help or not solved step difficulty down.
  */
 export function computeNextAdaptiveDifficulty(
   current: Difficulty,
@@ -29,14 +29,14 @@ export function computeNextAdaptiveDifficulty(
       return {
         next: 'intermedio',
         shifted: 'up',
-        notice: '¡Buen ritmo! Ku sube el siguiente reto a nivel Intermedio.',
+        notice: 'Has resuelto dos ejercicios seguidos a la primera sin ayuda registrada. Probamos Intermedio.',
       };
     }
     if (current === 'intermedio') {
       return {
         next: 'desafio',
         shifted: 'up',
-        notice: '¡Imparable! Ku activa el nivel Desafío para el siguiente reto.',
+        notice: 'Dos aciertos seguidos a la primera sin ayuda registrada. Probamos Desafío.',
       };
     }
   }
@@ -46,14 +46,14 @@ export function computeNextAdaptiveDifficulty(
       return {
         next: 'intermedio',
         shifted: 'down',
-        notice: 'Ajustamos el siguiente reto a Intermedio para afianzar la estrategia.',
+        notice: 'Dos ejercicios seguidos necesitaron ayuda o quedaron sin resolver. Probamos Intermedio.',
       };
     }
     if (current === 'intermedio') {
       return {
         next: 'inicial',
         shifted: 'down',
-        notice: 'Volvemos un momento a Inicial para recuperar soltura paso a paso.',
+        notice: 'Dos ejercicios seguidos necesitaron ayuda o quedaron sin resolver. Volvemos a Inicial.',
       };
     }
   }
@@ -81,7 +81,7 @@ export function buildProgressReportText(progress: StudentProgress): string {
     const avg = getTrackMasteryAverage(progress, track.id);
     const topics = getTopicsForTrack(track.id);
     const mastered = topics.filter((t) => (progress.topics[t.id]?.mastery ?? 0) >= 80).length;
-    return `- ${track.name} (${track.ageRange}): ${avg}% dominio medio · ${mastered}/${topics.length} temas dominados`;
+    return `- ${track.name} (${track.ageRange}): ${avg}% indicador medio de práctica · ${mastered}/${topics.length} temas con indicador ≥80%`;
   });
 
   const reviewSection =
@@ -98,9 +98,15 @@ export function buildProgressReportText(progress: StudentProgress): string {
     `Aventuras 2D: ${totalStars} estrellas · Laboratorios explorados: ${progress.labsExplored.length}`,
     `Logros desbloqueados: ${unlockedCount} de ${achievements.length}`,
     '',
-    'Dominio por etapa:',
+    'Indicadores históricos de práctica por etapa (no retención comprobada):',
     ...trackLines,
     '',
     reviewSection,
   ].join('\n');
+}
+
+/** Adaptation within a series is about the support needed, not mastery.
+ * Resolve once per exercise; a correct second attempt is not a clean hit. */
+export function nextAdaptiveStreak(clean:number,support:number,correct:boolean,assisted:boolean){
+ return correct&&!assisted?{clean:clean+1,support:0}:{clean:0,support:support+1};
 }

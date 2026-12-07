@@ -77,18 +77,18 @@ export function applyKuObservation(raw:unknown,o:KuObservation):KuState{
 }
 export function kuDueTopics(progress:StudentProgress,day:string):KuEntry[]{
   const track=progress.selectedTrack;
-  return normalizeKu(progress.kuTutor).entries.filter(e=>e.dueDay!==null&&e.dueDay<=day&&TOPICS.some(t=>t.id===e.topicId&&t.trackId===track))
+  return normalizeKu(progress.kuTutor).entries.filter(e=>e.lastDay<=day&&e.dueDay!==null&&e.dueDay<=day&&TOPICS.some(t=>t.id===e.topicId&&t.trackId===track))
     .sort((a,b)=>a.dueDay!.localeCompare(b.dueDay!)||a.stage-b.stage||(b.attempts-b.firstCorrect)-(a.attempts-a.firstCorrect)||a.topicId.localeCompare(b.topicId));
 }
 export function kuPrerequisite(topicId:TopicId,progress:StudentProgress,day:string):TopicId|undefined{
   const state=normalizeKu(progress.kuTutor);
   return (KU_PREREQUISITES[topicId]??[]).find(id=>{
     const row=state.entries.find(e=>e.topicId===id);
-    return !row||row.stage<2||row.dueDay!==null&&row.dueDay<=day;
+    return !row||row.lastDay>day||row.stage<2||row.dueDay!==null&&row.dueDay<=day;
   });
 }
 export function kuTopicStatus(row:KuEntry|undefined,day:string):'unobserved'|'learning'|'due'|'retention'{
-  if(!row)return 'unobserved';
+  if(!row||row.lastDay>day)return 'unobserved';
   if(row.dueDay!==null&&row.dueDay<=day)return 'due';
   return row.stage>=2?'retention':'learning';
 }
