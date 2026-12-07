@@ -193,8 +193,10 @@ export const NotePlacementGame: React.FC<{
             {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
               <button
                 key={c}
+                aria-pressed={clef === c}
                 type="button"
                 onClick={() => {
+                  if (c === clef) return;
                   setClef(c);
                   restart(c);
                 }}

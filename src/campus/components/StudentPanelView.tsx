@@ -896,7 +896,7 @@ export function StudentPanelView({
 
                     <a
                       href={mission.dailyHref}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
                     >
                       <span>{copy.panel.missionGoCta}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -931,7 +931,7 @@ export function StudentPanelView({
               >
                 <div aria-hidden="true" className={`h-1.5 w-full ${theme.topStripClass}`} />
                 <div className="space-y-5 p-6">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span
                         className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${theme.softSurfaceClass} ${theme.accentTextClass}`}
@@ -950,7 +950,7 @@ export function StudentPanelView({
 
                     <a
                       href={routeToHref(snap.subjectId)}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
                     >
                       <span>{copy.panel.openSubjectCta}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

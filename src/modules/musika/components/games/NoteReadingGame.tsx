@@ -203,8 +203,10 @@ export const NoteReadingGame: React.FC<{
               {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
                 <button
                   key={c}
+                  aria-pressed={clef === c}
                   type="button"
                   onClick={() => {
+                    if (c === clef) return;
                     setClef(c);
                     startFresh(c, level);
                   }}
@@ -234,8 +236,10 @@ export const NoteReadingGame: React.FC<{
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
+                  aria-pressed={level === lvl}
                   type="button"
                   onClick={() => {
+                    if (lvl === level) return;
                     setLevel(lvl);
                     startFresh(clef, lvl);
                   }}
