@@ -43,7 +43,7 @@ interface PracticeViewProps {
   onSelectInterest: (interestId: InterestId) => void;
   onToggleSound: (enabled: boolean) => void;
   onFirstAttempt?: (observation:KuObservation)=>void;
-  onAnswerSubmitted: (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => { xpDelta: number };
+  onAnswerSubmitted: (topicId: TopicId, isCorrect: boolean, usedHint: boolean, usedSecondChance?: boolean) => { xpDelta: number };
   onSessionComplete: (topicTitle: string, correct: number, total: number, xpEarned: number) => void;
   onOpenLab: (labId: LabId) => void;
   onBackToCurriculum: () => void;
@@ -180,7 +180,7 @@ export function PracticeView({
 
       const usedSecondChance = triedWrongValues.length > 0;
       const usedAnyHint = hintLevel > 0 || usedSecondChance;
-      const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint);
+      const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint, usedSecondChance);
 
       setSelectedChoice(trimmed);
       setSecondChancePrompt(null);

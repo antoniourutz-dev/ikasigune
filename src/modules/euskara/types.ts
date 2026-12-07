@@ -342,6 +342,7 @@ export interface EuskaraProgress {
   selectedCompanion: EuskaraCompanionId;
   equippedAccessory: EuskaraAccessoryId;
   companionInteractions: number;
+  lastHighFiveXpDate?: string;
   onboardingCompleted: boolean;
   xp: number;
   dailyStreak: number;

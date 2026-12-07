@@ -70,6 +70,9 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
     [challengeSeed, progress.selectedLevel]
   );
 
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const highFiveBonusClaimedToday = progress.lastHighFiveXpDate === todayKey;
+
   const triggerCelebration = (message: string) => {
     setCelebrating(true);
     setCheerNotice(message);
@@ -80,8 +83,9 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
     euskaraSfx.correct(soundOn);
     speakBasqueText(activeCompanion.cheerEu, soundOn);
     onCompanionHighFive();
+    const xpSuffix = highFiveBonusClaimedToday ? '' : ' (+10 XP)';
     triggerCelebration(
-      `${t(activeCompanion.cheerEu, activeCompanion.cheerEs, activeCompanion.cheerEn)} (+10 XP)`
+      `${t(activeCompanion.cheerEu, activeCompanion.cheerEs, activeCompanion.cheerEn)}${xpSuffix}`
     );
   };
 
@@ -158,7 +162,11 @@ export const EuskaraCompanionPanel: React.FC<EuskaraCompanionPanelProps> = ({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F7E86] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0B636A] max-w-full whitespace-normal"
                 >
                   <Hand className="h-3.5 w-3.5" />
-                  <span>{t('Txaloa! (+10 XP)', '¡Choca los 5! (+10 XP)', 'High-five! (+10 XP)')}</span>
+                  <span>
+                    {highFiveBonusClaimedToday
+                      ? t('Txaloa Birari!', '¡Choca los 5!', 'High-five Bira!')
+                      : t('Txaloa! (+10 XP)', '¡Choca los 5! (+10 XP)', 'High-five! (+10 XP)')}
+                  </span>
                 </button>
                 <button
                   type="button"
