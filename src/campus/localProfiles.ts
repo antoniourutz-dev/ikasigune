@@ -38,6 +38,11 @@ export function createScopedStorage(storage:StorageLike,id:string):StorageLike{
   removeItem:key=>storage.removeItem(scopedKey(key,id)),
  };
 }
+/** Only for a multi-key backup replacement; the caller emits a single
+ * event after verification or recovery. The active namespace is unchanged. */
+export function profileStorageForRestore():StorageLike{
+ return createScopedStorage(window.localStorage,ACTIVE_PROFILE_ID);
+}
 const SUBJECT_PROGRESS_KEYS = new Set([
  'abaco_vivo_progress_v1', 'musikalab_progress_v1', 'euskara_gunea_progress_v1', 'ikasigune_transfer_v1',
 ]);

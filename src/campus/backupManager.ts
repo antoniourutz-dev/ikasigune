@@ -1,5 +1,5 @@
 import { TRANSFER_KEY, normalizeTransfer, type TransferState } from './transferChecks';
-import { ACTIVE_PROFILE_ID, createScopedStorage, profileStorage } from './localProfiles';
+import { profileStorageForRestore, profileStorage } from './localProfiles';
 import { replaceStorage, type ReplaceResult } from './storageTransaction';
 /**
  * IkasiGune Local Progress Backup & Restore Engine
@@ -294,7 +294,7 @@ export function applyCampusBackupToStorage(
     if(!storageOverride&&typeof window==='undefined')return {ok:false,reason:'read',rolledBack:true};
     // Bypass per-key progress notifications during replacement. Notify
     // only after the whole scoped restore succeeds; no account keys touched.
-    const ls=storageOverride??createScopedStorage(window.localStorage,ACTIVE_PROFILE_ID);
+    const ls=storageOverride??profileStorageForRestore();
     const json=(value:unknown):string|null=>value===undefined||value===null?null:JSON.stringify(value)??null;
     const included=(['matematicas','musica','euskara'] as const).filter(subject=>backup.subjects[subject]);
     const transfer=normalizeTransfer(backup.learning?.transfer,getTodayDateKey(),included);
