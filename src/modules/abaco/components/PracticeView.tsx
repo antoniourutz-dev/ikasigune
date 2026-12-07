@@ -274,13 +274,11 @@ export function PracticeView({
   useEffect(() => {
     if (practiceTab !== 'adaptativa' || sessionFinished) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isTyping =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT');
-      if (isTyping) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+      const target = e.target instanceof Element ? e.target : null;
+      // Preserve native keyboard activation of links and buttons (especially
+      // the campus skip link), and never steal keystrokes from input fields.
+      if (target?.closest('a[href], button, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"]')) return;
 
       if (feedback !== null && e.key === 'Enter') {
         e.preventDefault();
@@ -671,7 +669,7 @@ export function PracticeView({
           onActivitySolved={onAnswerSubmitted}
         />
       ) : sessionFinished ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
+        <div data-testid="math-practice-summary" className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-6">
           <div className="max-w-lg mx-auto text-left">
             <MascotGuide
               companionId={progress.selectedCompanion}
@@ -778,7 +776,7 @@ export function PracticeView({
                 {problem.prompt}
               </h2>
               {problem.expression && (
-                <div className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
+                <div data-testid="math-practice-expression" className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
                   {problem.expression}
                 </div>
               )}

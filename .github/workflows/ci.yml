@@ -45,3 +45,33 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  professional_browser:
+    name: Professional phase 1 browser regressions
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm run build
+      - name: Install isolated Playwright dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bira-browser" --no-audit --no-fund playwright@1.51.1
+          node "$RUNNER_TEMP/bira-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify practice, learning evidence, XP and keyboard navigation
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/professional-preview.log" 2>&1 &
+          node tests/professional-phase0-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: professional-browser-evidence
+          path: |
+            test-results/professional/
+            ${{ runner.temp }}/professional-preview.log
+          if-no-files-found: warn
