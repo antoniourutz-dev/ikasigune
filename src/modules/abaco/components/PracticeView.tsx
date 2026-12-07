@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { mathLearningGoal } from '../../../campus/learningGoals';
 import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
 import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
@@ -103,6 +104,7 @@ export function PracticeView({
   const [triedWrongValues, setTriedWrongValues] = useState<string[]>([]);
   const [secondChancePrompt, setSecondChancePrompt] = useState<string | null>(null);
 
+  const answerField = useRef<HTMLInputElement>(null);
   const [inputMode, setInputMode] = useState<'opciones' | 'teclado'>('opciones');
   const [typedAnswer, setTypedAnswer] = useState('');
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
@@ -351,16 +353,47 @@ export function PracticeView({
   const mascotMood = secondChancePrompt ? 'thinking' : companionReaction.mood;
 
   return (
-    <section className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
+    <section className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 [@media(max-height:450px)]:pt-1 space-y-5 sm:space-y-6">
       <header>
-        <button
-          type="button"
-          onClick={onBackToCurriculum}
-          className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Volver a la ruta
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <button
+            type="button"
+            onClick={onBackToCurriculum}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Volver a la ruta
+          </button>
+          {practiceTab === 'adaptativa' && !sessionFinished && (
+            <div role="group" aria-label="Modo de respuesta" className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setInputMode('opciones')}
+                aria-pressed={inputMode==='opciones'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
+                  inputMode === 'opciones'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Opciones
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  flushSync(() => setInputMode('teclado'));
+                  answerField.current?.focus();
+                }}
+                aria-pressed={inputMode==='teclado'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
+                  inputMode === 'teclado'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Escribir
+              </button>
+            </div>
+          )}
+        </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">{topic.title}</h1>
       </header>
       {/* Main Area: 8-Format Activity Workshop OR Adaptive Practice Session */}
@@ -491,33 +524,7 @@ export function PracticeView({
 
 
             <ActivitySurface subject="matematicas" kind="answer" className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-slate-900">Tu respuesta</h3>
-                <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setInputMode('opciones')}
-                    aria-pressed={inputMode==='opciones'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
-                      inputMode === 'opciones'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Opciones
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInputMode('teclado')}
-                    aria-pressed={inputMode==='teclado'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
-                      inputMode === 'teclado'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Escribir
-                  </button>
-                </div>
-              </div>
+              <h3 className="text-base font-bold text-slate-900">Tu respuesta</h3>
 
               {inputMode === 'opciones' ? (
                 <div className="space-y-2">
@@ -577,6 +584,7 @@ export function PracticeView({
                   <div className="flex items-center gap-2">
                     <input
                       id="practice-answer-input"
+                      ref={answerField}
                       type="text"
                       value={typedAnswer}
                       disabled={feedback !== null}
