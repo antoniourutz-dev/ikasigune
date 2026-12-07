@@ -176,14 +176,13 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
   return (
     <section
       aria-labelledby="hoy-con-kimu-heading"
-      className="space-y-3 rounded-2xl border border-[#DCE4CE] bg-white p-3 shadow-xs sm:p-5 dark:border-[#2A3B2B] dark:bg-slate-900"
+      className="space-y-3 rounded-2xl border border-[#DCE4CE] bg-white p-2.5 shadow-xs sm:p-5 dark:border-[#2A3B2B] dark:bg-slate-900"
       data-testid="hoy-con-kimu"
     >
       <div className="flex items-center gap-3">
         <GuardianAvatar guardian="kimu" mood="wave" size={44}/>
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">{t.kicker}</p>
-          <h2 id="hoy-con-kimu-heading" className="font-display text-lg font-bold text-slate-950 dark:text-white sm:text-xl">{t.title}</h2>
+          <h2 id="hoy-con-kimu-heading" className="font-display text-lg font-bold text-slate-950 dark:text-white sm:text-xl">{t.kicker}</h2>
         </div>
       </div>
       <KimuDirectorPanel key={plan.todayKey} context={plan.director} language={language}/>

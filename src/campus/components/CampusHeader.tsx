@@ -290,7 +290,7 @@ export function CampusHeader({
               onClick={() => setMobileOpen(false)}
               className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-semibold text-[#3F5F22] hover:bg-[#F0F6E9] dark:text-[#A9CE7A] dark:hover:bg-[#1D2B1B]"
             >
-              <span>{language === 'eu' ? 'Irakasle Modua (Gela)' : language === 'en' ? 'Teacher Mode' : 'Modo Docente (Aula)'}</span>
+              <span>{language === 'eu' ? 'Tokiko ikasgela' : language === 'en' ? 'Local classroom' : 'Aula local'}</span>
               <ArrowRight className="h-4 w-4 opacity-60" aria-hidden="true" />
             </a>
           </nav>

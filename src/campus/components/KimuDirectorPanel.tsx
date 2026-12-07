@@ -61,7 +61,7 @@ export function KimuDirectorPanel({context,language}:{context:DirectorContext;la
   const nextRow=next>=0?rows[next]:null;
   const nextInfo=nextRow?.info;
   return <div className="space-y-3">
-    <section data-testid="kimu-today" className="space-y-3 rounded-2xl border border-[#C7D8B7] bg-[#F7FAF3] p-3 sm:p-5 dark:border-[#354B34] dark:bg-[#151F16]" aria-labelledby="kimu-director-title">
+    <section data-testid="kimu-today" className="space-y-3 rounded-2xl border border-[#C7D8B7] bg-[#F7FAF3] p-2.5 sm:p-5 dark:border-[#354B34] dark:bg-[#151F16]" aria-labelledby="kimu-director-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="kimu-director-title" className="flex items-center gap-2 font-display text-base font-bold text-slate-950 dark:text-white"><ListChecks size={18} aria-hidden="true"/>{t('Tu plan de hoy','Gaurko plana','Your plan today')}</h3>
         <span className="flex items-center gap-1.5 text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]"><Clock size={15} aria-hidden="true"/> ~{minutes} min · {saved?t('Guardado','Gordeta','Saved'):t('Propuesto','Proposatuta','Suggested')}</span>
@@ -70,11 +70,11 @@ export function KimuDirectorPanel({context,language}:{context:DirectorContext;la
       {!saved&&!week.today.optional&&week.shortened&&<p className="text-sm text-slate-700 dark:text-slate-200">{t('Kimu propone una sesión más corta. Puedes elegir otro tiempo.','Kimuk saio laburragoa proposatzen du. Beste denbora bat hauta dezakezu.','Kimu suggests a shorter session. You can choose a different duration.')}</p>}
       {nextRow&&nextInfo?<div className="space-y-3 rounded-xl border border-[#C7D8B7] bg-white p-3 sm:flex sm:items-center sm:gap-4 sm:space-y-0 sm:p-4 dark:border-[#354B34] dark:bg-slate-900">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <GuardianAvatar guardian={SUBJECT_GUARDIANS[nextRow.b.subject]} mood="encourage" size={48}/>
+          <span className="hidden shrink-0 min-[375px]:block"><GuardianAvatar guardian={SUBJECT_GUARDIANS[nextRow.b.subject]} mood="encourage" size={40}/></span>
           <div className="min-w-0">
             <p className={'text-xs font-bold '+SUBJECT_CHROMATIC_THEMES[nextRow.b.subject].accentTextClass}>{t('Siguiente actividad','Hurrengo jarduera','Next activity')} · ~{nextRow.b.minutes} min · {GUARDIANS[SUBJECT_GUARDIANS[nextRow.b.subject]].name}</p>
             <p className="mt-1 font-display text-lg font-bold leading-snug text-slate-950 dark:text-white">{nextInfo.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{nextInfo.reason} · {nextInfo.detail}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{nextInfo.reason}</p>
           </div>
         </div>
         <a data-testid="kimu-next-action" href={nextInfo.href} onClick={e=>{if(!startPlan())e.preventDefault();}} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} min-h-[48px] w-full justify-between text-left sm:w-auto`}><span>{saved?t('Continuar con Kimu','Kimurekin jarraitu','Continue with Kimu'):t('Empezar mi recorrido','Hasi nire ibilbidea','Start my learning path')}</span><ArrowRight size={18} aria-hidden="true"/></a>

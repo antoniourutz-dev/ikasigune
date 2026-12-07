@@ -98,15 +98,15 @@ export function CampusHomeView({
   };
 
   return (
-    <main data-testid="campus-home" className={`${CAMPUS_UI_CLASSES.container} space-y-6 py-5 sm:space-y-8 sm:py-7`}>
+    <main data-testid="campus-home" className={`${CAMPUS_UI_CLASSES.container} space-y-4 py-3 sm:space-y-8 sm:py-7`}>
       <section className="flex flex-wrap items-start justify-between gap-3" aria-labelledby="campus-welcome">
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-xs font-semibold tracking-wide text-[#3F5F22] dark:text-[#A9CE7A]">{campusWorldName}</p>
+          <p className="hidden text-xs font-semibold tracking-wide text-[#3F5F22] sm:block dark:text-[#A9CE7A]">{campusWorldName}</p>
           <h1 id="campus-welcome" className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-3xl">
             {t('Aprende a tu ritmo', 'Ikasi zure erritmoan', 'Learn at your own pace')}
           </h1>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {t('Matemáticas, música y euskera. Empieza por tu recorrido o explora las asignaturas.', 'Matematika, musika eta euskara. Hasi zure ibilbidetik edo arakatu ikasgaiak.', 'Mathematics, music and Basque. Start your learning path or explore the subjects.')}
+            {t('Matemáticas, música y euskera.', 'Matematika, musika eta euskara.', 'Mathematics, music and Basque.')}
           </p>
         </div>
         <div className="hidden sm:block">
