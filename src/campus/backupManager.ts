@@ -8,10 +8,6 @@ import { profileStorage } from './localProfiles';
  */
 
 import {
-  CAMPUS_LANG_KEY,
-  CAMPUS_LAST_SUBJECT_KEY,
-  CAMPUS_PROFILE_KEY,
-  MUSIKA_PREFS_KEY,
   type CampusLanguage,
   type CampusProfileStorage,
   isValidCampusAgeBand,
@@ -22,7 +18,6 @@ import {
   normalizeMusikaProgress,
 } from './studentAggregator';
 import {
-  CAMPUS_SRS_KEY,
   normalizeSrsDeck,
   type SrsDeckState,
 } from './srsEngine';
@@ -30,22 +25,13 @@ import { normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore
 import { BIRA_TUTOR_KEY, normalizeTutor, readTutor, type TutorState } from '../modules/euskara/logic/biraTutor';
 import { BIRA_REVIEW_KEY } from '../modules/euskara/logic/biraReviewStore';
 import { KIMU_WEEK_KEY, normalizeWeek, type WeeklyState } from './kimuWeekly';
-import { KIMU_DIRECTOR_KEY } from './kimuDirector';
-import { getTodayDateKey } from '../modules/abaco/math/dailyBasics';
+import { KIMU_DIRECTOR_KEY } from './kimuDirectorKeys';
+import { getTodayDateKey } from './dateUtils';
+import { STORAGE_KEYS } from './storageKeys';
 
+export { STORAGE_KEYS };
 export const BACKUP_FORMAT_ID = 'ikasigune-backup' as const;
 export const BACKUP_SCHEMA_VERSION = 1 as const;
-
-export const STORAGE_KEYS = {
-  abaco: 'abaco_vivo_progress_v1',
-  musika: 'musikalab_progress_v1',
-  musikaPrefs: MUSIKA_PREFS_KEY,
-  euskara: 'euskara_gunea_progress_v1',
-  campusProfile: CAMPUS_PROFILE_KEY,
-  campusLang: CAMPUS_LANG_KEY,
-  lastSubject: CAMPUS_LAST_SUBJECT_KEY,
-  srs: CAMPUS_SRS_KEY,
-} as const;
 
 export interface IkasiGuneBackupV1 {
   format: typeof BACKUP_FORMAT_ID;
@@ -291,9 +277,12 @@ export function exportCampusBackupFromStorage(): IkasiGuneBackupV1 {
 /**
  * Browser helper: applies a validated backup safely to localStorage and notifies Campus & modules.
  */
-export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
-  if (typeof window === 'undefined') return;
-  const ls = profileStorage;
+export function applyCampusBackupToStorage(
+  backup: IkasiGuneBackupV1,
+  storageOverride?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): void {
+  if (!storageOverride && typeof window === 'undefined') return;
+  const ls = storageOverride ?? profileStorage;
 
   try {
     ls.setItem(STORAGE_KEYS.campusLang, backup.language);
@@ -313,27 +302,49 @@ export function applyCampusBackupToStorage(backup: IkasiGuneBackupV1): void {
     }
     if (backup.subjects.matematicas) {
       ls.setItem(STORAGE_KEYS.abaco, JSON.stringify(backup.subjects.matematicas));
+    } else {
+      ls.removeItem(STORAGE_KEYS.abaco);
     }
     if (backup.subjects.musica) {
       ls.setItem(STORAGE_KEYS.musika, JSON.stringify(backup.subjects.musica));
+    } else {
+      ls.removeItem(STORAGE_KEYS.musika);
     }
     if (backup.subjects.musikaPrefs) {
       ls.setItem(STORAGE_KEYS.musikaPrefs, JSON.stringify(backup.subjects.musikaPrefs));
+    } else {
+      ls.removeItem(STORAGE_KEYS.musikaPrefs);
     }
     if (backup.subjects.euskara) {
       ls.setItem(STORAGE_KEYS.euskara, JSON.stringify(backup.subjects.euskara));
       // A restored subject replaces its tutor evidence rather than mixing learners.
       ls.removeItem(BIRA_REVIEW_KEY);
-      if(backup.learning?.biraTutor)ls.setItem(BIRA_TUTOR_KEY,JSON.stringify(normalizeTutor(backup.learning.biraTutor)));
-      else ls.removeItem(BIRA_TUTOR_KEY);
+      if (backup.learning?.biraTutor) {
+        ls.setItem(BIRA_TUTOR_KEY, JSON.stringify(normalizeTutor(backup.learning.biraTutor)));
+      } else {
+        ls.removeItem(BIRA_TUTOR_KEY);
+      }
+    } else {
+      ls.removeItem(STORAGE_KEYS.euskara);
+      ls.removeItem(BIRA_REVIEW_KEY);
+      ls.removeItem(BIRA_TUTOR_KEY);
     }
-    if(backup.subjects.matematicas||backup.subjects.musica||backup.subjects.euskara){
-      ls.removeItem(KIMU_DIRECTOR_KEY);
-      if(backup.subjects.matematicas&&backup.subjects.musica&&backup.subjects.euskara&&backup.learning?.weekly)ls.setItem(KIMU_WEEK_KEY,JSON.stringify(normalizeWeek(backup.learning.weekly,getTodayDateKey())));
-      else ls.removeItem(KIMU_WEEK_KEY);
+    ls.removeItem('ikasigune_hoy_session_v1');
+    ls.removeItem(KIMU_DIRECTOR_KEY);
+    if (
+      backup.subjects.matematicas &&
+      backup.subjects.musica &&
+      backup.subjects.euskara &&
+      backup.learning?.weekly
+    ) {
+      ls.setItem(KIMU_WEEK_KEY, JSON.stringify(normalizeWeek(backup.learning.weekly, getTodayDateKey())));
+    } else {
+      ls.removeItem(KIMU_WEEK_KEY);
     }
-    window.dispatchEvent(new Event('ikasigune:backup-restored'));
-    window.dispatchEvent(new Event('ikasigune:prefs-changed'));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('ikasigune:backup-restored'));
+      window.dispatchEvent(new Event('ikasigune:prefs-changed'));
+    }
   } catch {
     // Ignore storage quota restrictions
   }

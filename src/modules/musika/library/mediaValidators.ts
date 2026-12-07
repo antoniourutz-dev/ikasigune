@@ -146,6 +146,21 @@ const VALID_FAMILIES: InstrumentFamilyKey[] = [
 ];
 
 /**
+ * Returns true only for syntactically valid https:// URLs (blocks http://, javascript:, data:, etc.).
+ */
+export function isSafeHttpsUrl(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Validates an imported JSON instrument bank manifest before registering it in the library.
  */
 export function validateInstrumentManifestJson(jsonText: string): ManifestValidationResult {
@@ -180,8 +195,8 @@ export function validateInstrumentManifestJson(jsonText: string): ManifestValida
   if (typeof obj.license !== 'string' || obj.license.trim().length < 2) {
     errors.push('Campo "license" obligatorio (ej. CC0 1.0, CC-BY 4.0, MIT).');
   }
-  if (typeof obj.sourceUrl !== 'string' || !/^https?:\/\//i.test(obj.sourceUrl)) {
-    errors.push('Campo "sourceUrl" debe ser una URL verificada con http:// o https://.');
+  if (!isSafeHttpsUrl(obj.sourceUrl)) {
+    errors.push('Campo "sourceUrl" debe ser una URL segura con https://.');
   }
   if (
     typeof obj.samples !== 'object' ||
@@ -190,10 +205,25 @@ export function validateInstrumentManifestJson(jsonText: string): ManifestValida
     Object.keys(obj.samples).length === 0
   ) {
     errors.push('Campo "samples" debe mapear al menos una nota (ej. {"C4": "https://..."}).');
+  } else {
+    const sampleEntries = Object.entries(obj.samples as Record<string, unknown>);
+    const invalidSample = sampleEntries.find(
+      ([noteKey, url]) => !/^[A-G][#b]?\d$/i.test(noteKey.trim()) || !isSafeHttpsUrl(url)
+    );
+    if (invalidSample) {
+      errors.push(
+        `Muestra inválida en "samples" para "${invalidSample[0]}": usa notas como C4 y URLs https:// verificadas.`
+      );
+    }
   }
 
   if (errors.length > 0) {
     return { valid: false, errors };
+  }
+
+  const sanitizedSamples: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj.samples as Record<string, string>)) {
+    sanitizedSamples[k.trim()] = v.trim();
   }
 
   return {
@@ -206,7 +236,7 @@ export function validateInstrumentManifestJson(jsonText: string): ManifestValida
       author: (obj.author as string).trim(),
       sourceUrl: (obj.sourceUrl as string).trim(),
       license: (obj.license as string).trim(),
-      samples: obj.samples as Record<string, string>,
+      samples: sanitizedSamples,
     },
   };
 }
@@ -218,7 +248,8 @@ export function validateInstrumentManifestJson(jsonText: string): ManifestValida
 export function parseMusicXmlSummary(xmlText: string): MusicXmlSummary {
   const getTag = (pattern: RegExp, fallback: string): string => {
     const m = xmlText.match(pattern);
-    return m && m[1] ? m[1].trim() : fallback;
+    const captured = m ? m.slice(1).find((group) => typeof group === 'string' && group.trim().length > 0) : undefined;
+    return captured ? captured.trim() : fallback;
   };
 
   const title = getTag(

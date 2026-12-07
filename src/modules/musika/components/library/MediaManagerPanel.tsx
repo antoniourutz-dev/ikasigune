@@ -31,6 +31,7 @@ import {
 } from '../../library/mediaDb';
 import {
   computeContentHash,
+  isSafeHttpsUrl,
   parseMusicXmlSummary,
   validateInstrumentManifestJson,
   validateMediaFile,
@@ -212,6 +213,12 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
     e.preventDefault();
     if (!pendingFile) return;
 
+    const trimmedSourceUrl = sourceUrl.trim();
+    if (trimmedSourceUrl && !isSafeHttpsUrl(trimmedSourceUrl)) {
+      setUploadError('La URL de origen debe comenzar por https:// (p. ej. https://commons.wikimedia.org/...).');
+      return;
+    }
+
     const cleanTitle = title.trim() || pendingFile.fileName;
     const cleanLicense = license.trim() || 'CC0 1.0';
     const tags = tagsText
@@ -230,7 +237,7 @@ export const MediaManagerPanel: React.FC<MediaManagerPanelProps> = ({
       category,
       tags,
       author: author.trim() || 'Desconocido',
-      sourceUrl: sourceUrl.trim(),
+      sourceUrl: trimmedSourceUrl,
       license: cleanLicense,
       linkedTargetId: linkedTargetId || undefined,
       activities: selectedActivities,
