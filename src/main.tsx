@@ -1,13 +1,13 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-mono/700.css';
 import App from './App.tsx';
 import { loadCampusTheme } from './campus/i18n';
-// Fonts are bundled and served from our own domain (no Google Fonts requests).
-import '@fontsource-variable/bricolage-grotesque/opsz.css';
-import '@fontsource-variable/plus-jakarta-sans/index.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import '@fontsource/ibm-plex-mono/latin-600.css';
 import './index.css';
 import { installErrorReporting, reportError } from './campus/metrics';
 

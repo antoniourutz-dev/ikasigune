@@ -12,8 +12,8 @@ import {
   type LazyExoticComponent,
   type ReactNode,
 } from 'react';
-import { getTodayDateKey } from './modules/abaco/math/dailyBasics';
-import { hasDirectorRouteToday } from './campus/kimuDirector';
+import { getTodayDateKey } from './campus/dateUtils';
+import { hasDirectorRouteToday } from './campus/kimuDirectorKeys';
 import {
   CAMPUS_COPY,
   CAMPUS_LAST_SUBJECT_KEY,
@@ -44,7 +44,7 @@ import { CampusHomeView } from './campus/components/CampusHomeView';
 import { CampusFooter } from './campus/components/CampusFooter';
 import { LocalProfileSwitcher } from './campus/components/LocalProfileSwitcher';
 import { CampusAccountPanel } from './campus/components/CampusAccountPanel';
-import { STORAGE_KEYS } from './campus/backupManager';
+import { STORAGE_KEYS } from './campus/storageKeys';
 import {
   getDueSrsCards,
   loadSrsDeck,

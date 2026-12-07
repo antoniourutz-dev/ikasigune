@@ -210,6 +210,14 @@ export const EuskaraPlacementQuiz: React.FC<EuskaraPlacementQuizProps> = ({
                   })}
                 </div>
 
+                <p className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+                  {t(
+                    'Maila hau aplikatzean, 4 Munduetako erronkak, jokoak eta hiztegia egokituko dira; BIRA-20 A1 oinarri gidatua beti egongo da eskura errepasatzeko.',
+                    'Al aplicar este nivel se calibran los 4 Mundos, los juegos y los ejercicios adaptativos; las misiones guiadas BIRA-20 (A1) siguen disponibles para repasar bases.',
+                    'Applying this level calibrates the 4 Worlds, games, and adaptive drills; the guided BIRA-20 (A1) foundations remain available anytime for review.'
+                  )}
+                </p>
+
                 <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-zinc-200/80 pt-4 dark:border-slate-800">
                   <button
                     type="button"
