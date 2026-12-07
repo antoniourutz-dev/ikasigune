@@ -16,10 +16,8 @@ import {
   hasLegacyAbacoAccuracySessions,
   migrateAbacoProgress,
 } from '../modules/abaco/math/progressStore';
-import {
-  generateDailyChallenge as generateAbacoDaily,
-  getTodayDateKey,
-} from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from './dateUtils';
+import { getAbacoDailyChallengeMeta } from '../modules/abaco/math/dailyChallengeMeta';
 import {
   ACHIEVEMENTS as MUSIKA_ACHIEVEMENTS,
   createInitialProgress as createInitialMusikaProgress,
@@ -27,17 +25,17 @@ import {
   getLevelInfo as getMusikaLevelInfo,
 } from '../modules/musika/store/progressLogic';
 import type { UserProgress as MusikaProgress } from '../modules/musika/types/music';
-import { es as musikaEs } from '../modules/musika/i18n/es';
-import { eu as musikaEu } from '../modules/musika/i18n/eu';
-import { en as musikaEn } from '../modules/musika/i18n/en';
+import { MUSIKA_CAMPUS_SUMMARY_DICTS } from '../modules/musika/i18n/campusSummaryLabels';
+import { getMusicGameTitle } from '../modules/musika/logic/conceptCatalog';
 import {
   computeEuskaraAchievements,
+  getBiraConfirmedStepsCount,
   getEuskaraLevelInfo,
   getTotalEuskaraChapterStars,
-  normalizeEuskaraProgress,
+  normalizeEuskaraProgressLite as normalizeEuskaraProgress,
   TOTAL_EUSKARA_CHAPTER_STARS,
-} from '../modules/euskara/logic/progressStore';
-import { generateEuskaraDailyChallenge } from '../modules/euskara/logic/euskaraEngine';
+} from '../modules/euskara/logic/euskaraSummaryStore';
+import { getEuskaraDailyMeta } from '../modules/euskara/logic/euskaraDailyMeta';
 import { GUARDIANS } from '../guardians/guardianCatalog';
 import type { CampusLanguage, CampusProfileStorage } from './i18n';
 import type { SubjectThemeKey } from './designTokens';
@@ -163,11 +161,7 @@ export interface AggregatedStudentSummary {
   hasLegacyMathAccuracy?: boolean;
 }
 
-const MUSIKA_DICTS: Record<CampusLanguage, Record<string, unknown>> = {
-  es: musikaEs as unknown as Record<string, unknown>,
-  eu: musikaEu as unknown as Record<string, unknown>,
-  en: musikaEn as unknown as Record<string, unknown>,
-};
+const MUSIKA_DICTS = MUSIKA_CAMPUS_SUMMARY_DICTS;
 
 function resolveDictPath(dict: Record<string, unknown>, path: string): string {
   const parts = path.split('.');
@@ -277,7 +271,7 @@ export function buildMathSnapshot(
   const levelInfo = getAbacoLevelInfo(progress.xp);
   const accuracy = getAbacoAccuracy(progress);
   const adventureStars = getTotalAdventureStars(progress);
-  const dailyChallenge = generateAbacoDaily(progress.selectedTrack, todayKey, progress.selectedInterest);
+  const dailyChallenge = getAbacoDailyChallengeMeta(progress.selectedTrack, todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =
@@ -454,12 +448,12 @@ export function buildMusicSnapshot(
   });
 
   const recentActivities: CampusActivityItem[] = progress.attempts.slice(0, 6).map((attempt) => {
-    const gameName = resolveDictPath(dict, `gameCatalog.${attempt.gameId}.title`);
+    const gameName = getMusicGameTitle(attempt.gameId, language);
     return {
       id: `music:${attempt.id}`,
       subjectId: 'musica',
       subjectLabel,
-      title: gameName !== `gameCatalog.${attempt.gameId}.title` ? gameName : attempt.gameId,
+      title: gameName || attempt.gameId,
       detail: `${attempt.score}/${attempt.total} · ${attempt.stars}★`,
       xpEarned: attempt.xpEarned,
       timestampMs: Number.isFinite(attempt.timestamp) ? attempt.timestamp : 0,
@@ -544,7 +538,7 @@ export function buildEuskaraSnapshot(
 ): SubjectProgressSnapshot {
   const progress = normalizeEuskaraProgress(rawProgress);
   const levelInfo = getEuskaraLevelInfo(progress.xp);
-  const daily = generateEuskaraDailyChallenge(todayKey);
+  const daily = getEuskaraDailyMeta(todayKey);
   const completedToday = progress.completedDailyDates.includes(todayKey);
 
   const subjectLabel =
@@ -652,7 +646,8 @@ export function buildEuskaraSnapshot(
       progress.totalAttempted > 0 ||
       progress.completedUnitIds.length > 0 ||
       progress.completedReadingIds.length > 0 ||
-      progress.recentSessions.length > 0,
+      progress.recentSessions.length > 0 ||
+      getBiraConfirmedStepsCount(progress) > 0,
   };
 }
 

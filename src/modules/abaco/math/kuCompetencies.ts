@@ -1,7 +1,7 @@
 /** Pilot competence graph and deliberately small, inspectable diagnostic bank.
  * A matching wrong result is a hypothesis, never a diagnosis of a pupil. */
 import { TOPICS, type TopicId } from './curriculum';
-import { parseNumericOrFraction } from './problemGenerator';
+import { parseNumericOrFraction } from './numberParser';
 
 export type KuPattern='add-instead-of-multiply'|'compensation'|'place-value'|'fraction-part'|'fraction-product'|'conversion-direction'|'area-perimeter'|'omit-step'|'sign'|'precedence'|'percent-amount'|'inverse-operation'|'unit-rate'|'rounding'|'square-root';
 export const KU_PATTERN_LABELS:Record<KuPattern,string>={

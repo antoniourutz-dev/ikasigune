@@ -10,7 +10,7 @@ import {
   ACTIVE_PROFILE_ID,
   readDeviceProfilesWithStorage,
 } from './localProfiles';
-import { STORAGE_KEYS } from './backupManager';
+import { STORAGE_KEYS } from './storageKeys';
 import type { CampusLanguage } from './i18n';
 import {
   CAMPUS_SRS_KEY,
@@ -24,17 +24,19 @@ import {
   normalizeAbacoProgress,
   normalizeMusikaProgress,
 } from './studentAggregator';
-import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from './dateUtils';
 import {
   getOverallAccuracy as getAbacoAccuracy,
   getTotalAdventureStars,
 } from '../modules/abaco/math/progressStore';
 import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
 import {
+  getBiraCompletedMissionsCount,
+  getBiraConfirmedStepsCount,
   getTotalEuskaraChapterStars,
-  normalizeEuskaraProgress,
+  normalizeEuskaraProgressLite as normalizeEuskaraProgress,
   TOTAL_EUSKARA_CHAPTER_STARS,
-} from '../modules/euskara/logic/progressStore';
+} from '../modules/euskara/logic/euskaraSummaryStore';
 
 export interface TeacherWeakSpot {
   label: string;
@@ -83,6 +85,8 @@ export interface TeacherStudentReport {
     completedUnits: number;
     completedReadings: number;
     masteredVocab: number;
+    biraMissionsCompleted: number;
+    biraStepsCompleted: number;
     c1ChallengesSolved: number;
     tximistaBestScore: number;
     weakChapters: TeacherWeakSpot[];
@@ -243,6 +247,8 @@ export function buildTeacherStudentReportFromStorage(input: {
       completedUnits: euskara.completedUnitIds.length,
       completedReadings: euskara.completedReadingIds.length,
       masteredVocab: euskara.masteredVocabIds.length,
+      biraMissionsCompleted: getBiraCompletedMissionsCount(euskara),
+      biraStepsCompleted: getBiraConfirmedStepsCount(euskara),
       c1ChallengesSolved: euskara.c1ChallengesSolved,
       tximistaBestScore: euskara.tximistaBestScore,
       weakChapters: euskaraWeakChapters,
@@ -310,6 +316,7 @@ export function buildClassroomCsvReport(
           'Euskara XP',
           'Euskara Zehaztasuna (%)',
           'Euskara Izarrak',
+          'Euskara BIRA-20 (Misioak/Urratsak)',
           'Euskara C1 Erronkak',
         ]
       : language === 'en'
@@ -332,6 +339,7 @@ export function buildClassroomCsvReport(
           'Basque XP',
           'Basque Accuracy (%)',
           'Basque Stars',
+          'Basque BIRA-20 (Missions/Steps)',
           'Basque C1 Solved',
         ]
       : [
@@ -353,6 +361,7 @@ export function buildClassroomCsvReport(
           'XP Euskara',
           'Precisión Euskara (%)',
           'Estrellas Euskara',
+          'Euskara BIRA-20 (Misiones/Pasos)',
           'Retos C1/EGA',
         ];
 
@@ -375,6 +384,7 @@ export function buildClassroomCsvReport(
     r.euskara.xp,
     r.euskara.accuracyPercent,
     `${r.euskara.chapterStars}/${r.euskara.totalChapterStars}`,
+    `${r.euskara.biraMissionsCompleted}m/${r.euskara.biraStepsCompleted}u`,
     r.euskara.c1ChallengesSolved,
   ]);
 

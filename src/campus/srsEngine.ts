@@ -7,7 +7,7 @@
  */
 
 import { profileStorage } from './localProfiles';
-import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from './dateUtils';
 import type { CampusLanguage } from './i18n';
 import {
   type ActiveSubjectId,
@@ -15,7 +15,7 @@ import {
   normalizeMusikaProgress,
 } from './studentAggregator';
 import { resolveMusicConcept } from '../modules/musika/logic/conceptCatalog';
-import { normalizeEuskaraProgress } from '../modules/euskara/logic/progressStore';
+import { normalizeEuskaraProgressLite as normalizeEuskaraProgress } from '../modules/euskara/logic/euskaraSummaryStore';
 
 export const CAMPUS_SRS_KEY = 'ikasigune_srs_v1';
 

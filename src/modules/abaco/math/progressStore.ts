@@ -1,18 +1,15 @@
 import { profileStorage } from '../../../campus/localProfiles';
 import { AgeTrackId, TOPICS, TopicId } from './curriculum';
 import { emptyKu, normalizeKu, type KuState } from './kuTutor';
-import {
-  DAILY_CHALLENGE_XP,
-  computeNextDailyStreak,
-  getTodayDateKey,
-} from './dailyChallenge';
+import { computeNextDailyStreak, getTodayDateKey } from '../../../campus/dateUtils';
+import { ADVENTURE_CHAPTER_TITLES, DAILY_CHALLENGE_XP } from './dailyChallengeMeta';
 import { InterestId } from './interests';
 import {
   CompanionId,
   KiboAccessoryId,
   getDefaultCompanionForTrack,
 } from './stageTheme';
-import { AdventureChapterId, getAdventureChapterById } from '../game/adventureEngine';
+import type { AdventureChapterId } from '../game/adventureEngine';
 
 export type ViewMode = 'alumno' | 'docente';
 
@@ -358,7 +355,7 @@ export function recordAdventureComplete(
 ): { next: StudentProgress; isBestStars: boolean } {
   const prevStars = progress.adventureStars[chapterId] ?? 0;
   const isBestStars = stars > prevStars;
-  const chapter = getAdventureChapterById(chapterId);
+  const chapterTitle = ADVENTURE_CHAPTER_TITLES[chapterId] ?? chapterId;
 
   const safeSolved = Math.max(0, Math.floor(solvedCount));
   const safeMistakes = Math.max(0, Math.floor(metrics?.mistakes ?? 0));
@@ -396,7 +393,7 @@ export function recordAdventureComplete(
     }),
     {
       mode: 'desafio',
-      topicTitle: `Aventura: ${chapter.title}`,
+      topicTitle: `Aventura: ${chapterTitle}`,
       correct: safeSolved,
       total: attempts,
       challengesCompleted,
