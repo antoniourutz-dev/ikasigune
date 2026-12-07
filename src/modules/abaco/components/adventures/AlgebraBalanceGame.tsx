@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   Lightbulb,
   Scale,
@@ -195,7 +196,7 @@ export function AlgebraBalanceGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 540, 360);
     if (!ctx) return;
 
     let rafId = 0;
@@ -203,8 +204,8 @@ export function AlgebraBalanceGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 540;
+      const h = 360;
       const anim = animRef.current;
 
       // Damped harmonic oscillation for physical beam bounce

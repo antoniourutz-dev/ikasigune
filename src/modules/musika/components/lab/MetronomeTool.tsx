@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Minus, Play, Plus, Square } from 'lucide-react';
-import { audioEngine } from '../../audio/audioEngine';
+import { MusikaMetronome } from '../../audio/MusikaMetronome';
 import { useI18n } from '../../i18n';
 
 function getItalianTempo(bpm: number): string {
@@ -23,67 +23,31 @@ export const MetronomeTool: React.FC = () => {
   const [activeBeat, setActiveBeat] = useState(-1);
   const [pendulumSide, setPendulumSide] = useState<'left' | 'right'>('left');
 
-  const timerRef = useRef<number | null>(null);
-  const tickCountRef = useRef(0);
+  const [metronome] = useState(() => new MusikaMetronome());
   const tapHistoryRef = useRef<number[]>([]);
 
   const stop = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    metronome.stop();
     setIsRunning(false);
     setActiveBeat(-1);
-  }, []);
+  }, [metronome]);
 
   useEffect(() => {
-    return () => {
-      stop();
-      audioEngine.stopAll();
-    };
-  }, [stop]);
+    if (!isRunning) return;
+    void metronome.start({
+      bpm, beatsPerBar, subdivision, accentFirst,
+      onBeat: (beat, tick) => {
+        setActiveBeat(beat);
+        setPendulumSide(Math.floor(tick / subdivision) % 2 === 0 ? 'right' : 'left');
+      },
+      onStop: () => { setIsRunning(false); setActiveBeat(-1); },
+    });
+    return () => metronome.stop();
+  }, [isRunning, bpm, beatsPerBar, subdivision, accentFirst, metronome]);
 
-  const startLoop = useCallback(() => {
-    if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    const intervalMs = 60000 / bpm / subdivision;
-
-    const fireTick = () => {
-      const totalSubTicks = beatsPerBar * subdivision;
-      const idx = tickCountRef.current % totalSubTicks;
-      const isMainBeat = idx % subdivision === 0;
-      const beatNum = Math.floor(idx / subdivision);
-
-      if (isMainBeat) {
-        setActiveBeat(beatNum);
-        setPendulumSide((s) => (s === 'left' ? 'right' : 'left'));
-        audioEngine.playClick(accentFirst && beatNum === 0, false);
-      } else {
-        audioEngine.playClick(false, true);
-      }
-      tickCountRef.current += 1;
-    };
-
-    fireTick();
-    timerRef.current = window.setInterval(fireTick, intervalMs);
-  }, [bpm, beatsPerBar, subdivision, accentFirst]);
-
-  useEffect(() => {
-    if (isRunning) {
-      startLoop();
-    }
-    return () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    };
-  }, [isRunning, startLoop]);
-
-  const toggleMetronome = async () => {
-    if (isRunning) {
-      stop();
-    } else {
-      await audioEngine.ensureStarted();
-      tickCountRef.current = 0;
-      setIsRunning(true);
-    }
+  const toggleMetronome = () => {
+    if (isRunning) stop();
+    else setIsRunning(true);
   };
 
   const handleTapTempo = () => {
@@ -231,7 +195,6 @@ export const MetronomeTool: React.FC = () => {
                 key={m.label}
                 type="button"
                 onClick={() => {
-                  tickCountRef.current = 0;
                   setBeatsPerBar(m.beats);
                 }}
                 className={`py-2 text-xs font-mono font-semibold rounded-lg border cursor-pointer ${
@@ -260,7 +223,6 @@ export const MetronomeTool: React.FC = () => {
                 key={s.sub}
                 type="button"
                 onClick={() => {
-                  tickCountRef.current = 0;
                   setSubdivision(s.sub);
                 }}
                 className={`py-2 text-xs font-medium rounded-lg border cursor-pointer ${

@@ -160,6 +160,15 @@ export const AudioTestLab: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => musikaAudioEngine.subscribe((snapshot) => {
+    if (!snapshot.muted) return;
+    chordSeqTimersRef.current.forEach((tid) => window.clearTimeout(tid));
+    chordSeqTimersRef.current = [];
+    setActiveTest(null);
+    setHighlightIndex(-1);
+    setActiveChordIdx(-1);
+  }), []);
+
   const entry = getCatalogEntry(selectedId);
   const runtime = snap.instruments[selectedId];
   const isUnavailable = entry.availability === 'unavailable';
@@ -269,7 +278,9 @@ export const AudioTestLab: React.FC = () => {
     stopAllTests();
     if (isUnavailable || isDrums) return;
     setActiveTest('chords');
+    const epoch = musikaAudioEngine.getPlaybackEpoch();
     const inst = await musikaAudioEngine.preloadInstrument(selectedId);
+    if (!musikaAudioEngine.isPlaybackCurrent(epoch)) return;
     if (!inst) {
       setActiveTest(null);
       return;

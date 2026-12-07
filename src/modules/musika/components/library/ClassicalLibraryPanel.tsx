@@ -175,7 +175,8 @@ export const ClassicalLibraryPanel: React.FC<ClassicalLibraryPanelProps> = ({
   }, [selectedWork, language]);
 
   return (
-    <div className="space-y-6" data-testid="classical-library-panel">
+    <div className="space-y-6" data-testid="classical-library-panel"
+      data-playing={midiSnap.isPlaying} data-time={midiSnap.currentTimeSec} data-loop={midiSnap.loopEnabled}>
       {/* Top Catalog Selector */}
       <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
