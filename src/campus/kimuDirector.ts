@@ -1,3 +1,4 @@
+import { mathLearningGoal, musicLearningGoal, biraLearningGoal, type LearningGoal } from './learningGoals';
 import { profileStorage } from './localProfiles';
 /** Kimu coordinates practice; guardians remain owners of their learning evidence.
  * Durations are planning estimates, never measured time or mastery claims. */
@@ -240,7 +241,15 @@ export function describeBlock(b:DirectorBlock,ctx:DirectorContext,lang:CampusLan
     detail=tr(lang,'Completa el reto diario de la materia.','Osatu ikasgaiaren eguneroko erronka.','Complete the subject’s daily challenge.');
     evidenceLabel=tr(lang,'reto registrado','erronka erregistratu','recorded challenge');
   }
-  return {title,detail,href,reason,evidenceLabel};
+  let goal:LearningGoal;
+  if(b.kind==='math-topic'||b.kind==='ku-review'){
+    // Math content is currently authored in Spanish.
+    goal=mathLearningGoal(b.key as TopicId,b.kind==='ku-review');
+  }else if(b.kind==='doinu-review')goal=musicLearningGoal(getDoinuSkill(b.key)!,lang);
+  else if(b.kind==='bira-explore')goal=biraLearningGoal(biraExploreItem(ctx.basque.selectedLevel,b.key)!,'write',lang);
+  else if(b.kind==='bira-review')goal={objective:tr(lang,'Recuperar las formas pendientes sin opciones ni pistas.','Egiteke dauden formak gogoratu aukerarik eta pistarik gabe.','Recall the due forms without choices or hints.'),criterion:tr(lang,'Registrar respuestas escritas de las formas asignadas; los aciertos independientes pueden avanzar el repaso.','Esleitutako formen idatzizko erantzunak erregistratu; asmatze independenteek errepasoa aurrera dezakete.','Record written answers for assigned forms; independent successes may advance review.'),scope:tr(lang,'El bloque mide práctica, no dominio.','Blokeak praktika neurtzen du, ez menderatzea.','The block measures practice, not mastery.')};
+  else goal={objective:b.kind==='music-concept'?tr(lang,'Practicar una actividad del ámbito de ','Honekin lotutako jarduera landu: ','Practise within the scope of ')+musicTarget(b.key,lang)!.title:title,criterion:tr(lang,'Completar y registrar la actividad propuesta.','Osatu eta erregistratu proposatutako jarduera.','Complete and record the proposed activity.'),scope:tr(lang,'Participación registrada; no acredita retención.','Parte-hartze erregistratua; ez du atxikipena egiaztatzen.','Recorded participation, not retention.')};
+  return {title,detail,href,reason,evidenceLabel,goal};
 }
 export function readDirectorSession(ctx:DirectorContext):DirectorSession|null{
   try{return normalizeDirectorSession(JSON.parse(profileStorage.getItem(KIMU_DIRECTOR_KEY)??'null'),ctx);}catch{return null;}

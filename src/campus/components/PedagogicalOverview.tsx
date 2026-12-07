@@ -28,7 +28,7 @@ export function NextLearningStep({context,language}:{context:DirectorContext;lan
     </div></div>
     {next&&info?<div className="space-y-2 rounded-xl border border-[#DCE4CE] bg-[#F7FAF3] p-3 dark:border-[#354B34] dark:bg-[#151F16]">
       <p className="text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">{panelSubjectName(next.subject,language)} · {info.reason} · ~{next.minutes} min</p>
-      <p className="font-bold text-slate-900 dark:text-white">{info.title}</p><p className={muted}>{info.detail}</p>
+      <p className="font-bold text-slate-900 dark:text-white">{info.title}</p><p className={muted}>{info.detail}</p><p className="text-sm font-semibold">{info.goal.objective}</p><p className={muted}>{info.goal.criterion}</p>
       <p className="text-xs text-slate-600 dark:text-slate-300">{blockEvidence(next,context)}/{next.target} {info.evidenceLabel} · {t('objetivo de práctica, no de dominio','praktika-helburua, ez menderatze-maila','practice goal, not mastery')}</p>
       <a href="#/" className={primary+' w-full sm:w-auto'}>{saved?t('Continuar con Kimu','Kimurekin jarraitu','Continue with Kimu'):t('Abrir el plan de Kimu','Kimuren plana ireki','Open Kimu’s plan')}<ArrowRight size={16} aria-hidden="true"/></a>
     </div>:<p className={muted}>{t('No hay bloques pendientes en la propuesta de hoy. Puedes descansar o explorar otra actividad.','Gaurko proposamenean ez dago egiteko blokerik. Atseden hartu edo beste jarduera bat arakatu dezakezu.','No pending blocks in today’s suggestion. You can rest or explore another activity.')}</p>}

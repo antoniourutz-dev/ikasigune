@@ -1,4 +1,6 @@
-import { ActivityFeedback, ActivitySurface } from '../../../campus/ui/ActivityUI';
+import { biraLearningGoal, biraHintSteps } from '../../../campus/learningGoals';
+import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
+import { ActivityFeedback, ActivityHint, ActivitySurface } from '../../../campus/ui/ActivityUI';
 import { activityStyles } from '../../../campus/ui/activityStyles';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Volume2 } from 'lucide-react';
@@ -7,7 +9,7 @@ import { biraExploreItem } from '../logic/biraExploration';
 import { catalogPrompt, catalogFeedback, gamePool } from '../logic/catalogGameAdapter';
 import { checkCatalogAnswer, getWorldPracticePool } from '../logic/hitzbiraCatalog';
 import { clearReview, recordReviewAttempt } from '../logic/biraReviewStore';
-import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT, DAILY_REVIEW_LIMIT, buildTutorPlan, readTutor, skillLabel, type TutorTask } from '../logic/biraTutor';
+import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT, DAILY_REVIEW_LIMIT, buildTutorPlan, readTutor, recordTutorAttempt, skillLabel, type TutorTask } from '../logic/biraTutor';
 import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
 import { shuffleArray } from '../logic/euskaraEngine';
 import { speakBasqueText, euskaraSfx } from '../logic/soundFx';
@@ -37,6 +39,8 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
   onRecorded:()=>void;onNext:()=>void;
 }){
   const [answer,setAnswer]=useState('');
+  const [hintLevel,setHintLevel]=useState<0|1|2>(0);
+  const hints=biraHintSteps(item,lang);
   const [result,setResult]=useState<'correct'|'wrong'|'revealed'|null>(null);
   const [modelHidden,setModelHidden]=useState(false);
   const [placed,setPlaced]=useState<number[]>([]);
@@ -54,12 +58,17 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
     const ok=mode==='build'?placed.every((index,i)=>bank[index].text===chunks?.[i]):checkCatalogAnswer(item,answer);
     setResult(ok?'correct':'wrong');
     if(ok)euskaraSfx.correct(soundOn);else euskaraSfx.retry(soundOn);
-    if(mode!=='build'){recordReviewAttempt(item,ok,'laboratory');onRecorded();}
+    if(mode!=='build'){
+      if(hintLevel>0)recordTutorAttempt(item,ok,'guided');
+      else recordReviewAttempt(item,ok,'laboratory');
+      onRecorded();
+    }
   };
   const reveal=()=>{if(locked.current)return;locked.current=true;setResult('revealed');};
   return <ActivitySurface subject="euskara">
     <p className="text-xs font-bold uppercase tracking-wider text-[#0B666D]">{modes(t).find(m=>m.id===mode)?.label}</p>
     <h3 className={activity.prompt+' mt-2'}>{catalogPrompt(item,lang)}</h3>
+    <div className="mt-3"><LearningGoalCard subject="euskara" goal={biraLearningGoal(item,mode,lang)} language={lang}/></div>
     {mode==='context'&&context&&<p className="my-4 rounded-xl bg-[#E9F5F4] p-4 text-xl font-bold leading-relaxed text-slate-900">{context.template.replace('____','_______')}</p>}
     {mode==='transform'&&pair&&<div className="my-4 rounded-xl bg-[#E9F5F4] p-4"><p className="text-sm text-slate-600">{catalogPrompt(pair.from,lang)}</p><p className="mt-2 text-2xl font-bold text-[#0B666D]">{pair.from.answer} → ?</p><p className="mt-2 text-sm text-slate-600">{t('Adierazitako formara aldatu, ez esaldi osoa.','Transforma la forma indicada, no una frase completa.','Transform the specified form, not a whole sentence.')}</p></div>}
     {mode==='build'&&chunks&&<div className="mt-4 space-y-3">
@@ -75,12 +84,14 @@ function Exercise({item,mode,lang,soundOn,t,onRecorded,onNext}:{
     {mode!=='build'&&<form className="mt-4 space-y-3" onSubmit={e=>{e.preventDefault();submit();}}>
       <label className="block text-sm font-bold" htmlFor="bira-practice-answer">{t('Zure erantzuna','Tu respuesta','Your answer')}</label>
       <input id="bira-practice-answer" value={answer} className={field} onChange={e=>setAnswer(e.target.value)} disabled={!!result} autoComplete="off" spellCheck={false}/>
-      <div className="flex flex-wrap gap-2"><button className={primary} type="submit" disabled={!!result||!answer.trim()}>{t('Egiaztatu','Comprobar','Check')}</button><button type="button" className={button} disabled={!!result} onClick={reveal}>{t('Ikusi eredua','Ver solución','Show answer')}</button></div>
+      <div className="flex flex-wrap gap-2"><button className={primary} type="submit" disabled={!!result||!answer.trim()}>{t('Egiaztatu','Comprobar','Check')}</button><button type="button" className={button} disabled={!!result} onClick={reveal}>{t('Ikusi eredua','Ver solución','Show answer')}</button><button type="button" className={button} disabled={!!result||hintLevel===2} aria-expanded={hintLevel>0} onClick={()=>setHintLevel(h=>h===0?1:2)}>{hintLevel===0?t('1. pista','Pedir pista 1','Ask for hint 1'):hintLevel===1?t('2. pista','Pedir pista 2','Ask for hint 2'):t('Pistak ikusgai','Pistas visibles','Hints visible')}</button></div>
+      {hintLevel>0&&<ActivityHint title={t('Orientazioa','Orientación','Guidance')}><p>{hints[0]}</p>{hintLevel===2&&<p>{hints[1]}</p>}</ActivityHint>}
     </form>}
-    {result&&<ActivityFeedback className="mt-4" outcome={result==='correct'?'correct':result==='wrong'?'incorrect':'revealed'} title={result==='correct'?t('Oso ondo!','¡Correcto!','Correct!'):result==='wrong'?(mode==='build'?t('Ez dator bat ereduarekin.','No coincide con el modelo.','Does not match the model.'):t('Berrikusteko forma','Forma para reforzar','Form to review')):t('Eredua','Solución consultada','Answer revealed')}
+    {result&&<ActivityFeedback className="mt-4" outcome={result==='correct'?(hintLevel>0?'assisted':'correct'):result==='wrong'?'incorrect':'revealed'} title={result==='correct'?(hintLevel>0?t('Zuzen pistarekin','Correcto con ayuda','Correct with help'):t('Oso ondo!','¡Correcto!','Correct!')):result==='wrong'?(mode==='build'?t('Ez dator bat ereduarekin.','No coincide con el modelo.','Does not match the model.'):t('Berrikusteko forma','Forma para reforzar','Form to review')):t('Eredua','Solución consultada','Answer revealed')}
       action={<>{soundOn&&<button type="button" className={button} onClick={()=>speakBasqueText(mode==='context'||mode==='build'?full:item.answer,true)}><Volume2 size={16} aria-hidden="true"/>{t('Entzun','Escuchar','Listen')}</button>}<button className={primary} type="button" onClick={onNext}>{t('Hurrengoa','Siguiente','Next')}<ArrowRight size={16} aria-hidden="true"/></button></>}>
       <p className="text-xl font-bold" lang="eu">{mode==='build'||mode==='context'?full:item.answer}</p>
       {mode!=='build'&&<p>{catalogFeedback(item,lang)}</p>}
+      {hintLevel>0&&result!=='revealed'&&<p>{t('Praktika gidatua erregistratu da; ez du berreskuratze independentearen etaparik aurreratzen.','Práctica guiada registrada; no avanza la etapa de recuperación independiente.','Guided practice recorded; it does not advance independent retrieval.')}</p>}
     </ActivityFeedback>}
     {context&&(mode==='context'||mode==='build')&&<p className="mt-3 text-xs text-slate-500">{context.origin??'HitzBira'} · {t('Proba-adibidea','Ejemplo piloto','Pilot example')}</p>}
   </ActivitySurface>;
@@ -150,11 +161,11 @@ export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgr
         {plan.nextDay&&<p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><CalendarDays size={16} className="text-[#0B666D]"/>{t('Hurrengo errepasoa','Próximo repaso programado','Next scheduled review')}: {formattedDate(plan.nextDay)} · {plan.futureCount} {t('gerorako','formas futuras','future forms')}</p>}
       </>}
     </section>
-    {initialItem&&(!task||task.item.id===initialItem.id)&&<section className={section}><p className="text-xs font-bold uppercase text-[#0B666D]">Kimu · {t('Helburu berria','Nuevo objetivo','New goal')}</p><p className="mt-2 text-sm font-bold">{catalogPrompt(initialItem,lang)}</p><p className="mt-1 text-xs text-slate-600">{t('Saiatu erantzuten; eredua ikusteak ez du Kimuren blokea osatzen.','Intenta responder; consultar el modelo no completa el bloque de Kimu.','Try answering; revealing the model does not complete Kimu’s block.')}</p>{!task&&<button type="button" className={button+' mt-2'} onClick={()=>start(initialItem,contextFor(initialItem)?'context':'write')}>{t('Forma landu','Practicar forma','Practise form')}</button>}</section>}
+    {initialItem&&(!task||task.item.id===initialItem.id)&&<section className={section}><p className="text-xs font-bold uppercase text-[#0B666D]">Kimu · {t('Helburu berria','Nuevo objetivo','New goal')}</p><p className="mt-2 text-sm font-bold">{catalogPrompt(initialItem,lang)}</p><p className="mt-1 text-xs text-slate-600">{t('Saiatu erantzuten; eredua ikusteak ez du Kimuren blokea osatzen.','Intenta responder; consultar el modelo o responder con pistas no completa la recuperación escrita de Kimu.','Try answering; revealing the model does not complete Kimu’s block.')}</p>{!task&&<button type="button" className={button+' mt-2'} onClick={()=>start(initialItem,contextFor(initialItem)?'context':'write')}>{t('Forma landu','Practicar forma','Practise form')}</button>}</section>}
     {task&&<div ref={taskAnchor} className="scroll-mt-24"><Exercise key={task.serial} item={task.item} mode={task.mode} lang={lang} soundOn={soundOn} t={t} onRecorded={refresh} onNext={next}/></div>}
     {!reviewing&&<>
       {plan.skills.length>0&&<section className={section}><h3 className="text-lg font-bold">{t('Nire gaitasunak','Mis competencias','My skills')}</h3><p className="mt-1 text-xs text-slate-600">{t('Behatutako formak soilik; ez da mailaren ziurtagiria.','Evidencia de las formas practicadas, no certificación del nivel.','Evidence from practised forms, not level certification.')}</p>
-        <div className="mt-3 divide-y divide-[#CFE7E6]">{plan.skills.slice(0,12).map(s=><div key={s.id} className="py-3"><div className="flex flex-wrap justify-between gap-2 text-sm"><strong>{skillLabel(s.item,lang)}</strong><span className="text-[#0B666D]">{s.status==='retention-evidence'?t('Atxikipen-ebidentzia','Evidencia de retención','Retention evidence'):t('Ikasten','En aprendizaje','Learning')}</span></div><p className="mt-1 text-xs text-slate-500">{s.retained}/{s.observed} {t('forma egun desberdinetan gogoratuta','formas recordadas en días distintos','forms recalled on separate days')} · {s.due} {t('berrikusteko','pendientes','due')}</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E9F5F4]"><div className="h-full rounded-full bg-[#0F7E86]" style={{width:100*s.retained/s.observed+'%'}}/></div></div>)}</div>
+        <div className="mt-3 divide-y divide-[#CFE7E6]">{plan.skills.slice(0,12).map(s=><div key={s.id} className="py-3"><div className="flex flex-wrap justify-between gap-2 text-sm"><strong>{skillLabel(s.item,lang)}</strong><span className="text-[#0B666D]">{s.status==='retention-evidence'?t('Atxikipen-ebidentzia','Evidencia de retención','Retention evidence'):t('Ikasten','En aprendizaje','Learning')}</span></div><p className="mt-1 text-xs text-slate-500">{s.retained}/{s.observed} {t('atxikipen indarreko forma','formas con retención vigente','forms with current retention evidence')} · {s.due} {t('berrikusteko','pendientes','due')}</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E9F5F4]"><div className="h-full rounded-full bg-[#0F7E86]" style={{width:100*s.retained/s.observed+'%'}}/></div></div>)}</div>
         <button type="button" className="mt-3 text-xs text-slate-500 underline" onClick={()=>{if(window.confirm(t('Proba-historiala ezabatu?','¿Borrar todo el historial piloto de Bira?','Clear all Bira pilot history?'))){clearReview();refresh();setTask(null);setFinished(false);}}}>{t('Ezabatu proba-historiala','Borrar historial piloto','Clear pilot history')}</button></section>}
       <section className={section}>
         <div className="flex items-center gap-2"><BookOpen size={20} className="text-[#0B666D]"/><h3 className="text-lg font-bold">{t('Praktika librea','Práctica libre','Free practice')}</h3></div>

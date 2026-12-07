@@ -1,3 +1,5 @@
+import { mathLearningGoal } from '../../../campus/learningGoals';
+import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
 import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
 import { activityStyles, canUseActivityShortcut } from '../../../campus/ui/activityStyles';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +18,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { gameSfx } from '../game/soundFx';
-import { computeNextAdaptiveDifficulty } from '../math/adaptiveEngine';
+import { computeNextAdaptiveDifficulty, nextAdaptiveStreak } from '../math/adaptiveEngine';
 import { Difficulty, LabId, TopicId, getTopicById } from '../math/curriculum';
 import { MathProblem, evaluateAnswer, generateProblem } from '../math/problemGenerator';
 import {
@@ -106,6 +108,8 @@ export function PracticeView({
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [showConceptGuide, setShowConceptGuide] = useState(progress.viewMode === 'docente');
+  // A consulted guide stays recorded for the current exercise even if closed.
+  const guideConsulted=useRef(false);
   const [showScratchpad, setShowScratchpad] = useState(false);
   const [scratchpadNonce, setScratchpadNonce] = useState(0);
   const [guideTab, setGuideTab] = useState<'historia' | 'cpa' | 'reto'>('historia');
@@ -117,6 +121,7 @@ export function PracticeView({
     xpDelta: number;
     submitted: string;
     secondTrySuccess?: boolean;
+    assisted: boolean;
   }>(null);
 
   // Reset session when topicId changes
@@ -134,7 +139,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setGuideTab('historia');
     setMicroChoice(null);
@@ -154,7 +159,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   };
@@ -172,17 +177,18 @@ export function PracticeView({
       if (guard.finished || guard.firstWrong === trimmed) return;
 
       const isCorrect = evaluateAnswer(problem, trimmed);
+      const helpUsed=hintLevel>0||guideConsulted.current||showConceptGuide;
       // Record the initial numeric response, before guided second chance hides the error.
       // Ordinary practice never advances spaced retrieval stages, even in writing mode.
       if(observedProblem.current!==rawProblem){
         observedProblem.current=rawProblem;
-        if(problem.topicId===topicId&&parseKuAnswer(trimmed)!==null)onFirstAttempt?.({topicId,day:getTodayDateKey(),mode:inputMode==='teclado'?'written':'choice',correct:isCorrect,assisted:hintLevel>0});
+        if(problem.topicId===topicId&&parseKuAnswer(trimmed)!==null)onFirstAttempt?.({topicId,day:getTodayDateKey(),mode:inputMode==='teclado'?'written':'choice',correct:isCorrect,assisted:helpUsed});
       }
 
       // Guided Second Chance: on the first mistake, unlock Hint 1 and let the student retry!
       if (!isCorrect && guard.firstWrong === null) {
         guard.firstWrong = trimmed;
-        const assisted = hintLevel > 0;
+        const assisted = helpUsed;
         const { xpDelta } = onAnswerSubmitted(topicId, false, assisted);
         setSessionMetrics((session) => addPracticeResponse(session, false, assisted, xpDelta));
         setCleanStreak(0);
@@ -197,7 +203,7 @@ export function PracticeView({
       }
 
       const usedSecondChance = guard.firstWrong !== null;
-      const usedAnyHint = hintLevel > 0 || usedSecondChance;
+      const usedAnyHint = helpUsed || usedSecondChance;
       guard.finished = true;
       const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint, usedSecondChance);
       setSessionMetrics((session) => addPracticeResponse(session, isCorrect, usedAnyHint, xpDelta));
@@ -209,19 +215,17 @@ export function PracticeView({
         xpDelta,
         submitted: trimmed,
         secondTrySuccess: isCorrect && usedSecondChance,
+        assisted:usedAnyHint,
       });
 
-      if (isCorrect) {
-        gameSfx.success(progress.soundEnabled);
-        setMissStreak(0);
-        setCleanStreak((s) => (usedAnyHint ? 0 : s + 1));
-      } else {
-        gameSfx.gentleRetry(progress.soundEnabled);
-        setCleanStreak(0);
-        setMissStreak((m) => m + 1);
-      }
+      if (isCorrect) gameSfx.success(progress.soundEnabled);
+      else gameSfx.gentleRetry(progress.soundEnabled);
+      // One decision per resolved exercise; needing help is a reason to
+      // offer a more accessible next problem, not an incorrect final answer.
+      setCleanStreak(s=>nextAdaptiveStreak(s,0,isCorrect,usedAnyHint).clean);
+      setMissStreak(s=>nextAdaptiveStreak(0,s,isCorrect,usedAnyHint).support);
     },
-    [feedback, hintLevel, inputMode, onFirstAttempt, onAnswerSubmitted, problem, rawProblem, progress.soundEnabled, topicId, triedWrongValues]
+    [feedback, hintLevel, inputMode, showConceptGuide, onFirstAttempt, onAnswerSubmitted, problem, rawProblem, progress.soundEnabled, topicId, triedWrongValues]
   );
 
   const handleFormSubmit = (e: FormEvent) => {
@@ -257,7 +261,7 @@ export function PracticeView({
     setSecondChancePrompt(null);
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   }, [
@@ -317,7 +321,7 @@ export function PracticeView({
     setRawProblem(generateProblem(topicId, difficulty));
     setTypedAnswer('');
     setSelectedChoice(null);
-    setHintLevel(0);
+    setHintLevel(0); guideConsulted.current=false;
     setFeedback(null);
     setScratchpadNonce((n) => n + 1);
   };
@@ -488,7 +492,7 @@ export function PracticeView({
             <div className="text-xs text-slate-500">
               <span>{topic.branch}</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Dominio {topicProgress?.mastery ?? 0}%</span>
+              <span className="font-mono tabular-nums">Indicador de práctica {topicProgress?.mastery ?? 0}%</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">Racha {progress.currentStreak}</span>
             </div>
@@ -500,7 +504,7 @@ export function PracticeView({
           {practiceTab === 'adaptativa' && (
             <button
               type="button"
-              onClick={() => setShowConceptGuide((v) => !v)}
+              onClick={() => {if(!showConceptGuide&&!feedback)guideConsulted.current=true;setShowConceptGuide(v=>!v);}}
               aria-expanded={showConceptGuide}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
@@ -510,6 +514,7 @@ export function PracticeView({
           )}
         </div>
 
+        {practiceTab==='adaptativa'&&<LearningGoalCard subject="matematicas" goal={mathLearningGoal(topicId)}/>}
         {/* Session Progress Bar (Adaptive mode only) */}
         {practiceTab === 'adaptativa' && (
           <div className="space-y-1.5">
@@ -518,7 +523,7 @@ export function PracticeView({
             {adaptiveNotice && !sessionFinished && (
               <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
                 <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{adaptiveNotice}</span>
+                <span role="status">{adaptiveNotice}</span>
               </div>
             )}
           </div>
@@ -705,7 +710,7 @@ export function PracticeView({
                   setRawProblem(generateProblem(topicId, nextDiff));
                   setTypedAnswer('');
                   setSelectedChoice(null);
-                  setHintLevel(0);
+                  setHintLevel(0); guideConsulted.current=false;
                   setFeedback(null);
                 }}
                 className={activity.secondary}
@@ -928,9 +933,9 @@ export function PracticeView({
               {/* Immediate Dual-Coded Feedback & Worked Solution */}
               {feedback && (
                 <ActivityFeedback
-                  outcome={feedback.status==='correct'?(hintLevel>0||feedback.secondTrySuccess?'assisted':'correct'):'incorrect'}
+                  outcome={feedback.status==='correct'?(feedback.assisted?'assisted':'correct'):'incorrect'}
                   title={feedback.status==='correct'?(feedback.secondTrySuccess?'¡Lo clavaste en el 2.º intento!':progress.currentStreak>=5?'¡Racha legendaria! Imparable':progress.currentStreak>=3?`¡En racha de ${progress.currentStreak}! Mente afilada`:'¡Correcto!'):<span>Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit?` ${problem.unit}`:''}</span></span>}
-                  detail={<>{feedback.status==='correct'&&(hintLevel>0||feedback.secondTrySuccess)&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
+                  detail={<>{feedback.status==='correct'&&feedback.assisted&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
                   action={<button type="button" onClick={handleNextQuestion} className={activity.primary+' w-full'}>{questionIndex+1>=SESSION_LENGTH?'Ver resumen de la serie':'Siguiente ejercicio'}<ArrowRight className="size-4" aria-hidden="true"/></button>}
                 >
                   <p className="text-sm leading-relaxed">

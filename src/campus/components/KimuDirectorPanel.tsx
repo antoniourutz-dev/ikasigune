@@ -75,6 +75,7 @@ export function KimuDirectorPanel({context,language}:{context:DirectorContext;la
             <p className={'text-xs font-bold '+SUBJECT_CHROMATIC_THEMES[nextRow.b.subject].accentTextClass}>{t('Siguiente actividad','Hurrengo jarduera','Next activity')} · ~{nextRow.b.minutes} min · {GUARDIANS[SUBJECT_GUARDIANS[nextRow.b.subject]].name}</p>
             <p className="mt-1 font-display text-lg font-bold leading-snug text-slate-950 dark:text-white">{nextInfo.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{nextInfo.reason}</p>
+            <p data-testid="kimu-next-objective" className="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{nextInfo.goal.objective}</p>
           </div>
         </div>
         <a data-testid="kimu-next-action" href={nextInfo.href} onClick={e=>{if(!startPlan())e.preventDefault();}} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonPrimary} min-h-[48px] w-full justify-between text-left sm:w-auto`}><span>{saved?t('Continuar con Kimu','Kimurekin jarraitu','Continue with Kimu'):t('Empezar mi recorrido','Hasi nire ibilbidea','Start my learning path')}</span><ArrowRight size={18} aria-hidden="true"/></a>
@@ -88,7 +89,7 @@ export function KimuDirectorPanel({context,language}:{context:DirectorContext;la
           const guardian=SUBJECT_GUARDIANS[r.b.subject];const theme=SUBJECT_CHROMATIC_THEMES[r.b.subject];const done=r.evidence>=r.b.target;
           return <li key={r.b.subject} className="flex items-start gap-2 rounded-xl border border-stone-200 p-3 dark:border-slate-700">
             <GuardianAvatar guardian={guardian} mood={done?'celebrate':'encourage'} size={40}/>
-            <div className="min-w-0 flex-1"><p className={'text-xs font-bold '+theme.accentTextClass}>{i+1}. {GUARDIANS[guardian].name} · ~{r.b.minutes} min</p><p className="mt-1 text-sm font-bold leading-snug text-slate-900 dark:text-slate-100">{r.info.title}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{r.info.reason} · {r.info.detail}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{r.evidence}/{r.b.target} {r.info.evidenceLabel}</p></div>
+            <div className="min-w-0 flex-1"><p className={'text-xs font-bold '+theme.accentTextClass}>{i+1}. {GUARDIANS[guardian].name} · ~{r.b.minutes} min</p><p className="mt-1 text-sm font-bold leading-snug text-slate-900 dark:text-slate-100">{r.info.title}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{r.info.reason} · {r.info.detail}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{r.info.goal.criterion}</p><p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{r.evidence}/{r.b.target} {r.info.evidenceLabel}</p></div>
             {done?<CheckCircle2 size={20} className="shrink-0 text-[#4B6E2A]" aria-label={t('Práctica registrada','Praktika erregistratua','Practice recorded')}/>:i===next?<span className="shrink-0 text-xs font-bold text-[#3F5F22] dark:text-[#A9CE7A]">{t('Ahora','Orain','Now')}</span>:null}
           </li>;
         })}</ol>
