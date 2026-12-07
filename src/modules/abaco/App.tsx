@@ -363,10 +363,10 @@ export default function App() {
   }, [progress, handleStartTopic, openKuTutor]);
 
   const handleAnswerSubmitted = useCallback(
-    (topicId: TopicId, isCorrect: boolean, usedHint: boolean) => {
+    (topicId: TopicId, isCorrect: boolean, usedHint: boolean, usedSecondChance = false) => {
       let earned = 0;
       setProgress((prev) => {
-        const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint);
+        const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint, usedSecondChance);
         earned = res.xpDelta;
         if (isCorrect) {
           detectAndCelebrateMilestone(prev, res.next);

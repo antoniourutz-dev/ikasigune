@@ -225,6 +225,8 @@ export interface WorkshopNounStem {
   en: string;
   endsInVowel: boolean;
   endsInOrganicA?: boolean;
+  /** True for animate nouns (bizidunak), which take -(a)rengan/-(a)rengana/-(a)rengandik in locative cases */
+  animate?: boolean;
 }
 
 export const WORKSHOP_NOUN_STEMS: WorkshopNounStem[] = [
@@ -235,7 +237,7 @@ export const WORKSHOP_NOUN_STEMS: WorkshopNounStem[] = [
   { stem: 'herri', es: 'pueblo', en: 'town', endsInVowel: true },
   { stem: 'zuhaitz', es: 'árbol', en: 'tree', endsInVowel: false },
   { stem: 'tren', es: 'tren', en: 'train', endsInVowel: false },
-  { stem: 'lagun', es: 'amigo/a', en: 'friend', endsInVowel: false },
+  { stem: 'lagun', es: 'amigo/a', en: 'friend', endsInVowel: false, animate: true },
 ];
 
 /**
@@ -246,7 +248,7 @@ export function inflectBasqueNoun(
   noun: WorkshopNounStem,
   caseId: BasqueCaseId
 ): InflectedWordResult {
-  const { stem, es, en, endsInVowel, endsInOrganicA } = noun;
+  const { stem, es, en, endsInVowel, endsInOrganicA, animate } = noun;
 
   switch (caseId) {
     case 'nor': {
@@ -284,6 +286,21 @@ export function inflectBasqueNoun(
       };
     }
     case 'non': {
+      if (animate) {
+        const suffix = endsInOrganicA ? '-rengan' : '-arengan';
+        const form = endsInOrganicA ? `${stem}rengan` : `${stem}arengan`;
+        return {
+          stem,
+          caseId,
+          suffix,
+          form,
+          questionEu: 'Norengan? (Biziduna)',
+          meaningEs: `en el / la ${es}`,
+          meaningEn: `in / on the ${en}`,
+          ruleEs: 'Con seres vivos (bizidunak) el locativo usa NORENGAN (-arengan / -rengan), nunca -ean.',
+          ruleEn: 'Animate nouns (bizidunak) take NORENGAN (-arengan / -rengan) instead of -ean.',
+        };
+      }
       const suffix = endsInOrganicA ? '-n' : endsInVowel ? '-an' : '-ean';
       const form = endsInOrganicA ? `${stem}n` : endsInVowel ? `${stem}an` : `${stem}ean`;
       return {
@@ -303,6 +320,21 @@ export function inflectBasqueNoun(
       };
     }
     case 'nora': {
+      if (animate) {
+        const suffix = endsInOrganicA ? '-rengana' : '-arengana';
+        const form = endsInOrganicA ? `${stem}rengana` : `${stem}arengana`;
+        return {
+          stem,
+          caseId,
+          suffix,
+          form,
+          questionEu: 'Norengana? (Biziduna)',
+          meaningEs: `hacia / a donde el / la ${es}`,
+          meaningEn: `to / towards the ${en}`,
+          ruleEs: 'Con seres vivos (bizidunak) la dirección usa NORENGANA (-arengana / -rengana), nunca -era.',
+          ruleEn: 'Animate nouns (bizidunak) take NORENGANA (-arengana / -rengana) instead of -era.',
+        };
+      }
       const suffix = endsInVowel ? '-ra' : '-era';
       const form = endsInVowel ? `${stem}ra` : `${stem}era`;
       return {
@@ -322,6 +354,21 @@ export function inflectBasqueNoun(
       };
     }
     case 'nondik': {
+      if (animate) {
+        const suffix = endsInOrganicA ? '-rengandik' : '-arengandik';
+        const form = endsInOrganicA ? `${stem}rengandik` : `${stem}arengandik`;
+        return {
+          stem,
+          caseId,
+          suffix,
+          form,
+          questionEu: 'Norengandik? (Biziduna)',
+          meaningEs: `desde / de parte de el / la ${es}`,
+          meaningEn: `from the ${en}`,
+          ruleEs: 'Con seres vivos (bizidunak) el origen usa NORENGANDIK (-arengandik / -rengandik), nunca -etik.',
+          ruleEn: 'Animate nouns (bizidunak) take NORENGANDIK (-arengandik / -rengandik) instead of -etik.',
+        };
+      }
       const suffix = endsInVowel ? '-tik' : '-etik';
       const form = endsInVowel ? `${stem}tik` : `${stem}etik`;
       return {

@@ -282,7 +282,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
           </h2>
           <span className={`text-xs font-semibold ${palette.tagText}`}>{regionTag}</span>
           {regionTagline && (
-            <span className="hidden xl:inline text-xs text-slate-600 truncate max-w-md">
+            <span className="hidden xl:inline text-xs text-slate-600 dark:text-slate-300 truncate max-w-md">
               · {regionTagline}
             </span>
           )}
@@ -291,7 +291,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
         <div className="flex items-center gap-3 shrink-0">
           {completion.totalCount > 0 && (
             <span
-              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums"
+              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums"
               aria-label={`${completion.earnedStars} de ${completion.maxStars} estrellas`}
             >
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />
@@ -597,8 +597,8 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                   onClick={() => handlePinClick(station)}
                   className={`flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-slate-900 bg-white shadow-xs'
-                      : 'border-stone-200/90 bg-white/85 hover:bg-white'
+                      ? 'border-slate-900 dark:border-slate-200 bg-white dark:bg-[#1E2A20] shadow-xs'
+                      : 'border-stone-200/90 dark:border-slate-700 bg-white/85 dark:bg-[#162018]/90 hover:bg-white dark:hover:bg-[#1C281E]'
                   } ${status === 'locked' ? 'opacity-75' : ''}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -617,8 +617,8 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                       )}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{station.title}</p>
-                      <p className="text-[11px] text-slate-600 truncate">
+                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{station.title}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
                         {status === 'recommended'
                           ? `${labels.recommended}${station.subtitle ? ` · ${station.subtitle}` : ''}`
                           : station.subtitle ?? station.cefrOrTag ?? station.description}
@@ -638,14 +638,14 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                             className={`h-3.5 w-3.5 ${
                               idx + 1 <= station.stars
                                 ? 'fill-amber-400 text-amber-500'
-                                : 'text-slate-300'
+                                : 'text-slate-300 dark:text-slate-600'
                             }`}
                             aria-hidden="true"
                           />
                         ))}
                       </span>
                     ) : station.progressText ? (
-                      <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                         {station.progressText}
                       </span>
                     ) : null}
@@ -660,7 +660,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
         {selectedStation && (
           <div
             data-testid="scenario-activity-panel"
-            className={`border-t ${palette.dockBorder} bg-[#FFFDF8]/96 px-4 py-3.5 backdrop-blur-md md:absolute md:bottom-3.5 md:right-3.5 md:z-30 md:w-[min(430px,calc(100%-156px))] md:rounded-2xl md:border md:shadow-[0_18px_40px_-12px_rgba(15,23,42,0.42)]`}
+            className={`border-t ${palette.dockBorder} bg-[#FFFDF8]/96 dark:bg-[#141C16]/96 px-4 py-3.5 backdrop-blur-md md:absolute md:bottom-3.5 md:right-3.5 md:z-30 md:w-[min(430px,calc(100%-156px))] md:rounded-2xl md:border md:shadow-[0_18px_40px_-12px_rgba(15,23,42,0.42)]`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
@@ -687,14 +687,14 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                       </span>
                     )}
                     {selectedStation.durationLabel && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {selectedStation.durationLabel}
                       </span>
                     )}
                   </div>
                   {selectedStation.subtitle && (
-                    <p className="text-xs font-semibold text-slate-600">
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       {selectedStation.subtitle}
                     </p>
                   )}
@@ -705,18 +705,18 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                 type="button"
                 onClick={() => setSelectedId(null)}
                 aria-label={labels.close}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300/80 bg-white/90 text-slate-600 hover:bg-white hover:text-slate-900 transition-colors cursor-pointer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300/80 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-snug">
+            <p className="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-snug">
               {selectedStation.locked && selectedStation.lockedReason ? (
                 selectedStation.lockedReason
               ) : selectedStation.learningGoal ? (
                 <>
-                  <span className="font-semibold text-slate-900">{labels.whatYouLearn}: </span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{labels.whatYouLearn}: </span>
                   {selectedStation.learningGoal}
                 </>
               ) : (
@@ -725,7 +725,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
             </p>
 
             <div className="mt-3 flex items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-300">
                 {(selectedStation.maxStars ?? 3) > 0 ? (
                   <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
                     {Array.from({ length: selectedStation.maxStars ?? 3 }).map((_, i) => (
@@ -734,7 +734,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                         className={`h-3.5 w-3.5 ${
                           i + 1 <= selectedStation.stars
                             ? 'fill-amber-400 text-amber-500'
-                            : 'text-slate-300'
+                            : 'text-slate-300 dark:text-slate-600'
                         }`}
                         aria-hidden="true"
                       />
@@ -745,7 +745,7 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
                   </span>
                 ) : (
                   selectedStation.progressText && (
-                    <span className="font-semibold text-slate-700 tabular-nums">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                       {selectedStation.progressText}
                     </span>
                   )
@@ -781,14 +781,14 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
       <div
         className={`flex flex-wrap items-center justify-between gap-2 border-t ${palette.dockBorder} ${palette.dockBg} px-4 py-2.5 sm:px-5`}
       >
-        <p className="min-w-0 flex-1 text-xs sm:text-sm text-slate-700 leading-snug truncate">
+        <p className="min-w-0 flex-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-snug truncate">
           <span className={`font-bold ${palette.tagText}`}>
             {hoveredStation
               ? `${hoveredStation.title}${hoveredStation.cefrOrTag ? ` · ${hoveredStation.cefrOrTag}` : ''}`
               : `${guardianName} · ${guardianRole}`}
             :{' '}
           </span>
-          <span className="font-medium text-slate-800">
+          <span className="font-medium text-slate-800 dark:text-slate-200">
             {hoveredStation
               ? hoveredStation.learningGoal ?? hoveredStation.description
               : completion.allCompleted && guardianCelebration

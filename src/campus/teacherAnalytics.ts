@@ -221,7 +221,7 @@ export function buildTeacherStudentReportFromStorage(input: {
       totalAdventureStars: 54,
       labsExplored: math.labsExplored.length,
       labInquiriesCompleted: math.completedLabInquiries.length,
-      studiedTopicsCount: Object.keys(math.topics).length,
+      studiedTopicsCount: Object.values(math.topics).filter((t) => (t?.attempted ?? 0) > 0).length,
       weakTopics: mathWeakTopics,
     },
     music: {

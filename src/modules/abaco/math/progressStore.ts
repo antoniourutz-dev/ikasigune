@@ -82,6 +82,8 @@ export interface StudentProgress {
   adventureStars: Record<AdventureChapterId, number>;
   kiboHighFives: number;
   kiboRiddlesSolved: number;
+  kiboRiddleXpDate?: string;
+  kiboRiddleXpCountToday?: number;
   kiboAccessoryId: KiboAccessoryId;
   topics: Record<TopicId, TopicProgress>;
   recentSessions: SessionRecord[];
@@ -222,7 +224,8 @@ export function recordPracticeAnswer(
   progress: StudentProgress,
   topicId: TopicId,
   isCorrect: boolean,
-  usedHint: boolean
+  usedHint: boolean,
+  usedSecondChance = false
 ): { next: StudentProgress; xpDelta: number; masteryDelta: number } {
   const prevTopic = progress.topics[topicId] ?? {
     mastery: 0,
@@ -231,7 +234,7 @@ export function recordPracticeAnswer(
     bestStreak: 0,
   };
 
-  const nextStreak = isCorrect ? progress.currentStreak + 1 : 0;
+  const nextStreak = isCorrect && !usedSecondChance ? progress.currentStreak + 1 : 0;
   const xpDelta = isCorrect ? (usedHint ? 12 : 20) + Math.min(nextStreak * 2, 10) : 0;
   const masteryDelta = isCorrect ? (usedHint ? 6 : 12) : -3;
   const nextMastery = Math.max(0, Math.min(100, prevTopic.mastery + masteryDelta));
@@ -423,10 +426,12 @@ export function recordDailyChallengeComplete(
     ? progress.completedDailyDates
     : [];
   const alreadyCompletedToday = prevDates.includes(todayKey);
-  const xpEarned = alreadyCompletedToday ? 0 : DAILY_CHALLENGE_XP;
-  const nextDates = alreadyCompletedToday
-    ? prevDates
-    : [...prevDates, todayKey].slice(-30);
+  const passedDaily = correct > 0;
+  const xpEarned = alreadyCompletedToday || !passedDaily ? 0 : DAILY_CHALLENGE_XP;
+  const nextDates =
+    alreadyCompletedToday || !passedDaily
+      ? prevDates
+      : [...prevDates, todayKey].slice(-30);
 
   const trackLabel =
     trackId === 'exploradores'
@@ -436,32 +441,31 @@ export function recordDailyChallengeComplete(
       : 'Reto del Día (14–16 años)';
 
   const dailyMistakes = Math.max(0, total - correct);
-  const touched = touchDailyActivity(
-    {
-      ...progress,
-      schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
-      xp: progress.xp + xpEarned,
-      totalSolved: progress.totalSolved + correct,
-      totalAttempted: progress.totalAttempted + total,
-      totalMistakes: (progress.totalMistakes ?? 0) + dailyMistakes,
-      totalChallengesCompleted: (progress.totalChallengesCompleted ?? 0) + correct,
-      completedDailyDates: nextDates,
-    },
-    todayKey
-  );
+  const baseNext: StudentProgress = {
+    ...progress,
+    schemaVersion: ABACO_PROGRESS_SCHEMA_VERSION,
+    xp: progress.xp + xpEarned,
+    totalSolved: progress.totalSolved + correct,
+    totalAttempted: progress.totalAttempted + total,
+    totalMistakes: (progress.totalMistakes ?? 0) + dailyMistakes,
+    totalChallengesCompleted: (progress.totalChallengesCompleted ?? 0) + correct,
+    completedDailyDates: nextDates,
+  };
+  const touched = passedDaily ? touchDailyActivity(baseNext, todayKey) : baseNext;
 
-  const next = alreadyCompletedToday
-    ? touched
-    : recordCompletedSession(touched, {
-        mode: 'reto-diario',
-        topicTitle: trackLabel,
-        correct,
-        total,
-        challengesCompleted: correct,
-        totalChallenges: total,
-        mistakes: dailyMistakes,
-        xpEarned,
-      });
+  const next =
+    alreadyCompletedToday || !passedDaily
+      ? touched
+      : recordCompletedSession(touched, {
+          mode: 'reto-diario',
+          topicTitle: trackLabel,
+          correct,
+          total,
+          challengesCompleted: correct,
+          totalChallenges: total,
+          mistakes: dailyMistakes,
+          xpEarned,
+        });
 
   return {
     next,
@@ -549,12 +553,23 @@ export function recordKiboHighFive(progress: StudentProgress): StudentProgress {
   };
 }
 
-export function recordKiboRiddleSolved(progress: StudentProgress): StudentProgress {
-  return touchDailyActivity({
+const MAX_DAILY_KIBO_RIDDLE_XP_COUNT = 3;
+
+export function recordKiboRiddleSolved(
+  progress: StudentProgress,
+  todayKey: string = getTodayDateKey()
+): StudentProgress {
+  const prevCount =
+    progress.kiboRiddleXpDate === todayKey ? (progress.kiboRiddleXpCountToday ?? 0) : 0;
+  const grantXp = prevCount < MAX_DAILY_KIBO_RIDDLE_XP_COUNT;
+  const nextBase: StudentProgress = {
     ...progress,
-    xp: progress.xp + 10,
+    xp: progress.xp + (grantXp ? 10 : 0),
     kiboRiddlesSolved: (progress.kiboRiddlesSolved ?? 0) + 1,
-  });
+    kiboRiddleXpDate: todayKey,
+    kiboRiddleXpCountToday: prevCount + 1,
+  };
+  return grantXp ? touchDailyActivity(nextBase, todayKey) : nextBase;
 }
 
 export function setKiboAccessory(

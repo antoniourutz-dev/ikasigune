@@ -312,19 +312,33 @@ export function recordCompanionInteraction(
   params: {
     bonusXp?: number;
     todayKey?: string;
+    kind?: 'high-five' | 'express';
   } = {}
 ): { next: EuskaraProgress; xpEarned: number } {
   const todayKey = params.todayKey ?? getTodayDateKey();
-  const xpEarned = Math.max(0, Math.floor(params.bonusXp ?? 10));
+  const rawBonus = Math.max(0, Math.floor(params.bonusXp ?? 10));
+  const kind = params.kind ?? (rawBonus <= 10 ? 'high-five' : 'express');
+
+  if (kind === 'high-five' && prev.lastHighFiveXpDate === todayKey) {
+    return {
+      next: {
+        ...prev,
+        companionInteractions: prev.companionInteractions + 1,
+      },
+      xpEarned: 0,
+    };
+  }
+
   const next = touchActivity(
     {
       ...prev,
-      xp: prev.xp + xpEarned,
+      xp: prev.xp + rawBonus,
       companionInteractions: prev.companionInteractions + 1,
+      ...(kind === 'high-five' ? { lastHighFiveXpDate: todayKey } : {}),
     },
     todayKey
   );
-  return { next, xpEarned };
+  return { next, xpEarned: rawBonus };
 }
 
 export function computeEuskaraAchievements(progress: EuskaraProgress): EuskaraAchievement[] {
