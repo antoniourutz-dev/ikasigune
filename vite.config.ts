@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // scripts/startup-budget.mjs reads dist/.vite/manifest.json.
+  build: {manifest: true},
   plugins: [
     react(),
     tailwindcss(),
