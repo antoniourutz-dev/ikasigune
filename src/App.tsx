@@ -1,4 +1,5 @@
 import { profileStorage } from './campus/localProfiles';
+import { skipToCampusContent } from './campus/skipNavigation';
 import {
   Component,
   lazy,
@@ -377,6 +378,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
       <a
         href="#ikasigune-main"
+        onClick={(event) => skipToCampusContent(event, document.getElementById('ikasigune-main'))}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#4B6E2A] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
       >
         {skipToMainLabel}

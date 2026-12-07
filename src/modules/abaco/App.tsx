@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AgeTrackId, LabId, TopicId, TOPICS, getTopicsForTrack } from './math/curriculum';
 import { InterestId } from './math/interests';
+import { buildPracticeSessionRecord, type PracticeSessionMetrics } from './math/practiceSession';
 import {
   AdventureCompletionMetrics,
   StudentProgress,
@@ -118,7 +119,15 @@ function resolveInitialView(): AppView {
 }
 
 export default function App() {
-  const [progress, setProgress] = useState<StudentProgress>(() => loadProgress());
+  const [progress, setProgressState] = useState<StudentProgress>(() => loadProgress());
+  const progressRef = useRef(progress);
+  // Apply progress transactions synchronously in event order. React may defer
+  // rendering, so a return value must never depend on when a state updater runs.
+  const setProgress = useCallback((update: StudentProgress | ((prev: StudentProgress) => StudentProgress)) => {
+    const next = typeof update === 'function' ? update(progressRef.current) : update;
+    progressRef.current = next;
+    setProgressState(next);
+  }, []);
   const [view, setView] = useState<AppView>(() => resolveInitialView());
   const [kuTopic,setKuTopic]=useState<TopicId|undefined>(()=>{const id=readAbacoHashParams().get('topic') as TopicId|null;return id&&hasKuDiagnostic(id)?id:undefined;});
   const [autoStartDaily, setAutoStartDaily] = useState<boolean>(
@@ -364,30 +373,19 @@ export default function App() {
 
   const handleAnswerSubmitted = useCallback(
     (topicId: TopicId, isCorrect: boolean, usedHint: boolean, usedSecondChance = false) => {
-      let earned = 0;
-      setProgress((prev) => {
-        const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint, usedSecondChance);
-        earned = res.xpDelta;
-        if (isCorrect) {
-          detectAndCelebrateMilestone(prev, res.next);
-        }
-        return res.next;
-      });
-      return { xpDelta: earned };
+      const prev = progressRef.current;
+      const res = recordPracticeAnswer(prev, topicId, isCorrect, usedHint, usedSecondChance);
+      setProgress(res.next);
+      if (isCorrect) detectAndCelebrateMilestone(prev, res.next);
+      return { xpDelta: res.xpDelta };
     },
     [detectAndCelebrateMilestone]
   );
 
   const handleSessionComplete = useCallback(
-    (topicTitle: string, correct: number, total: number, xpEarned: number) => {
+    (topicTitle: string, session: PracticeSessionMetrics, totalChallenges: number) => {
       setProgress((prev) =>
-        recordCompletedSession(prev, {
-          mode: 'practica',
-          topicTitle,
-          correct,
-          total,
-          xpEarned,
-        })
+        recordCompletedSession(prev, buildPracticeSessionRecord(topicTitle, session, totalChallenges))
       );
     },
     []

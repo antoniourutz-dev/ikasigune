@@ -27,6 +27,7 @@ import {
 } from '../math/interests';
 import { getStoryGuide } from '../math/storyGuides';
 import { StudentProgress } from '../math/progressStore';
+import { addPracticeResponse, emptyPracticeSession, type PracticeSessionMetrics } from '../math/practiceSession';
 import { parseKuAnswer } from '../math/kuCompetencies';
 import type { KuObservation } from '../math/kuTutor';
 import { getTodayDateKey } from '../math/dailyChallenge';
@@ -44,7 +45,7 @@ interface PracticeViewProps {
   onToggleSound: (enabled: boolean) => void;
   onFirstAttempt?: (observation:KuObservation)=>void;
   onAnswerSubmitted: (topicId: TopicId, isCorrect: boolean, usedHint: boolean, usedSecondChance?: boolean) => { xpDelta: number };
-  onSessionComplete: (topicTitle: string, correct: number, total: number, xpEarned: number) => void;
+  onSessionComplete: (topicTitle: string, session: PracticeSessionMetrics, totalChallenges: number) => void;
   onOpenLab: (labId: LabId) => void;
   onBackToCurriculum: () => void;
 }
@@ -83,8 +84,10 @@ export function PracticeView({
     [rawProblem, selectedInterest]
   );
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [sessionCorrect, setSessionCorrect] = useState(0);
-  const [sessionXp, setSessionXp] = useState(0);
+  const [sessionMetrics, setSessionMetrics] = useState(emptyPracticeSession);
+  const { correct: sessionCorrect, xpEarned: sessionXp } = sessionMetrics;
+  const sessionRecorded = useRef(false);
+  const submissionGuard = useRef<{ problem: MathProblem; firstWrong: string | null; finished: boolean } | null>(null);
   const [sessionFinished, setSessionFinished] = useState(false);
 
   // Real adaptive difficulty counters & subtle notice
@@ -119,8 +122,8 @@ export function PracticeView({
     setDifficulty('inicial');
     setRawProblem(generateProblem(topicId, 'inicial'));
     setQuestionIndex(0);
-    setSessionCorrect(0);
-    setSessionXp(0);
+    setSessionMetrics(emptyPracticeSession());
+    sessionRecorded.current = false;
     setSessionFinished(false);
     setCleanStreak(0);
     setMissStreak(0);
@@ -137,6 +140,9 @@ export function PracticeView({
   }, [topicId]);
 
   const handleChangeDifficulty = (nextDiff: Difficulty) => {
+    // Don't replace an already answered exercise in the middle of a series.
+    if (feedback !== null || triedWrongValues.length > 0 || sessionFinished) return;
+    if (nextDiff === difficulty) return;
     setDifficulty(nextDiff);
     setRawProblem(generateProblem(topicId, nextDiff));
     setCleanStreak(0);
@@ -157,6 +163,11 @@ export function PracticeView({
       const trimmed = value.trim();
       if (!trimmed) return;
       if (triedWrongValues.includes(trimmed)) return;
+      if (submissionGuard.current?.problem !== rawProblem) {
+        submissionGuard.current = { problem: rawProblem, firstWrong: null, finished: false };
+      }
+      const guard = submissionGuard.current;
+      if (guard.finished || guard.firstWrong === trimmed) return;
 
       const isCorrect = evaluateAnswer(problem, trimmed);
       // Record the initial numeric response, before guided second chance hides the error.
@@ -167,7 +178,12 @@ export function PracticeView({
       }
 
       // Guided Second Chance: on the first mistake, unlock Hint 1 and let the student retry!
-      if (!isCorrect && triedWrongValues.length === 0) {
+      if (!isCorrect && guard.firstWrong === null) {
+        guard.firstWrong = trimmed;
+        const assisted = hintLevel > 0;
+        const { xpDelta } = onAnswerSubmitted(topicId, false, assisted);
+        setSessionMetrics((session) => addPracticeResponse(session, false, assisted, xpDelta));
+        setCleanStreak(0);
         gameSfx.gentleRetry(progress.soundEnabled);
         setTriedWrongValues([trimmed]);
         setHintLevel((lvl) => (lvl < 1 ? 1 : lvl));
@@ -178,9 +194,11 @@ export function PracticeView({
         return;
       }
 
-      const usedSecondChance = triedWrongValues.length > 0;
+      const usedSecondChance = guard.firstWrong !== null;
       const usedAnyHint = hintLevel > 0 || usedSecondChance;
+      guard.finished = true;
       const { xpDelta } = onAnswerSubmitted(topicId, isCorrect, usedAnyHint, usedSecondChance);
+      setSessionMetrics((session) => addPracticeResponse(session, isCorrect, usedAnyHint, xpDelta));
 
       setSelectedChoice(trimmed);
       setSecondChancePrompt(null);
@@ -193,10 +211,8 @@ export function PracticeView({
 
       if (isCorrect) {
         gameSfx.success(progress.soundEnabled);
-        setSessionCorrect((c) => c + 1);
-        setSessionXp((x) => x + xpDelta);
         setMissStreak(0);
-        setCleanStreak((s) => (usedSecondChance ? 0 : s + 1));
+        setCleanStreak((s) => (usedAnyHint ? 0 : s + 1));
       } else {
         gameSfx.gentleRetry(progress.soundEnabled);
         setCleanStreak(0);
@@ -213,9 +229,11 @@ export function PracticeView({
 
   const handleNextQuestion = useCallback(() => {
     if (questionIndex + 1 >= SESSION_LENGTH) {
+      if (sessionRecorded.current) return;
+      sessionRecorded.current = true;
       gameSfx.victory(progress.soundEnabled);
       setSessionFinished(true);
-      onSessionComplete(topic.title, sessionCorrect, SESSION_LENGTH, sessionXp);
+      onSessionComplete(topic.title, sessionMetrics, SESSION_LENGTH);
       return;
     }
 
@@ -247,8 +265,7 @@ export function PracticeView({
     onSessionComplete,
     progress.soundEnabled,
     questionIndex,
-    sessionCorrect,
-    sessionXp,
+    sessionMetrics,
     topic.title,
     topicId,
   ]);
@@ -293,8 +310,8 @@ export function PracticeView({
 
   const handleRestartSession = () => {
     setQuestionIndex(0);
-    setSessionCorrect(0);
-    setSessionXp(0);
+    setSessionMetrics(emptyPracticeSession());
+    sessionRecorded.current = false;
     setSessionFinished(false);
     setCleanStreak(0);
     setMissStreak(0);
@@ -411,6 +428,7 @@ export function PracticeView({
                   key={d.id}
                   type="button"
                   onClick={() => handleChangeDifficulty(d.id)}
+                  disabled={feedback !== null || triedWrongValues.length > 0 || sessionFinished}
                   aria-pressed={difficulty === d.id}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     difficulty === d.id
@@ -671,20 +689,22 @@ export function PracticeView({
             </h2>
             <p className="text-sm text-[#58536B]">
               Resolviste <strong className="font-mono text-[#232033]">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#58527A]">+{sessionXp} XP</strong>.
+              {' '}De ellos, <strong>{sessionCorrect - sessionMetrics.firstTryCorrect}</strong> con ayuda o en el segundo intento.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto py-4 border-y border-[#ECEAF4]">
             <div>
-              <div className="text-xs text-[#6E6A85]">Precisión</div>
+              <div className="text-xs text-[#6E6A85]">Precisión por intento</div>
               <div className="font-mono text-xl font-bold text-[#232033] tabular-nums mt-0.5">
-                {Math.round((sessionCorrect / SESSION_LENGTH) * 100)}%
+                {sessionMetrics.attempts > 0 ? Math.round((sessionCorrect / sessionMetrics.attempts) * 100) : 0}%
               </div>
+              <div className="text-xs text-[#6E6A85]">{sessionCorrect}/{sessionMetrics.attempts} respuestas</div>
             </div>
             <div>
-              <div className="text-xs text-[#6E6A85]">Dominio del tema</div>
+              <div className="text-xs text-[#6E6A85]">A la primera sin ayuda</div>
               <div className="font-mono text-xl font-bold text-[#059669] tabular-nums mt-0.5">
-                {topicProgress?.mastery ?? 0}%
+                {sessionMetrics.firstTryCorrect}/{SESSION_LENGTH}
               </div>
             </div>
             <div>
@@ -711,8 +731,8 @@ export function PracticeView({
                   const nextDiff = difficulty === 'inicial' ? 'intermedio' : 'desafio';
                   setDifficulty(nextDiff);
                   setQuestionIndex(0);
-                  setSessionCorrect(0);
-                  setSessionXp(0);
+                  setSessionMetrics(emptyPracticeSession());
+                  sessionRecorded.current = false;
                   setSessionFinished(false);
                   setCleanStreak(0);
                   setMissStreak(0);
