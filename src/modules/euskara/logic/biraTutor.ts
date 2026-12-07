@@ -13,7 +13,7 @@ export const REVIEW_INTERVALS=[0,1,3,7,14,30] as const;
 export const DAILY_REVIEW_LIMIT=5;
 const MAX_ENTRIES=1200;
 type Stage=0|1|2|3|4|5;
-export type TutorMode='choice'|'recall';
+export type TutorMode='choice'|'recall'|'guided';
 export type TutorEntry={trace?:LearningTrace;id:string;stage:Stage;dueDay:string;lastDay:string;lastCreditDay:string|null;lastRecallDay:string|null;misses:number;choiceAttempts:number;choiceCorrect:number;recallAttempts:number;recallCorrect:number};
 export type TutorState={version:2;sourceCommit:string;entries:TutorEntry[]};
 export function emptyTutor():TutorState{return {version:2,sourceCommit:CATALOG_PROVENANCE.sourceCommit,entries:[]};}
@@ -62,12 +62,12 @@ export function migrateTutor(legacy:unknown,today:string):TutorState {
 }
 export function applyTutorAttempt(state:TutorState,item:CatalogPracticeItem,correct:boolean,mode:TutorMode,day:string):TutorState {
   const clean=normalizeTutor(state);
-  if(!validDay(day)||item.sourceCommit!==clean.sourceCommit||!resolveCatalogItem(item.id)||(mode!=='recall'&&mode!=='choice'))return clean;
+  if(!validDay(day)||item.sourceCommit!==clean.sourceCommit||!resolveCatalogItem(item.id)||(mode!=='recall'&&mode!=='choice'&&mode!=='guided'))return clean;
   const previous=clean.entries.find(e=>e.id===item.id)??freshEntry(item.id,day);
   if(day<previous.lastDay)return clean; // no time-travel credit
   const next={...previous,lastDay:day};
   if(mode==='choice'){next.choiceAttempts=count(next.choiceAttempts+1);if(correct)next.choiceCorrect=count(next.choiceCorrect+1);}
-  else{next.recallAttempts=count(next.recallAttempts+1);next.lastRecallDay=day;if(correct)next.recallCorrect=count(next.recallCorrect+1);}
+  else if(mode==='recall'){next.recallAttempts=count(next.recallAttempts+1);next.lastRecallDay=day;if(correct)next.recallCorrect=count(next.recallCorrect+1);}
   if(!correct){
     next.misses=count(next.misses+1);next.stage=0;next.dueDay=day;
   }else if(mode==='recall'&&previous.dueDay<=day){
@@ -80,7 +80,7 @@ export function applyTutorAttempt(state:TutorState,item:CatalogPracticeItem,corr
     }
   }
   // An early recall or successful multiple-choice does not postpone a scheduled review.
-  next.trace=appendLearningObservation(previous.trace,day,mode==='recall'?'retrieval':'choice',correct,next.stage>0&&next.lastCreditDay===day&&previous.lastCreditDay!==day,(previous.choiceAttempts||previous.recallAttempts)?previous.lastDay:null,BIRA_MODES);
+  next.trace=appendLearningObservation(previous.trace,day,mode==='recall'?'retrieval':mode==='guided'?'guided':'choice',correct,mode==='recall'&&next.stage>0&&next.lastCreditDay===day&&previous.lastCreditDay!==day,(previous.choiceAttempts||previous.recallAttempts||previous.trace?.days.length)?previous.lastDay:null,BIRA_MODES);
   const entries=[next,...clean.entries.filter(e=>e.id!==item.id)];
   // Prefer keeping due/weak items and most recently seen evidence if capacity is reached.
   if(entries.length>MAX_ENTRIES)entries.sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||b.lastDay.localeCompare(a.lastDay));
@@ -102,7 +102,7 @@ export type SkillEvidence={id:string;item:CatalogPracticeItem;observed:number;re
 export function tutorSkills(state:TutorState,today:string):SkillEvidence[]{
   const groups=new Map<string,SkillEvidence>();
   for(const entry of normalizeTutor(state).entries){
-    const item=resolveCatalogItem(entry.id);if(!item)continue;
+    const item=resolveCatalogItem(entry.id);if(!item||entry.lastDay>today)continue;
     const id=skillId(item);
     const g=groups.get(id)??{id,item,observed:0,retained:0,due:0,misses:0,choiceAttempts:0,recallAttempts:0,recallCorrect:0,status:'learning'};
     g.observed++;if(entry.stage>=2)g.retained++;
@@ -140,6 +140,7 @@ export type TutorTask={item:CatalogPracticeItem;reason:'due'|'prerequisite';forI
 export type TutorPlan={today:string;dueCount:number;trackedCount:number;futureCount:number;nextDay:string|null;tasks:TutorTask[];skills:SkillEvidence[]};
 export function buildTutorPlan(state:TutorState,today:string):TutorPlan {
   const clean=normalizeTutor(state);
+  clean.entries=clean.entries.filter(e=>e.lastDay<=today);
   const skills=tutorSkills(clean,today);
   const known=new Map(clean.entries.map(e=>[e.id,e]));
   const skillMap=new Map(skills.map(s=>[s.id,s]));

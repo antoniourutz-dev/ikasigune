@@ -58,7 +58,7 @@ function musicTarget(key:string,lang:CampusLanguage='es'){
 function ku(ctx:DirectorContext):Proposal|null{
   const due=kuDueTopics(ctx.math,ctx.today);
   if(due.length)return {subject:'matematicas',kind:'ku-review',key:due[0].topicId,reason:'scheduled',score:52+Math.min(10,due.length)};
-  const scheduled=normalizeKu(ctx.math.kuTutor).entries;
+  const scheduled=normalizeKu(ctx.math.kuTutor).entries.filter(e=>e.lastDay<=ctx.today);
   const topics=TOPICS.filter(t=>t.trackId===ctx.math.selectedTrack).sort((a,b)=>a.order-b.order);
   const candidates=topics.flatMap(t=>{
     const stat=ctx.math.topics?.[t.id],n=int(stat?.attempted);if(!n||scheduled.some(e=>e.topicId===t.id&&e.dueDay!==null&&e.dueDay>ctx.today))return [];
@@ -80,7 +80,7 @@ function ku(ctx:DirectorContext):Proposal|null{
 function doinu(ctx:DirectorContext):Proposal|null{
   const due=doinuDueSkills(ctx.music,ctx.today);
   if(due.length)return {subject:'musica',kind:'doinu-review',key:due[0].skillId,reason:'scheduled',score:52+Math.min(10,due.length)};
-  const scheduled=normalizeDoinu(ctx.music.doinuTutor).entries;
+  const scheduled=normalizeDoinu(ctx.music.doinuTutor).entries.filter(e=>e.lastDay<=ctx.today);
   const candidates=Object.entries(ctx.music.conceptStats??{}).flatMap(([key,stat])=>{
     const n=int(stat?.attempts),errors=Math.min(n,int(stat?.errors));
     if(!n||!musicTarget(key)||scheduled.some(e=>legacyMatchesDoinu(key,e.skillId)))return [];
@@ -110,7 +110,7 @@ function baselineFor(ctx:DirectorContext,p:Proposal):Baseline{
 }
 function exploration(ctx:DirectorContext,subject:ActiveSubjectId):Proposal|null{
  if(subject==='matematicas'){
-  const observed=normalizeKu(ctx.math.kuTutor).entries;
+  const observed=normalizeKu(ctx.math.kuTutor).entries.filter(e=>e.lastDay<=ctx.today);
   const topics=TOPICS.filter(t=>t.trackId===ctx.math.selectedTrack&&hasKuDiagnostic(t.id)).sort((a,b)=>a.order-b.order);
   const next=topics.find(t=>!observed.some(e=>e.topicId===t.id)&&!int(ctx.math.topics?.[t.id]?.attempted)&&(KU_PREREQUISITES[t.id]??[]).every(id=>{
    const base=TOPICS.find(x=>x.id===id);
@@ -120,7 +120,7 @@ function exploration(ctx:DirectorContext,subject:ActiveSubjectId):Proposal|null{
   return next?{subject,kind:'ku-review',key:next.id,reason:'discover',score:23}:null;
  }
  if(subject==='musica'){
-  const rows=normalizeDoinu(ctx.music.doinuTutor).entries;
+  const rows=normalizeDoinu(ctx.music.doinuTutor).entries.filter(e=>e.lastDay<=ctx.today);
   const candidates=DOINU_SKILLS.filter(s=>!rows.some(e=>e.skillId===s.id)&&s.prerequisites.every(id=>rows.some(e=>e.skillId===id&&e.stage>=2&&e.dueDay>ctx.today)));
   const coverage=(domain:string)=>rows.filter(e=>getDoinuSkill(e.skillId)?.domain===domain).length;
   const next=candidates.sort((a,b)=>coverage(a.domain)-coverage(b.domain))[0];
@@ -141,7 +141,7 @@ export function buildDirectorSession(ctx:DirectorContext,budget:DirectorBudget=1
   }
   const ranked=proposals
     .map(p=>({...p,score:p.score+age(ctx,p.subject)*5+(policy?Math.max(-30,Math.min(30,(Math.min(...DIRECTOR_SUBJECTS.map(s=>policy.coverage[s]))-policy.coverage[p.subject])*12))+(policy.preferredSubjects?.includes(p.subject)?10:0):0)}))
-    .sort((a,b)=>(policy?Number(b.reason==='scheduled')-Number(a.reason==='scheduled'):0)||b.score-a.score||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
+    .sort((a,b)=>Number(b.reason==='scheduled')-Number(a.reason==='scheduled')||b.score-a.score||((DIRECTOR_SUBJECTS.indexOf(a.subject)-rotation+3)%3)-((DIRECTOR_SUBJECTS.indexOf(b.subject)-rotation+3)%3));
   const selected=ranked.slice(0,budget/5);
   const allocation=selected.length===3?[6,5,4]:selected.length===2?[6,4]:[5];
   const blocks=selected.map((p,i):DirectorBlock=>{
@@ -197,7 +197,10 @@ export function blockEvidence(block:DirectorBlock,ctx:DirectorContext):number{
   if(block.kind==='music-concept'){
     const game=musicTarget(block.key)?.launchConfig.gameId;if(!game)return 0;
     const before=new Set(block.baseline.attemptIds);
-    return musicAttempts(ctx,game).some(a=>!before.has(a.id))?1:0;
+    const target=musicTarget(block.key);
+    // A round of another mode or clef is not the assigned practice. Legacy
+    // attempts lacking observed concept keys cannot establish this relation.
+    return musicAttempts(ctx,game).some(a=>!before.has(a.id)&&Array.isArray(a.practicedConceptKeys)&&a.practicedConceptKeys.some(key=>typeof key==='string'&&musicTarget(key)?.href===target?.href))?1:0;
   }
   return block.baseline.forms.filter(f=>{const e=ctx.tutor.entries.find(r=>r.id===f.id);return e?.lastRecallDay===ctx.today&&int(e.recallAttempts)>f.count;}).length;
 }
