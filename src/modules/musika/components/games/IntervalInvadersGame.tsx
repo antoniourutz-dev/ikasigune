@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { Flame, Heart, Pause, Play, RotateCcw, Shield, Volume2 } from 'lucide-react';
 import type { GameLaunchConfig } from '../../types/music';
 import {
@@ -235,11 +236,11 @@ export const IntervalInvadersGame: React.FC<{
   const drawFrame = useCallback((dt: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 760, 340);
     if (!ctx) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = 760;
+    const H = 340;
 
     if (shakeRef.current > 0) {
       shakeRef.current = Math.max(0, shakeRef.current - dt * 3.2);
@@ -443,7 +444,7 @@ export const IntervalInvadersGame: React.FC<{
           shakeRef.current = 0.85;
           const canvas = canvasRef.current;
           if (canvas) {
-            spawnExplosion(enemy.x * canvas.width, enemy.y * canvas.height, '#FB7185', 22);
+            spawnExplosion(enemy.x * 760, enemy.y * 340, '#FB7185', 22);
           }
           activeEnemyRef.current = null;
           syncHud();
@@ -501,10 +502,10 @@ export const IntervalInvadersGame: React.FC<{
       const res = resolveInvaderShot(enemy, answerId, waveRef.current, seedRef.current);
       if (canvas) {
         lasersRef.current.push({
-          fromX: canvas.width / 2,
-          fromY: canvas.height - 28,
-          toX: enemy.x * canvas.width,
-          toY: enemy.y * canvas.height,
+          fromX: 760 / 2,
+          fromY: 340 - 28,
+          toX: enemy.x * 760,
+          toY: enemy.y * 340,
           life: 0.22,
           color: res.hit ? '#3EA88A' : '#E06055',
         });
@@ -517,8 +518,8 @@ export const IntervalInvadersGame: React.FC<{
         shakeRef.current = res.destroyed ? 0.65 : 0.35;
         if (canvas) {
           spawnExplosion(
-            enemy.x * canvas.width,
-            enemy.y * canvas.height,
+            enemy.x * 760,
+            enemy.y * 340,
             res.destroyed ? '#F3C46B' : '#E69F38',
             res.destroyed ? 24 : 12
           );

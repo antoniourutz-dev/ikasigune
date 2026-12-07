@@ -65,6 +65,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     try {
       profileStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       profileStorage.setItem('ikasigune_lang_v1', prefs.language);
+      profileStorage.setItem('ikasigune_theme_v1', prefs.theme);
       window.dispatchEvent(new Event('ikasigune:prefs-changed'));
     } catch {
       // Ignore storage quota errors
@@ -77,12 +78,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
   }, [prefs]);
-
-  useEffect(() => {
-    return () => {
-      document.documentElement.classList.remove('dark');
-    };
-  }, []);
 
   const value = useMemo<I18nContextValue>(() => {
     const dict = DICTIONARIES[prefs.language] as unknown as Record<string, unknown>;

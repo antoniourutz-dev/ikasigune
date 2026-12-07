@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   ArrowDown,
   ArrowUp,
@@ -254,7 +255,7 @@ export function IntegerElevatorGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 460, 368);
     if (!ctx) return;
 
     let rafId = 0;
@@ -262,8 +263,8 @@ export function IntegerElevatorGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 460;
+      const h = 368;
       const anim = animRef.current;
 
       ctx.clearRect(0, 0, w, h);

@@ -47,6 +47,14 @@ export const MelodyDetectiveGame: React.FC<{
 
   useEffect(() => () => {playbackRef.current++;audioEngine.stopAll();}, []);
 
+  useEffect(() => audioEngine.subscribe((snapshot) => {
+    if (!snapshot.muted) return;
+    playbackRef.current++;
+    setIsPlaying(false);
+    setPlayingStep(-1);
+    setArenaHeard(false);
+  }), []);
+
   const restart = useCallback((nextClef: ClefType, nextLevel: 1 | 2 | 3) => {
     playbackRef.current++;answeredRef.current=false;advancedRef.current=-1;setArenaHeard(false);
     audioEngine.stopAll();

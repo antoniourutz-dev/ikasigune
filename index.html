@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://commons.wikimedia.org; media-src 'self' data: blob: https://upload.wikimedia.org https://commons.wikimedia.org https://danigb.github.io https://freepats.zenvoid.org https://versilian-studios.com https://cdn.jsdelivr.net https://unpkg.com https://gleitz.github.io; connect-src 'self' https://awdajwrzxceqazmaorxc.supabase.co https://*.supabase.co https://danigb.github.io https://freepats.zenvoid.org https://versilian-studios.com https://upload.wikimedia.org https://commons.wikimedia.org https://cdn.jsdelivr.net https://unpkg.com https://gleitz.github.io; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
     <title>IkasiGune | Campus de aprendizaje</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234B6E2A'/%3E%3Cpath d='M32 14 10 25l22 11 18-9v13h4V25L32 14Zm-14 19v9c0 4 6.3 8 14 8s14-4 14-8v-9l-14 7-14-7Z' fill='%23fff'/%3E%3C/svg%3E"
+    />
     <meta
       name="description"
       content="Matemáticas, música y euskera jugando para chicas y chicos de 8 a 14 años. Retos cortos y aventuras para practicar en casa o en clase, pensado para familias y centros de modelo D."
@@ -18,14 +27,8 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F1F5F9] antialiased selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-800 dark:selection:text-white">
+  <body class="bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0] antialiased selection:bg-emerald-200 selection:text-slate-900 dark:selection:bg-emerald-800 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

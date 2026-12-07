@@ -135,7 +135,9 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
   const playIntensityComparison = async () => {
     if (isUnavailable || isDrums) return;
     const refNote = midiNumberToMusicalNote(selected.referenceMidi);
+    const epoch = musikaAudioEngine.getPlaybackEpoch();
     const inst = await musikaAudioEngine.preloadInstrument(selectedId);
+    if (!musikaAudioEngine.isPlaybackCurrent(epoch)) return;
     if (!inst) return;
     await musikaAudioEngine.playNote(refNote, {
       instrument: selectedId,
@@ -143,6 +145,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
       duration: 0.45,
     });
     window.setTimeout(() => {
+      if (!musikaAudioEngine.isPlaybackCurrent(epoch)) return;
       void musikaAudioEngine.playNote(refNote, {
         instrument: selectedId,
         velocity: 84,
@@ -150,6 +153,7 @@ export const InstrumentBankPanel: React.FC<InstrumentBankPanelProps> = ({
       });
     }, 520);
     window.setTimeout(() => {
+      if (!musikaAudioEngine.isPlaybackCurrent(epoch)) return;
       void musikaAudioEngine.playNote(refNote, {
         instrument: selectedId,
         velocity: 124,

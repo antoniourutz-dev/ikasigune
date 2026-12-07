@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import { ArrowDown, ArrowUp, Flame, Heart, Pause, Play, RotateCcw } from 'lucide-react';
 import type { GameLaunchConfig } from '../../types/music';
 import {
@@ -202,11 +203,11 @@ export const PitchRunnerGame: React.FC<{
   const drawFrame = useCallback((dt: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 760, 340);
     if (!ctx) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = 760;
+    const H = 340;
 
     if (shakeRef.current > 0) {
       shakeRef.current = Math.max(0, shakeRef.current - dt * 3.5);
@@ -405,7 +406,7 @@ export const PitchRunnerGame: React.FC<{
           scoreRef.current += 100 * (comboRef.current >= 5 ? 2 : 1);
           void audioEngine.playNote(gem.note, '8n', instrumentRef.current);
           if (canvas) {
-            spawnTrail(PLAYER_X * canvas.width, laneToY(gem.lane, canvas.height), '#FBBF24', 12);
+            spawnTrail(PLAYER_X * 760, laneToY(gem.lane, 340), '#FBBF24', 12);
           }
         }
         syncHud();
@@ -422,7 +423,7 @@ export const PitchRunnerGame: React.FC<{
         invulnRef.current = 1.1;
         shakeRef.current = 0.85;
         if (canvas) {
-          spawnTrail(PLAYER_X * canvas.width, laneToY(targetLaneRef.current, canvas.height), '#FB7185', 16);
+          spawnTrail(PLAYER_X * 760, laneToY(targetLaneRef.current, 340), '#FB7185', 16);
         }
         syncHud();
         if (heartsRef.current <= 0) {
