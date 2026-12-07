@@ -321,12 +321,12 @@ export default function EuskaraApp() {
   };
 
   const handleCompanionHighFive = () => {
-    const { next } = recordCompanionInteraction(progress, { bonusXp: 10 });
+    const { next } = recordCompanionInteraction(progress, { bonusXp: 10, kind: 'high-five' });
     applyProgressUpdate(progress, next);
   };
 
   const handleSolveExpressChallenge = () => {
-    const { next } = recordCompanionInteraction(progress, { bonusXp: 15 });
+    const { next } = recordCompanionInteraction(progress, { bonusXp: 15, kind: 'express' });
     applyProgressUpdate(progress, next);
   };
 
