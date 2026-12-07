@@ -125,7 +125,7 @@ test('every topic and difficulty generates valid problems with exact matching ch
 
 test('equivalent unsimplified fractions are accepted by evaluateAnswer', () => {
   const rng = createSeededRng(99);
-  const prob = generateProblem('fracciones-porciones', 'inicial', rng);
+  const prob = generateProblem('fracciones-porciones', 'desafio', rng);
   const [n, d] = prob.expectedDisplay.includes('/')
     ? prob.expectedDisplay.split('/').map(Number)
     : [Number(prob.expectedDisplay), 1];
@@ -147,4 +147,18 @@ test('arcade generator escalates difficulty and stays within the selected age tr
     assert.equal(pMid.difficulty, 'intermedio');
     assert.equal(pHard.difficulty, 'desafio');
   }
+});
+
+test('explicit simplified fractions require the requested representation, including integer results',()=>{
+ const rng=createSeededRng(418);
+ for(const [id,difficulty] of [['fracciones-porciones','inicial'],['fracciones-operaciones','intermedio'],['fracciones-operaciones','desafio'],['azar-combinatoria-constructores','desafio']] as const){
+  for(let i=0;i<32;i++){
+   const p=generateProblem(id,difficulty,rng);
+   const [n,d]=p.expectedDisplay.includes('/')?p.expectedDisplay.split('/').map(Number):[Number(p.expectedDisplay),1];
+   assert.ok(evaluateAnswer(p,p.expectedDisplay),p.prompt);
+   assert.equal(evaluateAnswer(p,`${n*2}/${d*2}`),false,p.prompt);
+   if(d!==1)assert.equal(evaluateAnswer(p,String(n/d)),false,p.prompt);
+  }
+ }
+ assert.deepEqual(primeFactors(1),[]);assert.deepEqual(primeFactors(0),[]);assert.deepEqual(primeFactors(-12),[2,2,3]);
 });

@@ -181,9 +181,9 @@ export const COURSE_LEVELS: CourseLevel[] = [
         ],
         quickCheck: {
           question: {
-            es: 'Si una nota aparece más arriba en el pentagrama que otra, ¿cómo suena?',
-            eu: 'Nota bat beste bat baino gorago badago pentagraman, nola entzuten da?',
-            en: 'If a note sits higher on the staff than another, how does it sound?',
+            es: 'En la misma clave, sin alteraciones, ¿qué ocurre con la altura al subir de una posición del pentagrama a otra?',
+            eu: 'Klabe berean, alteraziorik gabe, zer gertatzen da altuerarekin pentagraman goragoko posizio batera igotzean?',
+            en: 'In the same clef, without accidentals, what happens to pitch as you move higher on the staff?',
           },
           options: [
             { es: 'Más aguda', eu: 'Altuagoa (zorrotzagoa)', en: 'Higher in pitch' },
@@ -212,8 +212,8 @@ export const COURSE_LEVELS: CourseLevel[] = [
           en: 'Steady beat and 4/4 meter',
         },
         summary: {
-          es: 'El pulso es el latido constante de la música. En un compás de 4/4 agrupamos cuatro negras por compás, con un acento natural en el primer tiempo.',
-          eu: 'Pultsua musikaren taupada konstantea da. 4/4 konpasean lau beltz biltzen ditugu konpas bakoitzean, lehen pultsuan azentu naturala jarriz.',
+          es: 'El pulso es el latido constante de la música. En un compás de 4/4 agrupamos cuatro tiempos de negra por compás, con un acento natural en el primer tiempo.',
+          eu: 'Pultsua musikaren taupada konstantea da. 4/4 konpasean lau beltz-pultsu biltzen ditugu konpas bakoitzean, lehen pultsuan azentu naturala jarriz.',
           en: 'The beat is music’s steady pulse. In 4/4 meter we group four quarter-note beats per measure, with a natural accent on beat one.',
         },
         keyTakeaway: {
@@ -611,9 +611,9 @@ export const COURSE_LEVELS: CourseLevel[] = [
         },
         quickCheck: {
           question: {
-            es: '¿Cuánto dura exactamente una negra con puntillo?',
-            eu: 'Zenbat irauten du zehatz-mehatz puntuadun beltz batek?',
-            en: 'How many beats does a dotted quarter note last?',
+            es: 'Si la negra vale un tiempo, ¿cuánto dura una negra con puntillo?',
+            eu: 'Beltzak pultsu bat balio badu, zenbat irauten du puntudun beltz batek?',
+            en: 'When a quarter note is one beat, how many beats does a dotted quarter note last?',
           },
           options: [
             { es: '1,5 tiempos', eu: '1,5 pultsu', en: '1.5 beats' },
