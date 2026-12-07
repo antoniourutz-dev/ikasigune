@@ -14,10 +14,10 @@ import type {
 } from '../types';
 
 export const EUSKARA_WORLD_ASSETS = {
-  coastMap: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.jpg',
-  forestMap: '/src/assets/images/euskara_basoa_bira_1796489917398.jpg',
-  plazaMap: '/src/assets/images/euskara_plaza_bira_1796489919697.jpg',
-  summitMap: '/src/assets/images/euskara_gailurra_bira_1796489922489.jpg',
+  coastMap: '/src/assets/images/itsasaldeko_herria_bira_1796488250334.webp',
+  forestMap: '/src/assets/images/euskara_basoa_bira_1796489917398.webp',
+  plazaMap: '/src/assets/images/euskara_plaza_bira_1796489919697.webp',
+  summitMap: '/src/assets/images/euskara_gailurra_bira_1796489922489.webp',
   companionLur: GUARDIANS.bira.image,
 } as const;
 

@@ -32,7 +32,7 @@ import {
 import { useI18n } from '../../i18n';
 import { useProgress } from '../../store/progressContext';
 
-const DOINU_VALLEY_DIORAMA = '/src/assets/images/musica_valle_doinu_1796489926876.jpg';
+const DOINU_VALLEY_DIORAMA = '/src/assets/images/musica_valle_doinu_1796489926876.webp';
 
 const DOINU_AMBIENT_POINTS: AmbientSparkPoint[] = [
   { x: 31, y: 71, kind: 'ripple' },

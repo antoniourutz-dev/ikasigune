@@ -30,19 +30,19 @@ export type AdventureChapterId =
   | StrategistChapterId;
 
 export const ADVENTURE_ASSETS = {
-  islandMap: '/src/assets/images/ku_valle_numeros_map_1796492083757.jpg',
-  bridgeScene: '/src/assets/images/ku_puente_mineral_scene_1796492087879.jpg',
-  lighthouseScene: '/src/assets/images/ku_valle_numeros_map_1796492083757.jpg',
-  marketScene: '/src/assets/images/ku_mercado_mineral_scene_1796492089605.jpg',
-  citadelMap: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
-  elevatorScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
-  circuitScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
-  vaultScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg',
-  orbitalMap: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
-  orbitalCannonScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
-  orbitalLaserScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
-  orbitalLogicScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
-  orbitalForgeScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.jpg',
+  islandMap: '/src/assets/images/ku_valle_numeros_map_1796492083757.webp',
+  bridgeScene: '/src/assets/images/ku_puente_mineral_scene_1796492087879.webp',
+  lighthouseScene: '/src/assets/images/ku_valle_numeros_map_1796492083757.webp',
+  marketScene: '/src/assets/images/ku_mercado_mineral_scene_1796492089605.webp',
+  citadelMap: '/src/assets/images/matematicas_montanas_ku_1796489926891.webp',
+  elevatorScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.webp',
+  circuitScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.webp',
+  vaultScene: '/src/assets/images/matematicas_montanas_ku_1796489926891.webp',
+  orbitalMap: '/src/assets/images/ku_dominios_logica_map_1796492086611.webp',
+  orbitalCannonScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.webp',
+  orbitalLaserScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.webp',
+  orbitalLogicScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.webp',
+  orbitalForgeScene: '/src/assets/images/ku_dominios_logica_map_1796492086611.webp',
 } as const;
 
 export interface AdventureChapterMeta {

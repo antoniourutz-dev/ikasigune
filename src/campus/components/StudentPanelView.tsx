@@ -1,15 +1,26 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Award,
   BarChart3,
   BookOpenCheck,
+  Brain,
   Check,
   CheckCircle2,
   Clock,
   Download,
   Flame,
+  GraduationCap,
   HardDrive,
   Lock,
   Pencil,
@@ -18,8 +29,10 @@ import {
   Target,
   Trophy,
   Upload,
+  User,
 } from 'lucide-react';
 import {
+  STORAGE_KEYS,
   applyCampusBackupToStorage,
   downloadCampusBackupFile,
   exportCampusBackupFromStorage,
@@ -30,11 +43,31 @@ import {
   SUBJECT_CHROMATIC_THEMES,
 } from '../designTokens';
 import type { CampusCopy, CampusLanguage } from '../i18n';
+import {
+  ACTIVE_PROFILE_ID,
+  profileStorage,
+  reloadForProfile,
+} from '../localProfiles';
+import {
+  getDueSrsCards,
+  loadSrsDeck,
+  previewNextIntervalDays,
+  reviewSrsCard,
+  saveSrsDeck,
+  syncSrsDeckFromProgress,
+  type SrsDeckState,
+  type SrsReviewQuality,
+} from '../srsEngine';
 import type {
   ActiveSubjectId,
   AggregatedStudentSummary,
 } from '../studentAggregator';
-import { getSubjectBySlug, routeToHref } from '../subjectRegistry';
+import {
+  getSubjectBySlug,
+  parseCampusHashParams,
+  routeToHref,
+} from '../subjectRegistry';
+import { buildClassroomReportsFromDevice } from '../teacherAnalytics';
 import {
   CampusProgressBar,
   CampusSectionHeader,
@@ -49,6 +82,12 @@ import { LearningProfilePanel } from './LearningProfilePanel';
 import { ProfessionalCampusPreview } from './ProfessionalCampusPreview';
 import { BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
 
+const LazyTeacherDashboardView = lazy(() =>
+  import('./TeacherDashboardView').then((m) => ({ default: m.TeacherDashboardView }))
+);
+
+const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024;
+
 interface StudentPanelViewProps {
   language: CampusLanguage;
   onChangeLanguage: (lang: CampusLanguage) => void;
@@ -59,6 +98,36 @@ interface StudentPanelViewProps {
 }
 
 type AchievementFilter = 'all' | ActiveSubjectId | 'unlocked';
+type PanelTab = 'alumno' | 'docente';
+
+function resolveInitialPanelTab(): PanelTab {
+  if (typeof window === 'undefined') return 'alumno';
+  const hash = window.location.hash || '';
+  const cleanPath = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  if (cleanPath === 'docente' || cleanPath === 'profesor') return 'docente';
+  const params = parseCampusHashParams(hash);
+  return params.get('tab') === 'docente' ? 'docente' : 'alumno';
+}
+
+function readSyncedSrsDeck(language: CampusLanguage, todayKey: string): SrsDeckState {
+  if (typeof window === 'undefined') return loadSrsDeck();
+  const safeRead = (k: string) => {
+    try {
+      const raw = profileStorage.getItem(k);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+  return syncSrsDeckFromProgress({
+    mathRaw: safeRead(STORAGE_KEYS.abaco),
+    musicRaw: safeRead(STORAGE_KEYS.musika),
+    euskaraRaw: safeRead(STORAGE_KEYS.euskara),
+    existingDeck: loadSrsDeck(),
+    todayKey,
+    language,
+  });
+}
 
 function formatShortDate(timestampMs: number, language: CampusLanguage): string {
   if (!timestampMs) return '';
@@ -82,6 +151,7 @@ export function StudentPanelView({
   onBackupRestored,
 }: StudentPanelViewProps) {
   const guardianCopy = GUARDIAN_COPY[language];
+  const [panelTab, setPanelTab] = useState<PanelTab>(() => resolveInitialPanelTab());
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(summary.displayName);
   const [nameSavedFeedback, setNameSavedFeedback] = useState(false);
@@ -92,15 +162,73 @@ export function StudentPanelView({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const t = (es: string, eu: string, en: string) =>
+    language === 'eu' ? eu : language === 'en' ? en : es;
+
   const [day,setDay]=useState(getTodayDateKey);
   const [evidenceRevision,setEvidenceRevision]=useState(0);
+  const [srsDeck, setSrsDeck] = useState<SrsDeckState>(() => readSyncedSrsDeck(language, day));
+
   useEffect(()=>{
     const refresh=()=>{setDay(getTodayDateKey());setEvidenceRevision(n=>n+1);};
+    const onHash = () => {
+      setPanelTab(resolveInitialPanelTab());
+      const params = parseCampusHashParams(window.location.hash || '');
+      if (params.get('focus') === 'srs') {
+        window.setTimeout(() => {
+          document.getElementById('srs-review')?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      }
+    };
     window.addEventListener('focus',refresh);
     window.addEventListener(BIRA_TUTOR_EVENT,refresh);
+    window.addEventListener('hashchange', onHash);
     const timer=window.setInterval(()=>setDay(getTodayDateKey()),60000);
-    return()=>{window.removeEventListener('focus',refresh);window.removeEventListener(BIRA_TUTOR_EVENT,refresh);window.clearInterval(timer);};
+    return()=>{
+      window.removeEventListener('focus',refresh);
+      window.removeEventListener(BIRA_TUTOR_EVENT,refresh);
+      window.removeEventListener('hashchange', onHash);
+      window.clearInterval(timer);
+    };
   },[]);
+
+  useEffect(() => {
+    const synced = readSyncedSrsDeck(language, day);
+    setSrsDeck(synced);
+    if (Object.keys(synced.cards).length > 0) {
+      saveSrsDeck(synced);
+    }
+  }, [language, day, summary.totalXp, evidenceRevision]);
+
+  const dueSrsCards = useMemo(() => getDueSrsCards(srsDeck, day), [srsDeck, day]);
+  const totalSrsCards = Object.keys(srsDeck.cards).length;
+
+  const teacherReports = useMemo(() => {
+    if (panelTab !== 'docente') return [];
+    return buildClassroomReportsFromDevice(
+      undefined,
+      ACTIVE_PROFILE_ID,
+      day,
+      language,
+      copy.panel.defaultStudentName
+    );
+  }, [panelTab, day, language, copy.panel.defaultStudentName, summary.totalXp, evidenceRevision]);
+
+  const handleGradeSrsCard = (cardId: string, quality: SrsReviewQuality) => {
+    const target = srsDeck.cards[cardId];
+    if (!target) return;
+    const updatedCard = reviewSrsCard(target, quality, day);
+    const nextDeck: SrsDeckState = {
+      version: 1,
+      cards: {
+        ...srsDeck.cards,
+        [cardId]: updatedCard,
+      },
+    };
+    setSrsDeck(nextDeck);
+    saveSrsDeck(nextDeck);
+  };
+
   const hoyPlan = useMemo(
     () => buildHoyConKimuFromStorage(summary, language,day),
     [summary, language,day,evidenceRevision]
@@ -129,6 +257,13 @@ export function StudentPanelView({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      setBackupFeedback({
+        kind: 'error',
+        message: copy.panel.backupErrorInvalidFormat,
+      });
+      return;
+    }
     try {
       const text = await file.text();
       const parsed = parseCampusBackupJson(text);
@@ -177,6 +312,64 @@ export function StudentPanelView({
 
   return (
     <main className={`${CAMPUS_UI_CLASSES.container} space-y-12 py-8 sm:space-y-14 sm:py-10`}>
+      {/* Mode Switcher Bar: Student Panel vs Unified Teacher Mode */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label={t('Modo de visualización del panel', 'Panelaren ikuspegi-modua', 'Panel view mode')}
+          className="inline-flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={panelTab === 'alumno'}
+            onClick={() => setPanelTab('alumno')}
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              panelTab === 'alumno'
+                ? 'bg-[#4B6E2A] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <User className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('Panel del Estudiante', 'Ikaslearen Panela', 'Student Panel')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={panelTab === 'docente'}
+            onClick={() => setPanelTab('docente')}
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              panelTab === 'docente'
+                ? 'bg-[#4B6E2A] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('Modo Docente (Aula)', 'Irakasle Modua (Gela)', 'Teacher Mode')}</span>
+          </button>
+        </div>
+      </div>
+
+      {panelTab === 'docente' ? (
+        <Suspense
+          fallback={
+            <div role="status" className="grid min-h-[45vh] place-items-center p-8">
+              <div
+                aria-hidden="true"
+                className="h-8 w-8 animate-spin rounded-full border-4 border-[#DCE4CE] border-t-[#4B6E2A]"
+              />
+            </div>
+          }
+        >
+          <LazyTeacherDashboardView
+            language={language}
+            reports={teacherReports}
+            activeProfileId={ACTIVE_PROFILE_ID}
+            onSelectProfile={(id) => reloadForProfile(id)}
+          />
+        </Suspense>
+      ) : (
+        <>
       {/* 1. Student Identity & Campus Rank Hero Card */}
       <section className={`${CAMPUS_UI_CLASSES.surfaceCard} p-6 sm:p-8`}>
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
@@ -1050,11 +1243,142 @@ export function StudentPanelView({
             )}
           </div>
 
-          <div className="border-t border-slate-200/80 pt-3.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-            Ábaco Vivo · MusikaLab · Euskara Gunea
+          <div className="space-y-1.5 border-t border-slate-200/80 pt-3.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            <p className="leading-relaxed">
+              {t(
+                'Nota: los audios o archivos MIDI propios subidos a la Biblioteca de MusikaLab se guardan localmente en IndexedDB y no se incrustan en el archivo JSON ligero.',
+                'Oharra: MusikaLab liburutegira igotako audio edo MIDI propioak nabigatzaileko IndexedDB-n gordetzen dira eta ez dira JSON arinean sartzen.',
+                'Note: custom audio/MIDI files uploaded to MusikaLab Sound Library stay locally in browser IndexedDB and are not embedded in the lightweight JSON backup.'
+              )}
+            </p>
+            <p className="font-medium">Ábaco Vivo · MusikaLab · Euskara Gunea · SRS</p>
           </div>
         </div>
       </section>
+
+      {/* 6. Unified Spaced-Repetition Review Queue (Leitner + SM-2) */}
+      <section id="srs-review" className="space-y-5" aria-labelledby="panel-srs-heading">
+        <CampusSectionHeader
+          titleId="panel-srs-heading"
+          kicker={t('Repetición espaciada · Leitner / SM-2', 'Tarte-errepasoa · Leitner / SM-2', 'Spaced Repetition · Leitner / SM-2')}
+          title={t('Repaso Inteligente Hoy (SRS)', 'Gaurko Errepaso Adimenduna (SRS)', 'Smart Review Today (SRS)')}
+          subtitle={t(
+            'Detecta automáticamente los temas, conceptos musicales y capítulos con fallos y programa cuándo repasarlos para consolidarlos en memoria a largo plazo.',
+            'Akatsak izandako gaiak, musika-kontzeptuak eta kapituluak automatikoki detektatzen ditu eta epe luzeko memorian finkatzeko programatzen ditu.',
+            'Automatically gathers weak math topics, musical concepts, and Basque chapters and schedules optimal long-term memory reviews.'
+          )}
+        />
+
+        {dueSrsCards.length === 0 ? (
+          <div className={`${CAMPUS_UI_CLASSES.surfaceCard} flex flex-wrap items-center justify-between gap-4 p-6`}>
+            <div className="flex items-center gap-3.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Brain className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-display text-base font-bold text-slate-950 dark:text-white">
+                  {totalSrsCards === 0
+                    ? t('Sin conceptos pendientes todavía', 'Oraindik ez dago errepaso-txartelik', 'No weak spots queued yet')
+                    : t('¡Todo el repaso de hoy completado!', 'Gaurko errepaso guztiak osatuta!', 'All reviews due today are complete!')}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {totalSrsCards === 0
+                    ? t(
+                        'Cuando aparezca algún fallo en Ábaco Vivo, MusikaLab o Euskara Gunea, se añadirá aquí automáticamente.',
+                        'Ábaco Vivo, MusikaLab edo Euskara Gunean akats bat sortzean, automatikoki gehituko da hemen.',
+                        'Whenever you miss items in Ábaco Vivo, MusikaLab, or Euskara Gunea, they will automatically appear here.'
+                      )
+                    : t(
+                        `Tienes ${totalSrsCards} tarjetas programadas para próximos días.`,
+                        `${totalSrsCards} txartel dituzu datozen egunetarako programatuta.`,
+                        `You have ${totalSrsCards} scheduled review cards coming up in future days.`
+                      )}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {dueSrsCards.slice(0, 9).map((card) => {
+              const theme = SUBJECT_CHROMATIC_THEMES[card.subjectId];
+              const goodDays = previewNextIntervalDays(card, 'good');
+              const easyDays = previewNextIntervalDays(card, 'easy');
+              const subjectName =
+                card.subjectId === 'matematicas'
+                  ? copy.nav.math
+                  : card.subjectId === 'musica'
+                  ? copy.nav.music
+                  : copy.nav.euskara;
+
+              return (
+                <article
+                  key={card.id}
+                  className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div aria-hidden="true" className={`h-1 w-full ${theme.topStripClass}`} />
+                  <div className="space-y-3 px-5 pb-5 pt-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className={`font-semibold ${theme.accentTextClass}`}>
+                        {subjectName}
+                      </span>
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {t('Caja', 'Kutxa', 'Box')} {card.box}/5
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                        {card.label}
+                      </h3>
+                      {card.detail && (
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          {card.detail}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-800">
+                      <a
+                        href={card.href}
+                        className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-white transition-colors ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
+                      >
+                        <span>{t('Practicar ahora', 'Praktikatu orain', 'Practice now')}</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+
+                      <div className="no-print grid grid-cols-3 gap-1.5" role="group" aria-label={t('Autoevaluación SRS', 'SRS autoebaluazioa', 'SRS self-grade')}>
+                        <button
+                          type="button"
+                          onClick={() => handleGradeSrsCard(card.id, 'again')}
+                          className="min-h-[34px] rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-800 transition-colors hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200 cursor-pointer"
+                        >
+                          {t('Difícil · 1d', 'Zaila · 1e', 'Again · 1d')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleGradeSrsCard(card.id, 'good')}
+                          className="min-h-[34px] rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200 cursor-pointer"
+                        >
+                          {t(`Bien · +${goodDays}d`, `Ondo · +${goodDays}e`, `Good · +${goodDays}d`)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleGradeSrsCard(card.id, 'easy')}
+                          className="min-h-[34px] rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200 cursor-pointer"
+                        >
+                          {t(`Fácil · +${easyDays}d`, `Erraza · +${easyDays}e`, `Easy · +${easyDays}d`)}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+        </>
+      )}
     </main>
   );
 }

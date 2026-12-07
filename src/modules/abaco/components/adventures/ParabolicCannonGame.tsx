@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, type PointerEvent } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   Crosshair,
   Flame,
@@ -415,7 +416,7 @@ export function ParabolicCannonGame({
     const render = (now: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = prepareHiDpiCanvas(canvas, CANVAS_W, CANVAS_H);
       if (!ctx) return;
 
       const t = now / 1000;
@@ -462,7 +463,7 @@ export function ParabolicCannonGame({
         ctx.stroke();
 
         ctx.fillStyle = '#94A3B8';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(String(gx), px, CANVAS_H - PAD_B + 16);
       }
@@ -474,7 +475,7 @@ export function ParabolicCannonGame({
         ctx.stroke();
 
         ctx.fillStyle = '#94A3B8';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
         ctx.textAlign = 'right';
         ctx.fillText(String(gy), PAD_L - 9, py + 4);
       }
@@ -607,7 +608,7 @@ export function ParabolicCannonGame({
 
       // Launch coordinate badge
       ctx.fillStyle = '#BAE6FD';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`(${curMission.launchX}, ${curMission.launchY})`, lx, ly + 24);
 
@@ -636,7 +637,7 @@ export function ParabolicCannonGame({
       ctx.restore();
 
       ctx.fillStyle = '#6EE7B7';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.font = '700 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`Blanco (${curMission.targetX}, ${curMission.targetY})`, tx, ty + 28);
 
@@ -658,7 +659,7 @@ export function ParabolicCannonGame({
 
       // Label above vertex
       ctx.fillStyle = '#FEF3C7';
-      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.font = '800 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`V(${st.h}, ${st.k})`, vx, Math.max(18, vy - 18));
       ctx.restore();

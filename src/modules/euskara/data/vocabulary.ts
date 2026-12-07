@@ -9,8 +9,8 @@ export { EUSKARA_WORLD_ASSETS };
 
 export const EUSKARA_ASSETS = {
   hero: EUSKARA_WORLD_ASSETS.coastMap,
-  reading: '/src/assets/images/euskara_reading_corner_1796383014121.jpg',
-  workshop: '/src/assets/images/euskara_morphology_workshop_1796383013006.jpg',
+  reading: '/src/assets/images/euskara_reading_corner_1796383014121.webp',
+  workshop: '/src/assets/images/euskara_morphology_workshop_1796383013006.webp',
   companionLur: EUSKARA_WORLD_ASSETS.companionLur,
 } as const;
 

@@ -1,7 +1,12 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { loadCampusTheme } from './campus/i18n';
 import './index.css';
+
+if (loadCampusTheme() === 'dark') {
+  document.documentElement.classList.add('dark');
+}
 
 // Recover automatically once if a browser tab holds a stale chunk URL after a rebuild.
 window.addEventListener('vite:preloadError', (event) => {

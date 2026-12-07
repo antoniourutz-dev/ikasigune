@@ -160,7 +160,7 @@ export const BRANCH_FILTERS: { id: 'todos' | BranchCategory; label: string }[] =
   { id: 'problemas', label: 'Problemas, finanzas y retos' },
 ];
 
-export const HERO_IMAGE_URL = '/src/assets/images/matematicas_montanas_ku_1796489926891.jpg';
+export const HERO_IMAGE_URL = '/src/assets/images/matematicas_montanas_ku_1796489926891.webp';
 
 export const AGE_TRACKS: AgeTrack[] = [
   {
@@ -171,7 +171,7 @@ export const AGE_TRACKS: AgeTrack[] = [
     tagline: 'Descubre las tablas, medidas, mapas y problemas jugando',
     description:
       'Currículo completo de Primaria: tablas de multiplicar con trucos, cálculo visual, números romanos, fracciones, decimales, unidades, reloj, ángulos, mapas de coordenadas, gráficos y problemas.',
-    imageUrl: '/src/assets/images/track_exploradores_1796163093410.jpg',
+    imageUrl: '/src/assets/images/track_exploradores_1796163093410.webp',
     imageAlt: 'Barras de fracciones de madera, piezas de tangram y cubos base diez sobre escritorio claro',
     accentHex: '#059669',
     topicIds: [
@@ -210,7 +210,7 @@ export const AGE_TRACKS: AgeTrack[] = [
     tagline: 'Domina enteros, jerarquía, finanzas, lógica, código y álgebra',
     description:
       'Puente completo a Secundaria: enteros, PEMDAS, estimación mental, fracciones avanzadas, m.c.d./m.c.m., potencias, proporcionalidad, finanzas, círculo, álgebra, gráficas reales, estadística, combinatoria, lógica, código, criptografía, teselaciones, teoría de juegos y modelización científica.',
-    imageUrl: '/src/assets/images/track_constructores_1796163093624.jpg',
+    imageUrl: '/src/assets/images/track_constructores_1796163093624.webp',
     imageAlt: 'Balanza de latón minimalista con pesas cúbicas junto a papel cuadriculado y regla metálica',
     accentHex: '#2563EB',
     topicIds: [
@@ -246,7 +246,7 @@ export const AGE_TRACKS: AgeTrack[] = [
     tagline: 'Modela ciencia, finanzas, lógica deductiva, curvas y retos de olimpiada',
     description:
       'Secundaria avanzada completa: notación científica, cálculo mental con porcentajes, proporcionalidad inversa y escalas, polinomios, sistemas, funciones, Pitágoras, volúmenes 3D, gráficos críticos, probabilidad, demostraciones, interés compuesto, lógica booleana, grafos y modelización.',
-    imageUrl: '/src/assets/images/track_estrategas_1796163093554.jpg',
+    imageUrl: '/src/assets/images/track_estrategas_1796163093554.webp',
     imageAlt: 'Prismas de vidrio esmerilado, triángulos rectángulos de latón y modelo parabólico sobre plano azul',
     accentHex: '#D97706',
     topicIds: [

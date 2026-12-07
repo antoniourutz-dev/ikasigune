@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookOpen,
   Gamepad2,
@@ -37,17 +37,50 @@ import {
   getTodayDateString,
 } from './store/progressLogic';
 import { HomeView } from './components/views/HomeView';
-import { GamesCatalogView } from './components/views/GamesCatalogView';
-import { CoursesView } from './components/views/CoursesView';
-import { InstrumentsView, type InstrumentsTabId } from './components/instruments/InstrumentsView';
-import { LabView, type LabTabId } from './components/lab/LabView';
-import { SoundLibraryView } from './components/library/SoundLibraryView';
-import { ProgressView } from './components/views/ProgressView';
-import { GameRunner } from './components/games/GameRunner';
-import { DoinuTutorView } from './components/views/DoinuTutorView';
+import type { InstrumentsTabId } from './components/instruments/InstrumentsView';
+import type { LabTabId } from './components/lab/LabView';
 import { getDoinuSkill } from './logic/doinuCompetencies';
 import { doinuDueSkills } from './logic/doinuTutor';
 import { PERFORMANCE_PATTERNS } from './music/theory';
+
+const GamesCatalogView = lazy(() =>
+  import('./components/views/GamesCatalogView').then((m) => ({ default: m.GamesCatalogView }))
+);
+const CoursesView = lazy(() =>
+  import('./components/views/CoursesView').then((m) => ({ default: m.CoursesView }))
+);
+const InstrumentsView = lazy(() =>
+  import('./components/instruments/InstrumentsView').then((m) => ({ default: m.InstrumentsView }))
+);
+const LabView = lazy(() =>
+  import('./components/lab/LabView').then((m) => ({ default: m.LabView }))
+);
+const SoundLibraryView = lazy(() =>
+  import('./components/library/SoundLibraryView').then((m) => ({ default: m.SoundLibraryView }))
+);
+const ProgressView = lazy(() =>
+  import('./components/views/ProgressView').then((m) => ({ default: m.ProgressView }))
+);
+const GameRunner = lazy(() =>
+  import('./components/games/GameRunner').then((m) => ({ default: m.GameRunner }))
+);
+const DoinuTutorView = lazy(() =>
+  import('./components/views/DoinuTutorView').then((m) => ({ default: m.DoinuTutorView }))
+);
+
+function MusikaSectionFallback() {
+  return (
+    <div
+      role="status"
+      className="grid min-h-[50vh] place-items-center rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div
+        aria-hidden="true"
+        className="h-8 w-8 animate-spin rounded-full border-4 border-sky-200 border-t-sky-600 dark:border-sky-900 dark:border-t-sky-400"
+      />
+    </div>
+  );
+}
 
 const VALID_INSTRUMENTS_TABS: InstrumentsTabId[] = ['orkestra', 'piano', 'catalog'];
 const VALID_LAB_TABS: LabTabId[] = ['rhythmLab', 'sequencer', 'metronome', 'audioLab'];
@@ -161,8 +194,16 @@ function AppContent() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
 
   const levelInfo = getLevelInfo(progress.xp);
+
+  useEffect(() => {
+    const unsubscribe = audioEngine.subscribe((snap) => {
+      setAudioError(snap.lastError?.message ?? null);
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const applyHashParams = () => {
@@ -560,6 +601,29 @@ function AppContent() {
         }`}
       >
         <div className="max-w-6xl mx-auto">
+          {audioError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100"
+            >
+              <span>
+                {language === 'eu'
+                  ? `Ezin izan da benetako instrumentu-lagina deskargatu (${audioError}). Egiaztatu internet konexioa edo ikastetxeko suebakia.`
+                  : language === 'en'
+                  ? `Could not download acoustic instrument samples (${audioError}). Please check your internet connection or school firewall.`
+                  : `No se pudieron descargar las muestras reales del instrumento (${audioError}). Revisa la conexión o el cortafuegos del centro.`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setAudioError(null)}
+                aria-label={language === 'eu' ? 'Itxi abisua' : language === 'en' ? 'Dismiss notice' : 'Cerrar aviso'}
+                className="shrink-0 rounded-lg px-2 py-0.5 font-bold hover:bg-amber-200/60 dark:hover:bg-amber-900/60 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+          <Suspense fallback={<MusikaSectionFallback />}>
           {activeGame ? (
             <GameRunner
               config={activeGame}
@@ -591,6 +655,7 @@ function AppContent() {
           ) : (
             <ProgressView onLaunchGame={launchGame} />
           )}
+          </Suspense>
         </div>
       </main>
     </div>
