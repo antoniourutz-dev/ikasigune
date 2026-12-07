@@ -167,6 +167,7 @@ export function StudentPanelView({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingBackup,setPendingBackup]=useState<Extract<ReturnType<typeof parseCampusBackupJson>,{ok:true}>|null>(null);
+  const backupReadGeneration=useRef(0);
 
   const t = (es: string, eu: string, en: string) =>
     language === 'eu' ? eu : language === 'en' ? en : es;
@@ -178,6 +179,7 @@ export function StudentPanelView({
   useEffect(()=>{
     const refresh=()=>{setDay(getTodayDateKey());setEvidenceRevision(n=>n+1);};
     const onHash = () => {
+      backupReadGeneration.current++;setPendingBackup(null);
       setPanelTab(resolveInitialPanelTab());
       const params = parseCampusHashParams(window.location.hash || '');
       if (params.get('focus') === 'srs') {
@@ -266,17 +268,19 @@ export function StudentPanelView({
     }catch{setBackupFeedback({kind:'error',message:t('No se pudo leer o exportar el progreso local.','Ezin izan da tokiko aurrerapena irakurri edo esportatu.','Could not read or export local progress.')});}
   };
   const handleImportFileChange=async(event:ChangeEvent<HTMLInputElement>)=>{
+    const generation=++backupReadGeneration.current;
     const file=event.target.files?.[0];event.target.value='';
     setPendingBackup(null);setBackupFeedback(null);
     if(!file)return;
     if(file.size>MAX_BACKUP_FILE_BYTES){setBackupFeedback({kind:'error',message:copy.panel.backupErrorInvalidFormat});return;}
     try{
-      const parsed=parseCampusBackupJson(await file.text());
+      const text=await file.text();if(generation!==backupReadGeneration.current)return;
+      const parsed=parseCampusBackupJson(text);
       if(parsed.ok===false){
         setBackupFeedback({kind:'error',message:parsed.errorCode==='invalid_json'?copy.panel.backupErrorInvalidJson:parsed.errorCode==='empty_backup'?copy.panel.backupErrorEmpty:copy.panel.backupErrorInvalidFormat});return;
       }
       setPendingBackup(parsed);
-    }catch{setBackupFeedback({kind:'error',message:copy.panel.backupErrorInvalidJson});}
+    }catch{if(generation===backupReadGeneration.current)setBackupFeedback({kind:'error',message:copy.panel.backupErrorInvalidJson});}
   };
   const confirmBackup=()=>{
     if(!pendingBackup)return;

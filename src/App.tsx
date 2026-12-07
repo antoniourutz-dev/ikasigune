@@ -156,7 +156,7 @@ class SubjectErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Error al cargar aula de IkasiGune:', error, info);
+    if(import.meta.env.DEV)console.error('Error al cargar aula de IkasiGune:', error, info);
   }
 
   render() {

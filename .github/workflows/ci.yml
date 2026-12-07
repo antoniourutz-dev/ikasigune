@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, mejora-profesional, ux-profesional, diseno-actividades, seguimiento-pedagogico, tutoria-personalizada, calidad-contenidos]
+    branches: [main, mejora-profesional, ux-profesional, diseno-actividades, seguimiento-pedagogico, tutoria-personalizada, calidad-contenidos, solidez-tecnica]
   pull_request:
 
 concurrency:
@@ -39,12 +39,22 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run build
 
+      - name: Startup bundle budget
+        run: node scripts/startup-budget.mjs
+
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-budget
+          path: test-results/performance/
+          if-no-files-found: warn
 
   professional_browser:
     name: Professional phase 1 browser regressions
@@ -72,6 +82,7 @@ jobs:
           node --import tsx tests/professional-panel-browser.mjs
           node --import tsx tests/professional-tutor-browser.mjs
           node --import tsx tests/professional-content-browser.mjs
+          node --import tsx tests/professional-restore-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -83,5 +94,51 @@ jobs:
             test-results/panels/
             test-results/tutors/
             test-results/content/
+            test-results/restore/
             ${{ runner.temp }}/professional-preview.log
+          if-no-files-found: warn
+
+  dependencies:
+    name: Dependency advisory audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Audit locked dependencies
+        run: |
+          bun --version
+          bun audit --audit-level=high
+  compatibility:
+    name: Compatibility and accessibility sample
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm run build
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bira-browser" --no-audit --no-fund playwright@1.51.1 axe-core@4.10.3
+          node "$RUNNER_TEMP/bira-browser/node_modules/playwright/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Sample real build on engine
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/compatibility-preview.log" 2>&1 &
+          node tests/professional-compatibility-browser.mjs ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-${{ matrix.browser }}
+          path: |
+            test-results/compatibility/
+            ${{ runner.temp }}/compatibility-preview.log
           if-no-files-found: warn
