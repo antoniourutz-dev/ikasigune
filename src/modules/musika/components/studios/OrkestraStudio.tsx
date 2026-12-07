@@ -11,6 +11,7 @@ import {
   VolumeX,
   XCircle,
 } from 'lucide-react';
+import { StudioTimeline } from '../../audio/StudioTimeline';
 import { audioEngine } from '../../audio/audioEngine';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
 import { useI18n } from '../../i18n';
@@ -226,24 +227,9 @@ export const OrkestraStudio: React.FC = () => {
     [selectedSeatId]
   );
 
-  const activeSeatIdsRef = useRef(activeSeatIds);
-  const pieceRef = useRef(piece);
-  const bpmRef = useRef(bpm);
+  const [timeline] = useState(() => new StudioTimeline());
   const beatRef = useRef(0);
-  const timerRef = useRef<number | null>(null);
   const flashTimersRef = useRef<number[]>([]);
-
-  useEffect(() => {
-    activeSeatIdsRef.current = activeSeatIds;
-  }, [activeSeatIds]);
-
-  useEffect(() => {
-    pieceRef.current = piece;
-  }, [piece]);
-
-  useEffect(() => {
-    bpmRef.current = bpm;
-  }, [bpm]);
 
   const clearFlashes = useCallback(() => {
     flashTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -252,25 +238,14 @@ export const OrkestraStudio: React.FC = () => {
   }, []);
 
   const stopPlayback = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    timeline.reset();
     setIsPlaying(false);
     setIsLoadingAudio(false);
     beatRef.current = 0;
     setCurrentBeat(0);
     clearFlashes();
     audioEngine.stopAll();
-  }, [clearFlashes]);
-
-  useEffect(() => audioEngine.onPlaybackCancelled(() => {
-    if (timerRef.current !== null) window.clearInterval(timerRef.current);
-    timerRef.current = null;
-    setIsPlaying(false);
-    setIsLoadingAudio(false);
-    clearFlashes();
-  }), [clearFlashes]);
+  }, [clearFlashes, timeline]);
 
   const startEnsembleRef = useRef<() => Promise<void>>(async () => {});
   const focus = usePlayFocusCountdown({
@@ -280,7 +255,7 @@ export const OrkestraStudio: React.FC = () => {
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
+      timeline.stop();
       flashTimersRef.current.forEach((id) => window.clearTimeout(id));
       audioEngine.stopAll();
     };
@@ -310,86 +285,37 @@ export const OrkestraStudio: React.FC = () => {
   );
 
   const startEnsemble = async () => {
-    audioEngine.stopAll();
-    const epoch = audioEngine.getPlaybackEpoch();
-    if (activeSeatIds.length === 0) {
-      setActiveSeatIds(ORCHESTRA_SEATS.map((s) => s.id));
-    }
-    setIsLoadingAudio(true);
-    try {
-      await audioEngine.ensureStarted();
-      if (!audioEngine.isPlaybackCurrent(epoch)) return;
-      const seatsToPreload = ORCHESTRA_SEATS.filter((s) =>
-        (activeSeatIds.length > 0 ? activeSeatIds : ORCHESTRA_SEATS.map((x) => x.id)).includes(s.id)
-      );
-      await Promise.all(
-        seatsToPreload.map((seat) => audioEngine.preloadInstrument(seat.instrumentId))
-      );
-    } finally {
-      if (audioEngine.isPlaybackCurrent(epoch)) setIsLoadingAudio(false);
-    }
-
-    if (!audioEngine.isPlaybackCurrent(epoch)) return;
+    if (!activeSeatIds.length) setActiveSeatIds(ORCHESTRA_SEATS.map((seat) => seat.id));
     beatRef.current = 0;
-    setCurrentBeat(0);
     setIsPlaying(true);
   };
-
+  startEnsembleRef.current = startEnsemble;
   useEffect(() => {
     if (!isPlaying) return;
-
-    const STEP_BEATS = 0.5; // Eighth-note scheduler tick
-    const triggerTick = () => {
-      const currentPiece = pieceRef.current;
-      const fromBeat = beatRef.current;
-      const toBeat = fromBeat + STEP_BEATS;
-      const beatSec = 60 / Math.max(50, bpmRef.current);
-
-      const events = getScheduledEventsInWindow(
-        currentPiece,
-        activeSeatIdsRef.current,
-        fromBeat,
-        toBeat
-      );
-
-      for (const item of events) {
-        const durSec = Math.max(0.14, item.event.durationBeats * beatSec * 0.92);
-        void audioEngine.playNote(item.event.note, {
-          duration: durSec,
-          instrument: item.instrumentId,
-          velocity: item.event.velocity ?? 84,
+    setIsLoadingAudio(true);
+    const scheduled = getScheduledEventsInWindow(piece, activeSeatIds, 0, piece.totalBeats);
+    const events = scheduled.map((item, index) => ({ id: `${item.seatId}-${index}`,
+      beat: item.event.beat, note: item.event.note, duration: item.event.durationBeats * 0.92,
+      instrument: item.instrumentId, velocity: item.event.velocity ?? 84 }));
+    let alive = true;
+    void timeline.start({ key: piece.id, bpm, length: piece.totalBeats, loop: true, events }, {
+      position: (beat) => {
+        beatRef.current = beat; setCurrentBeat(beat);
+        const sounding: Record<string, boolean> = {};
+        scheduled.forEach((item) => {
+          if (beat >= item.event.beat && beat < item.event.beat + item.event.durationBeats * 0.92) sounding[item.seatId] = true;
         });
-        flashSeat(item.seatId, durSec * 1000);
-      }
-
-      setCurrentBeat(fromBeat);
-      beatRef.current = toBeat >= currentPiece.totalBeats ? 0 : toBeat;
-    };
-
-    triggerTick();
-    const tickMs = (60000 / Math.max(50, bpm)) * STEP_BEATS;
-    timerRef.current = window.setInterval(triggerTick, tickMs);
-
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [isPlaying, bpm, flashSeat]);
+        setSoundingSeats(sounding);
+      },
+      cancel: () => { setIsPlaying(false); setIsLoadingAudio(false); clearFlashes(); },
+    }, beatRef.current).then(() => { if (alive) setIsLoadingAudio(false); });
+    return () => { alive = false; timeline.stop(); };
+  }, [isPlaying, piece, bpm, activeSeatIds, timeline, clearFlashes]);
 
   const handlePieceChange = (nextId: string) => {
-    const wasPlaying = isPlaying;
-    stopPlayback();
+    timeline.reset(); beatRef.current = 0; setCurrentBeat(0);
     const next = ORCHESTRA_PIECES.find((p) => p.id === nextId) ?? ORCHESTRA_PIECES[0];
-    setPieceId(next.id);
-    setBpm(next.bpm);
-    if (wasPlaying) {
-      const epoch = audioEngine.getPlaybackEpoch();
-      window.setTimeout(() => {
-        if (audioEngine.isPlaybackCurrent(epoch)) void startEnsemble();
-      }, 50);
-    }
+    setPieceId(next.id); setBpm(next.bpm);
   };
 
   const handleSeatClick = (seat: OrchestraSeat) => {
@@ -475,6 +401,7 @@ export const OrkestraStudio: React.FC = () => {
   return (
     <section
       data-testid="orkestra-studio"
+      data-audio-position={currentBeat} data-playing={isPlaying}
       className="space-y-3"
       aria-label={c.title}
     >

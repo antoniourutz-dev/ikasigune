@@ -109,6 +109,7 @@ try {
   await page.getByRole('link', { name: 'Arena', exact: true }).filter({ visible: true }).first().click();
   await page.waitForTimeout(300);
   assert.equal((await counts()).live, 0);
+  await page.waitForFunction(() => document.body.innerText.includes('Arena'));
   assert.ok((await page.locator('body').innerText()).includes('Arena'));
   assert.equal(errors.length, 0, errors.join('\n'));
   if (process.env.MUSIKA_SCREENSHOT_DIR) {
