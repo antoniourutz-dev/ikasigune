@@ -28,7 +28,7 @@ export function competencyGroups(subject:SubjectLearning,language:CampusLanguage
   const groups=new Map<string,CompetencyGroup>();
   for(const row of subject.objectives){
     const category=subject.subject==='matematicas'?mathCategories.get(row.id as (typeof TOPICS)[number]['id']):undefined;
-    const name=category?t(language,...categories[category]):row.group;
+    const name=category?categories[category][language==='eu'?1:language==='en'?2:0]:row.group;
     const group=groups.get(name)??{name,observed:0,initial:0,retained:0,due:0,recurrent:0,longVerified:0};
     group.observed++;if(row.stage>=1)group.initial++;if(row.status==='retention')group.retained++;
     if(row.status==='due')group.due++;if(row.errorDays>=2)group.recurrent++;if(row.longVerification)group.longVerified++;
