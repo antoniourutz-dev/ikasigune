@@ -82,7 +82,7 @@ export function guidedMissionEvidence(ctx:DirectorContext,lang:CampusLanguage):G
       listening:{firstCorrect:listening.filter(r=>r.firstCorrect===true).length,attempted:listening.length},
       fallbackReading:questions.filter(r=>r.mode==='reading'&&listenIds.has(r.stepId)).length,
       oralSelfPractice:row.records.some(r=>r.mode==='oral-self-practice'&&r.confirmed),
-      reviewDueDay,review,reviewAvailable:!!reviewDueDay&&reviewDueDay<=ctx.today&&(review?.answered??0)<mission.reviewItems.length,
+      reviewDueDay,review,reviewAvailable:!!reviewDueDay&&reviewDueDay<=ctx.today&&(!row.review||row.review.day<=ctx.today)&&(review?.answered??0)<mission.reviewItems.length,
     }];
   });
 }

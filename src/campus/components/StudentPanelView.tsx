@@ -1,3 +1,6 @@
+import { PedagogicalOverview, NextLearningStep } from './PedagogicalOverview';
+import { CampusDisclosure } from '../ui/CampusDisclosure';
+import { buildPedagogicalPanel } from '../pedagogicalPanel';
 import {
   lazy,
   Suspense,
@@ -30,6 +33,7 @@ import {
   Trophy,
   Upload,
   User,
+  Users,
 } from 'lucide-react';
 import {
   STORAGE_KEYS,
@@ -98,7 +102,7 @@ interface StudentPanelViewProps {
 }
 
 type AchievementFilter = 'all' | ActiveSubjectId | 'unlocked';
-type PanelTab = 'alumno' | 'docente';
+type PanelTab = 'alumno' | 'familia' | 'docente';
 
 function resolveInitialPanelTab(): PanelTab {
   if (typeof window === 'undefined') return 'alumno';
@@ -106,7 +110,8 @@ function resolveInitialPanelTab(): PanelTab {
   const cleanPath = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
   if (cleanPath === 'docente' || cleanPath === 'profesor') return 'docente';
   const params = parseCampusHashParams(hash);
-  return params.get('tab') === 'docente' ? 'docente' : 'alumno';
+  const tab=params.get('tab');
+  return params.get('focus')==='srs'?'alumno':tab==='docente'?'docente':tab==='familia'?'familia':'alumno';
 }
 
 function readSyncedSrsDeck(language: CampusLanguage, todayKey: string): SrsDeckState {
@@ -181,11 +186,17 @@ export function StudentPanelView({
       }
     };
     window.addEventListener('focus',refresh);
+    window.addEventListener('storage',refresh);
+    window.addEventListener('ikasigune:progress-changed',refresh);
+    window.addEventListener('ikasigune:backup-restored',refresh);
     window.addEventListener(BIRA_TUTOR_EVENT,refresh);
     window.addEventListener('hashchange', onHash);
     const timer=window.setInterval(()=>setDay(getTodayDateKey()),60000);
     return()=>{
       window.removeEventListener('focus',refresh);
+      window.removeEventListener('storage',refresh);
+      window.removeEventListener('ikasigune:progress-changed',refresh);
+      window.removeEventListener('ikasigune:backup-restored',refresh);
       window.removeEventListener(BIRA_TUTOR_EVENT,refresh);
       window.removeEventListener('hashchange', onHash);
       window.clearInterval(timer);
@@ -233,6 +244,8 @@ export function StudentPanelView({
     () => buildHoyConKimuFromStorage(summary, language,day),
     [summary, language,day,evidenceRevision]
   );
+
+  const pedagogy=useMemo(()=>buildPedagogicalPanel(hoyPlan.director,language),[hoyPlan.director,language]);
 
   const handleSubmitName = (e: FormEvent) => {
     e.preventDefault();
@@ -314,10 +327,11 @@ export function StudentPanelView({
     <main className={`${CAMPUS_UI_CLASSES.container} space-y-7 py-5 sm:space-y-10 sm:py-8`}>
       <section data-testid="panel-audience" aria-labelledby="panel-audience-title" className="space-y-3">
         <h1 id="panel-audience-title" className="font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">{t('Seguimiento del aprendizaje','Ikaskuntzaren jarraipena','Learning progress')}</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-300">{t('Consulta las evidencias del perfil activo o compara los perfiles de este navegador. Los XP son recompensas, no una calificación.','Ikusi profil aktiboaren ebidentziak edo alderatu nabigatzaile honetako profilak. XPak sariak dira, ez kalifikazioak.','View evidence for the active profile or compare profiles in this browser. XP is a reward, not a grade.')}</p>
-        <nav aria-label={t('Vistas de seguimiento','Jarraipenaren ikuspegiak','Progress views')} className="grid gap-2 sm:grid-cols-2">
+        <p className="text-sm text-slate-600 dark:text-slate-300">{t('Consulta el aprendizaje del perfil activo o los registros del aula local. Los XP son recompensas, no una calificación.','Ikusi profil aktiboaren ebidentziak edo alderatu nabigatzaile honetako profilak. XPak sariak dira, ez kalifikazioak.','View evidence for the active profile or compare profiles in this browser. XP is a reward, not a grade.')}</p>
+        <nav aria-label={t('Vistas de seguimiento','Jarraipenaren ikuspegiak','Progress views')} className="grid gap-2 sm:grid-cols-3">
           {([
-            { id:'alumno', Icon:User, title:t('Alumno y familia','Ikaslea eta familia','Student and family'), detail:t('Progreso, actividad y repasos del perfil activo.','Profil aktiboaren aurrerapena, jarduera eta errepasoak.','Progress, activity and reviews for the active profile.') },
+            { id:'alumno', Icon:User, title:t('Alumno','Ikaslea','Student'), detail:t('Mi siguiente objetivo y práctica.','Nire hurrengo helburua eta praktika.','My next goal and practice.') },
+            { id:'familia', Icon:Users, title:t('Familia','Familia','Family'), detail:t('Evidencias y orientaciones para acompañar.','Ebidentziak eta laguntzeko orientabideak.','Evidence and guidance to support learning.') },
             { id:'docente', Icon:GraduationCap, title:t('Aula local','Tokiko ikasgela','Local classroom'), detail:t('Perfiles de este equipo e informes de aula.','Gailu honetako profilak eta ikasgelako txostenak.','Profiles on this device and classroom reports.') },
           ] as const).map(({id,Icon,title,detail})=><a key={id} href={`#/panel?tab=${id}`} aria-current={panelTab===id?'page':undefined} className={`flex min-h-[64px] items-start gap-3 rounded-xl border p-3 ${CAMPUS_UI_CLASSES.focusRing} ${panelTab===id?'border-[#4B6E2A] bg-[#F0F6E9] dark:border-[#84B354] dark:bg-[#243023]':'border-stone-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}><Icon className="mt-1 size-5 shrink-0 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true"/><span className="min-w-0"><span className="block text-sm font-bold text-slate-950 dark:text-white">{title}</span><span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{detail}</span></span></a>)}
         </nav>
@@ -342,8 +356,21 @@ export function StudentPanelView({
             onSelectProfile={(id) => reloadForProfile(id)}
           />
         </Suspense>
+      ) : panelTab==='familia' ? (
+        <>
+          <PedagogicalOverview data={pedagogy} language={language} audience="family" name={summary.displayName}/>
+          <CampusDisclosure testId="family-detailed-evidence" title={t('Evolución por fechas y objetivos','Bilakaera daten eta helburuen arabera','Dated progress and goals')}>
+            <LearningProfilePanel profile={pedagogy.profile} language={language}/>
+          </CampusDisclosure>
+          <a href="#/panel?tab=alumno" className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary}`}>{t('Ver actividades y copias de seguridad','Jarduerak eta segurtasun-kopiak ikusi','View activities and backups')}<ArrowRight size={16} aria-hidden="true"/></a>
+        </>
       ) : (
         <>
+      <NextLearningStep context={hoyPlan.director} language={language}/>
+      <PedagogicalOverview data={pedagogy} language={language} audience="student"/>
+      <CampusDisclosure testId="student-detailed-evidence" title={t('Mi historial por objetivos y fechas','Nire historia helburuen eta daten arabera','My history by goal and date')}>
+        <LearningProfilePanel context={hoyPlan.director} profile={pedagogy.profile} language={language}/>
+      </CampusDisclosure>
       {/* 1. Student Identity & Campus Rank Hero Card */}
       <section className={`${CAMPUS_UI_CLASSES.surfaceCard} p-6 sm:p-8`}>
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
@@ -480,7 +507,7 @@ export function StudentPanelView({
           </div>
         </div>
 
-        {/* Explicit Separation: Real Learning Mastery Evidence vs. Points/XP */}
+        {/* Activity counters are not evidence of mastery. */}
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-[#DCE4CE] bg-[#F7F9F2] p-4 dark:border-[#2A3B2B] dark:bg-[#141D15]">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#3F5F22] dark:text-[#A9CE7A]">
@@ -493,21 +520,7 @@ export function StudentPanelView({
                   : 'Progreso registrado en actividades'}
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {language === 'eu'
-                    ? 'Saiakeren zehaztasuna'
-                    : language === 'en'
-                    ? 'Attempt accuracy'
-                    : 'Precisión intentos'}
-                </p>
-                <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
-                  {hoyPlan.masteryEvidence.overallAccuracyPercent !== null
-                    ? `${hoyPlan.masteryEvidence.overallAccuracyPercent}%`
-                    : '—'}
-                </p>
-              </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {language === 'eu' ? 'Mat. gaiak' : language === 'en' ? 'Math topics' : 'Temas mat.'}
@@ -654,7 +667,6 @@ export function StudentPanelView({
         </div>
       </section>
 
-      <LearningProfilePanel context={hoyPlan.director} language={language}/>
       {import.meta.env.VITE_CAMPUS_PROFESSIONAL_DEMO === 'true' && <ProfessionalCampusPreview language={language}/>}
 
       {/* 1b. Visual Learning Insights: 7-Day Activity Chart + Subject XP Balance */}
