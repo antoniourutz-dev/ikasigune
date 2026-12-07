@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { StudioTimeline } from '../../audio/StudioTimeline';
 import { audioEngine } from '../../audio/audioEngine';
 import { formatNoteName } from '../../music/theory';
 import { StaffScore } from '../notation/StaffScore';
@@ -167,9 +168,11 @@ export const InteractivePianoStudio: React.FC = () => {
   );
 
   const currentBeatRef = useRef(0);
-  const lastFrameTimeRef = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const triggeredIdsRef = useRef<Set<string>>(new Set());
+  const [timeline] = useState(() => new StudioTimeline());
+  const hitCountRef = useRef(0);
+  hitCountRef.current = notesHitCount;
+
+
   const satisfiedWaitIdsRef = useRef<Set<string>>(new Set());
   const waitingIdsRef = useRef<string[]>([]);
   const awardedSongRef = useRef<boolean>(false);
@@ -179,14 +182,9 @@ export const InteractivePianoStudio: React.FC = () => {
   }, [waitingNoteIds]);
 
   const resetPlayback = useCallback((keepPlaying = false) => {
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
+    timeline.reset();
     audioEngine.stopAll();
     currentBeatRef.current = 0;
-    lastFrameTimeRef.current = null;
-    triggeredIdsRef.current.clear();
     satisfiedWaitIdsRef.current.clear();
     waitingIdsRef.current = [];
     awardedSongRef.current = false;
@@ -195,14 +193,9 @@ export const InteractivePianoStudio: React.FC = () => {
     setNotesHitCount(0);
     setCompletedXp(null);
     setIsPlaying(keepPlaying);
-  }, []);
+  }, [timeline]);
 
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      audioEngine.stopAll();
-    };
-  }, []);
+  useEffect(() => () => timeline.stop(), [timeline]);
 
   const triggerPianoSound = useCallback(
     (midi: number, durationSec = 0.65, velocity = 92) => {
@@ -217,140 +210,40 @@ export const InteractivePianoStudio: React.FC = () => {
     []
   );
 
-  // Main animation loop for smooth falling notes + synced audio playback
   useEffect(() => {
-    if (!isPlaying) {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      lastFrameTimeRef.current = null;
-      return;
-    }
-
-    const beatsPerSec = effectiveBpm / 60;
-
-    const tick = (nowMs: number) => {
-      if (lastFrameTimeRef.current === null) {
-        lastFrameTimeRef.current = nowMs;
-      }
-      const deltaSec = Math.min(0.08, (nowMs - lastFrameTimeRef.current) / 1000);
-      lastFrameTimeRef.current = nowMs;
-
-      // If in wait-mode and waiting on target note(s), pause beat advancement
-      if (waitMode && waitingIdsRef.current.length > 0) {
-        rafRef.current = window.requestAnimationFrame(tick);
-        return;
-      }
-
-      const prevBeat = currentBeatRef.current;
-      const nextBeat = prevBeat + deltaSec * beatsPerSec;
-
-      if (waitMode) {
-        // Check if any unsatisfied note arrives within this step
-        const arriving = activeNotes.filter(
-          (n) =>
-            !satisfiedWaitIdsRef.current.has(n.id) &&
-            n.startBeat <= nextBeat + 0.04 &&
-            n.startBeat >= prevBeat - 0.12
-        );
-        if (arriving.length > 0) {
-          const targetBeat = arriving[0].startBeat;
-          currentBeatRef.current = targetBeat;
-          setCurrentBeat(targetBeat);
-          const required = getRequiredNotesAtBeat(activeNotes, targetBeat, 0.08).filter(
-            (n) => !satisfiedWaitIdsRef.current.has(n.id)
-          );
-          const ids = required.map((n) => n.id);
-          waitingIdsRef.current = ids;
-          setWaitingNoteIds(ids);
-          rafRef.current = window.requestAnimationFrame(tick);
-          return;
-        }
-      } else {
-        // Auto-play mode: fire any notes crossing startBeat
-        for (const n of activeNotes) {
-          if (
-            !triggeredIdsRef.current.has(n.id) &&
-            n.startBeat <= nextBeat + 0.03 &&
-            n.startBeat >= prevBeat - 0.15
-          ) {
-            triggeredIdsRef.current.add(n.id);
-            const durSec = Math.max(0.18, (n.durationBeats / beatsPerSec) * 0.92);
-            triggerPianoSound(n.midi, durSec, n.hand === 'right' ? 96 : 76);
-          }
-        }
-      }
-
-      if (nextBeat >= song.totalBeats) {
-        if (loopEnabled) {
-          currentBeatRef.current = 0;
-          triggeredIdsRef.current.clear();
-          satisfiedWaitIdsRef.current.clear();
-          setCurrentBeat(0);
-        } else {
-          currentBeatRef.current = song.totalBeats;
-          setCurrentBeat(song.totalBeats);
-          setIsPlaying(false);
-          if (!awardedSongRef.current) {
-            awardedSongRef.current = true;
-            const totalTarget = Math.max(1, activeNotes.length);
-            const scoreVal = waitMode ? Math.min(totalTarget, notesHitCount) : totalTarget;
-            const res = recordActivity({
-              gameId: 'falling-notes',
-              category: 'theory',
-              score: scoreVal,
-              total: totalTarget,
-              practicedConcepts: [
-                { conceptKey: `piano:${song.id}`, labelKey: song.title[language] },
-              ],
-            });
-            setCompletedXp(res.xpEarned);
-          }
-          return;
-        }
-      } else {
-        currentBeatRef.current = nextBeat;
-        setCurrentBeat(nextBeat);
-      }
-
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-    };
-  }, [
-    isPlaying,
-    effectiveBpm,
-    waitMode,
-    activeNotes,
-    song,
-    loopEnabled,
-    triggerPianoSound,
-    recordActivity,
-    notesHitCount,
-    language,
-  ]);
+    if (!isPlaying) return;
+    const events = activeNotes.map((n) => ({ id: n.id, beat: n.startBeat,
+      duration: n.durationBeats * 0.92, instrument: 'piano' as const, note: n.midi,
+      velocity: n.hand === 'right' ? 96 : 76 }));
+    void timeline.start({ key: song.id, bpm: effectiveBpm, length: song.totalBeats,
+      loop: loopEnabled, wait: waitMode, events }, {
+      position: (beat) => { currentBeatRef.current = beat; setCurrentBeat(beat); },
+      cancel: () => { setIsPlaying(false); setWaitingNoteIds([]); waitingIdsRef.current = []; },
+      waiting: (ids) => { waitingIdsRef.current = ids; setWaitingNoteIds(ids); },
+      loop: () => { satisfiedWaitIdsRef.current.clear(); },
+      complete: () => {
+        setIsPlaying(false);
+        if (awardedSongRef.current) return;
+        awardedSongRef.current = true;
+        const total = Math.max(1, activeNotes.length);
+        const result = recordActivity({ gameId: 'falling-notes', category: 'theory',
+          score: waitMode ? Math.min(total, hitCountRef.current) : total, total,
+          practicedConcepts: [{ conceptKey: `piano:${song.id}`, labelKey: song.title[language] }] });
+        setCompletedXp(result.xpEarned);
+      },
+    }, currentBeatRef.current);
+    return () => timeline.stop();
+  }, [isPlaying, activeNotes, effectiveBpm, song, loopEnabled, waitMode, timeline, recordActivity, language]);
 
   const beginLivePlayback = useCallback(async () => {
-    await audioEngine.ensureStarted();
-    void audioEngine.preloadInstrument('piano');
-    if (currentBeatRef.current >= song.totalBeats - 0.05) {
-      resetPlayback(true);
-      return;
-    }
-    setCompletedXp(null);
-    setIsPlaying(true);
+    if (currentBeatRef.current >= song.totalBeats - 0.05) resetPlayback(false);
+    setCompletedXp(null); setIsPlaying(true);
   }, [resetPlayback, song.totalBeats]);
 
   const focus = usePlayFocusCountdown({
     onBeginLive: beginLivePlayback,
     onExitFocus: () => {
+      timeline.stop();
       setIsPlaying(false);
       audioEngine.stopAll();
     },
@@ -358,7 +251,9 @@ export const InteractivePianoStudio: React.FC = () => {
 
   const handleTogglePlay = async () => {
     if (isPlaying) {
+      timeline.stop();
       setIsPlaying(false);
+      audioEngine.stopAll();
       return;
     }
     void audioEngine.ensureStarted();
@@ -380,25 +275,22 @@ export const InteractivePianoStudio: React.FC = () => {
         });
       }, 220);
 
-      if (waitMode && waitingIdsRef.current.length > 0) {
+      if (isPlaying && waitMode && waitingIdsRef.current.length > 0) {
         const matched = activeNotes.find(
           (n) => waitingIdsRef.current.includes(n.id) && n.midi === midi
         );
         if (matched) {
           satisfiedWaitIdsRef.current.add(matched.id);
+          timeline.satisfy(matched.id);
           setNotesHitCount((cnt) => cnt + 1);
           const remaining = waitingIdsRef.current.filter((id) => id !== matched.id);
           waitingIdsRef.current = remaining;
           setWaitingNoteIds(remaining);
-          if (remaining.length === 0) {
-            // Advance slightly past the satisfied beat so the loop resumes smoothly
-            currentBeatRef.current += 0.06;
-            lastFrameTimeRef.current = null;
-          }
+
         }
       }
     },
-    [activeNotes, triggerPianoSound, waitMode]
+    [activeNotes, triggerPianoSound, waitMode, timeline, isPlaying]
   );
 
   // Computer keyboard shortcuts (A-L for C4..D5)
@@ -467,6 +359,7 @@ export const InteractivePianoStudio: React.FC = () => {
     >
       <section
         data-testid="interactive-piano-studio"
+      data-audio-position={currentBeat} data-waiting={waitingNoteIds.join(",")} data-playing={isPlaying}
         className="space-y-2.5 w-full"
         aria-label={c.title}
       >

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prepareHiDpiCanvas } from '../../../../campus/canvasDpr';
 import {
   Lightbulb,
   Telescope,
@@ -198,7 +199,7 @@ export function ProportionObservatoryGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = prepareHiDpiCanvas(canvas, 880, 305);
     if (!ctx) return;
 
     let rafId = 0;
@@ -206,8 +207,8 @@ export function ProportionObservatoryGame({
 
     const draw = (now: number) => {
       const t = (now - startTs) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 880;
+      const h = 305;
       const anim = animRef.current;
 
       // Deep Indigo Observatory Dome Sky

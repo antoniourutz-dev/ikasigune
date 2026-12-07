@@ -248,7 +248,13 @@ export function getSubjectBySlug(slug: string): SubjectModuleDefinition | undefi
 
 export function parseCampusRoute(hash: string): CampusRoute {
   const clean = hash.replace(/^#\/?/, '').split('?')[0].replace(/\/$/, '').toLowerCase();
-  if (clean === 'panel' || clean === 'alumno' || clean === 'progreso') {
+  if (
+    clean === 'panel' ||
+    clean === 'alumno' ||
+    clean === 'progreso' ||
+    clean === 'docente' ||
+    clean === 'profesor'
+  ) {
     return 'panel';
   }
   if (clean === 'arena') return 'arena';

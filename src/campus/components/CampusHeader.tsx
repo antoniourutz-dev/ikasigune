@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ArrowRight, Gamepad2, GraduationCap, Menu, Search, User, X } from 'lucide-react';
+import { ArrowRight, Gamepad2, GraduationCap, Menu, Moon, Search, Sun, User, X } from 'lucide-react';
 import {
   CAMPUS_UI_CLASSES,
   SUBJECT_CHROMATIC_THEMES,
   type SubjectThemeKey,
 } from '../designTokens';
-import type { CampusCopy, CampusLanguage } from '../i18n';
+import type { CampusCopy, CampusLanguage, CampusTheme } from '../i18n';
 import {
   type CampusRoute,
   getActiveSubjects,
@@ -19,6 +19,8 @@ interface CampusHeaderProps {
   route: CampusRoute;
   language: CampusLanguage;
   onChangeLanguage: (lang: CampusLanguage) => void;
+  theme?: CampusTheme;
+  onToggleTheme?: () => void;
   copy: CampusCopy;
   totalXp: number;
   lastVisitedSubject: ActiveSubjectId | null;
@@ -29,6 +31,8 @@ export function CampusHeader({
   route,
   language,
   onChangeLanguage,
+  theme = 'light',
+  onToggleTheme,
   copy,
   totalXp,
   lastVisitedSubject,
@@ -66,7 +70,6 @@ export function CampusHeader({
     { id: 'panel', label: copy.nav.studentPanel, href: routeToHref('panel'), themeKey: 'campus' },
   ];
 
-  // Primary CTA adapts cleanly to current route while maintaining a strict 3-zone header
   const lastSubjectDef = activeSubjects.find((s) => s.slug === lastVisitedSubject);
   const primaryAction =
     route === 'panel'
@@ -87,7 +90,6 @@ export function CampusHeader({
         isInsideSubject ? 'relative z-30' : 'sticky top-0 z-40'
       }`}
     >
-      {/* Subtle 2px chromatic identity bar for active subject/campus */}
       <div
         aria-hidden="true"
         className={`h-[3px] w-full transition-colors duration-200 ${activeTheme.topStripClass}`}
@@ -96,7 +98,6 @@ export function CampusHeader({
       <div
         className={`${CAMPUS_UI_CLASSES.container} flex h-14 items-center justify-between gap-2 sm:gap-3 md:h-16 xl:gap-5`}
       >
-        {/* Zone 1: Single-line brand wordmark */}
         <a
           href={routeToHref('inicio')}
           onClick={() => setMobileOpen(false)}
@@ -112,7 +113,6 @@ export function CampusHeader({
           </span>
         </a>
 
-        {/* Zone 2: Clean typographic single-line navigation links (tablet & desktop) */}
         <nav
           aria-label={copy.nav.campusNavLabel}
           className="hidden h-full xl:flex items-center gap-4 2xl:gap-6"
@@ -144,7 +144,6 @@ export function CampusHeader({
           })}
         </nav>
 
-        {/* Zone 3: Quick Explorer search + primary action + mobile menu trigger */}
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Euskara Gunea has its own language selector, so the campus one steps aside there. */}
           <div className={route === 'euskara' ? 'hidden' : 'hidden lg:block'}>
@@ -154,6 +153,46 @@ export function CampusHeader({
               ariaLabel={copy.footer.languageLabel}
             />
           </div>
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? language === 'eu'
+                    ? 'Aldatu modu argira'
+                    : language === 'en'
+                    ? 'Switch to light mode'
+                    : 'Cambiar a modo claro'
+                  : language === 'eu'
+                  ? 'Aldatu modu ilunera'
+                  : language === 'en'
+                  ? 'Switch to dark mode'
+                  : 'Cambiar a modo oscuro'
+              }
+              title={
+                theme === 'dark'
+                  ? language === 'eu'
+                    ? 'Modu argia'
+                    : language === 'en'
+                    ? 'Light mode'
+                    : 'Modo claro'
+                  : language === 'eu'
+                  ? 'Modu iluna'
+                  : language === 'en'
+                  ? 'Dark mode'
+                  : 'Modo oscuro'
+              }
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+            </button>
+          )}
+
           <a href={routeToHref('arena')} onClick={()=>setMobileOpen(false)} aria-label={copy.nav.arena} aria-current={route==='arena'?'page':undefined} title={copy.nav.arena} className={'inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl border px-2 text-sm font-semibold xl:hidden '+(route==='arena'?'border-[#4B6E2A] bg-[#F0F6E9] text-[#3F5F22] dark:bg-[#243023] dark:text-[#A9CE7A]':'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300')}><Gamepad2 className="h-4 w-4" aria-hidden="true"/><span className="hidden sm:inline">{copy.nav.arena}</span></a>
           <button
             type="button"
@@ -194,7 +233,19 @@ export function CampusHeader({
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={
+              mobileOpen
+                ? language === 'eu'
+                  ? 'Itxi menua'
+                  : language === 'en'
+                  ? 'Close menu'
+                  : 'Cerrar menú'
+                : language === 'eu'
+                ? 'Ireki menua'
+                : language === 'en'
+                ? 'Open menu'
+                : 'Abrir menú'
+            }
             aria-expanded={mobileOpen}
             className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 xl:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
@@ -207,7 +258,6 @@ export function CampusHeader({
         </div>
       </div>
 
-      {/* Responsive drawer menu below the desktop breakpoint */}
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-4 xl:hidden dark:border-slate-800 dark:bg-slate-900">
           <nav aria-label={copy.nav.campusNavLabel} className="flex flex-col gap-1">
@@ -231,6 +281,14 @@ export function CampusHeader({
                 </a>
               );
             })}
+            <a
+              href="#/panel?tab=docente"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-semibold text-[#3F5F22] hover:bg-[#F0F6E9] dark:text-[#A9CE7A] dark:hover:bg-[#1D2B1B]"
+            >
+              <span>{language === 'eu' ? 'Irakasle Modua (Gela)' : language === 'en' ? 'Teacher Mode' : 'Modo Docente (Aula)'}</span>
+              <ArrowRight className="h-4 w-4 opacity-60" aria-hidden="true" />
+            </a>
           </nav>
 
           {route !== 'euskara' && (

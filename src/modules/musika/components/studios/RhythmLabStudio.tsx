@@ -11,6 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { StudioTimeline, type StudioEvent } from '../../audio/StudioTimeline';
 import { audioEngine } from '../../audio/audioEngine';
 import { StaffScore } from '../notation/StaffScore';
 import { PlayFocusFrame, usePlayFocusCountdown } from '../shared/PlayFocusStage';
@@ -139,9 +140,9 @@ const COPY: Record<
   },
 };
 
-function triggerVoiceSound(voiceId: DrumVoiceId): void {
+function triggerVoiceSound(voiceId: DrumVoiceId, time?: number): void {
   if (voiceId === 'kick' || voiceId === 'snare' || voiceId === 'hihat' || voiceId === 'clave') {
-    void audioEngine.playDrum(voiceId);
+    void audioEngine.playDrum(voiceId, time);
   } else if (voiceId === 'woodblock') {
     void audioEngine.playNote('G4', { duration: 0.14, instrument: 'woodblock', velocity: 96 });
   } else if (voiceId === 'taiko') {
@@ -178,81 +179,42 @@ export const RhythmLabStudio: React.FC = () => {
 
   const activeGrid = patternBank[patternSlot];
 
-  const activeGridRef = useRef(activeGrid);
-  const mutedRowsRef = useRef(mutedRows);
-  const bpmRef = useRef(bpm);
-  const swingRef = useRef(swing);
-  const isPlayingRef = useRef(isPlaying);
-  const stepRef = useRef(0);
-  const timeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    activeGridRef.current = activeGrid;
-  }, [activeGrid]);
-
-  useEffect(() => {
-    mutedRowsRef.current = mutedRows;
-  }, [mutedRows]);
-
-  useEffect(() => {
-    bpmRef.current = bpm;
-  }, [bpm]);
-
-  useEffect(() => {
-    swingRef.current = swing;
-  }, [swing]);
-
-  useEffect(() => {
-    isPlayingRef.current = isPlaying;
-  }, [isPlaying]);
-
+  const [timeline] = useState(() => new StudioTimeline());
+  const beatRef = useRef(0);
   const stopMachine = useCallback(() => {
-    if (timeoutRef.current !== null) {
-      window.clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-    setIsPlaying(false);
-    isPlayingRef.current = false;
-    setCurrentStep(-1);
-    stepRef.current = 0;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-      audioEngine.stopAll();
-    };
-  }, []);
-
-  const scheduleNextStep = useCallback(() => {
-    if (!isPlayingRef.current) return;
-    const s = stepRef.current;
-    setCurrentStep(s);
-
-    const grid = activeGridRef.current;
-    DRUM_VOICES.forEach((voice, rowIdx) => {
-      if (!mutedRowsRef.current[rowIdx] && grid[rowIdx]?.[s]) {
-        triggerVoiceSound(voice.id);
-      }
-    });
-
-    const delayMs = getStepIntervalMs(bpmRef.current, s, swingRef.current);
-    stepRef.current = (s + 1) % RHYTHM_LAB_STEPS;
-    timeoutRef.current = window.setTimeout(scheduleNextStep, delayMs);
-  }, []);
-
+    timeline.reset(); audioEngine.stopAll(); beatRef.current = 0;
+    setIsPlaying(false); setCurrentStep(-1);
+  }, [timeline]);
+  useEffect(() => () => timeline.stop(), [timeline]);
   const startMachineLive = useCallback(async () => {
-    await audioEngine.ensureStarted();
-    await Promise.all([
-      audioEngine.preloadInstrument('drums'),
-      audioEngine.preloadInstrument('woodblock'),
-      audioEngine.preloadInstrument('taiko_drum'),
-    ]);
-    stepRef.current = 0;
-    isPlayingRef.current = true;
+    beatRef.current = 0;
     setIsPlaying(true);
-    scheduleNextStep();
-  }, [scheduleNextStep]);
+  }, []);
+  useEffect(() => {
+    if (!isPlaying) return;
+    const events: StudioEvent[] = [];
+    for (let step = 0; step < RHYTHM_LAB_STEPS; step++) {
+      const beat = step / 4 + (swing && step % 2 ? 0.045 : 0);
+      DRUM_VOICES.forEach((voice, row) => {
+        if (!mutedRows[row] && activeGrid[row]?.[step]) {
+          const drum = voice.id === 'woodblock' || voice.id === 'taiko' ? undefined : voice.id;
+          events.push({ id: `${voice.id}-${step}`, beat, duration: 0.22,
+            instrument: (voice.id === 'woodblock' ? 'woodblock' : voice.id === 'taiko' ? 'taiko_drum' : 'drums') as 'woodblock' | 'taiko_drum' | 'drums',
+            drum, note: voice.id === 'woodblock' ? 'G4' : voice.id === 'taiko' ? 'C3' : undefined });
+        }
+      });
+    }
+    void timeline.start({ key: 'rhythm', bpm, length: 4, loop: true, events }, {
+      position: (beat) => {
+        beatRef.current = beat;
+        let step = Math.floor(beat * 4);
+        if (swing && step % 2 && beat < step / 4 + 0.045) step--;
+        setCurrentStep(Math.min(15, step));
+      },
+      cancel: () => { setIsPlaying(false); setCurrentStep(-1); },
+    }, beatRef.current);
+    return () => timeline.stop();
+  }, [isPlaying, bpm, swing, activeGrid, mutedRows, timeline]);
 
   const focus = usePlayFocusCountdown({
     onBeginLive: startMachineLive,
@@ -329,7 +291,6 @@ export const RhythmLabStudio: React.FC = () => {
   };
 
   const handlePlayChallengeBar = async () => {
-    await audioEngine.ensureStarted();
     await audioEngine.playRhythmPattern(evalState.combinedEvents, 96, {
       countInBeats: 0,
       onEventIndex: (idx) => setActiveRhythmHighlight(idx),
@@ -348,6 +309,7 @@ export const RhythmLabStudio: React.FC = () => {
   return (
     <section
       data-testid="rhythm-lab-studio"
+      data-audio-step={currentStep} data-playing={isPlaying}
       className="space-y-3"
       aria-label={c.title}
     >
