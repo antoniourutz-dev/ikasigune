@@ -8,10 +8,25 @@ const LEGACY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
 let SECRET='';
 try{SECRET=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')??'{}').default??'';}catch{/* legacy fallback */}
 const encoder=new TextEncoder();
+const sharedKey=SECRET||LEGACY;
 const shared=createHitzbiraBridge({
  base:BASE,anon:Deno.env.get('SUPABASE_ANON_KEY')??'',
- adminHeaders:{apikey:LEGACY,Authorization:'Bearer '+LEGACY,Accept:'application/json'}
+ adminHeaders:SECRET?{apikey:SECRET,Accept:'application/json'}:{apikey:sharedKey,Authorization:'Bearer '+sharedKey,Accept:'application/json'}
 });
+const DUMMY_SALT='00112233445566778899aabbccddeeff';
+const IP_WINDOW_MS=60_000;
+const IP_MAX_AUTH_REQUESTS=20;
+const ipHits=new Map<string,{count:number;resetAt:number}>();
+function checkIpRateLimit(req:Request):boolean{
+ const forwarded=(req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim();
+ const now=Date.now();
+ if(ipHits.size>1024){for(const [k,v] of ipHits)if(v.resetAt<=now)ipHits.delete(k);}
+ const bucket=ipHits.get(forwarded);
+ if(!bucket||bucket.resetAt<=now){ipHits.set(forwarded,{count:1,resetAt:now+IP_WINDOW_MS});return true;}
+ if(bucket.count>=IP_MAX_AUTH_REQUESTS)return false;
+ bucket.count+=1;
+ return true;
+}
 const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const randomHex=(n:number)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(s))));
@@ -98,6 +113,7 @@ Deno.serve(async(req:Request)=>{
    return reply(200,{ok:true,account:{...account,avatarId:saved.avatarId}});
   }
   if(action!=='register'&&action!=='login'&&action!=='recover'&&action!=='delete')return reply(400,{ok:false,code:'invalid'});
+  if(!checkIpRateLimit(req))return reply(429,{ok:false,code:'limited'});
   const username=typeof b.username==='string'?b.username.trim().toLowerCase():'';
   const password=typeof b.password==='string'?b.password:'';
   if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)||!password.length||encoder.encode(password).length>128||password.includes('\u0000'))return reply(400,{ok:false,code:'invalid'});
@@ -110,16 +126,25 @@ Deno.serve(async(req:Request)=>{
   if(action==='register'||action==='login'){
    const existing=await sharedRpc('lookup',username);
    if(!existing.ok)throw Error('identity lookup');
-   if(action==='register'&&existing.reserved)return reply(400,{ok:false,code:'credentials'});
+   if(action==='register'&&existing.reserved){
+    await derive(password,DUMMY_SALT);
+    return reply(400,{ok:false,code:'credentials'});
+   }
    if(action==='login'&&existing.reserved&&b.provider!=='campus'){
     const identity=await shared.authenticate(username,password);
-    if(!identity)return reply(400,{ok:false,code:'credentials'});
+    if(!identity){
+     await derive(password,DUMMY_SALT);
+     return reply(400,{ok:false,code:'credentials'});
+    }
     const token=randomHex(32);
     const opened=await sharedRpc('open',username,identity.id,await sha(token),currentHash);
     return opened.ok?reply(200,{ok:true,account:await withAvatar(opened.account,await sha(token))},token):reply(400,{ok:false,code:'credentials'});
    }
   }
-  if(password.length<12)return reply(400,{ok:false,code:'credentials'});
+  if(password.length<12){
+   await derive(password,DUMMY_SALT);
+   return reply(400,{ok:false,code:'credentials'});
+  }
   if(typeof prepared.salt!=='string'||!/^[a-f0-9]{32}$/.test(prepared.salt))throw Error('salt');
   const salt=prepared.salt;
   const verifier=await derive(password,salt);

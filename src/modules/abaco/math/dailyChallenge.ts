@@ -1,19 +1,25 @@
 import { AgeTrackId, Difficulty, TopicId, getTopicById, getTopicsForTrack } from './curriculum';
 import { InterestId, contextualizeProblem } from './interests';
 import { MathProblem, generateProblem } from './problemGenerator';
-import { createSeededRng, getDailyChallengeHeadline, getTodayDateKey } from './dailyBasics';
-
-export {
-  DAILY_CHALLENGE_SUBTITLE,
-  DAILY_CHALLENGE_XP,
+import {
+  type RecentDayEntry,
   computeNextDailyStreak,
   createSeededRng,
-  getDailyChallengeHeadline,
   getPreviousDateKey,
   getRecent7DayKeys,
   getTodayDateKey,
-} from './dailyBasics';
-export type { DailyChallengeHeadline, RecentDayEntry } from './dailyBasics';
+} from '../../../campus/dateUtils';
+import { DAILY_CHALLENGE_XP } from './dailyChallengeMeta';
+
+export {
+  DAILY_CHALLENGE_XP,
+  type RecentDayEntry,
+  computeNextDailyStreak,
+  createSeededRng,
+  getPreviousDateKey,
+  getRecent7DayKeys,
+  getTodayDateKey,
+};
 
 export interface DailyChallengeItem {
   stepNumber: 1 | 2 | 3;
@@ -32,6 +38,27 @@ export interface DailyChallengeSet {
   xpReward: number;
   items: [DailyChallengeItem, DailyChallengeItem, DailyChallengeItem];
 }
+
+const DAILY_TITLES: Record<AgeTrackId, string[]> = {
+  exploradores: [
+    'Expedición Exprés de Hoy',
+    'Entrenamiento de Chispa con Ku',
+    'Triple Reto de la Isla',
+    'Misión Relámpago de Explorador',
+  ],
+  constructores: [
+    'Circuito Diario del Taller',
+    'Calibración de Ingenio (3 pasos)',
+    'Triple Reto de la Ciudadela',
+    'Desafío de Taller con Ku',
+  ],
+  estrategas: [
+    'Serie Diaria de Precisión',
+    'Calentamiento Estratégico (3 retos)',
+    'Circuito Breve de Lógica y Cálculo',
+    'Reto Diario del Laboratorio',
+  ],
+};
 
 function pickDistinctTopicsForDaily(trackId: AgeTrackId, rng: () => number): [TopicId, TopicId, TopicId] {
   const trackTopics = getTopicsForTrack(trackId);
@@ -102,15 +129,16 @@ export function generateDailyChallenge(
     };
   }) as [DailyChallengeItem, DailyChallengeItem, DailyChallengeItem];
 
-  const headline = getDailyChallengeHeadline(trackId, dateKey);
+  const titles = DAILY_TITLES[trackId];
+  const title = titles[Math.floor(rng() * titles.length)];
 
   return {
     dateKey,
     trackId,
-    title: headline.title,
-    subtitle: headline.subtitle,
+    title,
+    subtitle: '3 retos cortos en menos de 3 minutos para mantener encendida tu racha diaria.',
     estimatedMinutes: 3,
-    xpReward: headline.xpReward,
+    xpReward: DAILY_CHALLENGE_XP,
     items,
   };
 }
