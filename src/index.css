@@ -432,3 +432,9 @@
   [data-game-shell="bira"] .font-serif.leading-relaxed { line-height: 1.3; }
   [data-game-shell="bira"] .font-serif.space-y-2 > * { margin-block-end: .25rem; }
 }
+@media (max-width: 40rem) {
+  /* The game HUD and the campus navigation already provide a way out. */
+  .abaco-module-root:has([data-ku-arcade="playing"]) > header,
+  .euskara-module-root:has([data-game-shell="bira"]) > header { display: none; }
+  [data-ku-arcade="playing"] .min-h-\[28px\] { min-height: 0; }
+}
