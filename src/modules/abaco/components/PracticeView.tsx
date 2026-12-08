@@ -353,7 +353,7 @@ export function PracticeView({
   const mascotMood = secondChancePrompt ? 'thinking' : companionReaction.mood;
 
   return (
-    <section className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 [@media(max-height:450px)]:pt-1 space-y-5 sm:space-y-6">
+    <section className="max-w-practice mx-auto px-3.5 sm:px-6 py-5 sm:py-7 [@media(max-height:450px)]:pt-1 space-y-5 sm:space-y-6">
       <header>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <button

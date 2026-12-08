@@ -43,6 +43,20 @@
   --ig-brand-soft: #1B281B;
 }
 
+/* Grow dashboard layouts beyond a standard desktop while keeping reading columns independent. */
+@utility max-w-campus {
+  max-width: calc(80rem + var(--workspace-growth));
+}
+@utility max-w-subject {
+  max-width: calc(72rem + var(--workspace-growth));
+}
+@utility max-w-practice {
+  max-width: calc(64rem + var(--workspace-growth));
+}
+:root {
+  --workspace-growth: clamp(0px, calc(90vw - 72rem), 80rem);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
