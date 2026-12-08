@@ -365,7 +365,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                     </div>
 
                     {/* Warm Ceramic & Basque Oak Bertso Stage Card */}
-                    <div className="mt-4 rounded-2xl border border-[#DFD2BE] bg-gradient-to-b from-[#FAF4E8] to-[#F3E9D6] px-5 py-5 text-slate-900">
+                    <div className="mt-4 rounded-2xl border border-[#DFD2BE] bg-gradient-to-b from-[#FAF4E8] to-[#F3E9D6] px-3 py-2 sm:px-5 sm:py-5 text-slate-900">
                       <div className="space-y-2 font-serif text-lg sm:text-xl leading-relaxed">
                         {b.linesBefore.map((line, lIdx) => (
                           <p key={lIdx} className="text-slate-800">
@@ -387,12 +387,13 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                           </span>
                         </p>
                       </div>
-                      <p className="mt-3 text-xs font-medium text-[#7B6244]">
-                        {lang === 'en' ? b.meaningEn : b.meaningEs}
-                      </p>
+
                     </div>
 
                     {renderOptions(b.options, b.correctWord, () => fullVerse)}
+                      <p className="mt-3 text-xs font-medium text-[#7B6244]">
+                        {lang === 'en' ? b.meaningEn : b.meaningEs}
+                      </p>
                     {selected &&
                       renderFeedbackBar(
                         isHit,
