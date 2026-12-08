@@ -232,7 +232,7 @@ export const RhythmDictationGame: React.FC<{
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="music-dictation-layout">
         {/* Listen CTA */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#FAF1DF]/75 dark:bg-[#2A1F16] border border-[#E6D3B3] dark:border-[#4A3726]">
           <div className="flex flex-wrap items-center gap-3">
@@ -260,35 +260,6 @@ export const RhythmDictationGame: React.FC<{
           <span className="text-xs font-mono font-semibold text-[#5B3C1C] dark:text-[#EAD8BC] tabular-nums">
             {t('rhythm.beatsFilled', { filled: filledBeats, expected: capacity })}
           </span>
-        </div>
-
-        {/* Constructed VexFlow Score */}
-        <div className="p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] space-y-4">
-          <div className="max-w-lg mx-auto">
-            <StaffScore
-              rhythmEvents={userEvents}
-              timeSignature={timeSig}
-              highlightIndex={activeEventIdx}
-              width={480}
-              height={130}
-            />
-          </div>
-
-          {checked && !isExactMatch && (
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 text-center">
-                {t('rhythm.solutionLabel')}
-              </p>
-              <div className="max-w-lg mx-auto">
-                <StaffScore
-                  rhythmEvents={targetEvents}
-                  timeSignature={timeSig}
-                  width={480}
-                  height={125}
-                />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Rhythmic Block Palette */}
@@ -344,6 +315,35 @@ export const RhythmDictationGame: React.FC<{
             </div>
           </div>
         )}
+
+        {/* Constructed VexFlow Score */}
+        <div className="p-3 sm:p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] space-y-4">
+          <div className="max-w-lg mx-auto">
+            <StaffScore
+              rhythmEvents={userEvents}
+              timeSignature={timeSig}
+              highlightIndex={activeEventIdx}
+              width={480}
+              height={130}
+            />
+          </div>
+
+          {checked && !isExactMatch && (
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 text-center">
+                {t('rhythm.solutionLabel')}
+              </p>
+              <div className="max-w-lg mx-auto">
+                <StaffScore
+                  rhythmEvents={targetEvents}
+                  timeSignature={timeSig}
+                  width={480}
+                  height={125}
+                />
+              </div>
+            </div>
+          )}
+        </div>
 
         {checked && (
           <div

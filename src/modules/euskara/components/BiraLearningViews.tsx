@@ -30,7 +30,7 @@ const activity=activityStyles('euskara');
 const primary=activity.primary;
 const secondary=activity.secondary;
 const panel=activity.surface;
-const layout='mx-auto max-w-5xl space-y-5 px-4 py-6 pb-24 sm:px-6 md:pb-12';
+const layout='mx-auto space-y-5 px-4 py-6 pb-24 sm:px-6 md:pb-12';
 const tr=(lang:SupportLanguage,eu:string,es:string,en:string)=>copy([eu,es,en],lang);
 const stateOf=(p:EuskaraProgress)=>p.biraLearning;
 function MissionAction({progress,onNavigate,mission:m}:{progress:EuskaraProgress;onNavigate:Navigation;mission:BiraMission}){
@@ -73,7 +73,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,
     {id:'bira-lab',title:['Ariketa-laborategia','Laboratorio de ejercicios','Exercise laboratory'],description:['Hitzak, esaldiak eta testuak landu.','Practica vocabulario, gramática y lectura.','Practise vocabulary, grammar and reading.'],icon:Sparkles},
     {id:'tailerra',title:['Praktika-tailerra','Taller de práctica','Practice studio'],description:['Landu aditzak eta deklinabidea.','Practica verbos y declinación.','Practise verbs and declension.'],icon:Sparkles},
   ];
-  return <div className={layout}>
+  return <div className={layout+' max-w-practice'}>
     {placementOpen && onSelectLevel && (
       <Suspense fallback={null}>
         <LazyEuskaraPlacementQuiz
@@ -95,7 +95,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,
             className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#CCE6E7] bg-white px-3 text-xs font-bold text-[#0B636A] transition-colors hover:border-[#0F7E86] hover:bg-[#F0FAFA] cursor-pointer"
           >
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{tr(lang,'Maila-proba (A1–C1)','Test de nivel A1–C1','CEFR Placement Test')}</span>
+            <span>{tr(lang,'Maila-proba','Prueba de orientación','Placement test')}</span>
           </button>
         )}
         <div role="group" aria-label={tr(lang,'Laguntza-hizkuntza','Idioma de ayuda','Support language')} className="flex rounded-xl border border-[#CCE6E7] bg-white p-1">
@@ -104,7 +104,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,
       </div>
     </div>
     <MissionCard progress={progress} onNavigate={onNavigate}/>
-    <div className="grid gap-3 sm:grid-cols-2">{links.map(({id,title,description,icon:Icon})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={panel+' flex items-start gap-3 text-left hover:border-[#0F7E86]'}>
+    <div className="grid gap-3 sm:grid-cols-2 min-[100rem]:grid-cols-3">{links.map(({id,title,description,icon:Icon})=><button type="button" key={id} onClick={()=>onNavigate(id)} className={panel+' flex items-start gap-3 text-left hover:border-[#0F7E86]'}>
       <Icon className="h-5 w-5 shrink-0 text-[#0F7E86]" aria-hidden="true"/><span><span className="block font-bold text-slate-900">{copy(title,lang)}</span><span className="mt-1 block text-sm text-slate-600">{copy(description,lang)}</span></span>
     </button>)}</div>
     <BiraTutorPanel compact progress={progress} onNavigate={onNavigate}/>
@@ -119,7 +119,7 @@ export function BiraStudyHome({progress,onNavigate,onOpenWorld,onSelectLanguage,
 }
 export function BiraPathView({progress,onNavigate}:{progress:EuskaraProgress;onNavigate:Navigation}){
   const lang=progress.supportLanguage;
-  return <div className={layout}>
+  return <div className={layout+' max-w-practice'}>
     <header><h1 className="font-display text-2xl font-bold text-slate-900">{tr(lang,'Nire ibilbidea','Mi recorrido','My learning path')}</h1><p className="mt-2 text-sm text-slate-600">{tr(lang,'Birarekin egoera errealetan ikasiko dugu.','Aprende con Bira a través de situaciones reales.','Learn with Bira through real-life situations.')}</p></header>
     <MissionCard progress={progress} onNavigate={onNavigate}/>
     <section className={panel}><h2 className="font-display text-lg font-bold">{tr(lang,'Herriko gaiak','Temas del pueblo','Village topics')}</h2>
@@ -145,7 +145,7 @@ export function BiraGrammarNotebook({progress,onNavigate,focusId,returnView='abe
   const [selectedCard,setSelectedCard]=useState(focusId&&all.some(c=>c.id===focusId)?focusId:undefined);
   const q=query.toLocaleLowerCase().trim();
   const cards=all.filter(card=>(!selectedCard||card.id===selectedCard)&&(!onlyStudied||card.studied)&&(!q||[...card.title,...card.category,...card.rule,...card.examples.map(e=>e.eu)].join(' ').toLocaleLowerCase().includes(q)));
-  return <div className={layout}>
+  return <div className={layout+' max-w-5xl'}>
     <header><p className="text-xs font-bold uppercase tracking-wider text-[#0B636A]">Biraren koadernoa</p><h1 className="font-display text-2xl font-bold">{tr(lang,'Nire gramatika','Mi cuaderno de gramática','My grammar notebook')}</h1><p className="mt-2 text-sm text-slate-600">{tr(lang,'Abenturetan landutako gakoak hemen geratuko dira.','Las reglas trabajadas en las aventuras se quedan aquí para poder consultarlas cuando quieras.','Rules practised in adventures stay here for you to look up whenever you want.')}</p></header>
     <div className={panel+' space-y-3'}>
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold text-[#0B636A]">{all.filter(c=>c.studied).length} / {all.length} {tr(lang,'gako landuta','reglas trabajadas','rules studied')}</p><button className={secondary} type="button" onClick={()=>onNavigate('tailerra')}>{tr(lang,'Ireki gramatika-tailerra','Abrir taller de gramática','Open grammar lab')}</button></div>
@@ -234,11 +234,11 @@ export function BiraAdventureView({progress,onNavigate,onChange,missionId}:{prog
   const headingRef=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{window.scrollTo({top:0,behavior:'auto'});headingRef.current?.focus({preventScroll:true});return ()=>stopBasqueSpeech();},[m.id,status.index]);
   const next=()=>{if(step)onChange(advanceBiraStep(raw,m.id,step.id));};
-  if(!status.unlocked)return <div className={layout}><section className={panel}><h1 className="font-display text-xl font-bold">{copy(m.title,lang)}</h1><p className="my-3 text-sm">{tr(lang,'Aurreko abentura amaitu lehenik.','Termina primero la aventura anterior.','Finish the previous adventure first.')}</p><button className={secondary} onClick={()=>onNavigate('ibilbidea')}>{tr(lang,'Ibilbidea','Mi recorrido','My path')}</button></section></div>;
+  if(!status.unlocked)return <div className={layout+' max-w-5xl'}><section className={panel}><h1 className="font-display text-xl font-bold">{copy(m.title,lang)}</h1><p className="my-3 text-sm">{tr(lang,'Aurreko abentura amaitu lehenik.','Termina primero la aventura anterior.','Finish the previous adventure first.')}</p><button className={secondary} onClick={()=>onNavigate('ibilbidea')}>{tr(lang,'Ibilbidea','Mi recorrido','My path')}</button></section></div>;
   if(status.complete){
     const following=BIRA_MISSIONS[BIRA_MISSIONS.findIndex(x=>x.id===m.id)+1];
     const summary=missionSummary(raw,m.id), recall=guidedRecallEvidence(raw,m.id), review=biraReviewStatus(raw,m.id);
-    return <div className={layout}><ActivitySurface subject="euskara" kind="result" className="space-y-4">
+    return <div className={layout+' max-w-5xl'}><ActivitySurface subject="euskara" kind="result" className="space-y-4">
       <CheckCircle2 className="h-10 w-10 text-[#0F7E86]"/>
       <h1 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold outline-none">{tr(lang,'Zorionak!','¡Misión realizada!','Mission completed!')}</h1>
       <p className="text-slate-700">{m.id===FIRST_BIRA_MISSION.id?tr(lang,'Agurrak eta aurkezpenak landu dituzu.','Has practicado los saludos, las presentaciones y las preguntas sobre otras personas.','You practised greetings, introductions and questions about other people.'):copy(m.title,lang)+' · '+copy(m.goal,lang)}</p>
@@ -283,7 +283,7 @@ export function BiraReviewView({progress,onNavigate,onChange,missionId}:{progres
   const lang=progress.supportLanguage, raw=stateOf(progress),m=BIRA_MISSIONS.find(m=>m.id===missionId)??recommendedBiraAction(raw).mission, review=biraReviewStatus(raw,m.id);
   const [answer,setAnswer]=useState('');
   const item=review.current,helpIds=biraReviewHelpIds(raw,m.id);
-  return <div className={layout}>
+  return <div className={layout+' max-w-5xl'}>
     <button className={secondary} type="button" onClick={()=>onNavigate('abentura',m.id)}><ArrowLeft className="h-4 w-4"/>{tr(lang,'Itzuli','Volver','Back')}</button>
     <section className={panel+' space-y-4'}>
       <h1 className="font-display text-2xl font-bold">{tr(lang,'Gogoratu Birarekin','Repasa con Bira','Review with Bira')}</h1>

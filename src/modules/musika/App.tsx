@@ -428,13 +428,13 @@ function AppContent() {
 
       {/* Main Content Workspace */}
       <main
-        className={`min-w-0 px-4 sm:px-6 lg:px-8 ${SUBJECT_BOTTOM_NAV_PADDING.xl} ${
+        className={`min-w-0 px-4 sm:px-6 lg:px-8 ${activeGame ? 'pb-6' : SUBJECT_BOTTOM_NAV_PADDING.xl} ${
           activeGame || section === 'instruments' || section === 'lab'
             ? 'pt-2.5 sm:pt-3.5'
             : 'pt-5 sm:pt-7'
         }`}
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-subject mx-auto">
           {audioError && (
             <div
               role="alert"
@@ -493,6 +493,8 @@ function AppContent() {
         </div>
       </main>
 
+      {/* A running game gets the whole screen, as in Ábaco Vivo; its shell has its own exit. */}
+      {!activeGame && (
       <SubjectBottomNav
         themeKey="musica"
         label={t('app.name')}
@@ -501,6 +503,7 @@ function AppContent() {
         activeId={activeTab}
         onNavigate={(id) => navigate(id)}
       />
+      )}
     </div>
   );
 }

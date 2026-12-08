@@ -8,7 +8,7 @@ import * as summary from './summary/eu';
  */
 export const eu: TranslationTree = {
   app: {
-    name: 'MusikalaB',
+    name: 'MusikaLab',
     tagline: 'Ikasi musika-hizkuntza, erritmoa eta entzumena joz',
     fullscreen: 'Pantaila osoa',
     exitFullscreen: 'Irten pantaila osotik',

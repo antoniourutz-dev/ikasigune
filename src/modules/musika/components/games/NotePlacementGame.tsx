@@ -193,8 +193,10 @@ export const NotePlacementGame: React.FC<{
             {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
               <button
                 key={c}
+                aria-pressed={clef === c}
                 type="button"
                 onClick={() => {
+                  if (c === clef) return;
                   setClef(c);
                   restart(c);
                 }}
@@ -233,6 +235,36 @@ export const NotePlacementGame: React.FC<{
           </p>
         </div>
 
+        <div className="flex flex-wrap justify-center items-center gap-2">
+          <button
+            type="button"
+            disabled={checked || placedPos <= MIN_POS}
+            onClick={() => movePosition(placedPos - 1)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
+          >
+            <ArrowDown className="w-4 h-4" aria-hidden="true" />
+            <span>{t('notePlacement.moveDown')}</span>
+          </button>
+          <button
+            type="button"
+            disabled={checked || placedPos >= MAX_POS}
+            onClick={() => movePosition(placedPos + 1)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
+          >
+            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+            <span>{t('notePlacement.moveUp')}</span>
+          </button>
+          {!checked && (
+            <button
+              type="button"
+              onClick={handleCheck}
+              className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
+            >
+              {t('games.checkAnswer')}
+            </button>
+          )}
+        </div>
+
         {/* Two-zone interactive VexFlow preview + direct staff height selector */}
         <div className="grid md:grid-cols-[1fr_220px] gap-6 items-center">
           <div className="p-6 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center justify-center">
@@ -251,27 +283,6 @@ export const NotePlacementGame: React.FC<{
                 height={165}
                 ariaLabel={t('notePlacement.tapStaff')}
               />
-            </div>
-
-            <div className="flex items-center gap-3 mt-4">
-              <button
-                type="button"
-                disabled={checked || placedPos <= MIN_POS}
-                onClick={() => movePosition(placedPos - 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
-              >
-                <ArrowDown className="w-4 h-4" aria-hidden="true" />
-                <span>{t('notePlacement.moveDown')}</span>
-              </button>
-              <button
-                type="button"
-                disabled={checked || placedPos >= MAX_POS}
-                onClick={() => movePosition(placedPos + 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-lg border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FAF1DF]/70 dark:bg-[#2A1F16] text-[#3B2616] dark:text-[#FDF6E9] hover:bg-[#FAF1DF] disabled:opacity-40 cursor-pointer"
-              >
-                <ArrowUp className="w-4 h-4" aria-hidden="true" />
-                <span>{t('notePlacement.moveUp')}</span>
-              </button>
             </div>
           </div>
 
@@ -330,17 +341,7 @@ export const NotePlacementGame: React.FC<{
         </div>
 
         {/* Action / Feedback */}
-        {!checked ? (
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={handleCheck}
-              className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
-            >
-              {t('games.checkAnswer')}
-            </button>
-          </div>
-        ) : (
+        {checked && (
           <div
             className={`flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border ${
               isCorrect

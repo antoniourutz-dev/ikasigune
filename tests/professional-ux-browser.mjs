@@ -103,6 +103,15 @@ try {
       const student=audience.locator('a[href="#/panel?tab=alumno"]');
       const family=audience.locator('a[href="#/panel?tab=familia"]');
       await student.waitFor();
+      const continueLinks=page.getByRole('link',{name:'Continuar',exact:true});
+      await continueLinks.first().waitFor();
+      for(const link of await continueLinks.all()){
+        const fitsCard=await link.evaluate(el=>{
+          const button=el.getBoundingClientRect(),card=el.parentElement.getBoundingClientRect();
+          return button.left>=card.left && button.right<=card.right && button.height>=44;
+        });
+        assert.ok(fitsCard,'Subject action must fit its card and allow touch input at '+viewport.width+'px');
+      }
       assert.equal(await student.getAttribute('aria-current'),'page');
       await family.click();await page.waitForFunction(()=>document.querySelector('[data-testid="panel-audience"] a[href="#/panel?tab=familia"]')?.getAttribute('aria-current')==='page');
       await page.getByTestId('pedagogical-overview-family').waitFor();
