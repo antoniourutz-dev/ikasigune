@@ -214,7 +214,7 @@ export const MelodyDetectiveGame: React.FC<{
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="music-question-layout">
         {/* Written Score + Audio Playback Controls */}
         <div className="p-6 rounded-xl bg-[#FAF1DF]/65 dark:bg-[#261B12] border border-[#E6D3B3] dark:border-[#4A3726] flex flex-col items-center gap-4">
           <div className="w-full max-w-md rounded-xl bg-[#FFFDF9] dark:bg-[#1A130D] p-2 border border-[#E6D3B3]/70 dark:border-[#3A2B1D]">

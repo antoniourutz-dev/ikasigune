@@ -116,64 +116,67 @@ export function CampusHomeView({
         </div>
       </section>
 
-      <Suspense fallback={<div role="status" className="rounded-2xl border border-[#DCE4CE] bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t('Preparando tu recorrido…', 'Zure ibilbidea prestatzen…', 'Preparing your learning path…')}</div>}>
-        <LazyHoyConKimuWidget summary={summary} language={language}/>
-      </Suspense>
+      <div className="grid gap-4 sm:gap-8 min-[100rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[100rem]:items-start">
+        <div className="min-w-0 space-y-4">
+          <Suspense fallback={<div role="status" className="rounded-2xl border border-[#DCE4CE] bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t('Preparando tu recorrido…', 'Zure ibilbidea prestatzen…', 'Preparing your learning path…')}</div>}>
+            <LazyHoyConKimuWidget summary={summary} language={language}/>
+          </Suspense>
 
-      {srsDueCount > 0 && (
-        <a href="#/panel?tab=alumno&focus=srs" className={`flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 ${CAMPUS_UI_CLASSES.focusRing}`}>
-          <Clock className="size-5 shrink-0" aria-hidden="true"/>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{t('Repaso pendiente', 'Egiteke dagoen errepasoa', 'Review due')} · {srsDueCount}</span><span className="text-xs">{t('Consulta los conceptos pendientes de reforzar.', 'Ikusi indartu beharreko kontzeptuak.', 'Review concepts that need reinforcement.')}</span></span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden="true"/>
-        </a>
-      )}
-
-      <section data-testid="campus-subjects" aria-labelledby="campus-subjects-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id="campus-subjects-heading" className="font-display text-xl font-bold text-slate-950 dark:text-white sm:text-2xl">{t('Explora las asignaturas', 'Arakatu ikasgaiak', 'Explore subjects')}</h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t('Elige un mundo para practicar por tu cuenta.', 'Aukeratu mundu bat zure kabuz praktikatzeko.', 'Choose a world to practise independently.')}</p>
+          {srsDueCount > 0 && (
+            <a href="#/panel?tab=alumno&focus=srs" className={`flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 ${CAMPUS_UI_CLASSES.focusRing}`}>
+              <Clock className="size-5 shrink-0" aria-hidden="true"/>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{t('Repaso pendiente', 'Egiteke dagoen errepasoa', 'Review due')} · {srsDueCount}</span><span className="text-xs">{t('Consulta los conceptos pendientes de reforzar.', 'Ikusi indartu beharreko kontzeptuak.', 'Review concepts that need reinforcement.')}</span></span>
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true"/>
+            </a>
+          )}
+        </div>
+        <section data-testid="campus-subjects" aria-labelledby="campus-subjects-heading" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="campus-subjects-heading" className="font-display text-xl font-bold text-slate-950 dark:text-white sm:text-2xl">{t('Explora las asignaturas', 'Arakatu ikasgaiak', 'Explore subjects')}</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t('Elige un mundo para practicar por tu cuenta.', 'Aukeratu mundu bat zure kabuz praktikatzeko.', 'Choose a world to practise independently.')}</p>
+            </div>
+            <button type="button" onClick={onOpenSearch} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary}`}><Search className="size-4" aria-hidden="true"/>{copy.home.quickSearchCta}</button>
           </div>
-          <button type="button" onClick={onOpenSearch} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary}`}><Search className="size-4" aria-hidden="true"/>{copy.home.quickSearchCta}</button>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {activeSubjects.map(subject => {
-            const slug = subject.slug as ActiveSubjectId;
-            const snap = snapshotById.get(slug);
-            const guardianId = SUBJECT_GUARDIANS[slug];
-            const Icon = subject.icon;
-            const isLast = lastSubject?.slug === slug;
-            return (
-              <article key={slug} className={`flex min-w-0 flex-col overflow-hidden ${CAMPUS_UI_CLASSES.surfaceCard}`}>
-                <div className="relative aspect-[2.4/1] overflow-hidden bg-stone-200 dark:bg-slate-800">
-                  <img src={SUBJECT_DIORAMA_BY_SLUG[slug]} srcSet={srcSetFor(SUBJECT_DIORAMA_BY_SLUG[slug])} sizes="(min-width: 1024px) 33vw, 100vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/>
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 to-transparent" aria-hidden="true"/>
-                  <p className="absolute bottom-3 left-3 right-20 text-xs font-semibold text-white">{subject.worldName[language]}</p>
-                  <div className="absolute bottom-1 right-2"><GuardianAvatar guardian={guardianId} size={62} decorative/></div>
-                </div>
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <div className="min-w-0">
-                    <p className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${subject.theme.accentTextClass}`}><Icon className="size-4 shrink-0" aria-hidden="true"/>{subject.subjectLabel[language]} · {GUARDIANS[guardianId].name}</p>
-                    <h3 className="mt-1 font-display text-lg font-bold text-slate-950 dark:text-white">{subject.appName}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{subject.summary[language]}</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {activeSubjects.map(subject => {
+              const slug = subject.slug as ActiveSubjectId;
+              const snap = snapshotById.get(slug);
+              const guardianId = SUBJECT_GUARDIANS[slug];
+              const Icon = subject.icon;
+              const isLast = lastSubject?.slug === slug;
+              return (
+                <article key={slug} className={`flex min-w-0 flex-col overflow-hidden ${CAMPUS_UI_CLASSES.surfaceCard}`}>
+                  <div className="relative aspect-[2.4/1] overflow-hidden bg-stone-200 dark:bg-slate-800">
+                    <img src={SUBJECT_DIORAMA_BY_SLUG[slug]} srcSet={srcSetFor(SUBJECT_DIORAMA_BY_SLUG[slug])} sizes="(min-width: 1024px) 33vw, 100vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 to-transparent" aria-hidden="true"/>
+                    <p className="absolute bottom-3 left-3 right-20 text-xs font-semibold text-white">{subject.worldName[language]}</p>
+                    <div className="absolute bottom-1 right-2"><GuardianAvatar guardian={guardianId} size={62} decorative/></div>
                   </div>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
-                    <span>{subject.ageRange[language]} · {subject.supportedLanguages.map(l=>l.toUpperCase()).join('/')}</span>
-                    {snap && <span className="font-semibold tabular-nums">{copy.home.levelLabel} {snap.level} · {snap.xp} XP</span>}
+                  <div className="flex flex-1 flex-col gap-3 p-4">
+                    <div className="min-w-0">
+                      <p className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${subject.theme.accentTextClass}`}><Icon className="size-4 shrink-0" aria-hidden="true"/>{subject.subjectLabel[language]} · {GUARDIANS[guardianId].name}</p>
+                      <h3 className="mt-1 font-display text-lg font-bold text-slate-950 dark:text-white">{subject.appName}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{subject.summary[language]}</p>
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                      <span>{subject.ageRange[language]} · {subject.supportedLanguages.map(l=>l.toUpperCase()).join('/')}</span>
+                      {snap && <span className="font-semibold tabular-nums">{copy.home.levelLabel} {snap.level} · {snap.xp} XP</span>}
+                    </div>
+                    <a data-testid={`subject-entry-${slug}`} href={routeToHref(slug)} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary} w-full justify-between text-left`}>
+                      <span>{isLast ? t('Volver a', 'Itzuli hona:', 'Back to') : copy.home.enterPrefix} {subject.appName}</span><ArrowRight className={`size-4 shrink-0 ${subject.theme.accentTextClass}`} aria-hidden="true"/>
+                    </a>
                   </div>
-                  <a data-testid={`subject-entry-${slug}`} href={routeToHref(slug)} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary} w-full justify-between text-left`}>
-                    <span>{isLast ? t('Volver a', 'Itzuli hona:', 'Back to') : copy.home.enterPrefix} {subject.appName}</span><ArrowRight className={`size-4 shrink-0 ${subject.theme.accentTextClass}`} aria-hidden="true"/>
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <a href={routeToHref('arena')} className={`flex min-h-[48px] items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 ${CAMPUS_UI_CLASSES.focusRing}`}>
-          <Gamepad2 className="size-5 shrink-0 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true"/>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-slate-900 dark:text-white">IkasiGune Arena</span><span className="text-xs text-slate-600 dark:text-slate-300">{t('Juegos y actividades para compartir.', 'Partekatzeko jolasak eta jarduerak.', 'Games and activities to share.')}</span></span><ArrowRight className="size-4 shrink-0" aria-hidden="true"/>
-        </a>
-      </section>
+                </article>
+              );
+            })}
+          </div>
+          <a href={routeToHref('arena')} className={`flex min-h-[48px] items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 ${CAMPUS_UI_CLASSES.focusRing}`}>
+            <Gamepad2 className="size-5 shrink-0 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true"/>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-slate-900 dark:text-white">IkasiGune Arena</span><span className="text-xs text-slate-600 dark:text-slate-300">{t('Juegos y actividades para compartir.', 'Partekatzeko jolasak eta jarduerak.', 'Games and activities to share.')}</span></span><ArrowRight className="size-4 shrink-0" aria-hidden="true"/>
+          </a>
+        </section>
+      </div>
 
       <section aria-label={t('Más opciones del campus', 'Campuseko aukera gehiago', 'More campus options')} className="space-y-3">
         <CampusDisclosure testId="campus-daily-challenges" title={t('Retos diarios opcionales', 'Eguneroko aukerako erronkak', 'Optional daily challenges')}
