@@ -55,7 +55,8 @@ async function run([width,height]) {
         }
         const shell=page.locator(timed?'[data-ku-arcade="playing"]':'[data-game-shell], [data-game-round]').first();
         await shell.waitFor({timeout:60000});
-        if(id==='erloju-tximista') await activate(page,shell.getByRole('button',{name:/Empezar/}));
+        // Euskara Gunea starts in Basque ("Hasi"); Spanish support reads "Empezar".
+        if(id==='erloju-tximista') await activate(page,shell.getByRole('button',{name:/Empezar|Hasi/}));
         await page.evaluate(()=>document.fonts.ready);
         const measure=await shell.evaluate(el=>({width:Math.round(el.getBoundingClientRect().width), overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
         assert.equal(measure.overflow,0);
