@@ -206,15 +206,15 @@ export function AdventureHubView({
     <div
       className={
         activeChapterId
-          ? 'max-w-6xl mx-auto px-2.5 sm:px-6 py-3 sm:py-6'
-          : 'max-w-6xl mx-auto px-3.5 sm:px-6 py-6 sm:py-8 space-y-5'
+          ? 'max-w-subject mx-auto px-2.5 sm:px-6 py-3 sm:py-6'
+          : 'max-w-subject mx-auto px-3.5 sm:px-6 py-6 sm:py-8 space-y-5'
       }
     >
       {/* Compact Header & 3-Stage Age Selector */}
       {!activeChapterId && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="ku-adventure-heading flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCD9EA] bg-[#F0EFF6] text-[#4B456B]">
                 <Mountain className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -250,7 +250,7 @@ export function AdventureHubView({
           <div
             role="tablist"
             aria-label="Elegir región del mundo matemático de Ku"
-            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+            className={activeTab === "relampago" ? "hidden" : "grid grid-cols-1 md:grid-cols-3 gap-3"}
           >
             {KU_REGIONS.map((region) => {
               const Icon =

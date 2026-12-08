@@ -508,7 +508,7 @@ export function MarketChangeGame({
           />
 
           {/* Main Split: 2.5D Artisanal Market Canvas + Warm Limestone & Copper Register */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#DCD4C6] bg-[#F7F1E7] shadow-sm">
               <canvas
                 ref={canvasRef}
