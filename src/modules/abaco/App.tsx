@@ -565,7 +565,7 @@ export default function App() {
       />
 
       <main className={`flex-1 ${inActiveGameView ? '' : 'pb-[72px] lg:pb-0'}`}>
-        {view === 'ruta' && progress.onboardingCompleted && <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6"><section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCD9EA] bg-white p-4"><div><p className="text-xs font-bold uppercase text-[#58527A]">Ku · Tutor matemático</p><p className="mt-1 text-sm font-bold text-slate-900">{kuDueTopics(progress,getTodayDateKey()).length?kuDueTopics(progress,getTodayDateKey()).length+' temas con repaso pendiente':'Tu mapa de aprendizaje y práctica sin opciones'}</p></div><button type="button" className="min-h-[42px] rounded-xl bg-[#58527A] px-4 py-2 text-sm font-bold text-white" onClick={()=>openKuTutor()}>Abrir tutor de Ku</button></section></div>}
+        {view === 'ruta' && progress.onboardingCompleted && <div className="mx-auto max-w-subject px-4 pt-5 sm:px-6"><section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCD9EA] bg-white p-4"><div><p className="text-xs font-bold uppercase text-[#58527A]">Ku · Tutor matemático</p><p className="mt-1 text-sm font-bold text-slate-900">{kuDueTopics(progress,getTodayDateKey()).length?kuDueTopics(progress,getTodayDateKey()).length+' temas con repaso pendiente':'Tu mapa de aprendizaje y práctica sin opciones'}</p></div><button type="button" className="min-h-[42px] rounded-xl bg-[#58527A] px-4 py-2 text-sm font-bold text-white" onClick={()=>openKuTutor()}>Abrir tutor de Ku</button></section></div>}
         <Suspense fallback={<AbacoViewFallback />}>
         {view === 'tutor' && <KuTutorView key={progress.selectedTrack+':'+(kuTopic??'auto')} progress={progress} initialTopicId={kuTopic} onObserve={observeKu} onPractice={handleStartTopic} onBack={()=>setView('ruta')}/>}
         {view === 'ruta' && (
@@ -668,7 +668,7 @@ export default function App() {
 
       {!inActiveGameView && (
         <footer className="border-t border-slate-200 bg-white mt-12 mb-[58px] lg:mb-0">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="max-w-subject mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <span className="text-center sm:text-left">
               Ábaco Vivo · Aprendizaje matemático visual para edades de 8 a 16 años
             </span>

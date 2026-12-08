@@ -153,6 +153,16 @@ export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgr
   const formattedDate=(day:string)=>new Intl.DateTimeFormat(lang==='eu'?'eu-ES':lang==='en'?'en-GB':'es-ES',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'));
   const reviewing=task?.track==='review';
   return <div className="space-y-4">
+    {!reviewing && (
+      <section className={section}>
+        <div className="flex items-center gap-2"><BookOpen size={20} className="text-[#0B666D]"/><h3 className="text-lg font-bold">{t('Praktika librea','Práctica libre','Free practice')}</h3></div>
+        <button type="button" className={primary+' mt-4'} disabled={!candidates.length} onClick={()=>{if(candidates.length)start(candidates[Math.floor(Math.random()*candidates.length)],mode);}}>{t('Hasi praktikatzen','Empezar práctica','Start practice')}<ArrowRight size={16}/></button>
+        <label className="mt-3 block text-sm font-bold">{t('Mundua','Mundo','World')}<select value={world} className={field+' mt-1'} onChange={e=>{setWorld(e.target.value as EuskaraWorldId);setTask(null);}}>{worlds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{modes(t).map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={'rounded-xl border p-3 text-left '+(mode===m.id?'border-[#0F7E86] bg-[#E9F5F4]':'border-[#CFE7E6] bg-white')} onClick={()=>{if(mode!==m.id){setMode(m.id);setTask(null);}}}><strong className="text-sm text-[#0B666D]">{m.label}</strong><p className="mt-1 text-xs text-slate-600">{m.desc}</p></button>)}</div>
+
+        {!candidates.length&&<p className="mt-2 text-xs text-slate-600">{t('Ez dago modalitate horretarako eredurik.','No hay modelos para esta modalidad en el mundo seleccionado.','No models for this mode in the selected world.')}</p>}
+      </section>
+    )}
     <section className={section}>
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex-1"><p className="text-xs font-bold uppercase tracking-widest text-[#0B666D]">Bira · Tutorea</p><h2 className="mt-1 text-2xl font-bold">{t('Gaurko ibilbidea','Mi plan de hoy','My plan today')}</h2><p className="mt-2 text-sm text-slate-600">{t('Jolastu, gogoratu eta berrikusi dagokionean.','Repasa en el momento adecuado, a partir de tus intentos reales.','Review at the right time, based on your actual attempts.')}</p></div><div className="rounded-xl bg-[#E9F5F4] px-4 py-3 text-center"><p className="text-2xl font-bold text-[#0B666D]">{plan.dueCount}</p><p className="text-xs font-semibold">{t('Gaur berrikusteko','Pendientes hoy','Due today')}</p></div></div>
       <p className="mt-3 text-xs text-slate-500">{t('Proba · Gailu honetako datuak, aurrerapen ofizialetik bereizita.','Piloto · Datos de este navegador, separados del progreso oficial.','Pilot · Browser-local data, separate from official progress.')}</p>
@@ -168,13 +178,7 @@ export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgr
       {plan.skills.length>0&&<section className={section}><h3 className="text-lg font-bold">{t('Nire gaitasunak','Mis competencias','My skills')}</h3><p className="mt-1 text-xs text-slate-600">{t('Behatutako formak soilik; ez da mailaren ziurtagiria.','Evidencia de las formas practicadas, no certificación del nivel.','Evidence from practised forms, not level certification.')}</p>
         <div className="mt-3 divide-y divide-[#CFE7E6]">{plan.skills.slice(0,12).map(s=><div key={s.id} className="py-3"><div className="flex flex-wrap justify-between gap-2 text-sm"><strong>{skillLabel(s.item,lang)}</strong><span className="text-[#0B666D]">{s.status==='retention-evidence'?t('Atxikipen-ebidentzia','Evidencia de retención','Retention evidence'):t('Ikasten','En aprendizaje','Learning')}</span></div><p className="mt-1 text-xs text-slate-500">{s.retained}/{s.observed} {t('atxikipen indarreko forma','formas con retención vigente','forms with current retention evidence')} · {s.due} {t('berrikusteko','pendientes','due')}</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E9F5F4]"><div className="h-full rounded-full bg-[#0F7E86]" style={{width:100*s.retained/s.observed+'%'}}/></div></div>)}</div>
         <button type="button" className="mt-3 text-xs text-slate-500 underline" onClick={()=>{if(window.confirm(t('Proba-historiala ezabatu?','¿Borrar todo el historial piloto de Bira?','Clear all Bira pilot history?'))){clearReview();refresh();setTask(null);setFinished(false);}}}>{t('Ezabatu proba-historiala','Borrar historial piloto','Clear pilot history')}</button></section>}
-      <section className={section}>
-        <div className="flex items-center gap-2"><BookOpen size={20} className="text-[#0B666D]"/><h3 className="text-lg font-bold">{t('Praktika librea','Práctica libre','Free practice')}</h3></div>
-        <label className="mt-3 block text-sm font-bold">{t('Mundua','Mundo','World')}<select value={world} className={field+' mt-1'} onChange={e=>{setWorld(e.target.value as EuskaraWorldId);setTask(null);}}>{worlds.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{modes(t).map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={'rounded-xl border p-3 text-left '+(mode===m.id?'border-[#0F7E86] bg-[#E9F5F4]':'border-[#CFE7E6] bg-white')} onClick={()=>{setMode(m.id);setTask(null);}}><strong className="text-sm text-[#0B666D]">{m.label}</strong><p className="mt-1 text-xs text-slate-600">{m.desc}</p></button>)}</div>
-        <button type="button" className={primary+' mt-4'} disabled={!candidates.length} onClick={()=>{if(candidates.length)start(candidates[Math.floor(Math.random()*candidates.length)],mode);}}>{t('Hasi praktikatzen','Empezar práctica','Start practice')}<ArrowRight size={16}/></button>
-        {!candidates.length&&<p className="mt-2 text-xs text-slate-600">{t('Ez dago modalitate horretarako eredurik.','No hay modelos para esta modalidad en el mundo seleccionado.','No models for this mode in the selected world.')}</p>}
-      </section>
+
     </>}
   </div>;
 }

@@ -82,7 +82,7 @@ export const EuskaraTopBar: React.FC<EuskaraTopBarProps> = ({
 
   return (
     <section aria-label="Euskara Gunea" className="sticky top-0 z-30 border-b border-[#CCE6E7] bg-[#F4F9F9]/95 backdrop-blur-md">
-      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-1 sm:px-6">
+      <div className="mx-auto flex min-h-14 max-w-subject flex-wrap items-center justify-between gap-2 px-3 py-1 sm:px-6">
         {/* Zone 1: Brand Identity */}
         <button
           type="button"

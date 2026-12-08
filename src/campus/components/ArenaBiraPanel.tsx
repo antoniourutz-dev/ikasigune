@@ -107,6 +107,7 @@ export default function ArenaBiraPanel({language,gameId,onClose,initialName}:{la
   <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wider text-[#0B666D] dark:text-teal-300">Arena · Bira</p><h3 id="team-play-title" className="text-xl font-bold">{entry.title[language]}</h3></div><button type="button" className={secondary} onClick={requestExit}><X size={16}/>{t('Salir','Irten','Exit')}</button></header>
   {session?.phase!=='playing'&&exitBox}
   {!session&&<div className="space-y-4">
+   <button type="button" className={primary} disabled={!players.slice(0,shared?count:2).every(p=>p.name.trim())} onClick={start}><Play size={18}/>{t('Preparar partida','Partida prestatu','Prepare match')}</button>
    <div className={card+' space-y-2 bg-[#F2F9F8] dark:bg-[#172C2E]'}><p className="flex items-center gap-2 font-bold">{shared?<Users size={20}/>:<BookOpen size={20}/>} {entry.options[language]}</p><p className="text-sm">{ruleHelp}</p>{!shared&&<p className="text-xs">{t('No miréis las respuestas de la manga rival.','Ez begiratu aurkariaren erantzunak.','Do not watch the opponent’s answers.')}</p>}</div>
    {shared&&<div role="group" aria-label={t('Participantes','Jokalariak','Players')} className="flex flex-wrap gap-2">{[2,3,4].map(n=><button type="button" key={n} aria-pressed={count===n} onClick={()=>{setCount(n);setPicker(null);}} className={count===n?primary:secondary}>{n} {t('jugadores','jokalari','players')}</button>)}</div>}
    <div className="grid gap-3 sm:grid-cols-2">
@@ -121,12 +122,11 @@ export default function ArenaBiraPanel({language,gameId,onClose,initialName}:{la
     {picker===i&&<div className="grid grid-cols-4 gap-2" role="group" aria-label={t('Avatares','Avatarrak','Avatars')}>{AVATAR_IDS.map(id=><button type="button" key={id} aria-label={'Avatar '+id} aria-pressed={p.avatarId===id} className={'relative aspect-square min-h-[44px] rounded-full border-2 p-0.5 '+(p.avatarId===id?'border-[#0F7E86]':'border-transparent')} onClick={()=>{setPlayer(i,{avatarId:id});setPicker(null);}}><StudentAvatar id={id} className="h-full w-full"/>{p.avatarId===id&&<span className="absolute bottom-0 right-0 rounded-full bg-[#0B666D] p-0.5 text-white"><Check size={12}/></span>}</button>)}</div>}
    </div>)}</div></div>
    {error&&<p role="alert" className="text-sm text-red-700">{t('Revisa la configuración.','Egiaztatu ezarpenak.','Check settings.')}</p>}
-   <button type="button" className={primary} disabled={!players.slice(0,shared?count:2).every(p=>p.name.trim())} onClick={start}><Play size={18}/>{t('Preparar partida','Partida prestatu','Prepare match')}</button>
   </div>}
   {session?.phase==='ready'&&group&&<div className={card+' space-y-4 text-center'}>
+   <button type="button" className={primary} onClick={()=>{const now=performance.now();setSession(s=>s?beginBiraHeat(s,now):s);setConfirmExit(false);}}><Play size={18}/>{t('Comenzar','Hasi','Start')}</button>
    <div className="flex flex-wrap justify-center gap-2">{session.players.filter(p=>group.playerIds.includes(p.id)).map(p=><StudentAvatar key={p.id} id={p.avatarId} className="h-16 w-16 ring-2 ring-[#CFE7E6]"/>)}</div><h4 className="text-xl font-bold">{groupLabel(group.id)}</h4><p className="text-sm">{shared?t('Organizad los turnos y jugad juntos.','Antolatu txandak eta jolastu elkarrekin.','Organize turns and play together.'):t('Coge el dispositivo para tu manga.','Hartu gailua zure txandarako.','Take the device for your heat.')}</p>
    {session.groups.filter(g=>session.results[g.id]).map(g=><p key={g.id} className="text-sm">{groupLabel(g.id)} · {resultLabel(session.results[g.id])}</p>)}
-   <button type="button" className={primary} onClick={()=>{const now=performance.now();setSession(s=>s?beginBiraHeat(s,now):s);setConfirmExit(false);}}><Play size={18}/>{t('Comenzar','Hasi','Start')}</button>
   </div>}
   {session?.phase==='playing'&&arena&&<BiraSocialContext.Provider value={arena}><GameSocialHudContext.Provider value={hud}><div key={session.seed+'-'+session.groupIndex} className="euskara-module-root rounded-2xl p-1">{renderGame()}</div></GameSocialHudContext.Provider></BiraSocialContext.Provider>}
   {session?.phase==='complete'&&<div className={card+' space-y-4 text-center'}>
