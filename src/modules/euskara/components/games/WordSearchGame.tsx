@@ -281,7 +281,7 @@ export const WordSearchGame: React.FC<WordSearchGameProps> = ({
               {/* Interactive 9x9 Letter Grid */}
               <div className="lg:col-span-7 rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-3.5 sm:p-5 shadow-2xs space-y-3">
                 <div
-                  className="grid grid-cols-9 gap-1 sm:gap-1.5 select-none"
+                  className="mx-auto w-full max-w-[min(100%,55svh)] grid grid-cols-9 gap-1 sm:gap-1.5 select-none"
                   onMouseLeave={() => setHoverCell(null)}
                 >
                   {board.grid.map((row, r) =>

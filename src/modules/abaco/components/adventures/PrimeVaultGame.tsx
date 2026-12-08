@@ -392,7 +392,7 @@ export function PrimeVaultGame({
             rightText={`${Math.min(lockIndex + 1, VAULT_LOCKS.length)}/${VAULT_LOCKS.length}`}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
             <div className="lg:col-span-7 bg-[#27223B] rounded-2xl overflow-hidden border border-[#DCD9EA] shadow-xs">
               <canvas
                 ref={canvasRef}
