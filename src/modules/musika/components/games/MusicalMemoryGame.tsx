@@ -234,7 +234,7 @@ export const MusicalMemoryGame: React.FC<{
                   ? formatNoteName(card.note, notation, true)
                   : `#${index + 1}`
               }
-              className={`min-h-[136px] rounded-xl border-2 p-3 flex flex-col items-center justify-center transition-all cursor-pointer ${
+              className={`min-h-[80px] sm:min-h-[110px] rounded-xl border-2 p-3 flex flex-col items-center justify-center transition-all cursor-pointer ${
                 isMatched
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700'
                   : isOpen

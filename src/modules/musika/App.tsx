@@ -556,7 +556,7 @@ function AppContent() {
             : 'py-5 sm:py-7'
         }`}
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-subject mx-auto">
           {audioError && (
             <div
               role="alert"

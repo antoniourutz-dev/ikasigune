@@ -38,6 +38,7 @@ export function CampusHeader({
   lastVisitedSubject,
   onOpenSearch,
 }: CampusHeaderProps) {
+  const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -211,12 +212,12 @@ export function CampusHeader({
               onOpenSearch();
             }}
             aria-label={copy.search.openLabel}
-            title={`${copy.search.openLabel} (Ctrl+K)`}
+            title={`${copy.search.openLabel} (${searchShortcut})`}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 xl:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-              ⌘K
+              {searchShortcut}
             </kbd>
           </button>
 

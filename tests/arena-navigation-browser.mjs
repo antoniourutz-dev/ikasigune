@@ -12,7 +12,7 @@ for(let i=0;i<60;i++){
 const browser=await chromium.launch({headless:true});
 try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:700}]){
-  const page=await browser.newPage({viewport,locale:'es-ES'});
+  const page=await browser.newPage({viewport,hasTouch:viewport.width<600,isMobile:viewport.width<600,locale:'es-ES'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const arena=page.getByTestId('campus-arena');
   await page.goto(url);
@@ -27,6 +27,17 @@ try{
   await headerFits();
   await arena.getByRole('heading',{name:'IkasiGune Arena',exact:true}).waitFor();
   assert.equal(await arena.locator('article').count(),25);
+  const playTables=arena.getByRole('button',{name:'Jugar · Rayo de Tablas',exact:true});
+  if(viewport.width<600) await playTables.tap();
+  else await playTables.click();
+  const names=arena.getByRole('textbox');
+  await names.nth(0).fill('Ane');
+  await names.nth(1).fill('Iker');
+  await arena.getByRole('button',{name:'Preparar partida',exact:true}).click();
+  await arena.getByRole('button',{name:'Jugar manga · 60 s',exact:true}).click();
+  await arena.getByRole('button',{name:'Salir',exact:true}).click();
+  await arena.getByRole('button',{name:'Abandonar',exact:true}).click();
+  await playTables.waitFor();
   await arena.getByRole('button',{name:'Música',exact:true}).click();
   assert.equal(await arena.locator('article').count(),7);
   await arena.getByRole('button',{name:'Euskera',exact:true}).click();

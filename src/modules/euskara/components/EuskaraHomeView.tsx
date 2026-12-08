@@ -160,7 +160,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-subject space-y-8 px-4 py-6 pb-24 sm:px-6 md:pb-12">
       {/* First-Time Inline Guided Onboarding */}
       {!progress.onboardingCompleted && (
         <EuskaraOnboardingCard

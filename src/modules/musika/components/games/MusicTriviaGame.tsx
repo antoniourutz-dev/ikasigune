@@ -160,7 +160,7 @@ export const MusicTriviaGame: React.FC<{
       }
     >
       {current && (
-        <div className="space-y-6">
+        <div className="music-question-layout">
           <div className="space-y-3">
             <h2 className="text-xl font-bold text-[#2F1E12] dark:text-[#FDF6E9] leading-snug">
               {current.question[language]}

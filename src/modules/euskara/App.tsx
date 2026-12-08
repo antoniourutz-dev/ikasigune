@@ -405,7 +405,7 @@ export default function EuskaraApp() {
         )}
 
         {activeView === 'munduak' && (
-          <div className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-6 md:pb-12">
+          <div className="mx-auto max-w-subject px-4 py-6 pb-24 sm:px-6 md:pb-12">
             <EuskaraWorldsHub
               progress={progress}
               initialWorld={pendingWorld}

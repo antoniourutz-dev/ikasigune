@@ -1,0 +1,20 @@
+{
+  "entryBytes": 549731,
+  "staticGzipBytes": 209133,
+  "budgets": {
+    "entryBytes": 560000,
+    "staticGzipBytes": 256000
+  },
+  "files": [
+    {
+      "file": "assets/index-DyVs0OWn.js",
+      "bytes": 549731,
+      "gzipBytes": 172666
+    },
+    {
+      "file": "assets/index-bU4c4Xcd.css",
+      "bytes": 218399,
+      "gzipBytes": 36467
+    }
+  ]
+}
