@@ -493,7 +493,7 @@ export function MazeTreasureGame({
             rightText={`${collected.length}/${TOTAL_CRYSTALS}`}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             <div className="lg:col-span-7 relative bg-[#373250] border border-[#DCD9EA] rounded-2xl overflow-hidden flex items-center justify-center p-2 shadow-xs">
               <canvas
                 ref={canvasRef}

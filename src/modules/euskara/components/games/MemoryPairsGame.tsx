@@ -220,7 +220,7 @@ export const MemoryPairsGame: React.FC<MemoryPairsGameProps> = ({
           )}
 
           {!summary && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
               {deck.map((card, idx) => {
                 const isMatched = matchedPairIds.includes(card.pairId);
                 const isFlipped = isMatched || flippedIds.includes(card.cardId);
