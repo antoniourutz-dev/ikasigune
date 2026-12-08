@@ -24,6 +24,7 @@ import {
   loadCampusProfile,
   loadCampusTheme,
   saveCampusLanguage,
+  CAMPUS_LANGUAGE_EVENT,
   saveCampusProfile,
   type CampusAgeBand,
   saveCampusTheme,
@@ -281,6 +282,7 @@ export default function App() {
     window.addEventListener('storage', onStorage);
     window.addEventListener('ikasigune:prefs-changed', onStorage);
     window.addEventListener('ikasigune:backup-restored', onStorage);
+    window.addEventListener(CAMPUS_LANGUAGE_EVENT, onStorage);
     window.addEventListener('ikasigune:progress-changed', onProgressChanged);
     window.addEventListener('keydown', onGlobalKeyDown);
     return () => {
@@ -288,6 +290,7 @@ export default function App() {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('ikasigune:prefs-changed', onStorage);
       window.removeEventListener('ikasigune:backup-restored', onStorage);
+      window.removeEventListener(CAMPUS_LANGUAGE_EVENT, onStorage);
       window.removeEventListener('ikasigune:progress-changed', onProgressChanged);
       window.removeEventListener('keydown', onGlobalKeyDown);
     };

@@ -388,6 +388,7 @@ export default function EuskaraApp() {
         onNavigate={handleNavigate}
         onStartDaily={() => {const action=recommendedBiraAction(progress.biraLearning);handleNavigate(action.view,action.mission.id);}}
         onToggleSound={handleToggleSound}
+        onSelectSupportLang={handleSelectSupportLang}
       />
 
       <main className="pb-[64px] xl:pb-0">

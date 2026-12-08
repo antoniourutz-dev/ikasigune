@@ -7,6 +7,7 @@ import {normalizeMusikaProgress} from '../src/campus/studentAggregator.ts';
 import {applyDoinuSession} from '../src/modules/musika/logic/doinuTutor.ts';
 import {nextBiraExplore} from '../src/modules/euskara/logic/biraExploration.ts';
 import {emptyTutor,BIRA_TUTOR_KEY} from '../src/modules/euskara/logic/biraTutor.ts';
+import {normalizeEuskaraProgress} from '../src/modules/euskara/logic/progressStore.ts';
 const require=createRequire(import.meta.url);
 const {chromium}=require(join(process.env.RUNNER_TEMP,'bira-browser','node_modules','playwright'));
 const url='http://127.0.0.1:4173/',artifacts='test-results/tutors';
@@ -16,6 +17,8 @@ const D='2026-12-06',E='2026-12-07';
 const music=normalizeMusikaProgress(null);
 const reading={gameId:'note-reading',score:8,total:8,practicedConcepts:Array.from({length:8},()=>({conceptKey:'note:treble:C4'})),mistakes:[],doinuCapture:{level:1}};
 for(const day of [D,E])music.doinuTutor=applyDoinuSession(music.doinuTutor,reading,day);
+// Euskara Gunea starts in Basque; these checks read its Spanish support UI.
+const euskara=normalizeEuskaraProgress(null);euskara.supportLanguage='es';
 const item=nextBiraExplore('hasiberriak',emptyTutor(),E);assert.ok(item);
 const browser=await chromium.launch({headless:true});
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
@@ -26,7 +29,7 @@ try{
   const snap=label=>page.screenshot({path:artifacts+'/'+name+'-'+label+'.png',fullPage:true});
   try{
    await page.clock.setFixedTime(new Date(E+'T12:00:00Z'));
-   await page.addInitScript(seed=>{if(!sessionStorage.getItem('tutor-test-seed')){localStorage.setItem('ikasigune_lang_v1','es');localStorage.setItem('musikalab_progress_v1',JSON.stringify(seed));sessionStorage.setItem('tutor-test-seed','1');}},music);
+   await page.addInitScript(seed=>{if(!sessionStorage.getItem('tutor-test-seed')){localStorage.setItem('ikasigune_lang_v1','es');localStorage.setItem('musikalab_progress_v1',JSON.stringify(seed.music));localStorage.setItem('euskara_gunea_progress_v1',JSON.stringify(seed.euskara));sessionStorage.setItem('tutor-test-seed','1');}},{music,euskara});
    await page.goto(url+'#/matematicas?view=tutor&topic=tablas-multiplicar');
    const goal=page.getByTestId('learning-goal');await goal.waitFor();assert.match(await goal.innerText(),/Resolver multiplicaciones/);
    await button(page,'Empezar 3 ejercicios').click();

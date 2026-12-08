@@ -156,6 +156,14 @@ export function CampusHeader({
         </nav>
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Euskara Gunea has its own language selector, so the campus one steps aside there. */}
+          <div className={route === 'euskara' ? 'hidden' : 'hidden lg:block'}>
+            <LanguageSwitcher
+              language={language}
+              onChange={onChangeLanguage}
+              ariaLabel={copy.footer.languageLabel}
+            />
+          </div>
           {onToggleTheme && (
             <button
               type="button"
@@ -297,6 +305,7 @@ export function CampusHeader({
           </nav>
 
           {onToggleTheme && <button type="button" onClick={onToggleTheme} className={`${CAMPUS_UI_CLASSES.buttonBase} ${CAMPUS_UI_CLASSES.buttonSecondary} mt-3 min-[375px]:hidden w-full`}>{theme==='dark'?<Sun className="size-4" aria-hidden="true"/>:<Moon className="size-4" aria-hidden="true"/>}{theme==='dark'?(language==='eu'?'Modu argia':language==='en'?'Light mode':'Modo claro'):(language==='eu'?'Modu iluna':language==='en'?'Dark mode':'Modo oscuro')}</button>}
+          {route !== 'euskara' && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {copy.footer.languageLabel}
@@ -307,6 +316,7 @@ export function CampusHeader({
               ariaLabel={copy.footer.languageLabel}
             />
           </div>
+          )}
         </div>
       )}
     </header>

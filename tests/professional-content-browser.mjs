@@ -23,7 +23,8 @@ for(const step of m.steps){
  if(isQuestion(step))mission=submitBiraAnswer(mission,m.id,step.id,step.correct,step.kind==='listen'?'reading':step.kind==='write'?'recall':step.reading?'reading':'recognition');
  mission=advanceBiraStep(mission,m.id,step.id,D);
 }
-const euskara=normalizeEuskaraProgress(null);euskara.biraLearning=mission;
+// Euskara Gunea starts in Basque; these checks read its Spanish support UI.
+const euskara=normalizeEuskaraProgress(null);euskara.supportLanguage='es';euskara.biraLearning=mission;
 const seed={'ikasigune_lang_v1':'es','ikasigune_profile_v1':JSON.stringify({displayName:'Ane prueba'}),'abaco_vivo_progress_v1':JSON.stringify(math),'musikalab_progress_v1':JSON.stringify(music),'euskara_gunea_progress_v1':JSON.stringify(euskara)};
 const browser=await chromium.launch({headless:true});
 try{

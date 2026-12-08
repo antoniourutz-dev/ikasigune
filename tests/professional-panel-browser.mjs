@@ -29,7 +29,8 @@ for(const step of m.steps){
  mission=advanceBiraStep(mission,m.id,step.id,D);
 }
 for(const item of m.reviewItems)mission=submitBiraReview(mission,m.id,item.id,item.correct,E);
-const euskara=normalizeEuskaraProgress(null);euskara.biraLearning=mission;
+// Euskara Gunea starts in Basque; these checks read its Spanish support UI.
+const euskara=normalizeEuskaraProgress(null);euskara.supportLanguage='es';euskara.biraLearning=mission;
 const seed={
  'ikasigune_local_profiles_v1':JSON.stringify({version:1,ids:['principal',other]}),
  'ikasigune_profile_v1':JSON.stringify({displayName:'Ane prueba'}),

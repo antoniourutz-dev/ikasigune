@@ -70,6 +70,18 @@ function resolvePath(obj: Record<string, unknown>, path: string): string {
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<PrefsState>(() => loadPrefs());
 
+  // Follow the single campus language selector while MusikaLab is open.
+  useEffect(() => {
+    const onCampusLanguage = (event: Event) => {
+      const lang = (event as CustomEvent<Language>).detail;
+      if (lang === 'es' || lang === 'eu' || lang === 'en') {
+        setPrefs((p) => (p.language === lang ? p : { ...p, language: lang }));
+      }
+    };
+    window.addEventListener('ikasigune:language', onCampusLanguage);
+    return () => window.removeEventListener('ikasigune:language', onCampusLanguage);
+  }, []);
+
   useEffect(() => {
     try {
       const prevLang = profileStorage.getItem('ikasigune_lang_v1');
