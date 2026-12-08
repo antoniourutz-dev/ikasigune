@@ -22,6 +22,10 @@ import {
   SOUND_CATALOG,
   type AudioInstrumentId,
 } from './soundCatalog';
+import { installSoundMirror } from './soundMirror';
+
+// Sample banks are served from our own EU storage, never from third-party hosts.
+installSoundMirror();
 
 export type InstrumentLoadStatus =
   | 'idle'

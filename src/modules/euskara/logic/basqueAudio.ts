@@ -13,8 +13,9 @@ export function recordingFor(text:string,manifest=APPROVED_BASQUE_RECORDINGS){
   !!r.license.trim()&&!!r.source.trim()&&!!r.reviewedBy.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(r.reviewedOn));
 }
 export function selectBasqueVoice<T extends {lang:string;localService?:boolean}>(voices:readonly T[]):T|undefined{
- const basque=voices.filter(v=>/^eu(?:[-_]|$)/i.test(v.lang));
- return basque.find(v=>v.localService===true)??basque[0];
+ // Only on-device voices: network voices (e.g. Chrome's "Google …" voices)
+ // would send the learner's text to a third-party service (see privacidad.html).
+ return voices.find(v=>/^eu(?:[-_]|$)/i.test(v.lang)&&v.localService===true);
 }
 function voice(){
  try{return typeof window!=='undefined'&&'speechSynthesis' in window?selectBasqueVoice(window.speechSynthesis.getVoices()):undefined;}catch{return undefined;}

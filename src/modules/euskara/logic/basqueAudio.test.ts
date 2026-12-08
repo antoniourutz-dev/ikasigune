@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APPROVED_BASQUE_RECORDINGS,recordingFor,selectBasqueVoice,playbackGate,type AudioOutcome } from './basqueAudio';
-test('Basque speech never falls back to Spanish and prefers a declared local Basque voice',()=>{
+test('Basque speech never falls back to Spanish and only uses a declared local Basque voice',()=>{
  const es={lang:'es-ES',localService:true},eu={lang:'eu-ES',localService:false},local={lang:'eu_ES',localService:true};
  assert.equal(selectBasqueVoice([es]),undefined);
- assert.equal(selectBasqueVoice([es,eu]),eu);
+ assert.equal(selectBasqueVoice([es,eu]),undefined);
  assert.equal(selectBasqueVoice([eu,local]),local);
  assert.equal(selectBasqueVoice([{lang:'european'}]),undefined);
 });
