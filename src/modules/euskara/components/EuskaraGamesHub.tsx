@@ -1064,7 +1064,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
   const progressPct = totalRounds > 0 ? Math.round(((roundIdx + (answered ? 1 : 0)) / totalRounds) * 100) : 0;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 pb-24 sm:px-6 md:pb-12">
+    <div className="mx-auto max-w-practice space-y-5 px-4 py-6 pb-24 sm:px-6 md:pb-12">
       {arena&&socialHud}
       {/* Top Game Status Strip */}
       <div className="flex items-center justify-between gap-3">
@@ -1107,7 +1107,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
       </div>
 
       {/* Main Round Surface */}
-      <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs sm:p-7">
+      <div data-game-round="bira" className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 shadow-2xs sm:p-7">
         {roundContent}
 
         {answered && (

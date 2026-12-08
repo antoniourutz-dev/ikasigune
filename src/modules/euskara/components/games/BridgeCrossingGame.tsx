@@ -313,7 +313,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
 
           {/* 2.5D Sculpted Basque Coastal / River Diorama Stage */}
           <div className="relative overflow-hidden rounded-2xl border border-[#CFE7E6] bg-[#E8F4F3] shadow-sm">
-            <div className="relative h-48 sm:h-56 w-full overflow-hidden">
+            <div className="relative h-24 sm:h-56 w-full overflow-hidden">
               <img
                 src={stageBackdropSrc}
                 alt={
