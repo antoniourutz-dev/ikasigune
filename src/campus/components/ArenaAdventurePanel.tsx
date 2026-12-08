@@ -114,6 +114,7 @@ export default function ArenaAdventurePanel({language,gameId,onClose,initialName
   <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wider text-[#4B6E2A] dark:text-[#A9CE7A]">{t('Arena · Ku · Aventuras','Arena · Ku · Abenturak','Arena · Ku · Adventures')}</p><h3 id="team-play-title" className="text-xl font-bold">{entry.title[language]}</h3></div><button type="button" className={secondary} onClick={requestExit}><X size={16}/>{t('Salir','Irten','Exit')}</button></header>
   {session?.phase!=='playing'&&exitBox}
   {!session&&<div className="space-y-4">
+   <button type="button" className={primary} disabled={!ready} onClick={start}><Play size={18}/>{t('Preparar aventura','Abentura prestatu','Prepare adventure')}</button>
    {entry.image&&<img src={entry.image} alt="" className="h-28 w-full rounded-xl object-cover sm:h-40"/>}
    <p className="text-sm text-slate-600 dark:text-slate-300">{entry.description[language]}</p>
    <div className={card+' space-y-2 bg-[#F7FAF3] dark:bg-[#202C21]'}><p className="flex items-center gap-2 font-bold">{rule.mode==='race'?<Flag size={20}/>:rule.mode==='coop'||rule.mode==='teams'?<Users size={20}/>:<Trophy size={20}/>} {entry.options[language]}</p><p className="text-sm">{rules[rule.mode]}</p>{rule.mode!=='coop'&&<p className="text-xs text-slate-600 dark:text-slate-300">{t('Las dos mangas tienen las mismas misiones. El resto de participantes debe evitar mirar las soluciones durante la manga rival.','Bi txandek misio berdinak dituzte. Gainerako jokalariek ez dituzte aurkariaren erantzunak begiratu behar.','Both heats have identical missions. Other players should avoid watching the rival heat.')}</p>}</div>
@@ -127,14 +128,13 @@ export default function ArenaAdventurePanel({language,gameId,onClose,initialName
     </div>)}</div>
    </div>
    {error&&<p role="alert" className="text-sm text-red-700">{t('Revisa la configuración.','Egiaztatu ezarpenak.','Check the configuration.')}</p>}
-   <button type="button" className={primary} disabled={!ready} onClick={start}><Play size={18}/>{t('Preparar aventura','Abentura prestatu','Prepare adventure')}</button>
   </div>}
   {session?.phase==='ready'&&group&&<div className={card+' space-y-4 text-center'}>
+   <button type="button" className={primary} onClick={()=>{setConfirmExit(false);const now=performance.now();setSession(s=>s?beginAdventureGroup(s,now):s);}}><Play size={18}/>{t('Comenzar','Hasi','Start')}</button>
    <div className="flex flex-wrap justify-center gap-2">{session.players.filter(p=>group.playerIds.includes(p.id)).map(p=><StudentAvatar key={p.id} id={p.avatarId} className="h-16 w-16 ring-2 ring-[#C7D8B7]"/>)}</div>
    <p className="text-xs text-slate-600 dark:text-slate-300">{rule.mode==='coop'?t('Misión compartida','Misio partekatua','Shared mission'):t('Manga','Txanda','Heat')+' '+(session.groupIndex+1)+'/'+session.groups.length}</p>
    <h4 className="text-xl font-bold">{groupLabel(session,group.id,t)}</h4><p className="text-sm">{group.playerIds.length>1?t('Organizad los roles y entregad el control al jugador indicado.','Antolatu rolak eta eman kontrola adierazitako jokalariari.','Organize roles and hand control to the indicated player.'):t('Coge el dispositivo para comenzar tu recorrido.','Hartu gailua zure ibilbidea hasteko.','Take the device to begin your run.')}</p>
    {session.groups.filter(g=>session.results[g.id]).map(g=><p key={g.id} className="text-sm">{groupLabel(session,g.id,t)} · {resultText(session.results[g.id],rule.mode,t)}</p>)}
-   <button type="button" className={primary} onClick={()=>{setConfirmExit(false);const now=performance.now();setSession(s=>s?beginAdventureGroup(s,now):s);}}><Play size={18}/>{t('Comenzar','Hasi','Start')}</button>
   </div>}
   {session?.phase==='playing'&&<GameSocialHudContext.Provider value={hud}><div key={session.seed+'-'+session.groupIndex} className="abaco-module-root rounded-2xl p-1">{renderGame()}</div></GameSocialHudContext.Provider>}
   {session?.phase==='complete'&&<div className={card+' space-y-4 text-center'}>

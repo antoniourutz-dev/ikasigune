@@ -3,7 +3,7 @@ import * as summary from './summary/en';
 
 export const en: TranslationTree = {
   app: {
-    name: 'MusikalaB',
+    name: 'MusikaLab',
     tagline: 'Learn music theory, rhythm, and ear training by playing',
     fullscreen: 'Fullscreen',
     exitFullscreen: 'Exit fullscreen',

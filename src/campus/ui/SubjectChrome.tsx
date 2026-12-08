@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { CAMPUS_UI_CLASSES, SUBJECT_CHROMATIC_THEMES, type SubjectThemeKey } from '../designTokens';
+import { SUBJECT_CHROMATIC_THEMES, type SubjectThemeKey } from '../designTokens';
 
 /**
  * Shared chrome for every subject: one bar under the campus header (brand,
@@ -77,7 +77,7 @@ export function SubjectBar<T extends string>({
       aria-label={label}
       className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95"
     >
-      <div className={`${CAMPUS_UI_CLASSES.container} flex h-16 items-center justify-between gap-3`}>
+      <div className={`mx-auto w-full max-w-subject px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-3`}>
         <button
           type="button"
           onClick={onBrandClick}
