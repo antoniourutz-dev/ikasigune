@@ -81,9 +81,12 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   const worldName = getWorldName('musica', language);
 
+  const stage = <ActivitySurface subject="musica" className="[@media(max-height:500px)]:p-1">{children}</ActivitySurface>;
+
   return (
     <div data-testid="music-activity-shell" className="max-w-5xl mx-auto min-w-0 space-y-3">
       {arena&&socialHud}
+      {!arena && !summary && stage}
       {/* Subtle 2.5D Doinu Acoustic Amphitheater Context Banner */}
       <WorldTransition
         guardian="doinu"
@@ -269,11 +272,7 @@ export const GameShell: React.FC<GameShellProps> = ({
             </button>
           </div>
         </ActivitySurface>
-      ) : (
-        <ActivitySurface subject="musica">
-          {children}
-        </ActivitySurface>
-      )}
+      ) : arena ? stage : null}
     </div>
   );
 };

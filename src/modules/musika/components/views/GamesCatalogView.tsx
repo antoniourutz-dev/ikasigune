@@ -173,7 +173,7 @@ export const GamesCatalogView: React.FC<GamesCatalogViewProps> = ({
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 min-[100rem]:grid-cols-4 min-[132rem]:grid-cols-5 gap-5">
         {games.map((item) => {
           const isFav = progress.favoriteGames.includes(item.id);
           const best = progress.bestScores[item.id];

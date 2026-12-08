@@ -224,7 +224,7 @@ export const MeasureSurgeonGame: React.FC<{
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="music-question-layout">
         {/* VexFlow Rhythm Score + Capacity Bar */}
         <div className="p-6 rounded-xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 space-y-4">
           <div className="max-w-lg mx-auto">

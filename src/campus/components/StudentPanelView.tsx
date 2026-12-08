@@ -315,6 +315,19 @@ export function StudentPanelView({
     <main className={`${CAMPUS_UI_CLASSES.container} space-y-7 py-5 sm:space-y-10 sm:py-8`}>
       <section data-testid="panel-audience" aria-labelledby="panel-audience-title" className="space-y-3">
         <h1 id="panel-audience-title" className="font-display text-2xl font-bold text-slate-950 dark:text-white sm:text-3xl">{t('Seguimiento del aprendizaje','Ikaskuntzaren jarraipena','Learning progress')}</h1>
+        {panelTab === 'alumno' && (
+          <nav aria-label={copy.panel.subjectsSectionTitle} className="grid gap-2 sm:grid-cols-3">
+            {summary.subjects.map(snap => (
+              <div key={snap.subjectId} className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 px-3 dark:border-slate-700">
+                <span className="text-sm font-bold">{snap.subjectLabel}</span>
+                <a href={routeToHref(snap.subjectId)} className={CAMPUS_UI_CLASSES.buttonBase + ' min-h-[44px] text-sm'} title={snap.appName}>
+                  {copy.panel.openSubjectCta}<ArrowRight size={16} aria-hidden="true"/>
+                </a>
+              </div>
+            ))}
+          </nav>
+        )}
+        {panelTab === 'alumno' && <NextLearningStep context={hoyPlan.director} language={language}/>}
         <p className="text-sm text-slate-600 dark:text-slate-300">{t('Consulta el aprendizaje del perfil activo o los registros del aula local. Los XP son recompensas, no una calificación.','Ikusi profil aktiboaren ebidentziak edo alderatu nabigatzaile honetako profilak. XPak sariak dira, ez kalifikazioak.','View evidence for the active profile or compare profiles in this browser. XP is a reward, not a grade.')}</p>
         <nav aria-label={t('Vistas de seguimiento','Jarraipenaren ikuspegiak','Progress views')} className="grid gap-2 sm:grid-cols-3">
           {([
@@ -354,7 +367,6 @@ export function StudentPanelView({
         </>
       ) : (
         <>
-      <NextLearningStep context={hoyPlan.director} language={language}/>
       <PedagogicalOverview data={pedagogy} language={language} audience="student"/>
       <CampusDisclosure testId="student-detailed-evidence" title={t('Mi historial por objetivos y fechas','Nire historia helburuen eta daten arabera','My history by goal and date')}>
         <LearningProfilePanel context={hoyPlan.director} profile={pedagogy.profile} language={language}/>
@@ -896,7 +908,7 @@ export function StudentPanelView({
 
                     <a
                       href={mission.dailyHref}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
                     >
                       <span>{copy.panel.missionGoCta}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -931,7 +943,7 @@ export function StudentPanelView({
               >
                 <div aria-hidden="true" className={`h-1.5 w-full ${theme.topStripClass}`} />
                 <div className="space-y-5 p-6">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span
                         className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${theme.softSurfaceClass} ${theme.accentTextClass}`}
@@ -948,13 +960,7 @@ export function StudentPanelView({
                       </div>
                     </div>
 
-                    <a
-                      href={routeToHref(snap.subjectId)}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${theme.accentBgClass} ${theme.accentHoverBgClass}`}
-                    >
-                      <span>{copy.panel.openSubjectCta}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+
                   </div>
 
                   <div className="space-y-2">

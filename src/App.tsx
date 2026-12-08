@@ -382,6 +382,16 @@ export default function App() {
       ? 'Skip to main content'
       : 'Saltar al contenido principal';
 
+  const returnToPlan = isActiveSubjectRoute(route)&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>;
+  const practiceRoute = route === 'musica' || route === 'arena';
+  const accountAndProfile = (
+    <>
+      {window.location.origin==='https://ikasigune.vercel.app' && <Suspense fallback={null}><LazyCampusAccountPanel language={language}/></Suspense>}
+
+      <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
+    </>
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F8F4] text-[#141C16] dark:bg-[#0D130E] dark:text-[#F1F5F0]">
       <a
@@ -404,9 +414,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {window.location.origin==='https://ikasigune.vercel.app' && <Suspense fallback={null}><LazyCampusAccountPanel language={language}/></Suspense>}
-
-      <LocalProfileSwitcher language={language} displayName={studentSummary.displayName} canSwitch={route==='inicio'||route==='panel'}/>
+      {!practiceRoute && accountAndProfile}
 
       {route === 'inicio' && (
         <>
@@ -466,7 +474,7 @@ export default function App() {
 
       {ActiveSubjectComponent && (
         <div id="ikasigune-main" tabIndex={-1} className="flex-1 focus:outline-none">
-          {isActiveSubjectRoute(route)&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>}
+          {route !== 'musica' && returnToPlan}
           <SubjectErrorBoundary
             subjectKey={`${route}-${retryNonce}`}
             onRetry={handleRetrySubject}
@@ -475,8 +483,11 @@ export default function App() {
               <ActiveSubjectComponent key={`${route}-${retryNonce}`} />
             </Suspense>
           </SubjectErrorBoundary>
+          {route === 'musica' && returnToPlan}
         </div>
       )}
+
+      {practiceRoute && accountAndProfile}
 
       {searchOpen && (
         <Suspense fallback={null}>

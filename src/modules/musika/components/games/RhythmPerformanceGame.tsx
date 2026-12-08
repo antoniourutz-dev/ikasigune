@@ -355,6 +355,45 @@ export const RhythmPerformanceGame: React.FC<{
           </div>
         )}
 
+        {/* Transport + Big Touch/Keyboard Drum Pad */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          {phase === 'playing' || phase === 'countin' ? (
+            <button
+              type="button"
+              onClick={stopSession}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#FDF6E9] cursor-pointer"
+            >
+              <Square className="w-4 h-4" aria-hidden="true" />
+              <span>{t('rhythm.perf.stop')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startPerformance}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
+            >
+              <Play className="w-4 h-4" aria-hidden="true" />
+              <span>{t('rhythm.perf.start')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              registerTap();
+            }}
+            className={`w-full sm:w-auto min-w-[240px] inline-flex items-center justify-center gap-2.5 px-7 py-3 text-base font-bold rounded-2xl border-2 transition-transform select-none cursor-pointer ${
+              tapFlash
+                ? 'scale-95 bg-amber-500 border-amber-600 text-white'
+                : 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-950/70'
+            }`}
+          >
+            <Drum className="w-5 h-5" aria-hidden="true" />
+            <span>{t('rhythm.perf.tapButton')}</span>
+          </button>
+        </div>
+
         {/* Pattern switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -405,45 +444,6 @@ export const RhythmPerformanceGame: React.FC<{
               compact
             />
           </div>
-        </div>
-
-        {/* Transport + Big Touch/Keyboard Drum Pad */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          {phase === 'playing' || phase === 'countin' ? (
-            <button
-              type="button"
-              onClick={stopSession}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl border border-[#E6D3B3] dark:border-[#4A3726] bg-[#FFFDF9] dark:bg-[#241A12] text-[#3B2616] dark:text-[#FDF6E9] cursor-pointer"
-            >
-              <Square className="w-4 h-4" aria-hidden="true" />
-              <span>{t('rhythm.perf.stop')}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={startPerformance}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
-            >
-              <Play className="w-4 h-4" aria-hidden="true" />
-              <span>{t('rhythm.perf.start')}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onPointerDown={(e) => {
-              e.preventDefault();
-              registerTap();
-            }}
-            className={`w-full sm:w-auto min-w-[240px] inline-flex items-center justify-center gap-2.5 px-7 py-3 text-base font-bold rounded-2xl border-2 transition-transform select-none cursor-pointer ${
-              tapFlash
-                ? 'scale-95 bg-amber-500 border-amber-600 text-white'
-                : 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-950/70'
-            }`}
-          >
-            <Drum className="w-5 h-5" aria-hidden="true" />
-            <span>{t('rhythm.perf.tapButton')}</span>
-          </button>
         </div>
 
         {/* High-Resolution Evaluation Report */}

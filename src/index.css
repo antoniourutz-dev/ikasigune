@@ -43,6 +43,20 @@
   --ig-brand-soft: #1B281B;
 }
 
+/* Grow dashboard layouts beyond a standard desktop while keeping reading columns independent. */
+@utility max-w-campus {
+  max-width: calc(80rem + var(--workspace-growth));
+}
+@utility max-w-subject {
+  max-width: calc(72rem + var(--workspace-growth));
+}
+@utility max-w-practice {
+  max-width: calc(64rem + var(--workspace-growth));
+}
+:root {
+  --workspace-growth: clamp(0px, calc(90vw - 72rem), 80rem);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -345,3 +359,18 @@
 @keyframes guardian-think { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg) translateY(-2px); } }
 @keyframes guardian-celebrate { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-6px) rotate(-3deg); } 70% { transform: translateY(-2px) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .guardian-gesture { animation: none !important; } }
+
+.music-question-layout, .music-dictation-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .music-question-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: .5rem;
+  }
+  .music-question-layout > :first-child { padding: .5rem; }
+}
