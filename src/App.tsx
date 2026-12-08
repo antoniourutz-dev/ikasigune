@@ -39,6 +39,7 @@ import {
   parseCampusRoute,
   readLastVisitedSubject,
 } from './campus/subjectRegistry';
+import { trackView } from './campus/metrics';
 import { CampusHeader } from './campus/components/CampusHeader';
 import { CampusHomeView } from './campus/components/CampusHomeView';
 import { CampusFooter } from './campus/components/CampusFooter';
@@ -290,6 +291,12 @@ export default function App() {
       window.removeEventListener('keydown', onGlobalKeyDown);
     };
   }, []);
+
+  // Anonymous count of screen views (see src/campus/metrics.ts). Language changes are not views.
+  useEffect(() => {
+    trackView(route, language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
 
   // Maintain document title, lang, unified dark mode, and last visited subject
   useEffect(() => {

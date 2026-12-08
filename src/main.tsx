@@ -9,6 +9,9 @@ import '@fontsource/ibm-plex-mono/700.css';
 import App from './App.tsx';
 import { loadCampusTheme } from './campus/i18n';
 import './index.css';
+import { installErrorReporting, reportError } from './campus/metrics';
+
+installErrorReporting();
 
 if (loadCampusTheme() === 'dark') {
   document.documentElement.classList.add('dark');
@@ -42,6 +45,7 @@ class AppErrorBoundary extends Component<
   componentDidCatch(error: Error, info: ErrorInfo): void {
     // No error objects, user input, or component props in production logs.
     if(import.meta.env.DEV)console.error('Error en IkasiGune:', error, info);
+    reportError(error, (info.componentStack ?? '').trim().split('\n')[0] ?? '');
     const msg = error?.message ?? '';
     const isDynamicImportError =
       msg.includes('Failed to fetch dynamically imported module') ||
