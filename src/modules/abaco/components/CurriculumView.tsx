@@ -235,7 +235,7 @@ export function CurriculumView({
   const hiddenMissionCount = filteredTopics.length - visibleTopics.length;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 sm:space-y-10">
+    <div className="max-w-subject mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-8 sm:space-y-10">
       {/* 0. Workspace Audience & Stage Bar (keeps TopBar 3-zone contract untouched) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div

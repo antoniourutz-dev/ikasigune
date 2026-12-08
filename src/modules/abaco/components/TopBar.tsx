@@ -24,7 +24,7 @@ export function TopBar({ activeView, onNavigate, onQuickPractice }: TopBarProps)
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#DCD9EA]">
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
+      <div className="max-w-subject mx-auto px-3.5 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
         {/* Zone 1: Single-element brand wordmark */}
         <button
           type="button"

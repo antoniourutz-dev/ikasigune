@@ -93,7 +93,7 @@ export const CAMPUS_MEDIA = {
 export const CAMPUS_UI_CLASSES = {
   focusRing: 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
   navigationControl: 'min-h-[44px] rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
-  container: 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8',
+  container: 'mx-auto w-full max-w-campus px-4 sm:px-6 lg:px-8',
   surfaceCard:
     'rounded-2xl border border-stone-200/90 bg-white dark:border-slate-800 dark:bg-slate-900',
   interactiveCard:
