@@ -220,7 +220,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade, arena }:
   const multiplier = Math.min(4, 1 + Math.floor(combo / 3));
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <section data-ku-arcade={phase} className="max-w-practice mx-auto px-4 sm:px-6 py-2 sm:py-5 space-y-4">
       {!arena && phase === 'intro' && (
         <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-6 sm:p-8 space-y-7">
           <div className="space-y-2 max-w-2xl">
@@ -235,6 +235,19 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade, arena }:
             </p>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#ECEAF4]">
+            <div className="text-xs text-[#6E6A85]">
+              Atajo de teclado: pulsa <strong className="font-mono text-[#232033]">1, 2, 3 o 4</strong> durante la partida para responder más rápido.
+            </div>
+            <button
+              type="button"
+              onClick={startGame}
+              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors whitespace-nowrap shrink-0"
+            >
+              <Play className="w-4 h-4" aria-hidden="true" />
+              Empezar Desafío
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-[#ECEAF4]">
             {/* Track selector */}
             <div className="space-y-2.5">
@@ -350,19 +363,7 @@ export function ArcadeView({ progress, onSelectTrack, onCompleteArcade, arena }:
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#ECEAF4]">
-            <div className="text-xs text-[#6E6A85]">
-              Atajo de teclado: pulsa <strong className="font-mono text-[#232033]">1, 2, 3 o 4</strong> durante la partida para responder más rápido.
-            </div>
-            <button
-              type="button"
-              onClick={startGame}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#58527A] hover:bg-[#484366] rounded-xl transition-colors whitespace-nowrap shrink-0"
-            >
-              <Play className="w-4 h-4" aria-hidden="true" />
-              Empezar Desafío
-            </button>
-          </div>
+
         </div>
       )}
 

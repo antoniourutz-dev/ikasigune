@@ -541,6 +541,7 @@ export function PythagorasLaserGame({
             }
           />
 
+          <div className="ku-scene-console">
           {/* Canvas Arena */}
           <div className="bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg">
             <canvas
@@ -629,6 +630,7 @@ export function PythagorasLaserGame({
             </div>
           </div>
 
+          </div>
           <GameVictoryModal
             open={finished}
             chapterId="laser-pitagoras"

@@ -558,7 +558,7 @@ export function PolynomialForgeGame({
             }
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* 2D Geometric Area-Model Canvas */}
             <div className="lg:col-span-7 bg-[#241F36] rounded-2xl border border-[#463F66] overflow-hidden shadow-md">
               <canvas
