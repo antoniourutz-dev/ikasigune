@@ -1114,7 +1114,7 @@ export const EuskaraGamesHub: React.FC<EuskaraGamesHubProps> = ({
           <div className="mt-6 flex justify-end border-t border-[#E6F1F0] pt-4">
             <button
               type="button"
-              onClick={handleAdvance}
+              data-game-advance onClick={handleAdvance}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0F7E86] px-5 py-2.5 text-sm font-bold text-white shadow-[0_2px_0_#084D52] transition-colors hover:bg-[#0B666D] cursor-pointer"
             >
               <span>

@@ -495,6 +495,7 @@ export const BridgeCrossingGame: React.FC<BridgeCrossingGameProps> = ({
                   </div>
                   <button
                     type="button"
+                    data-game-advance
                     onClick={handleNext}
                     className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F7E86] hover:bg-[#0B666D] px-5 py-3 text-sm font-bold text-white shadow-xs transition cursor-pointer"
                   >

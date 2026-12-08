@@ -376,7 +376,7 @@ export default function App() {
       : 'Saltar al contenido principal';
 
   const returnToPlan = isActiveSubjectRoute(route)&&hasDirectorRouteToday(route)&&<div className="border-b border-[#C7D8B7] bg-[#F0F6E9] px-4 py-2 text-center dark:border-[#354B34] dark:bg-[#151F16]"><a href="#/" className="inline-flex min-h-[36px] items-center gap-2 text-sm font-bold text-[#3F5F22] underline-offset-4 hover:underline dark:text-[#A9CE7A]">{language==='eu'?'Itzuli Kimuren ibilbidera':language==='en'?'Back to Kimu’s learning path':'Volver a mi recorrido con Kimu'}</a></div>;
-  const practiceRoute = route === 'musica' || route === 'arena';
+  const practiceRoute = isActiveSubjectRoute(route) || route === 'arena';
   const accountAndProfile = (
     <>
       {window.location.origin==='https://ikasigune.vercel.app' && <Suspense fallback={null}><LazyCampusAccountPanel language={language}/></Suspense>}

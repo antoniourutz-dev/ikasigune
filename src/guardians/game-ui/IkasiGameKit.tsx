@@ -633,6 +633,25 @@ export function GameResults({
         {subtitle && <p className="text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>}
       </div>
 
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
+        <button
+          type="button"
+          onClick={onRestart}
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all cursor-pointer`}
+        >
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          <span>{resolvedReplayLabel}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onBack}
+          style={{ backgroundColor: theme.accentHex }}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white border-b-[3px] border-black/20 hover:brightness-105 active:border-b-0 active:translate-y-[2px] rounded-xl transition-all cursor-pointer"
+        >
+          <span>{backLabel}</span>
+        </button>
+      </div>
+
       <div
         className="flex items-center justify-center gap-2"
         aria-label={`${stars} de 3 estrellas`}
@@ -681,24 +700,7 @@ export function GameResults({
 
       {resolvedExtra && <div className="pt-1">{resolvedExtra}</div>}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-2">
-        <button
-          type="button"
-          onClick={onRestart}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 ${theme.softSurfaceClass} hover:brightness-95 border ${theme.borderClass} rounded-xl transition-all cursor-pointer`}
-        >
-          <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          <span>{resolvedReplayLabel}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onBack}
-          style={{ backgroundColor: theme.accentHex }}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white border-b-[3px] border-black/20 hover:brightness-105 active:border-b-0 active:translate-y-[2px] rounded-xl transition-all cursor-pointer"
-        >
-          <span>{backLabel}</span>
-        </button>
-      </div>
+
     </div>
   );
 
