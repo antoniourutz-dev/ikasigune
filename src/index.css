@@ -374,3 +374,21 @@
   }
   .music-question-layout > :first-child { padding: .5rem; }
 }
+
+@media (min-width: 100rem) {
+  .music-game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "stage tools";
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .music-game-layout:has(> .music-social-hud) {
+    grid-template-areas: "hud hud" "stage tools";
+  }
+  .music-game-layout > * { margin-block: 0; }
+  .music-game-layout > [data-activity-ui="question"] { grid-area: stage; }
+  .music-game-tools { grid-area: tools; }
+  .music-social-hud { grid-area: hud; }
+  .music-game-layout div:has(> canvas) { max-width: 70rem; margin-inline: auto; }
+}
