@@ -735,7 +735,7 @@ export function ParabolicCannonGame({
             }
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Interactive 2D Trajectory Canvas */}
             <div className="lg:col-span-7 bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-xs">
