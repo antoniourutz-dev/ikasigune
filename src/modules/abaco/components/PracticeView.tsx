@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { mathLearningGoal } from '../../../campus/learningGoals';
 import { LearningGoalCard } from '../../../campus/ui/LearningGoalCard';
 import { ActivityFeedback, ActivityHint, ActivityMetrics, ActivityProgress, ActivitySurface } from '../../../campus/ui/ActivityUI';
@@ -103,6 +104,7 @@ export function PracticeView({
   const [triedWrongValues, setTriedWrongValues] = useState<string[]>([]);
   const [secondChancePrompt, setSecondChancePrompt] = useState<string | null>(null);
 
+  const answerField = useRef<HTMLInputElement>(null);
   const [inputMode, setInputMode] = useState<'opciones' | 'teclado'>('opciones');
   const [typedAnswer, setTypedAnswer] = useState('');
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
@@ -351,17 +353,355 @@ export function PracticeView({
   const mascotMood = secondChancePrompt ? 'thinking' : companionReaction.mood;
 
   return (
-    <section className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
+    <section className="max-w-practice mx-auto px-3.5 sm:px-6 py-5 sm:py-7 [@media(max-height:450px)]:pt-1 space-y-5 sm:space-y-6">
+      <header>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <button
+            type="button"
+            onClick={onBackToCurriculum}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Volver a la ruta
+          </button>
+          {practiceTab === 'adaptativa' && !sessionFinished && (
+            <div role="group" aria-label="Modo de respuesta" className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setInputMode('opciones')}
+                aria-pressed={inputMode==='opciones'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
+                  inputMode === 'opciones'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Opciones
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  flushSync(() => setInputMode('teclado'));
+                  answerField.current?.focus();
+                }}
+                aria-pressed={inputMode==='teclado'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
+                  inputMode === 'teclado'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Escribir
+              </button>
+            </div>
+          )}
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">{topic.title}</h1>
+      </header>
+      {/* Main Area: 8-Format Activity Workshop OR Adaptive Practice Session */}
+      {practiceTab === 'taller' ? (
+        <ActivityWorkshop
+          trackId={topic.trackId}
+          companionId={progress.selectedCompanion}
+          accessoryId={progress.kiboAccessoryId}
+          soundEnabled={progress.soundEnabled}
+          onActivitySolved={onAnswerSubmitted}
+        />
+      ) : sessionFinished ? (
+        <ActivitySurface subject="matematicas" kind="result" testId="math-practice-summary" className="text-center space-y-5">
+          <div className="max-w-lg mx-auto text-left">
+            <MascotGuide
+              companionId={progress.selectedCompanion}
+              mood={companionReaction.mood}
+              trackId={topic.trackId}
+              headline={companionReaction.headline}
+              message={companionReaction.message}
+              compact={stageTheme.companionCompact}
+              equippedAccessoryId={progress.kiboAccessoryId}
+            />
+
+          </div>
+          <div className="space-y-2 max-w-md mx-auto">
+            <h2 className="font-display text-3xl font-bold text-slate-900">
+              Serie completada
+            </h2>
+            <p className="text-sm text-[#58536B]">
+              Resolviste <strong className="font-mono text-[#232033]">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#58527A]">+{sessionXp} XP</strong>.
+              {' '}De ellos, <strong>{sessionCorrect - sessionMetrics.firstTryCorrect}</strong> con ayuda o en el segundo intento.
+            </p>
+          </div>
+
+          <ActivityMetrics subject="matematicas" metrics={[
+            {label:'Precisión por intento',value:`${sessionMetrics.attempts>0?Math.round(sessionCorrect/sessionMetrics.attempts*100):0}%`,detail:`${sessionCorrect}/${sessionMetrics.attempts} respuestas`,kind:'evidence'},
+            {label:'A la primera sin ayuda',value:`${sessionMetrics.firstTryCorrect}/${SESSION_LENGTH}`,kind:'evidence'},
+            {label:'XP ganados',value:`+${sessionXp}`,detail:'Recompensa de la serie',kind:'reward'},
+          ]}/>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleRestartSession}
+              className={activity.primary}
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              Nueva serie de 5 ejercicios
+            </button>
+            {difficulty !== 'desafio' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextDiff = difficulty === 'inicial' ? 'intermedio' : 'desafio';
+                  setDifficulty(nextDiff);
+                  setQuestionIndex(0);
+                  setSessionMetrics(emptyPracticeSession());
+                  sessionRecorded.current = false;
+                  setSessionFinished(false);
+                  setCleanStreak(0);
+                  setMissStreak(0);
+                  setAdaptiveNotice(null);
+                  setTriedWrongValues([]);
+                  setSecondChancePrompt(null);
+                  setRawProblem(generateProblem(topicId, nextDiff));
+                  setTypedAnswer('');
+                  setSelectedChoice(null);
+                  setHintLevel(0); guideConsulted.current=false;
+                  setFeedback(null);
+                }}
+                className={activity.secondary}
+              >
+                Subir a nivel {difficulty === 'inicial' ? 'Intermedio' : 'Desafío'}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onBackToCurriculum}
+              className={activity.secondary}
+            >
+              Elegir otro tema
+            </button>
+          </div>
+        </ActivitySurface>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Left: Visual Diagram + Question Prompt + Optional Scratchpad */}
+          <ActivitySurface subject="matematicas" className="lg:col-span-7 space-y-4">
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-[#6E6A85]">
+                Problema {questionIndex + 1} · Nivel {difficulty}
+                {selectedInterest !== 'variado' && (
+                  <>
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    <span className="text-[#58527A] font-semibold">Interés: {activeInterest.shortName}</span>
+                  </>
+                )}
+              </div>
+              <h2 className={activity.prompt}>
+                {problem.prompt}
+              </h2>
+              {problem.expression && (
+                <div data-testid="math-practice-expression" className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
+                  {problem.expression}
+                </div>
+              )}
+              {problem.strategyNote && (
+                <div className="text-xs text-emerald-900 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2">
+                  <strong>Estrategia mental:</strong> {problem.strategyNote}
+                </div>
+              )}
+            </div>
+
+            {/* Live Problem SVG Diagram */}
+            <div className="math-grid-bg rounded-xl border border-slate-200 p-4">
+              <ProblemVisual visual={problem.visual} />
+            </div>
+
+            {/* Optional Tactile Math Scratchpad */}
+            {showScratchpad && <ScratchpadCanvas resetNonce={scratchpadNonce} />}
+
+          </ActivitySurface>
+
+          {/* Right: Reactive Peer Companion + Answer Deck & Feedback */}
+          <div className="lg:col-span-5 space-y-4">
+
+
+            <ActivitySurface subject="matematicas" kind="answer" className="space-y-4">
+              <h3 className="text-base font-bold text-slate-900">Tu respuesta</h3>
+
+              {inputMode === 'opciones' ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-3">
+                    {problem.choices.map((choice, idx) => {
+                      const isExpected = choice === problem.expectedDisplay;
+                      const isChosen = choice === selectedChoice;
+                      const wasTriedWrong = triedWrongValues.includes(choice);
+                      let btnStyle = stageTheme.tactileButtons
+                        ? 'bg-[#FFFDF9] hover:bg-[#F5F4FA] border-[#DCD9EA] border-b-[3px] border-b-[#C6C1DE] hover:border-[#58527A] text-[#232033] active:translate-y-[1px]'
+                        : 'bg-[#F5F4FA] hover:bg-[#EBE8F7] border-[#DCD9EA] text-[#232033]';
+
+                      if (feedback !== null) {
+                        if (isExpected) {
+                          btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
+                        } else if (isChosen && !isExpected) {
+                          btnStyle = 'bg-red-50 border-red-400 text-red-950';
+                        } else {
+                          btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
+                        }
+                      } else if (wasTriedWrong) {
+                        btnStyle =
+                          'bg-amber-50/70 border-amber-300 text-amber-800/70 line-through cursor-not-allowed';
+                      }
+
+                      return (
+                        <button
+                          key={choice}
+                          type="button"
+                          disabled={feedback !== null || wasTriedWrong}
+                          onClick={() => submitAnswerValue(choice)}
+                          className={`${activity.choice} relative min-h-[58px] px-3 py-3 border-2 font-mono text-lg font-bold tabular-nums ${btnStyle}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="hidden sm:inline absolute top-1.5 left-2 text-[10px] font-sans font-semibold text-slate-400"
+                          >
+                            {idx + 1}
+                          </span>
+                          {choice}
+                          {problem.unit ? ` ${problem.unit}` : ''}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="hidden sm:block text-[11px] text-slate-400 text-right">
+                    Atajo: teclas 1–4 para elegir · Enter para seguir
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleFormSubmit} className="space-y-3">
+                  <label htmlFor="practice-answer-input" className="block text-xs text-slate-600">
+                    {problem.answerType === 'fraction'
+                      ? 'Escribe un número entero o una fracción (ejemplo: 3/4)'
+                      : 'Escribe el valor numérico exacto (puedes usar signo − para negativos)'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="practice-answer-input"
+                      ref={answerField}
+                      type="text"
+                      value={typedAnswer}
+                      disabled={feedback !== null}
+                      onChange={(e) => setTypedAnswer(e.target.value)}
+                      placeholder={problem.answerType === 'fraction' ? 'Ej. 3/4' : 'Ej. 12'}
+                      className={activity.input+' flex-1 font-mono font-semibold text-lg'}
+                    />
+                    {problem.unit && (
+                      <span className="font-mono text-sm font-semibold text-slate-600">
+                        {problem.unit}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={feedback !== null || typedAnswer.trim().length === 0}
+                    className={activity.primary+' w-full'}
+                  >
+                    {triedWrongValues.length > 0 ? 'Comprobar 2.º intento' : 'Comprobar respuesta'}
+                  </button>
+                </form>
+              )}
+
+              {/* Gentle Second-Chance Banner (1st miss) */}
+              {secondChancePrompt && !feedback && (
+                <ActivityFeedback outcome="retry" title="¡Tienes otra oportunidad!">
+                  Mira la Pista 1 en el panel de la pregunta y prueba de nuevo.
+                </ActivityFeedback>
+              )}
+
+              {/* Immediate Dual-Coded Feedback & Worked Solution */}
+              {feedback && (
+                <ActivityFeedback
+                  outcome={feedback.status==='correct'?(feedback.assisted?'assisted':'correct'):'incorrect'}
+                  title={feedback.status==='correct'?(feedback.secondTrySuccess?'¡Lo clavaste en el 2.º intento!':progress.currentStreak>=5?'¡Racha legendaria! Imparable':progress.currentStreak>=3?`¡En racha de ${progress.currentStreak}! Mente afilada`:'¡Correcto!'):<span>Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit?` ${problem.unit}`:''}</span></span>}
+                  detail={<>{feedback.status==='correct'&&feedback.assisted&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
+                  action={<button type="button" onClick={handleNextQuestion} className={activity.primary+' w-full'}>{questionIndex+1>=SESSION_LENGTH?'Ver resumen de la serie':'Siguiente ejercicio'}<ArrowRight className="size-4" aria-hidden="true"/></button>}
+                >
+                  <p className="text-sm leading-relaxed">
+                    <strong>Explicación:</strong> {problem.explanation}
+                  </p>
+
+                  <div className="rounded-xl bg-white/85 border border-slate-200/80 px-3 py-2.5 space-y-1 text-xs text-slate-700">
+                    <div className="font-bold text-[#1D4ED8] inline-flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Truco de Ku · {storyGuide.metaphorTitle}</span>
+                    </div>
+                    {feedback.status === 'correct' ? (
+                      <p className="leading-relaxed">{storyGuide.mentalTrick}</p>
+                    ) : (
+                      <>
+                        <p className="leading-relaxed">
+                          <strong className="text-amber-800">Ojo con la trampa:</strong>{' '}
+                          {storyGuide.commonTrap}
+                        </p>
+                        <p className="leading-relaxed">
+                          <strong className="text-emerald-800">Truco rápido:</strong>{' '}
+                          {storyGuide.mentalTrick}
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                </ActivityFeedback>
+              )}
+            </ActivitySurface>
+            {/* Socratic Hints Panel */}
+            <div className="space-y-3 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500">
+                  ¿Necesitas orientación sin revelar la respuesta?
+                </span>
+                <button
+                  type="button"
+                  disabled={hintLevel >= 2 || feedback !== null}
+                  onClick={() => setHintLevel((lvl) => (lvl < 2 ? ((lvl + 1) as 1 | 2) : 2))}
+                  aria-expanded={hintLevel>0} className={activity.secondary+' text-xs'}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  {hintLevel === 0
+                    ? 'Pedir pista 1'
+                    : hintLevel === 1
+                    ? 'Pedir pista 2'
+                    : 'Todas las pistas visibles'}
+                </button>
+              </div>
+
+              {hintLevel >= 1 && (
+                <ActivityHint>
+                  <p>
+                    <strong>Pista 1 (Estrategia):</strong> {problem.hints[0]}
+                  </p>
+                  {hintLevel >= 2 && (
+                    <p className="pt-2 border-t border-amber-200/70">
+                      <strong>Pista 2 (Primer paso):</strong> {problem.hints[1]}
+                    </p>
+                  )}
+                </ActivityHint>
+              )}
+            </div>
+            <MascotGuide
+              companionId={progress.selectedCompanion}
+              mood={mascotMood}
+              trackId={topic.trackId}
+              headline={mascotHeadline}
+              message={mascotMessage}
+              compact={true}
+              equippedAccessoryId={progress.kiboAccessoryId}
+            />
+
+          </div>
+        </div>
+      )}
+
       {/* Top Breadcrumb & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          onClick={onBackToCurriculum}
-          className="inline-flex items-center gap-1.5 min-h-[40px] px-2 -ml-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Volver a la ruta
-        </button>
+
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Practice mode toggle: Adaptive series vs 8-format Activity Workshop */}
@@ -496,9 +836,7 @@ export function PracticeView({
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">Racha {progress.currentStreak}</span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">
-              {topic.title}
-            </h1>
+
           </div>
 
           {practiceTab === 'adaptativa' && (
@@ -645,330 +983,6 @@ export function PracticeView({
         )}
       </div>
 
-      {/* Main Area: 8-Format Activity Workshop OR Adaptive Practice Session */}
-      {practiceTab === 'taller' ? (
-        <ActivityWorkshop
-          trackId={topic.trackId}
-          companionId={progress.selectedCompanion}
-          accessoryId={progress.kiboAccessoryId}
-          soundEnabled={progress.soundEnabled}
-          onActivitySolved={onAnswerSubmitted}
-        />
-      ) : sessionFinished ? (
-        <ActivitySurface subject="matematicas" kind="result" testId="math-practice-summary" className="text-center space-y-5">
-          <div className="max-w-lg mx-auto text-left">
-            <MascotGuide
-              companionId={progress.selectedCompanion}
-              mood={companionReaction.mood}
-              trackId={topic.trackId}
-              headline={companionReaction.headline}
-              message={companionReaction.message}
-              compact={stageTheme.companionCompact}
-              equippedAccessoryId={progress.kiboAccessoryId}
-            />
-          </div>
-          <div className="space-y-2 max-w-md mx-auto">
-            <h2 className="font-display text-3xl font-bold text-slate-900">
-              Serie completada
-            </h2>
-            <p className="text-sm text-[#58536B]">
-              Resolviste <strong className="font-mono text-[#232033]">{sessionCorrect} de {SESSION_LENGTH}</strong> ejercicios y ganaste <strong className="font-mono text-[#58527A]">+{sessionXp} XP</strong>.
-              {' '}De ellos, <strong>{sessionCorrect - sessionMetrics.firstTryCorrect}</strong> con ayuda o en el segundo intento.
-            </p>
-          </div>
-
-          <ActivityMetrics subject="matematicas" metrics={[
-            {label:'Precisión por intento',value:`${sessionMetrics.attempts>0?Math.round(sessionCorrect/sessionMetrics.attempts*100):0}%`,detail:`${sessionCorrect}/${sessionMetrics.attempts} respuestas`,kind:'evidence'},
-            {label:'A la primera sin ayuda',value:`${sessionMetrics.firstTryCorrect}/${SESSION_LENGTH}`,kind:'evidence'},
-            {label:'XP ganados',value:`+${sessionXp}`,detail:'Recompensa de la serie',kind:'reward'},
-          ]}/>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={handleRestartSession}
-              className={activity.primary}
-            >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              Nueva serie de 5 ejercicios
-            </button>
-            {difficulty !== 'desafio' && (
-              <button
-                type="button"
-                onClick={() => {
-                  const nextDiff = difficulty === 'inicial' ? 'intermedio' : 'desafio';
-                  setDifficulty(nextDiff);
-                  setQuestionIndex(0);
-                  setSessionMetrics(emptyPracticeSession());
-                  sessionRecorded.current = false;
-                  setSessionFinished(false);
-                  setCleanStreak(0);
-                  setMissStreak(0);
-                  setAdaptiveNotice(null);
-                  setTriedWrongValues([]);
-                  setSecondChancePrompt(null);
-                  setRawProblem(generateProblem(topicId, nextDiff));
-                  setTypedAnswer('');
-                  setSelectedChoice(null);
-                  setHintLevel(0); guideConsulted.current=false;
-                  setFeedback(null);
-                }}
-                className={activity.secondary}
-              >
-                Subir a nivel {difficulty === 'inicial' ? 'Intermedio' : 'Desafío'}
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onBackToCurriculum}
-              className={activity.secondary}
-            >
-              Elegir otro tema
-            </button>
-          </div>
-        </ActivitySurface>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Left: Visual Diagram + Question Prompt + Optional Scratchpad */}
-          <ActivitySurface subject="matematicas" className="lg:col-span-7 space-y-4">
-            <div className="space-y-2">
-              <div className="text-xs font-medium text-[#6E6A85]">
-                Problema {questionIndex + 1} · Nivel {difficulty}
-                {selectedInterest !== 'variado' && (
-                  <>
-                    <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span className="text-[#58527A] font-semibold">Interés: {activeInterest.shortName}</span>
-                  </>
-                )}
-              </div>
-              <h2 className={activity.prompt}>
-                {problem.prompt}
-              </h2>
-              {problem.expression && (
-                <div data-testid="math-practice-expression" className="inline-block font-mono text-lg sm:text-xl font-semibold text-[#433E61] bg-[#F5F4FA] border border-[#DCD9EA] px-3.5 py-2 rounded-xl tabular-nums mt-1">
-                  {problem.expression}
-                </div>
-              )}
-              {problem.strategyNote && (
-                <div className="text-xs text-emerald-900 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2">
-                  <strong>Estrategia mental:</strong> {problem.strategyNote}
-                </div>
-              )}
-            </div>
-
-            {/* Live Problem SVG Diagram */}
-            <div className="math-grid-bg rounded-xl border border-slate-200 p-4">
-              <ProblemVisual visual={problem.visual} />
-            </div>
-
-            {/* Optional Tactile Math Scratchpad */}
-            {showScratchpad && <ScratchpadCanvas resetNonce={scratchpadNonce} />}
-
-            {/* Socratic Hints Panel */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-500">
-                  ¿Necesitas orientación sin revelar la respuesta?
-                </span>
-                <button
-                  type="button"
-                  disabled={hintLevel >= 2 || feedback !== null}
-                  onClick={() => setHintLevel((lvl) => (lvl < 2 ? ((lvl + 1) as 1 | 2) : 2))}
-                  aria-expanded={hintLevel>0} className={activity.secondary+' text-xs'}
-                >
-                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  {hintLevel === 0
-                    ? 'Pedir pista 1'
-                    : hintLevel === 1
-                    ? 'Pedir pista 2'
-                    : 'Todas las pistas visibles'}
-                </button>
-              </div>
-
-              {hintLevel >= 1 && (
-                <ActivityHint>
-                  <p>
-                    <strong>Pista 1 (Estrategia):</strong> {problem.hints[0]}
-                  </p>
-                  {hintLevel >= 2 && (
-                    <p className="pt-2 border-t border-amber-200/70">
-                      <strong>Pista 2 (Primer paso):</strong> {problem.hints[1]}
-                    </p>
-                  )}
-                </ActivityHint>
-              )}
-            </div>
-          </ActivitySurface>
-
-          {/* Right: Reactive Peer Companion + Answer Deck & Feedback */}
-          <div className="lg:col-span-5 space-y-4">
-            <MascotGuide
-              companionId={progress.selectedCompanion}
-              mood={mascotMood}
-              trackId={topic.trackId}
-              headline={mascotHeadline}
-              message={mascotMessage}
-              compact={true}
-              equippedAccessoryId={progress.kiboAccessoryId}
-            />
-
-            <ActivitySurface subject="matematicas" kind="answer" className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-slate-900">Tu respuesta</h3>
-                <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setInputMode('opciones')}
-                    aria-pressed={inputMode==='opciones'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
-                      inputMode === 'opciones'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Opciones
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInputMode('teclado')}
-                    aria-pressed={inputMode==='teclado'} className={`${activity.choice} px-2.5 py-1 text-xs font-medium ${
-                      inputMode === 'teclado'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Escribir
-                  </button>
-                </div>
-              </div>
-
-              {inputMode === 'opciones' ? (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-3">
-                    {problem.choices.map((choice, idx) => {
-                      const isExpected = choice === problem.expectedDisplay;
-                      const isChosen = choice === selectedChoice;
-                      const wasTriedWrong = triedWrongValues.includes(choice);
-                      let btnStyle = stageTheme.tactileButtons
-                        ? 'bg-[#FFFDF9] hover:bg-[#F5F4FA] border-[#DCD9EA] border-b-[3px] border-b-[#C6C1DE] hover:border-[#58527A] text-[#232033] active:translate-y-[1px]'
-                        : 'bg-[#F5F4FA] hover:bg-[#EBE8F7] border-[#DCD9EA] text-[#232033]';
-
-                      if (feedback !== null) {
-                        if (isExpected) {
-                          btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
-                        } else if (isChosen && !isExpected) {
-                          btnStyle = 'bg-red-50 border-red-400 text-red-950';
-                        } else {
-                          btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
-                        }
-                      } else if (wasTriedWrong) {
-                        btnStyle =
-                          'bg-amber-50/70 border-amber-300 text-amber-800/70 line-through cursor-not-allowed';
-                      }
-
-                      return (
-                        <button
-                          key={choice}
-                          type="button"
-                          disabled={feedback !== null || wasTriedWrong}
-                          onClick={() => submitAnswerValue(choice)}
-                          className={`${activity.choice} relative min-h-[58px] px-3 py-3 border-2 font-mono text-lg font-bold tabular-nums ${btnStyle}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="hidden sm:inline absolute top-1.5 left-2 text-[10px] font-sans font-semibold text-slate-400"
-                          >
-                            {idx + 1}
-                          </span>
-                          {choice}
-                          {problem.unit ? ` ${problem.unit}` : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="hidden sm:block text-[11px] text-slate-400 text-right">
-                    Atajo: teclas 1–4 para elegir · Enter para seguir
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-3">
-                  <label htmlFor="practice-answer-input" className="block text-xs text-slate-600">
-                    {problem.answerType === 'fraction'
-                      ? 'Escribe un número entero o una fracción (ejemplo: 3/4)'
-                      : 'Escribe el valor numérico exacto (puedes usar signo − para negativos)'}
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="practice-answer-input"
-                      type="text"
-                      value={typedAnswer}
-                      disabled={feedback !== null}
-                      onChange={(e) => setTypedAnswer(e.target.value)}
-                      placeholder={problem.answerType === 'fraction' ? 'Ej. 3/4' : 'Ej. 12'}
-                      className={activity.input+' flex-1 font-mono font-semibold text-lg'}
-                    />
-                    {problem.unit && (
-                      <span className="font-mono text-sm font-semibold text-slate-600">
-                        {problem.unit}
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={feedback !== null || typedAnswer.trim().length === 0}
-                    className={activity.primary+' w-full'}
-                  >
-                    {triedWrongValues.length > 0 ? 'Comprobar 2.º intento' : 'Comprobar respuesta'}
-                  </button>
-                </form>
-              )}
-
-              {/* Gentle Second-Chance Banner (1st miss) */}
-              {secondChancePrompt && !feedback && (
-                <ActivityFeedback outcome="retry" title="¡Tienes otra oportunidad!">
-                  Mira la Pista 1 en el panel de la pregunta y prueba de nuevo.
-                </ActivityFeedback>
-              )}
-
-              {/* Immediate Dual-Coded Feedback & Worked Solution */}
-              {feedback && (
-                <ActivityFeedback
-                  outcome={feedback.status==='correct'?(feedback.assisted?'assisted':'correct'):'incorrect'}
-                  title={feedback.status==='correct'?(feedback.secondTrySuccess?'¡Lo clavaste en el 2.º intento!':progress.currentStreak>=5?'¡Racha legendaria! Imparable':progress.currentStreak>=3?`¡En racha de ${progress.currentStreak}! Mente afilada`:'¡Correcto!'):<span>Respuesta esperada: <span className="font-mono">{problem.expectedDisplay}{problem.unit?` ${problem.unit}`:''}</span></span>}
-                  detail={<>{feedback.status==='correct'&&feedback.assisted&&<span className="mr-2">Con ayuda registrada</span>}{feedback.xpDelta>0&&`+${feedback.xpDelta} XP`}</>}
-                  action={<button type="button" onClick={handleNextQuestion} className={activity.primary+' w-full'}>{questionIndex+1>=SESSION_LENGTH?'Ver resumen de la serie':'Siguiente ejercicio'}<ArrowRight className="size-4" aria-hidden="true"/></button>}
-                >
-                  <p className="text-sm leading-relaxed">
-                    <strong>Explicación:</strong> {problem.explanation}
-                  </p>
-
-                  <div className="rounded-xl bg-white/85 border border-slate-200/80 px-3 py-2.5 space-y-1 text-xs text-slate-700">
-                    <div className="font-bold text-[#1D4ED8] inline-flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Truco de Ku · {storyGuide.metaphorTitle}</span>
-                    </div>
-                    {feedback.status === 'correct' ? (
-                      <p className="leading-relaxed">{storyGuide.mentalTrick}</p>
-                    ) : (
-                      <>
-                        <p className="leading-relaxed">
-                          <strong className="text-amber-800">Ojo con la trampa:</strong>{' '}
-                          {storyGuide.commonTrap}
-                        </p>
-                        <p className="leading-relaxed">
-                          <strong className="text-emerald-800">Truco rápido:</strong>{' '}
-                          {storyGuide.mentalTrick}
-                        </p>
-                      </>
-                    )}
-                  </div>
-
-                </ActivityFeedback>
-              )}
-            </ActivitySurface>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

@@ -588,7 +588,7 @@ export const EarTrainingGame: React.FC<{
         </div>
       }
     >
-      <div className="space-y-3">
+      <div className="music-question-layout">
         {/* Audio playback + Staff Stage (Shuffle / Listen / Reveal) */}
         <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8] dark:border-[#3B2E1E] flex flex-col items-center gap-2.5 text-center">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 max-w-lg">
