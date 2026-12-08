@@ -466,7 +466,7 @@ export function LighthouseBeaconGame({
             }
           />
 
-          <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl overflow-hidden shadow-xs">
+          <div className="ku-scene-console bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl overflow-hidden shadow-xs">
             <div className="relative bg-[#28233C]">
               <canvas
                 ref={canvasRef}
