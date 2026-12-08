@@ -483,6 +483,26 @@ export function SymmetryMosaicGame({
             </div>
 
             <div className="lg:col-span-5 bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCells([])}
+                  disabled={finished || selectedCells.length === 0}
+                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 disabled:opacity-40 rounded-xl transition-colors cursor-pointer"
+                >
+                  <Eraser className="w-4 h-4" aria-hidden="true" />
+                  Limpiar
+                </button>
+                <button
+                  type="button"
+                  disabled={finished}
+                  onClick={handleCheckMosaic}
+                  className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484266] border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  Comprobar espejo
+                </button>
+              </div>
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-1 min-w-0">
                   <div className="text-xs font-bold text-[#58527A] inline-flex items-center gap-1.5">
@@ -525,26 +545,7 @@ export function SymmetryMosaicGame({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCells([])}
-                  disabled={finished || selectedCells.length === 0}
-                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 disabled:opacity-40 rounded-xl transition-colors cursor-pointer"
-                >
-                  <Eraser className="w-4 h-4" aria-hidden="true" />
-                  Limpiar
-                </button>
-                <button
-                  type="button"
-                  disabled={finished}
-                  onClick={handleCheckMosaic}
-                  className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-[#58527A] hover:bg-[#484266] border-b-[3px] border-[#373250] active:border-b-0 active:translate-y-[2px] rounded-xl transition-all whitespace-nowrap cursor-pointer"
-                >
-                  <Check className="w-4 h-4" aria-hidden="true" />
-                  Comprobar espejo
-                </button>
-              </div>
+
 
               <HintPanel guardian="ku" open={showHint} hint={currentPuzzle.hint} />
 
