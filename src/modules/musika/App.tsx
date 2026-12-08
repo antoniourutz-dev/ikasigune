@@ -6,7 +6,6 @@ import {
   Home,
   Library,
   Maximize2,
-  Menu,
   Minimize2,
   Moon,
   Piano,
@@ -15,7 +14,6 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import { GuardianAvatar } from '../../guardians/GuardianAvatar';
 import { getWorldName } from '../../guardians/worldThemes';
@@ -41,6 +39,14 @@ import { HomeView } from './components/views/HomeView';
 import type { InstrumentsTabId } from './components/instruments/InstrumentsView';
 import type { LabTabId } from './components/lab/LabView';
 import { scrollBehavior } from '../../campus/motion';
+import {
+  SUBJECT_ACTION_BUTTON,
+  SUBJECT_ACTION_BUTTON_BASE,
+  SUBJECT_BOTTOM_NAV_PADDING,
+  SubjectBar,
+  SubjectBottomNav,
+  type SubjectNavItem,
+} from '../../campus/ui/SubjectChrome';
 import { getDoinuSkill } from './logic/doinuCompetencies';
 import { doinuDueSkills } from './logic/doinuTutor';
 import { PERFORMANCE_PATTERNS } from './music/theory';
@@ -193,14 +199,6 @@ function AppContent() {
     const tab = readMusikaHashParams().get('tab') as LabTabId | null;
     return tab && VALID_LAB_TABS.includes(tab) ? tab : 'rhythmLab';
   });
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const musicMenuButton=useRef<HTMLButtonElement>(null);
-  const musicNavLabel=language==='eu'?'MusikaLab nabigazioa':language==='en'?'MusikaLab navigation':'Navegación de MusikaLab';
-  useEffect(()=>{
-    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&mobileMenuOpen){setMobileMenuOpen(false);musicMenuButton.current?.focus();}};
-    window.addEventListener('keydown',onKey);
-    return()=>window.removeEventListener('keydown',onKey);
-  },[mobileMenuOpen]);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
@@ -278,7 +276,6 @@ function AppContent() {
     setGamesFilter(filter);
     if(nextSection==='tutor')setTutorSkill(undefined);
     setSection(nextSection);
-    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
@@ -291,7 +288,6 @@ function AppContent() {
   ) => {
     musikaMidiEngine.stop();
     audioEngine.stopAll();
-    setMobileMenuOpen(false);
     if (target.kind === 'ear') {
       setActiveGame({ gameId: 'ear-training', earMode: 'instrument' });
       setSection('games');
@@ -316,12 +312,11 @@ function AppContent() {
     audioEngine.stopAll();
     setActiveGame(config);
     setSection('games');
-    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const launchTutorGame=(config:GameLaunchConfig,skillId:string)=>{
-    musikaMidiEngine.stop();audioEngine.stopAll();setTutorSkill(skillId);setSection('tutor');setActiveGame(config);setMobileMenuOpen(false);window.scrollTo({top:0,behavior:scrollBehavior()});
+    musikaMidiEngine.stop();audioEngine.stopAll();setTutorSkill(skillId);setSection('tutor');setActiveGame(config);window.scrollTo({top:0,behavior:scrollBehavior()});
   };
 
   const toggleMute = () => {
@@ -342,218 +337,101 @@ function AppContent() {
     }
   };
 
-  const navItems: { id: AppSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const navItems: SubjectNavItem<AppSection>[] = [
     { id: 'home', label: t('nav.home'), icon: Home },
-    { id: 'tutor', label:tutorLabel, icon: BookOpen },
+    { id: 'tutor', label: tutorLabel, compactLabel: language === 'eu' ? 'Tutorea' : 'Tutor', icon: BookOpen },
     { id: 'games', label: t('nav.games'), icon: Gamepad2 },
     { id: 'courses', label: t('nav.courses'), icon: BookOpen },
     { id: 'instruments', label: t('nav.instruments'), icon: Piano },
     { id: 'lab', label: t('nav.lab'), icon: Sliders },
-    { id: 'library', label: t('nav.library'), icon: Library },
+    { id: 'library', label: t('nav.library'), shortLabel: t('nav.libraryShort'), compactLabel: t('nav.libraryShort'), icon: Library },
     { id: 'progress', label: t('nav.progress'), icon: Trophy },
   ];
-
-  const SidebarControls = () => (
-    <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-      {/* Language is chosen once in the campus header. */}
-      {/* Notation Selector */}
-      <div className="space-y-1">
-        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          {t('app.notationLabel')}
-        </span>
-        <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-          <button
-            type="button"
-            onClick={() => setNotation('latin')}
-            className={`py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              notation === 'latin'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {t('app.notationLatin')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setNotation('anglo')}
-            className={`py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              notation === 'anglo'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {t('app.notationAnglo')}
-          </button>
-        </div>
-      </div>
-
-      {/* Utility Icon Row: Theme, Sound, Classroom Fullscreen */}
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
-          title={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
-          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? t('app.soundOff') : t('app.soundOn')}
-          title={muted ? t('app.soundOff') : t('app.soundOn')}
-          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          {muted ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
-          title={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
-          className="flex-1 flex items-center justify-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-        </button>
-      </div>
-    </div>
-  );
+  const activeTab = activeGame ? null : section;
 
   return (
-    <div className="min-h-[calc(100dvh-67px)] flex flex-col lg:flex-row bg-[#FBF8F3] dark:bg-[#120F0C] text-[#1A1612] dark:text-[#F5F1EB]">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-[calc(100dvh-67px)] lg:overflow-y-auto bg-white dark:bg-[#181410] border-r border-[#EBDCB8]/80 dark:border-[#2E251B] p-4 justify-between gap-4">
-        <div className="space-y-4">
-          {/* Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => navigate('home')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] flex items-center justify-center shrink-0">
-              <GuardianAvatar guardian="doinu" size={32} eager />
-            </div>
-            <div className="min-w-0">
-              <span className="block font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap leading-tight">
+    <div className="min-h-[calc(100dvh-67px)] bg-[#FBF8F3] dark:bg-[#120F0C] text-[#1A1612] dark:text-[#F5F1EB]">
+      <SubjectBar
+        themeKey="musica"
+        label={t('app.name')}
+        tabsFrom="xl"
+        onBrandClick={() => navigate('home')}
+        brand={
+          <>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#EBDCB8] bg-[#FAF3E6] dark:border-[#3B2E1E] dark:bg-[#241C13]">
+              <GuardianAvatar guardian="doinu" size={28} decorative eager />
+            </span>
+            <span className="leading-tight">
+              <span className="block font-display text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
                 {t('app.name')}
               </span>
-              <span className="block text-[11px] font-medium text-[#965414] dark:text-[#F0B469] truncate">
+              <span className="hidden truncate text-[11px] font-medium text-[#965414] sm:block dark:text-[#F0B469]">
                 {getWorldName('musica', language)}
               </span>
-            </div>
-          </button>
-
-          {/* Navigation */}
-          <nav aria-label={musicNavLabel} className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = section === item.id && !activeGame;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.id)}
-                  aria-current={isActive?'page':undefined}
-                  className={`${CAMPUS_UI_CLASSES.navigationControl} w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-[#FAF3E6] dark:bg-[#261D14] text-[#965414] dark:text-[#F0B469]'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-stone-100/80 dark:hover:bg-stone-800/70 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Mini XP + Preferences Footer */}
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => navigate('progress')}
-            className="w-full p-3 rounded-xl bg-[#FAF3E6]/65 dark:bg-[#1E1812] border border-[#EBDCB8]/90 dark:border-[#3B2E1E] text-left hover:border-[#A25E18] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
-              <span className="text-slate-800 dark:text-slate-200">
-                {t('courses.levelPrefix', { n: levelInfo.level })}
-              </span>
+            </span>
+          </>
+        }
+        items={navItems}
+        activeId={activeTab}
+        onNavigate={(id) => navigate(id)}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => navigate('progress')}
+              title={t('courses.levelPrefix', { n: levelInfo.level })}
+              className={`hidden tabular-nums sm:inline-flex xl:hidden 2xl:inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`}
+            >
+              <span>{t('courses.levelPrefix', { n: levelInfo.level })}</span>
               <span className="text-[#965414] dark:text-[#F0B469]">{progress.xp} XP</span>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
-              <div
-                className="h-full bg-[#A25E18] dark:bg-[#E09B4B]"
-                style={{ width: `${levelInfo.percent}%` }}
-              />
-            </div>
-          </button>
-
-          <SidebarControls />
-        </div>
-      </aside>
-
-      {/* Mobile Header */}
-      <section aria-label="MusikaLab" className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-[#181410] border-b border-[#EBDCB8]/80 dark:border-[#2E251B]">
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          className="flex items-center gap-2 cursor-pointer"
-        >
-          <div className="w-8 h-8 rounded-lg bg-[#FAF3E6] dark:bg-[#241C13] border border-[#EBDCB8] dark:border-[#3B2E1E] flex items-center justify-center">
-            <GuardianAvatar guardian="doinu" size={26} eager />
-          </div>
-          <span className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-            {t('app.name')}
-          </span>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
-            className={`${CAMPUS_UI_CLASSES.navigationControl} grid min-w-11 place-items-center p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            ref={musicMenuButton}
-            aria-label={mobileMenuOpen?(language==='eu'?'Itxi MusikaLab menua':language==='en'?'Close MusikaLab menu':'Cerrar menú de MusikaLab'):(language==='eu'?'Ireki MusikaLab menua':language==='en'?'Open MusikaLab menu':'Abrir menú de MusikaLab')}
-            aria-controls="musika-mobile-navigation"
-            aria-expanded={mobileMenuOpen}
-            className={`${CAMPUS_UI_CLASSES.navigationControl} grid min-w-11 place-items-center p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </section>
-
-      {/* Nonmodal disclosure, like the campus menu. No overlay or trapped focus. */}
-      {mobileMenuOpen && (
-        <div id="musika-mobile-navigation" className="lg:hidden space-y-4 border-b border-[#EBDCB8] bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-          <nav aria-label={musicNavLabel} className="grid gap-1 sm:grid-cols-2">
-            {navItems.map(item=>{
-              const Icon=item.icon;
-              const isActive=section===item.id&&!activeGame;
-              return <button key={item.id} type="button" onClick={()=>navigate(item.id)} aria-current={isActive?'page':undefined} className={`${CAMPUS_UI_CLASSES.navigationControl} flex min-w-0 items-center gap-3 px-3 py-2 text-left text-sm font-semibold ${isActive?'bg-[#FAF3E6] text-[#965414] dark:bg-[#261D14] dark:text-[#F0B469]':'text-slate-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="size-4 shrink-0" aria-hidden="true"/><span>{item.label}</span></button>;
-            })}
-          </nav>
-          <SidebarControls/>
-        </div>
-      )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setNotation(notation === 'latin' ? 'anglo' : 'latin')}
+              aria-label={`${t('app.notationLabel')}: ${notation === 'latin' ? t('app.notationLatin') : t('app.notationAnglo')}`}
+              title={t('app.notationLabel')}
+              className={SUBJECT_ACTION_BUTTON}
+            >
+              {notation === 'latin' ? 'Do' : 'C'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
+              title={theme === 'dark' ? t('app.lightMode') : t('app.darkMode')}
+              className={SUBJECT_ACTION_BUTTON}
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? t('app.soundOff') : t('app.soundOn')}
+              aria-pressed={muted}
+              title={muted ? t('app.soundOff') : t('app.soundOn')}
+              className={SUBJECT_ACTION_BUTTON}
+            >
+              {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
+              title={isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')}
+              className={`hidden md:inline-flex ${SUBJECT_ACTION_BUTTON_BASE}`}
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </>
+        }
+      />
 
       {/* Main Content Workspace */}
       <main
-        className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 ${
+        className={`min-w-0 px-4 sm:px-6 lg:px-8 ${activeGame ? 'pb-6' : SUBJECT_BOTTOM_NAV_PADDING.xl} ${
           activeGame || section === 'instruments' || section === 'lab'
-            ? 'py-2.5 sm:py-3.5'
-            : 'py-5 sm:py-7'
+            ? 'pt-2.5 sm:pt-3.5'
+            : 'pt-5 sm:pt-7'
         }`}
       >
         <div className="max-w-subject mx-auto">
@@ -614,6 +492,18 @@ function AppContent() {
           </Suspense>
         </div>
       </main>
+
+      {/* A running game gets the whole screen, as in Ábaco Vivo; its shell has its own exit. */}
+      {!activeGame && (
+      <SubjectBottomNav
+        themeKey="musica"
+        label={t('app.name')}
+        tabsFrom="xl"
+        items={navItems}
+        activeId={activeTab}
+        onNavigate={(id) => navigate(id)}
+      />
+      )}
     </div>
   );
 }

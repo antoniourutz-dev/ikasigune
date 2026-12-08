@@ -23,6 +23,7 @@ export const en: TranslationTree = {
     instruments: 'Instruments',
     lab: 'Music Lab',
     library: 'Sound Library',
+    libraryShort: 'Sounds',
     progress: 'Progress',
   },
   home: {

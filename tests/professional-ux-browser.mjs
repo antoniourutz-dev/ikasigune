@@ -83,15 +83,11 @@ try {
         await page.waitForFunction(h=>location.hash===h,hash);
         if(subject==='matematicas')await page.getByRole('button',{name:/Ábaco Vivo/}).first().waitFor();
         if(subject==='musica'){
-          if(viewport.width<1024){
-            const menu=page.getByRole('button',{name:'Abrir menú de MusikaLab',exact:true});
-            await menu.waitFor();await menu.click();
-            const nav=page.locator('#musika-mobile-navigation nav');
-            await nav.waitFor();
-            assert.ok(await nav.locator('[aria-current="page"]').count()===1);
-            await page.keyboard.press('Escape');
-            assert.equal(await menu.getAttribute('aria-expanded'),'false');
-          }else await page.getByRole('navigation',{name:'Navegación de MusikaLab'}).waitFor();
+          // MusikaLab uses the shared subject bar: top tabs from xl, bottom bar below.
+          const nav=page.getByRole('navigation',{name:/^MusikaLab$/i});
+          await nav.waitFor();
+          assert.equal(await nav.count(),1);
+          assert.equal(await nav.locator('[aria-current="page"]').count(),1);
         }
         if(subject==='euskara')await page.getByRole('button',{name:/Euskara Gunea/}).first().waitFor();
         // Header checks are independent of large lesson canvases or tables.
