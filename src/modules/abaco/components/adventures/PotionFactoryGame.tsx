@@ -260,7 +260,7 @@ export function PotionFactoryGame({
           />
 
           <div className="relative bg-[#FFFDF9] border border-[#DCD9EA] rounded-2xl overflow-hidden shadow-2xs">
-            <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12">
               {/* Sculpted Mineral Quartz Beaker Bench */}
               <div className="lg:col-span-5 bg-gradient-to-b from-[#2E2946] via-[#3C365C] to-[#28233C] p-4 sm:p-6 flex flex-col items-center justify-between gap-3 sm:gap-4 text-white">
                 <div className="w-full flex items-center justify-between text-xs">

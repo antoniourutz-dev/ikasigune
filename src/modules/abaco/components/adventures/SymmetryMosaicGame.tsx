@@ -477,7 +477,7 @@ export function SymmetryMosaicGame({
                   }
                 }}
                 onPointerLeave={() => setHoverCell(null)}
-                className="w-full h-auto block cursor-pointer select-none touch-none"
+                className="mx-auto w-full max-w-[74svh] h-auto block cursor-pointer select-none touch-none"
                 aria-label="Tablero interactivo de mosaico mineral simétrico 6 por 6"
               />
             </div>

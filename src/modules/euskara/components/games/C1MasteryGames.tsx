@@ -496,7 +496,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                 return (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     {/* Sculpted Stone Tower Ladder */}
-                    <div className="lg:col-span-4 rounded-2xl border border-[#CFE7E6] bg-gradient-to-b from-[#E9F5F4] to-[#F7F3EA] p-5 shadow-2xs">
+                    <div className="max-lg:order-last lg:col-span-4 rounded-2xl border border-[#CFE7E6] bg-gradient-to-b from-[#E9F5F4] to-[#F7F3EA] p-5 shadow-2xs">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B666D]">
                           {t('Dorrea', 'Torre', 'Tower')}
