@@ -1,7 +1,8 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { ArrowRight, CheckCircle2, Clock, Gamepad2, Search } from 'lucide-react';
 import { CAMPUS_MEDIA, CAMPUS_UI_CLASSES, SUBJECT_CHROMATIC_THEMES } from '../designTokens';
-import type { CampusCopy, CampusLanguage } from '../i18n';
+import type { CampusAgeBand, CampusCopy, CampusLanguage, CampusProfileStorage } from '../i18n';
+import { CampusWelcomeCard } from './CampusWelcomeCard';
 import type { ActiveSubjectId, AggregatedStudentSummary } from '../studentAggregator';
 import { getActiveSubjects, getPlannedSubjects, getSubjectBySlug, routeToHref } from '../subjectRegistry';
 import { LanguageSwitcher } from '../ui/Primitives';
@@ -36,6 +37,9 @@ interface CampusHomeViewProps {
   lastVisitedSubject: ActiveSubjectId | null;
   srsDueCount?: number;
   onOpenSearch: () => void;
+  profile: CampusProfileStorage;
+  onSaveProfile: (profile: { displayName: string; ageBand?: CampusAgeBand }) => void;
+  onSkipWelcome: () => void;
 }
 
 export function CampusHomeView({
@@ -46,6 +50,9 @@ export function CampusHomeView({
   lastVisitedSubject,
   srsDueCount = 0,
   onOpenSearch,
+  profile,
+  onSaveProfile,
+  onSkipWelcome,
 }: CampusHomeViewProps) {
   const activeSubjects = getActiveSubjects();
   const plannedSubjects = getPlannedSubjects();
@@ -121,6 +128,17 @@ export function CampusHomeView({
           <Suspense fallback={<div role="status" className="rounded-2xl border border-[#DCE4CE] bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">{t('Preparando tu recorrido…', 'Zure ibilbidea prestatzen…', 'Preparing your learning path…')}</div>}>
             <LazyHoyConKimuWidget summary={summary} language={language}/>
           </Suspense>
+
+          {/* Optional profile setup after the first learning action, so it never pushes it below the fold. */}
+          {!profile.welcomeDone && (
+            <CampusWelcomeCard
+              copy={copy}
+              initialName={profile.displayName}
+              initialAgeBand={profile.ageBand}
+              onSave={onSaveProfile}
+              onSkip={onSkipWelcome}
+            />
+          )}
 
           {srsDueCount > 0 && (
             <a href="#/panel?tab=alumno&focus=srs" className={`flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 ${CAMPUS_UI_CLASSES.focusRing}`}>

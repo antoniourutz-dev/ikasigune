@@ -50,6 +50,16 @@ import type {
   VocabCategoryId,
 } from './types';
 import { scrollBehavior } from '../../campus/motion';
+import { adoptCampusName, shareNameWithCampus } from '../../campus/sharedProfile';
+
+const EUSKARA_PLACEHOLDER_NAMES = ['Ikaslea'];
+
+/** Loads Euskara Gunea progress, taking the learner's name from the campus profile. */
+function loadProgressWithCampusName(): EuskaraProgress {
+  const progress = loadEuskaraProgress();
+  const studentName = adoptCampusName(progress.studentName, EUSKARA_PLACEHOLDER_NAMES);
+  return studentName === progress.studentName ? progress : { ...progress, studentName };
+}
 
 const VALID_EUSKARA_VIEWS: EuskaraViewId[] = [
   'hasiera',
@@ -152,7 +162,7 @@ function detectMilestone(
 }
 
 export default function EuskaraApp() {
-  const [progress, setProgress] = useState<EuskaraProgress>(() => loadEuskaraProgress());
+  const [progress, setProgress] = useState<EuskaraProgress>(() => loadProgressWithCampusName());
   const [activeView, setActiveView] = useState<EuskaraViewId>(() => {
     if (readInitialAutostart()) return 'munduak';
     const params = readEuskaraHashParams();
@@ -356,6 +366,7 @@ export default function EuskaraApp() {
   };
 
   const handleUpdateName = (studentName: string) => {
+    shareNameWithCampus(studentName, EUSKARA_PLACEHOLDER_NAMES);
     setProgress((prev) => ({ ...prev, studentName }));
   };
 

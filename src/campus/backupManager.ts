@@ -12,6 +12,7 @@ import { replaceStorage, type ReplaceResult } from './storageTransaction';
 import {
   type CampusLanguage,
   type CampusProfileStorage,
+  isValidCampusAgeBand,
   isValidCampusLanguage,
 } from './i18n';
 import {
@@ -108,6 +109,9 @@ export function createCampusBackupPayload(
   if (isPlainRecord(input.profile) && typeof input.profile.displayName === 'string') {
     const clean = input.profile.displayName.trim().slice(0, 32);
     if (clean) profile.displayName = clean;
+  }
+  if (isPlainRecord(input.profile) && isValidCampusAgeBand(input.profile.ageBand)) {
+    profile.ageBand = input.profile.ageBand;
   }
 
   const subjects: IkasiGuneBackupV1['subjects'] = {};
@@ -238,7 +242,12 @@ export function parseCampusBackupJson(rawText: string): BackupParseResult {
   const backup = createCampusBackupPayload(
     {
       language: parsed.language,
-      profile: profileName ? { displayName: profileName } : {},
+      profile: {
+        ...(profileName ? { displayName: profileName } : {}),
+        ...(isPlainRecord(parsed.profile) && isValidCampusAgeBand(parsed.profile.ageBand)
+          ? { ageBand: parsed.profile.ageBand }
+          : {}),
+      },
       lastSubject: parsed.lastSubject,
       srs: parsed.srs,
       matematicas: cleanSubjects.matematicas,
@@ -300,7 +309,7 @@ export function applyCampusBackupToStorage(
     const transfer=normalizeTransfer(backup.learning?.transfer,getTodayDateKey(),included);
     const writes=new Map<string,string|null>([
       [STORAGE_KEYS.campusLang,backup.language],
-      [STORAGE_KEYS.campusProfile,backup.profile.displayName?json(backup.profile):null],
+      [STORAGE_KEYS.campusProfile,backup.profile.displayName||backup.profile.ageBand?json({...backup.profile,welcomeDone:true}):null],
       [STORAGE_KEYS.lastSubject,backup.lastSubject??null],
       [STORAGE_KEYS.srs,json(backup.srs)],
       [STORAGE_KEYS.abaco,json(backup.subjects.matematicas)],

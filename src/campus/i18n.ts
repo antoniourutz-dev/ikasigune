@@ -16,8 +16,18 @@ export const MUSIKA_PREFS_KEY = 'musikalab_prefs_v1';
 export const CAMPUS_PROFILE_KEY = 'ikasigune_profile_v1';
 export const CAMPUS_LAST_SUBJECT_KEY = 'ikasigune_last_subject_v1';
 
+/** Age band chosen once on the campus; each module maps it to its own levels. */
+export type CampusAgeBand = '8-10' | '11-13' | '14+';
+
 export interface CampusProfileStorage {
   displayName?: string;
+  ageBand?: CampusAgeBand;
+  /** The campus welcome was completed or skipped. */
+  welcomeDone?: boolean;
+}
+
+export function isValidCampusAgeBand(value: unknown): value is CampusAgeBand {
+  return value === '8-10' || value === '11-13' || value === '14+';
 }
 
 export function isValidCampusLanguage(value: unknown): value is CampusLanguage {
@@ -101,8 +111,15 @@ export function loadCampusProfile(): CampusProfileStorage {
     const raw = profileStorage.getItem(CAMPUS_PROFILE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Partial<CampusProfileStorage>;
+    const displayName =
+      typeof parsed.displayName === 'string' && parsed.displayName.trim()
+        ? parsed.displayName.trim()
+        : undefined;
     return {
-      displayName: typeof parsed.displayName === 'string' ? parsed.displayName : undefined,
+      displayName,
+      ageBand: isValidCampusAgeBand(parsed.ageBand) ? parsed.ageBand : undefined,
+      // Profiles saved before the welcome existed already had a name.
+      welcomeDone: parsed.welcomeDone === true || Boolean(displayName),
     };
   } catch {
     return {};
@@ -118,7 +135,10 @@ export function saveStudentDisplayName(rawName: string): string {
   const clean = rawName.trim().slice(0, 32);
   if (typeof window === 'undefined' || !clean) return clean;
   try {
-    profileStorage.setItem(CAMPUS_PROFILE_KEY, JSON.stringify({ displayName: clean }));
+    profileStorage.setItem(
+      CAMPUS_PROFILE_KEY,
+      JSON.stringify({ ...loadCampusProfile(), displayName: clean, welcomeDone: true })
+    );
 
     const abacoRaw = profileStorage.getItem('abaco_vivo_progress_v1');
     if (abacoRaw) {
@@ -156,6 +176,30 @@ export function saveStudentDisplayName(rawName: string): string {
     // Ignore storage quota errors
   }
   return clean;
+}
+
+/**
+ * Saves the shared campus profile (the single place where name and age are asked).
+ * The name is mirrored into each subject's progress through saveStudentDisplayName.
+ */
+export function saveCampusProfile(update: {
+  displayName?: string;
+  ageBand?: CampusAgeBand;
+  welcomeDone?: boolean;
+}): CampusProfileStorage {
+  if (typeof window === 'undefined') return {};
+  if (update.displayName !== undefined && update.displayName.trim()) {
+    saveStudentDisplayName(update.displayName);
+  }
+  try {
+    const next: CampusProfileStorage = { ...loadCampusProfile() };
+    if (update.ageBand !== undefined) next.ageBand = update.ageBand;
+    if (update.welcomeDone !== undefined) next.welcomeDone = update.welcomeDone;
+    profileStorage.setItem(CAMPUS_PROFILE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return loadCampusProfile();
+  }
 }
 
 export interface CampusCopy {
@@ -294,6 +338,17 @@ export interface CampusCopy {
   };
   a11y: {
     skipToContent: string;
+  };
+  welcome: {
+    kicker: string;
+    title: string;
+    body: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    ageLabel: string;
+    ageOptions: Record<CampusAgeBand, string>;
+    save: string;
+    skip: string;
   };
 }
 
@@ -441,6 +496,17 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     a11y: {
       skipToContent: 'Saltar al contenido',
     },
+    welcome: {
+      kicker: 'Bienvenida',
+      title: '¡Hola! Antes de empezar, cuéntanos un poco sobre ti',
+      body: 'Te lo preguntamos una sola vez y lo usan las tres aulas. Se guarda solo en este dispositivo.',
+      nameLabel: 'Tu nombre o apodo',
+      namePlaceholder: 'Ej. Ane, Jon, Irati…',
+      ageLabel: '¿Cuántos años tienes?',
+      ageOptions: { '8-10': '8–10 años', '11-13': '11–13 años', '14+': '14 años o más' },
+      save: 'Empezar',
+      skip: 'Ahora no',
+    },
   },
   eu: {
     nav: {
@@ -585,6 +651,17 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     a11y: {
       skipToContent: 'Joan edukira',
     },
+    welcome: {
+      kicker: 'Ongi etorri',
+      title: 'Kaixo! Hasi aurretik, kontatu apur bat zuri buruz',
+      body: 'Behin bakarrik galdetzen dugu eta hiru gelek erabiltzen dute. Gailu honetan bakarrik gordetzen da.',
+      nameLabel: 'Zure izena edo ezizena',
+      namePlaceholder: 'Adib. Ane, Jon, Irati…',
+      ageLabel: 'Zenbat urte dituzu?',
+      ageOptions: { '8-10': '8–10 urte', '11-13': '11–13 urte', '14+': '14 urte edo gehiago' },
+      save: 'Hasi',
+      skip: 'Orain ez',
+    },
   },
   en: {
     nav: {
@@ -728,6 +805,17 @@ export const CAMPUS_COPY: Record<CampusLanguage, CampusCopy> = {
     },
     a11y: {
       skipToContent: 'Skip to content',
+    },
+    welcome: {
+      kicker: 'Welcome',
+      title: 'Hi! Before you start, tell us a little about yourself',
+      body: 'We only ask once and all three classrooms use it. It stays on this device.',
+      nameLabel: 'Your name or nickname',
+      namePlaceholder: 'e.g. Ane, Jon, Irati…',
+      ageLabel: 'How old are you?',
+      ageOptions: { '8-10': '8–10', '11-13': '11–13', '14+': '14 or older' },
+      save: 'Start',
+      skip: 'Not now',
     },
   },
 };

@@ -4,6 +4,7 @@ import { profileStorage } from '../../../campus/localProfiles';
 import { normalizeDoinu } from '../logic/doinuTutor';
 import type { DoinuCapture } from '../logic/doinuCompetencies';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { adoptCampusName, shareNameWithCampus } from '../../../campus/sharedProfile';
 import type {
   GameId,
   LearningCategory,
@@ -17,6 +18,8 @@ import {
 } from './progressLogic';
 
 const STORAGE_KEY = 'musikalab_progress_v1';
+
+const MUSIKA_PLACEHOLDER_NAMES = ['Músico'];
 
 function loadProgress(): UserProgress {
   try {
@@ -56,7 +59,12 @@ interface ProgressContextValue {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [progress, setProgress] = useState<UserProgress>(() => {
+    const loaded = loadProgress();
+    // The learner's name comes from the campus profile unless MusikaLab already has one.
+    const displayName = adoptCampusName(loaded.displayName, MUSIKA_PLACEHOLDER_NAMES);
+    return displayName === loaded.displayName ? loaded : { ...loaded, displayName };
+  });
   const progressRef = useRef<UserProgress>(progress);
 
   useEffect(() => {
@@ -130,6 +138,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     (updates: { displayName?: string; avatarId?: string }) => {
+      if (updates.displayName !== undefined) {
+        shareNameWithCampus(updates.displayName, MUSIKA_PLACEHOLDER_NAMES);
+      }
       setProgress((prev) => {
         const next = {
           ...prev,

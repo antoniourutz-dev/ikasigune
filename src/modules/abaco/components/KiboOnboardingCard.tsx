@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getCampusAgeBand, getCampusName } from '../../../campus/sharedProfile';
 import {
   ArrowLeft,
   ArrowRight,
@@ -115,7 +116,20 @@ export function KiboOnboardingCard({
   onComplete,
   onSkip,
 }: KiboOnboardingCardProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // Name and age are asked once on the campus; skip the steps it already answered.
+  const [steps] = useState<Array<1 | 2 | 3>>(() => {
+    const known = { name: Boolean(getCampusName()), age: Boolean(getCampusAgeBand()) };
+    return ([1, 2, 3] as const).filter(
+      (s) => !(s === 1 && known.name) && !(s === 2 && known.age)
+    );
+  });
+  const [step, setStep] = useState<1 | 2 | 3>(steps[0]);
+  const stepIndex = steps.indexOf(step);
+  const previousStep = stepIndex > 0 ? steps[stepIndex - 1] : null;
+  const goNext = () => {
+    const next = steps[stepIndex + 1];
+    if (next) setStep(next);
+  };
   const [nameInput, setNameInput] = useState(
     initialName && initialName !== 'Estudiante' ? initialName : ''
   );
@@ -151,7 +165,7 @@ export function KiboOnboardingCard({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#4B456B]">
               <Sparkles className="w-3.5 h-3.5 text-[#58527A]" aria-hidden="true" />
-              <span>Las montañas de Ku · Paso {step} de 3</span>
+              <span>Las montañas de Ku · Paso {stepIndex + 1} de {steps.length}</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
               {step === 1 && 'Soy Ku, tu guardián de las matemáticas. ¿Cómo te llamas?'}
@@ -165,13 +179,13 @@ export function KiboOnboardingCard({
 
         <div className="flex items-center gap-3 self-start">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            {[1, 2, 3].map((dot) => (
+            {steps.map((dot, dotIndex) => (
               <span
                 key={dot}
                 className={`h-2 rounded-full transition-all ${
                   dot === step
                     ? 'w-6 bg-[#58527A]'
-                    : dot < step
+                    : dotIndex < stepIndex
                     ? 'w-2 bg-[#4B6E2A]'
                     : 'w-2 bg-slate-200'
                 }`}
@@ -203,7 +217,7 @@ export function KiboOnboardingCard({
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 gameSfx.step(true);
-                setStep(2);
+                goNext();
               }
             }}
             placeholder="Escribe tu nombre o apodo (ej. Leo, Sofía)..."
@@ -214,7 +228,7 @@ export function KiboOnboardingCard({
             type="button"
             onClick={() => {
               gameSfx.step(true);
-              setStep(2);
+              goNext();
             }}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#58527A] hover:bg-[#454063] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0"
           >
@@ -270,7 +284,8 @@ export function KiboOnboardingCard({
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => previousStep && setStep(previousStep)}
+              hidden={!previousStep}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -280,7 +295,7 @@ export function KiboOnboardingCard({
               type="button"
               onClick={() => {
                 gameSfx.step(true);
-                setStep(3);
+                goNext();
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#58527A] hover:bg-[#454063] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0"
             >
@@ -323,11 +338,12 @@ export function KiboOnboardingCard({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => previousStep && setStep(previousStep)}
+              hidden={!previousStep}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Cambiar edad
+              {previousStep === 2 ? 'Cambiar edad' : 'Atrás'}
             </button>
             <button
               type="button"
