@@ -10,7 +10,7 @@ import { catalogPrompt, catalogFeedback, gamePool } from '../logic/catalogGameAd
 import { checkCatalogAnswer, getWorldPracticePool } from '../logic/hitzbiraCatalog';
 import { clearReview, recordReviewAttempt } from '../logic/biraReviewStore';
 import { BIRA_TUTOR_KEY, BIRA_TUTOR_EVENT, DAILY_REVIEW_LIMIT, buildTutorPlan, readTutor, recordTutorAttempt, skillLabel, type TutorTask } from '../logic/biraTutor';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { shuffleArray } from '../logic/euskaraEngine';
 import { speakBasqueText, euskaraSfx } from '../logic/soundFx';
 import type { CatalogPracticeItem } from '../logic/hitzbiraCatalogTypes';

@@ -1,6 +1,7 @@
 /** In-memory same-device play. No dependency on progress, tutor, XP or persistence.
  * The seats represent turn-taking, not identified pupils. */
-import { TOPICS, type TopicId } from '../modules/abaco/math/curriculum';
+import type { TopicId } from '../modules/abaco/math/curriculum';
+import { TOPIC_INDEX as TOPICS } from '../modules/abaco/math/topicIndex';
 import { getKuQuestions, checkKuQuestion, hasKuDiagnostic, type KuQuestion } from '../modules/abaco/math/kuCompetencies';
 import { buildCatalogGameRounds, catalogPrompt, catalogFeedback, catalogPresentation } from '../modules/euskara/logic/catalogGameAdapter';
 import { checkCatalogAnswer } from '../modules/euskara/logic/hitzbiraCatalog';

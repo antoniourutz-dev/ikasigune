@@ -35,7 +35,7 @@ test('all 4 guardians expose cohesive theme tokens with sculpted default backdro
     const theme = getGuardianGameTheme(id);
     assert.equal(theme.guardianId, id);
     assert.ok(theme.accentHex.startsWith('#'));
-    assert.ok(theme.defaultBackdropSrc.startsWith('/src/assets/images/'));
+    assert.ok(theme.defaultBackdropSrc.includes('/assets/images/'));
   }
   assert.equal(Object.keys(GUARDIAN_GAME_THEMES).length, 4);
 });
@@ -60,7 +60,7 @@ test('Doinu universe defines all 4 recognizable acoustic regions', () => {
     ['rhythm', 'ear', 'theory', 'instruments']
   );
   for (const region of DOINU_REGIONS) {
-    assert.ok(region.backdropSrc.startsWith('/src/assets/images/'));
+    assert.ok(region.backdropSrc.includes('/assets/images/'));
     assert.ok(region.nameEs.length > 5 && region.nameEu.length > 5 && region.nameEn.length > 5);
   }
 });
@@ -72,7 +72,7 @@ test('unified scenes and adaptation registry contain zero legacy pre-guardian as
   ];
 
   for (const p of allPaths) {
-    assert.ok(p.startsWith('/src/assets/images/'), `Expected local asset path, got ${p}`);
+    assert.ok(p.includes('/assets/images/'), `Expected bundled asset path, got ${p}`);
     for (const legacy of LEGACY_TOKENS) {
       assert.ok(!p.includes(legacy), `Legacy asset detected: ${p}`);
     }

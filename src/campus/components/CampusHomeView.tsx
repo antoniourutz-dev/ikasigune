@@ -14,6 +14,7 @@ import { getWorldName } from '../../guardians/worldThemes';
 
 const LazyWorldScenarioStage=lazy(()=>import('../../guardians/WorldScenarioStage').then(m=>({default:m.WorldScenarioStage})));
 const LazyHoyConKimuWidget = lazy(() => import('./HoyConKimuWidget'));
+import { srcSetFor } from '../../assets/images';
 
 const CAMPUS_AMBIENT_POINTS: AmbientSparkPoint[] = [
   { x: 47, y: 55, kind: 'mote' },
@@ -147,7 +148,7 @@ export function CampusHomeView({
               return (
                 <article key={slug} className={`flex min-w-0 flex-col overflow-hidden ${CAMPUS_UI_CLASSES.surfaceCard}`}>
                   <div className="relative aspect-[2.4/1] overflow-hidden bg-stone-200 dark:bg-slate-800">
-                    <img src={SUBJECT_DIORAMA_BY_SLUG[slug]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/>
+                    <img src={SUBJECT_DIORAMA_BY_SLUG[slug]} srcSet={srcSetFor(SUBJECT_DIORAMA_BY_SLUG[slug])} sizes="(min-width: 1024px) 33vw, 100vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 to-transparent" aria-hidden="true"/>
                     <p className="absolute bottom-3 left-3 right-20 text-xs font-semibold text-white">{subject.worldName[language]}</p>
                     <div className="absolute bottom-1 right-2"><GuardianAvatar guardian={guardianId} size={62} decorative/></div>

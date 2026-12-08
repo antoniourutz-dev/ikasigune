@@ -1,7 +1,7 @@
 import { profileStorage } from './localProfiles';
 /** Weekly planning is a forecast, not an alternative mastery system.
  * Only observed daily blocks count. Guardian calendars are never changed here. */
-import { TOPICS } from '../modules/abaco/math/curriculum';
+import { TOPIC_INDEX as TOPICS } from '../modules/abaco/math/topicIndex';
 import { normalizeKu } from '../modules/abaco/math/kuTutor';
 import { normalizeDoinu } from '../modules/musika/logic/doinuTutor';
 import { normalizeTutor, validDay } from '../modules/euskara/logic/biraTutor';

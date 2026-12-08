@@ -20,6 +20,7 @@ import type {
   ReadingGlossaryTerm,
   ReadingPassage,
 } from '../types';
+import { srcSetFor } from '../../../assets/images';
 
 interface ReadingCornerViewProps {
   progress: EuskaraProgress;
@@ -154,6 +155,8 @@ export const ReadingCornerView: React.FC<ReadingCornerViewProps> = ({
             <div className="relative hidden min-h-[180px] bg-[#0B3B40] md:col-span-4 md:block">
               <img
                 src={EUSKARA_ASSETS.reading}
+                srcSet={srcSetFor(EUSKARA_ASSETS.reading)}
+                sizes="(min-width: 1024px) 33vw, 100vw"
                 alt="Irakurmen-Txokoa"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"

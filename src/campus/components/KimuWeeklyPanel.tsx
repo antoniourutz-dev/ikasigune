@@ -1,4 +1,4 @@
-import { TOPICS } from '../../modules/abaco/math/curriculum';
+import { TOPIC_INDEX as TOPICS } from '../../modules/abaco/math/topicIndex';
 import { getDoinuSkill } from '../../modules/musika/logic/doinuCompetencies';
 import { resolveCatalogItem } from '../../modules/euskara/logic/catalogContexts';
 import { catalogPrompt } from '../../modules/euskara/logic/catalogGameAdapter';

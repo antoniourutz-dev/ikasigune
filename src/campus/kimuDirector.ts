@@ -2,7 +2,7 @@ import { mathLearningGoal, musicLearningGoal, biraLearningGoal, type LearningGoa
 import { profileStorage } from './localProfiles';
 /** Kimu coordinates practice; guardians remain owners of their learning evidence.
  * Durations are planning estimates, never measured time or mastery claims. */
-import { TOPICS } from '../modules/abaco/math/curriculum';
+import { TOPIC_INDEX as TOPICS } from '../modules/abaco/math/topicIndex';
 import type { StudentProgress } from '../modules/abaco/math/progressStore';
 import { kuDueTopics, normalizeKu } from '../modules/abaco/math/kuTutor';
 import { KU_PREREQUISITES, hasKuDiagnostic } from '../modules/abaco/math/kuCompetencies';
@@ -16,7 +16,7 @@ import { buildTutorPlan, validDay, skillLabel, type TutorState } from '../module
 import { biraExploreItem, nextBiraExplore } from '../modules/euskara/logic/biraExploration';
 import { catalogPrompt } from '../modules/euskara/logic/catalogGameAdapter';
 import { resolveCatalogItem } from '../modules/euskara/logic/catalogContexts';
-import { getTodayDateKey } from '../modules/abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../modules/abaco/math/dailyBasics';
 import type { ActiveSubjectId } from './studentAggregator';
 import type { CampusLanguage } from './i18n';
 

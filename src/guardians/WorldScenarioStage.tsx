@@ -41,6 +41,7 @@ import {
   type ScenarioStationKind,
   type ScenarioWorldTheme,
 } from './worldScenarioLogic';
+import { srcSetFor } from '../assets/images';
 
 export interface ScenarioStationNode {
   id: string;
@@ -308,6 +309,8 @@ export const WorldScenarioStage: React.FC<WorldScenarioStageProps> = ({
         {!imgFailed ? (
           <img
             src={imageSrc}
+            srcSet={srcSetFor(imageSrc)}
+            sizes="(min-width: 1280px) 1200px, 100vw"
             alt={imageAlt}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}

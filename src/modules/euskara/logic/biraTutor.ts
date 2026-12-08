@@ -1,6 +1,6 @@
 import { profileStorage } from '../../../campus/localProfiles';
 import { appendLearningObservation, normalizeLearningTrace, BIRA_MODES, type LearningTrace } from '../../../campus/learningTrace';
-import { getTodayDateKey } from '../../abaco/math/dailyChallenge';
+import { getTodayDateKey } from '../../abaco/math/dailyBasics';
 import { CATALOG_PROVENANCE, findAuxiliary, getDeclension, auxiliaryPractice, isHika, SYNTHETIC_FORMS, syntheticPractice } from './hitzbiraCatalog';
 import { resolveCatalogItem } from './catalogContexts';
 import type { CatalogPracticeItem, Determination } from './hitzbiraCatalogTypes';
