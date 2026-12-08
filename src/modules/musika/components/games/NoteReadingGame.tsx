@@ -203,8 +203,10 @@ export const NoteReadingGame: React.FC<{
               {(['treble', 'bass', 'alto'] as ClefType[]).map((c) => (
                 <button
                   key={c}
+                  aria-pressed={clef === c}
                   type="button"
                   onClick={() => {
+                    if (c === clef) return;
                     setClef(c);
                     startFresh(c, level);
                   }}
@@ -234,8 +236,10 @@ export const NoteReadingGame: React.FC<{
               {([1, 2, 3] as const).map((lvl) => (
                 <button
                   key={lvl}
+                  aria-pressed={level === lvl}
                   type="button"
                   onClick={() => {
+                    if (lvl === level) return;
                     setLevel(lvl);
                     startFresh(clef, lvl);
                   }}
@@ -253,9 +257,9 @@ export const NoteReadingGame: React.FC<{
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="grid gap-3 sm:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2">
         {/* Real VexFlow Staff */}
-        <div className="flex min-w-0 flex-col items-center gap-3 p-2 sm:p-5 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]">
+        <div className="flex min-w-0 flex-col items-center gap-3 p-2 sm:p-5 [@media(max-height:500px)]:p-1 [@media(max-height:500px)]:gap-1 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1711] border border-[#E6D3B3] dark:border-[#4A3726]">
           <h2 className={activity.prompt}>{t('noteReading.prompt')}</h2>
           <div className="w-full max-w-sm">
             <StaffScore
@@ -279,8 +283,8 @@ export const NoteReadingGame: React.FC<{
         {/* Answer buttons */}
         <div
           data-activity-ui="answer"
-          className={`grid gap-2 sm:gap-3 ${
-            level === 3 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6' : 'grid-cols-4 sm:grid-cols-7'
+          className={`grid content-start gap-2 sm:gap-3 ${
+            level === 3 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6' : 'grid-cols-4 sm:grid-cols-7 [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-4'
           }`}
         >
           {answerOptions.map((opt) => {

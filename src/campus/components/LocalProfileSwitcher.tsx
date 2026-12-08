@@ -18,7 +18,7 @@ export function LocalProfileSwitcher({language,displayName,canSwitch}:Props){
  },[displayName]);
  const go=(id:string)=>{if(id===ACTIVE_PROFILE_ID){setOpen(false);return;}setSwitching(true);if(!reloadForProfile(id)){setError(true);setSwitching(false);}};
  return <div className="no-print border-b border-[#DCE4CE] bg-[#F0F6E9] dark:border-[#354B34] dark:bg-[#151F16]">
-   <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
+   <div className="mx-auto max-w-campus px-4 py-2 sm:px-6">
     <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-2"><Users size={16} className="shrink-0 text-[#4B6E2A] dark:text-[#A9CE7A]"/><p className="min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-slate-200">{t('Perfil local','Tokiko profila','Local profile')}: {displayName}</p></div>
     {canSwitch?<button type="button" className={small} aria-expanded={open} aria-controls="device-profiles" onClick={()=>{setOpen(v=>!v);setError(false);setProfiles(listDeviceProfiles());}}>{t('Perfiles locales','Tokiko profilak','Local profiles')}<ChevronDown size={14}/></button>:<a href="#/" className={small}>{t('Cambiar desde el campus','Campusetik aldatu','Switch from campus')}</a>}</div>
     {canSwitch&&!open&&<p className="text-[11px] leading-tight text-slate-600 dark:text-slate-300">{t('Progreso guardado en este navegador.','Aurrerapena nabigatzaile honetan gordeta.','Progress saved in this browser.')}</p>}
