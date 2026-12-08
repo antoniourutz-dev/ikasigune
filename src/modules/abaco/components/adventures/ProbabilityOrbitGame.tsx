@@ -431,7 +431,7 @@ export function ProbabilityOrbitGame({
             }
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="ku-controls-first grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Quantum Wheel Canvas */}
             <div className="lg:col-span-6 bg-[#241F36] border border-[#463F66] rounded-2xl p-2.5 sm:p-3 shadow-lg space-y-2.5">
               <canvas

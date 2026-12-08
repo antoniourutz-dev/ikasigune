@@ -374,3 +374,75 @@
   }
   .music-question-layout > :first-child { padding: .5rem; }
 }
+
+@media (min-width: 100rem) {
+  .music-game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "stage tools";
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .music-game-layout:has(> .music-social-hud) {
+    grid-template-areas: "hud hud" "stage tools";
+  }
+  .music-game-layout > * { margin-block: 0; }
+  .music-game-layout > [data-activity-ui="question"] { grid-area: stage; }
+  .music-game-tools { grid-area: tools; }
+  .music-social-hud { grid-area: hud; }
+  .music-game-layout div:has(> canvas) { max-width: 70rem; margin-inline: auto; }
+}
+
+@media (max-width: 63.99rem) {
+  [data-game-shell] [data-testid^="world-transition-"] { display: none; }
+  .ku-controls-first > :first-child { order: 1; }
+  .abaco-module-root:has([data-game-shell="ku"], [data-ku-arcade]) > header,
+  .euskara-module-root:has([data-game-shell="bira"]) > header { position: static; }
+  [data-ku-arcade="playing"] > div { padding: .875rem; }
+  [data-ku-arcade="playing"] > div > * { margin-block-end: .375rem; }
+}
+@media (min-width: 64rem) {
+  .ku-scene-console {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  [data-game-round="bira"] > .space-y-5 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+  [data-game-round="bira"] > .space-y-5 > :first-child { grid-row: 1 / span 3; }
+  [data-ku-arcade="playing"] > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 1rem;
+  }
+  [data-ku-arcade="playing"] > div > * { grid-column: 1 / -1; margin-block: 0; }
+  [data-ku-arcade="playing"] > div > :nth-last-child(-n+2) { grid-column: auto; width: 100%; }
+}
+
+@media (max-width: 40rem) {
+  .abaco-module-root:has([data-ku-arcade]) .ku-adventure-heading { display: none; }
+  [data-ku-arcade="playing"] .py-4 { padding-block: .25rem; }
+  [data-ku-arcade="playing"] .grid-cols-2 button { padding: .5rem; min-height: 44px; }
+  [data-game-shell="bira"] .font-serif.leading-relaxed { line-height: 1.3; }
+  [data-game-shell="bira"] .font-serif.space-y-2 > * { margin-block-end: .25rem; }
+}
+@media (max-width: 40rem) {
+  /* The game HUD and the campus navigation already provide a way out. */
+  .abaco-module-root:has([data-ku-arcade]) > header,
+  .euskara-module-root:has([data-game-shell="bira"]) > header { display: none; }
+  [data-ku-arcade="playing"] .min-h-\[28px\] { min-height: 0; }
+}
+
+@media (max-width: 40rem) {
+  /* Keep the prompt and keypad together, including rounds with a long strategy note. */
+  [data-ku-arcade="playing"] > div { display: flex; flex-direction: column; gap: .375rem; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 { display: contents; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 > .max-w-xl { order: 1; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 > * { margin-block: 0; }
+}

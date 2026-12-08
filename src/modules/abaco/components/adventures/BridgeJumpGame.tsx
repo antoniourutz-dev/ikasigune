@@ -685,7 +685,7 @@ export function BridgeJumpGame({
           />
 
           {/* Interactive 2.5D Mineral Canyon Stage */}
-          <div className="bg-[#FFFDF9] border border-[#DCD9EA] rounded-3xl overflow-hidden shadow-xs">
+          <div className="ku-scene-console bg-[#FFFDF9] border border-[#DCD9EA] rounded-3xl overflow-hidden shadow-xs">
             <div className="relative bg-[#ECE9F4]">
               <canvas
                 ref={canvasRef}
