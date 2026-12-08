@@ -438,3 +438,11 @@
   .euskara-module-root:has([data-game-shell="bira"]) > header { display: none; }
   [data-ku-arcade="playing"] .min-h-\[28px\] { min-height: 0; }
 }
+
+@media (max-width: 40rem) {
+  /* Keep the prompt and keypad together, including rounds with a long strategy note. */
+  [data-ku-arcade="playing"] > div { display: flex; flex-direction: column; gap: .375rem; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 { display: contents; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 > .max-w-xl { order: 1; }
+  [data-ku-arcade="playing"] .py-4.space-y-3 > * { margin-block: 0; }
+}
