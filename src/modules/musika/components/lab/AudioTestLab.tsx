@@ -405,7 +405,7 @@ export const AudioTestLab: React.FC = () => {
               {snap.muted ? (
                 <VolumeX className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+                <Volume2 className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
               )}
               <span>{snap.muted ? t('app.soundOff') : t('app.soundOn')}</span>
             </button>
@@ -433,7 +433,7 @@ export const AudioTestLab: React.FC = () => {
                 data-testid="audio-lab-preload-btn"
                 onClick={handlePreload}
                 disabled={runtime?.status === 'loading' || runtime?.status === 'ready'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 {runtime?.status === 'loading' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -464,10 +464,10 @@ export const AudioTestLab: React.FC = () => {
                   onClick={() => handleSelectInstrument(item.id)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] ring-1 ring-[#B4691E]/40'
+                      ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] ring-1 ring-[#A25E18]/40'
                       : unavail
                         ? 'border-[#EFE2C8] dark:border-[#2E251B] bg-[#FAF3E6]/60 dark:bg-[#14100C] hover:border-amber-400'
-                        : 'border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#1E1610] hover:border-[#B4691E]/60'
+                        : 'border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#1E1610] hover:border-[#A25E18]/60'
                   }`}
                 >
                   <p className="text-xs font-bold text-[#3B2616] dark:text-[#FBF3E4] truncate">
@@ -482,12 +482,12 @@ export const AudioTestLab: React.FC = () => {
                         st?.status === 'ready'
                           ? 'text-emerald-700 dark:text-emerald-400'
                           : st?.status === 'loading'
-                            ? 'text-[#B4691E] dark:text-[#F3C46B]'
+                            ? 'text-[#A25E18] dark:text-[#F3C46B]'
                             : st?.status === 'unavailable'
                               ? 'text-amber-700 dark:text-amber-400'
                               : st?.status === 'error'
                                 ? 'text-rose-700 dark:text-rose-400'
-                                : 'text-[#9C846C] dark:text-[#78614B]'
+                                : 'text-[#6B543F] dark:text-[#78614B]'
                       }`}
                     >
                       {statusText(item.id)}
@@ -506,7 +506,7 @@ export const AudioTestLab: React.FC = () => {
             data-testid="audio-unavailable-banner"
             className="flex items-start gap-3 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200"
           >
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <div className="space-y-1 text-sm">
               <p className="font-bold">{t('lab.audioLab.unavailableBannerTitle')}</p>
               <p>{entry.unavailableReason?.[language]}</p>
@@ -543,7 +543,7 @@ export const AudioTestLab: React.FC = () => {
         {/* Mixer & Tuning */}
         <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-5">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <Sliders className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
             <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
               {t('lab.audioLab.mixerTitle')}
             </h3>
@@ -563,7 +563,7 @@ export const AudioTestLab: React.FC = () => {
                 onChange={(e) =>
                   musikaAudioEngine.setMasterVolume(Number(e.target.value) / 100)
                 }
-                className="w-full accent-[#B4691E] cursor-pointer"
+                className="w-full accent-[#A25E18] cursor-pointer"
               />
             </label>
 
@@ -580,7 +580,7 @@ export const AudioTestLab: React.FC = () => {
                 onChange={(e) =>
                   musikaAudioEngine.setReverbMix(Number(e.target.value) / 100)
                 }
-                className="w-full accent-[#B4691E] cursor-pointer"
+                className="w-full accent-[#A25E18] cursor-pointer"
               />
             </label>
 
@@ -597,7 +597,7 @@ export const AudioTestLab: React.FC = () => {
                 max={127}
                 value={velocity}
                 onChange={(e) => setVelocity(Number(e.target.value))}
-                className="w-full accent-[#B4691E] cursor-pointer"
+                className="w-full accent-[#A25E18] cursor-pointer"
               />
             </label>
 
@@ -612,7 +612,7 @@ export const AudioTestLab: React.FC = () => {
                 max={168}
                 value={snap.tempoBpm}
                 onChange={(e) => musikaAudioEngine.setTempo(Number(e.target.value))}
-                className="w-full accent-[#B4691E] cursor-pointer"
+                className="w-full accent-[#A25E18] cursor-pointer"
               />
             </label>
           </div>
@@ -630,7 +630,7 @@ export const AudioTestLab: React.FC = () => {
                     onClick={() => setArticulation(art)}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer ${
                       articulation === art
-                        ? 'bg-[#B4691E] text-white shadow-xs'
+                        ? 'bg-[#A25E18] text-white shadow-xs'
                         : 'text-[#5B3C1C] dark:text-[#D9BE9A]'
                     }`}
                   >
@@ -654,7 +654,7 @@ export const AudioTestLab: React.FC = () => {
                   onClick={() => musikaAudioEngine.setTuningA4(hz)}
                   className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-md border cursor-pointer tabular-nums ${
                     snap.a4Hz === hz
-                      ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                      ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                       : 'border-[#EBDCB8] dark:border-[#3B2E1E] text-[#6B543F] dark:text-[#C8AD8B]'
                   }`}
                 >
@@ -673,7 +673,7 @@ export const AudioTestLab: React.FC = () => {
               step={1}
               value={snap.a4Hz}
               onChange={(e) => musikaAudioEngine.setTuningA4(Number(e.target.value))}
-              className="flex-1 accent-[#B4691E] cursor-pointer"
+              className="flex-1 accent-[#A25E18] cursor-pointer"
             />
             <span className="font-mono shrink-0" data-testid="tuning-readout">
               A4 = {snap.a4Hz} Hz ({t('lab.audioLab.tuningDetune', { cents: detuneCents > 0 ? `+${detuneCents}` : detuneCents })})
@@ -684,7 +684,7 @@ export const AudioTestLab: React.FC = () => {
         {/* Verification Sequences & Live VexFlow Score */}
         <section className="p-6 rounded-2xl bg-[#FFFDF9] dark:bg-[#181410] border border-[#EBDCB8] dark:border-[#3B2E1E] space-y-4">
           <div className="flex items-center gap-2">
-            <Music className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <Music className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
             <h3 className="text-base font-bold text-[#3B2616] dark:text-[#FBF3E4]">
               {t('lab.audioLab.testsHeading')}
             </h3>
@@ -697,11 +697,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'scale'
-                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                   : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testScale')}</span>
             </button>
 
@@ -711,11 +711,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'chords'
-                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                   : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testChords')}</span>
             </button>
 
@@ -725,11 +725,11 @@ export const AudioTestLab: React.FC = () => {
               disabled={isUnavailable || isDrums}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                 activeTest === 'score'
-                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                   : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testScore')}</span>
             </button>
 
@@ -738,11 +738,11 @@ export const AudioTestLab: React.FC = () => {
               onClick={runAccompanimentTest}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-xl border text-left transition-colors cursor-pointer ${
                 activeTest === 'accompaniment'
-                  ? 'border-[#B4691E] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
+                  ? 'border-[#A25E18] bg-[#FAF1DF] dark:bg-[#2A1F16] text-[#965414] dark:text-[#F3C46B]'
                   : 'border-[#EBDCB8] dark:border-[#3B2E1E] hover:bg-[#FAF1DF]/70 dark:hover:bg-[#241C13] text-[#3B2616] dark:text-[#FBF3E4]'
               }`}
             >
-              <Play className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
+              <Play className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F3C46B] shrink-0" aria-hidden="true" />
               <span>{t('lab.audioLab.testAccomp')}</span>
             </button>
           </div>
@@ -765,7 +765,7 @@ export const AudioTestLab: React.FC = () => {
                     key={bar.label}
                     className={`px-2 py-0.5 text-xs font-mono font-bold rounded ${
                       i === activeChordIdx
-                        ? 'bg-[#B4691E] text-white'
+                        ? 'bg-[#A25E18] text-white'
                         : 'text-[#6B543F] dark:text-[#C8AD8B]'
                     }`}
                   >
@@ -819,7 +819,7 @@ export const AudioTestLab: React.FC = () => {
                     void musikaAudioEngine.playDrum(pad.id);
                   }
                 }}
-                className="h-24 rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF]/70 dark:bg-[#241C13] hover:bg-[#FAF1DF] dark:hover:bg-[#322418] hover:border-[#B4691E] active:scale-98 text-sm font-bold text-[#3B2616] dark:text-[#FBF3E4] transition-all cursor-pointer"
+                className="h-24 rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-[#FAF1DF]/70 dark:bg-[#241C13] hover:bg-[#FAF1DF] dark:hover:bg-[#322418] hover:border-[#A25E18] active:scale-98 text-sm font-bold text-[#3B2616] dark:text-[#FBF3E4] transition-all cursor-pointer"
               >
                 {pad.label}
               </button>
@@ -897,7 +897,7 @@ export const AudioTestLab: React.FC = () => {
                       }}
                       className={`absolute top-0 h-[58%] z-10 rounded-b-md transition-colors shadow-md cursor-pointer ${
                         isDown
-                          ? 'bg-[#B4691E] text-white'
+                          ? 'bg-[#A25E18] text-white'
                           : 'bg-[#2B1F16] hover:bg-[#3C2B1E] text-[#E6D3B3]'
                       }`}
                     />

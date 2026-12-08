@@ -185,7 +185,7 @@ const COPY: Record<
 };
 
 function getFamilyColor(family: OrchestraFamilyId): string {
-  return ORCHESTRA_FAMILIES.find((f) => f.id === family)?.colorHex ?? '#B4691E';
+  return ORCHESTRA_FAMILIES.find((f) => f.id === family)?.colorHex ?? '#A25E18';
 }
 
 const QUIZ_LENGTH = 5;
@@ -421,7 +421,7 @@ export const OrkestraStudio: React.FC = () => {
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               studioMode === 'stage'
-                ? 'bg-[#B4691E] text-white'
+                ? 'bg-[#A25E18] text-white'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -437,7 +437,7 @@ export const OrkestraStudio: React.FC = () => {
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               studioMode === 'quiz'
-                ? 'bg-[#B4691E] text-white'
+                ? 'bg-[#A25E18] text-white'
                 : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -487,7 +487,7 @@ export const OrkestraStudio: React.FC = () => {
                       void audioEngine.ensureStarted();
                       focus.startFocusWithCountdown();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white disabled:opacity-60 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isLoadingAudio ? c.loadingSamples : c.playEnsemble}</span>
@@ -520,7 +520,7 @@ export const OrkestraStudio: React.FC = () => {
                     value={bpm}
                     onChange={(e) => setBpm(Number(e.target.value))}
                     aria-label={c.tempoLabel}
-                    className="w-20 accent-[#B4691E]"
+                    className="w-20 accent-[#A25E18]"
                   />
                   <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100 w-14">
                     {bpm} BPM
@@ -531,7 +531,7 @@ export const OrkestraStudio: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveSeatIds(ORCHESTRA_SEATS.map((s) => s.id))}
-                    className="px-2 py-1 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-[#B4691E] cursor-pointer"
+                    className="px-2 py-1 text-xs font-semibold rounded-lg border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#14100C] text-slate-700 dark:text-slate-200 hover:border-[#A25E18] cursor-pointer"
                   >
                     {c.tutti}
                   </button>
@@ -567,7 +567,7 @@ export const OrkestraStudio: React.FC = () => {
                   ? 'max-h-[clamp(300px,56dvh,500px)]'
                   : 'max-h-[clamp(220px,42dvh,350px)]'
               }`}
-              role="img"
+              role="group"
               aria-label={c.title}
             >
               {/* Concentric Acoustic Seating Tiers */}
@@ -758,7 +758,7 @@ export const OrkestraStudio: React.FC = () => {
                       }
                       className={`px-2.5 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
                         allOn
-                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] dark:border-[#E09B4B]'
+                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#A25E18] dark:border-[#E09B4B]'
                           : activeCount > 0
                             ? 'bg-slate-50 dark:bg-[#1E1812] border-slate-300 dark:border-[#3B2E1E]'
                             : 'bg-white dark:bg-[#14100C] border-slate-200 dark:border-[#2E251B] opacity-60'
@@ -770,7 +770,7 @@ export const OrkestraStudio: React.FC = () => {
                           style={{ backgroundColor: fam.colorHex }}
                           aria-hidden="true"
                         />
-                        <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                           {activeCount}/{famSeats.length}
                         </span>
                       </div>
@@ -816,7 +816,7 @@ export const OrkestraStudio: React.FC = () => {
                   type="button"
                   data-testid="orkestra-audition-btn"
                   onClick={() => void auditionSeat(selectedSeat)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" aria-hidden="true" />
                   <span>{c.auditionSolo}</span>
@@ -830,8 +830,8 @@ export const OrkestraStudio: React.FC = () => {
                   }
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                     isSelectedSolo
-                      ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] text-[#965414] dark:text-[#F0B469]'
-                      : 'border-slate-200 dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:border-[#B4691E]'
+                      ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#A25E18] text-[#965414] dark:text-[#F0B469]'
+                      : 'border-slate-200 dark:border-[#3B2E1E] text-slate-700 dark:text-slate-200 hover:border-[#A25E18]'
                   }`}
                 >
                   <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
@@ -866,7 +866,7 @@ export const OrkestraStudio: React.FC = () => {
                       key={seat.id}
                       className={`flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition-colors ${
                         focused
-                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#B4691E] dark:border-[#E09B4B]'
+                          ? 'bg-[#FAF3E6] dark:bg-[#261D14] border-[#A25E18] dark:border-[#E09B4B]'
                           : 'bg-slate-50/70 dark:bg-[#14100C] border-slate-200/80 dark:border-[#2E251B]'
                       }`}
                     >
@@ -949,7 +949,7 @@ export const OrkestraStudio: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => resetQuiz(quizSubMode)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{c.quizPlayAgain}</span>
@@ -967,7 +967,7 @@ export const OrkestraStudio: React.FC = () => {
                   type="button"
                   data-testid="orkestra-quiz-listen"
                   onClick={() => void playQuizAudio()}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" aria-hidden="true" />
                   <span>{c.quizListen}</span>
@@ -984,7 +984,7 @@ export const OrkestraStudio: React.FC = () => {
                     const isPicked = optId === quizSelected;
 
                     let cls =
-                      'bg-white dark:bg-[#14100C] border-slate-200 dark:border-[#3B2E1E] text-slate-900 dark:text-slate-100 hover:border-[#B4691E]';
+                      'bg-white dark:bg-[#14100C] border-slate-200 dark:border-[#3B2E1E] text-slate-900 dark:text-slate-100 hover:border-[#A25E18]';
                     if (answered) {
                       if (isRight) {
                         cls =
@@ -1036,7 +1036,7 @@ export const OrkestraStudio: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleNextQuizQuestion}
-                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
+                      className="w-full py-2.5 px-4 text-xs font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_2px_0_#7A420E] cursor-pointer"
                     >
                       {c.quizNext}
                     </button>

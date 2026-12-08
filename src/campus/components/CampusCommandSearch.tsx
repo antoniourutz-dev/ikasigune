@@ -264,7 +264,7 @@ export function CampusCommandSearch({
                         className={`h-4 w-4 shrink-0 transition-transform ${
                           isSelected
                             ? 'translate-x-0.5 text-indigo-700 dark:text-indigo-400'
-                            : 'text-slate-400'
+                            : 'text-slate-500'
                         }`}
                         aria-hidden="true"
                       />

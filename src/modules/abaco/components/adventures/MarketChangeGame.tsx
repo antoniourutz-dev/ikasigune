@@ -353,7 +353,7 @@ export function MarketChangeGame({
 
     setTray((prev) => [...prev, { coin, dropX, dropY, bornAt: performance.now() }]);
     moodRef.current = 'happy';
-    spawnFloatingText(popupsRef.current, dropX, dropY - 18, `+${coin.label}`, '#B4691E');
+    spawnFloatingText(popupsRef.current, dropX, dropY - 18, `+${coin.label}`, '#A25E18');
     setFeedback({
       kind: 'idle',
       text: `Has añadido ${coin.label}. Cambio actual en la bandeja: ${formatEuros(trayCents + coin.cents)}.`,
@@ -568,7 +568,7 @@ export function MarketChangeGame({
               {/* Tactile Copper & Ceramic Coin Palette */}
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                  <Coins className="w-3.5 h-3.5 text-[#B4691E]" aria-hidden="true" />
+                  <Coins className="w-3.5 h-3.5 text-[#A25E18]" aria-hidden="true" />
                   Toca billetes o monedas para echarlos a la bandeja:
                 </div>
                 <div className="grid grid-cols-3 gap-2">

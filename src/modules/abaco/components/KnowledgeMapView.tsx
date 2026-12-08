@@ -156,7 +156,7 @@ export function KnowledgeMapView({
                     onClick={() => handleSelectNode(node.id)}
                     className="text-left min-w-0 flex-1 group"
                   >
-                    <div className="text-[11px] font-mono text-slate-500">
+                    <div className="text-[11px] font-mono text-slate-600">
                       {node.areaId} · {node.indicativeLevel}
                     </div>
                     <div className="text-sm font-semibold text-slate-900 group-hover:text-[#2563EB] truncate">
@@ -236,7 +236,7 @@ export function KnowledgeMapView({
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-600 tabular-nums">
                     <span>Dominio</span>
                     <span className="font-semibold text-slate-800">{summary.averageMastery}%</span>
                   </div>
@@ -350,7 +350,7 @@ export function KnowledgeMapView({
                         : 'bg-slate-50 hover:bg-white border-slate-200 text-slate-800'
                     }`}
                   >
-                    <div className="text-[11px] font-mono text-slate-500">
+                    <div className="text-[11px] font-mono text-slate-600">
                       {node.areaId} · {mastery}%
                     </div>
                     <div className="text-xs font-semibold leading-snug max-w-[180px]">
@@ -359,7 +359,7 @@ export function KnowledgeMapView({
                   </button>
                   {index < activePathNodes.length - 1 && (
                     <ArrowRight
-                      className="w-4 h-4 text-slate-400 shrink-0"
+                      className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -388,7 +388,7 @@ export function KnowledgeMapView({
           {/* Search input */}
           <div className="relative">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -546,7 +546,7 @@ export function KnowledgeMapView({
                 <div
                   style={{ width: `${selectedMastery}%` }}
                   className={`h-full rounded-full ${
-                    selectedMastery >= 80 ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                    selectedMastery >= 80 ? 'bg-[#047857]' : 'bg-[#2563EB]'
                   }`}
                 />
               </div>
@@ -609,7 +609,7 @@ export function KnowledgeMapView({
                       key={nxt.id}
                       type="button"
                       onClick={() => handleSelectNode(nxt.id)}
-                      className="text-left text-xs font-medium text-[#059669] hover:underline"
+                      className="text-left text-xs font-medium text-[#047857] hover:underline"
                     >
                       → {nxt.areaId} · {nxt.name}
                     </button>
@@ -690,7 +690,7 @@ export function KnowledgeMapView({
           <div className="p-4 rounded-xl border border-slate-200 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                <HelpCircle className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                <HelpCircle className="w-4 h-4 text-amber-700" aria-hidden="true" />
                 <span>Pistas progresivas (3 niveles de ayuda socrática)</span>
               </div>
               <button
@@ -724,7 +724,7 @@ export function KnowledgeMapView({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pt-2 border-t border-slate-100">
             <div className="space-y-2">
               <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" aria-hidden="true" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                 <span>Criterios de evaluación</span>
               </div>
               <ul className="list-disc list-inside space-y-1 text-slate-600">

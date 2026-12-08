@@ -492,7 +492,7 @@ export function SystemsReactorGame({
                 <span className="text-[#58527A]">Pts {score}</span>
                 {streak >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    <Flame className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     ×{Math.min(streak, 4)}
                   </span>
                 )}

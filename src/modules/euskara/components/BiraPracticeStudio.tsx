@@ -15,6 +15,7 @@ import { shuffleArray } from '../logic/euskaraEngine';
 import { speakBasqueText, euskaraSfx } from '../logic/soundFx';
 import type { CatalogPracticeItem } from '../logic/hitzbiraCatalogTypes';
 import type { EuskaraProgress,EuskaraWorldId,SupportLanguage } from '../types';
+import { scrollBehavior } from '../../../campus/motion';
 
 export type PracticeMode='write'|'context'|'transform'|'build';
 type T=(eu:string,es:string,en:string)=>string;
@@ -125,7 +126,7 @@ export function BiraPracticeStudio({progress,exploreForm}:{progress:EuskaraProgr
       ...getWorldPracticePool(world,'synthetic',options).filter(i=>!i.promptParts.some(p=>/^(hi|hik)(?:$|\s)/.test(p)))];
   },[world,selectedLevel]);
   const candidates=useMemo(()=>pool.filter(i=>supportsPractice(i,mode)),[pool,mode]);
-  useEffect(()=>{if(task)taskAnchor.current?.scrollIntoView({block:'start',behavior:'smooth'});},[task?.serial]);
+  useEffect(()=>{if(task)taskAnchor.current?.scrollIntoView({block:'start',behavior: scrollBehavior()});},[task?.serial]);
   const start=(item:CatalogPracticeItem,requested:PracticeMode,track:'review'|'free'='free',reason?:TutorTask['reason'])=>{
     const actual=supportsPractice(item,requested)?requested:'write';
     if(track==='free')setMode(actual);

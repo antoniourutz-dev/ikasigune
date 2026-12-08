@@ -56,7 +56,7 @@ export const LabView: React.FC<{ initialTab?: LabTabId }> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            <Drum className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+            <Drum className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
             <span>{RHYTHM_TAB_LABEL[language]}</span>
           </button>
 

@@ -794,7 +794,7 @@ export function PracticeView({
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              <PenTool className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+              <PenTool className="w-3.5 h-3.5 text-[#C2410C]" aria-hidden="true" />
               Borrador
             </button>
           )}

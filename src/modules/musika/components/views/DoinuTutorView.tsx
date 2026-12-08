@@ -9,6 +9,7 @@ import type { GameLaunchConfig, UserProgress } from '../../types/music';
 import { DOINU_DOMAINS, DOINU_SKILLS, DOINU_TOLERANCE, getDoinuSkill, type DoinuDomain } from '../../logic/doinuCompetencies';
 import { doinuDueSkills, doinuNextSkill, doinuPrerequisite, doinuStatus, normalizeDoinu } from '../../logic/doinuTutor';
 import { getTodayDateString } from '../../store/progressLogic';
+import { scrollBehavior } from '../../../../campus/motion';
 
 const activity=activityStyles('musica');
 const card=activity.surface;
@@ -29,7 +30,7 @@ export function DoinuTutorView({progress,initialSkill,onLaunch,onBack}:Props){
  const future=state.entries.filter(e=>e.dueDay>day).sort((a,b)=>a.dueDay.localeCompare(b.dueDay));
  const fmt=(d:string)=>new Intl.DateTimeFormat(language==='eu'?'eu-ES':language==='en'?'en-GB':'es-ES',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
  const status=(id:string)=>{const s=doinuStatus(state.entries.find(e=>e.skillId===id),day);return s==='unobserved'?t('Por explorar','Aztertzeke','Not yet observed'):s==='due'?t('Repaso pendiente','Errepasatzeko','Review due'):s==='retention'?t('Evidencia de retención','Atxikipen-ebidentzia','Retention evidence'):t('En aprendizaje','Ikasten','Learning');};
- const select=(id:string)=>{setSelected(id);window.scrollTo({top:0,behavior:'smooth'});};
+ const select=(id:string)=>{setSelected(id);window.scrollTo({top:0,behavior: scrollBehavior()});};
  return <div className="space-y-4">
   <button type="button" className={secondary} onClick={onBack}><ArrowLeft size={16}/>{t('Volver a música','Musikara itzuli','Back to music')}</button>
   <section className={card}>

@@ -87,7 +87,7 @@ export const GUARDIAN_GAME_THEMES: Record<GuardianId, GuardianGameTheme> = {
   doinu: {
     guardianId: 'doinu',
     worldLabel: 'El valle de los sonidos',
-    accentHex: '#B4691E',
+    accentHex: '#A25E18',
     accentHoverHex: '#965414',
     accentDeepHex: '#7A420E',
     surfaceBgClass: 'bg-[#FBF6EC] dark:bg-[#17120D]',
@@ -95,7 +95,7 @@ export const GUARDIAN_GAME_THEMES: Record<GuardianId, GuardianGameTheme> = {
     borderClass: 'border-[#EBDCB8] dark:border-[#3B2E1E]',
     softSurfaceClass: 'bg-[#FAF1DF] dark:bg-[#271E15]',
     textAccentClass: 'text-[#965414] dark:text-[#F0B469]',
-    progressFillClass: 'bg-[#B4691E] dark:bg-[#E6A84E]',
+    progressFillClass: 'bg-[#A25E18] dark:bg-[#E6A84E]',
     focusBgClass: 'bg-[#FBF6EC] dark:bg-[#110E0B]',
     hintBgClass: 'bg-[#FBF3E4] dark:bg-[#261D13]',
     hintBorderClass: 'border-[#E7D4AF] dark:border-[#493823]',

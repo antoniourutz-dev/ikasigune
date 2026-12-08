@@ -226,7 +226,7 @@ export function ActivityVisualExplainer({ activity }: ActivityVisualExplainerPro
             {insight.analogyStory}
           </p>
           <div className="rounded-xl bg-amber-50/80 border border-amber-200 px-3 py-2 flex items-start gap-2 text-xs text-amber-950">
-            <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               <strong>Regla secreta de Ku:</strong> {insight.secretRule}
             </span>

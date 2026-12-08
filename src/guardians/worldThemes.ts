@@ -288,17 +288,17 @@ export const WORLD_THEMES: Record<WorldId, WorldDefinition> = {
       en: 'Guardian of music',
     },
     palette: {
-      accentHex: '#B4691E',
+      accentHex: '#A25E18',
       accentHoverHex: '#945414',
       canvasBgClass: 'bg-[#FBF8F3] dark:bg-[#120F0C]',
       surfaceTintClass: 'bg-[#FAF3E6] dark:bg-[#1E1812]',
       surfaceBorderClass: 'border-[#EBDCB8] dark:border-[#3B2E1E]',
-      accentBgClass: 'bg-[#B4691E] dark:bg-[#D28534]',
+      accentBgClass: 'bg-[#A25E18] dark:bg-[#D28534]',
       accentHoverBgClass: 'hover:bg-[#945414] dark:hover:bg-[#B86E22]',
       accentTextClass: 'text-[#965414] dark:text-[#F0B469]',
-      progressBarClass: 'bg-[#B4691E] dark:bg-[#E09B4B]',
-      topStripClass: 'bg-[#B4691E]',
-      focusRingClass: 'focus-visible:outline-[#B4691E]',
+      progressBarClass: 'bg-[#A25E18] dark:bg-[#E09B4B]',
+      topStripClass: 'bg-[#A25E18]',
+      focusRingClass: 'focus-visible:outline-[#A25E18]',
     },
     stateMessages: {
       welcome: {

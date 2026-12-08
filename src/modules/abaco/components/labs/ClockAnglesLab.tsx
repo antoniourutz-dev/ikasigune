@@ -98,12 +98,12 @@ function describeTimeInSpanish(hour: number, minute: number): string {
 
 function classifyAngle(deg: number): { name: string; colorClass: string } {
   if (deg === 0) return { name: 'Nulo (0°)', colorClass: 'text-slate-600' };
-  if (deg < 90) return { name: 'Agudo (< 90°)', colorClass: 'text-[#059669]' };
+  if (deg < 90) return { name: 'Agudo (< 90°)', colorClass: 'text-[#047857]' };
   if (deg === 90) return { name: 'Recto (90° exactos)', colorClass: 'text-[#2563EB]' };
   if (deg < 180) return { name: 'Obtuso (91°–179°)', colorClass: 'text-[#D97706]' };
   if (deg === 180) return { name: 'Llano (180° exactos)', colorClass: 'text-[#2563EB]' };
   if (deg < 360) return { name: 'Cóncavo (> 180°)', colorClass: 'text-purple-700' };
-  return { name: 'Completo (360°)', colorClass: 'text-[#059669]' };
+  return { name: 'Completo (360°)', colorClass: 'text-[#047857]' };
 }
 
 export function ClockAnglesLab() {
@@ -617,7 +617,7 @@ export function ClockAnglesLab() {
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                  <Compass className="w-3.5 h-3.5 text-[#059669]" aria-hidden="true" />
+                  <Compass className="w-3.5 h-3.5 text-[#047857]" aria-hidden="true" />
                   Misión Apunta el Radar
                 </span>
                 <span className="font-mono text-slate-500 tabular-nums">
@@ -630,7 +630,7 @@ export function ClockAnglesLab() {
                 <button
                   type="button"
                   onClick={handleCheckAngleMission}
-                  className="flex-1 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl transition-colors"
+                  className="flex-1 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#047857] hover:bg-[#047857] rounded-xl transition-colors"
                 >
                   Comprobar ángulo
                 </button>

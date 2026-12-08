@@ -347,7 +347,7 @@ export const C1MasteryGames: React.FC<C1MasteryGamesProps> = ({
                   <div className="rounded-2xl border border-[#CFE7E6] bg-[#FFFDF9] p-5 sm:p-7 shadow-2xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#9A5B25]">
-                        <Feather className="h-4 w-4 text-[#B4691E]" />
+                        <Feather className="h-4 w-4 text-[#A25E18]" />
                         <span>{b.titleEu}</span>
                         <span className="text-stone-300">·</span>
                         <span>{b.meterLabel}</span>

@@ -397,7 +397,7 @@ export function TreasureGridLab() {
                     ({mission.startX}, {mission.startY})
                   </span>
                   , camina <span className="font-mono text-[#2563EB]">+{mission.dx} Este (derecha)</span> y sube{' '}
-                  <span className="font-mono text-[#059669]">+{mission.dy} Norte (arriba)</span>.
+                  <span className="font-mono text-[#047857]">+{mission.dy} Norte (arriba)</span>.
                 </p>
               )}
 
@@ -419,7 +419,7 @@ export function TreasureGridLab() {
                   {radar.found ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                   ) : (
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                    <Sparkles className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
                   )}
                   <span>
                     Última excavación: ({lastGuess?.x}, {lastGuess?.y})
@@ -570,7 +570,7 @@ export function TreasureGridLab() {
                       key={`sort-${i}`}
                       className={`px-2 py-0.5 rounded-md font-bold ${
                         i === 2
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-emerald-700 text-white'
                           : 'bg-white border border-slate-200 text-slate-700'
                       }`}
                     >

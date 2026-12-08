@@ -180,7 +180,7 @@ export function MultiplicationTablesLab() {
             <div className="overflow-x-auto pb-1">
               <div
                 className="grid grid-cols-11 gap-1 min-w-[420px]"
-                role="grid"
+                role="group"
                 aria-label="Tabla pitagórica interactiva del 1 al 10"
               >
                 {/* Corner header */}
@@ -194,7 +194,7 @@ export function MultiplicationTablesLab() {
                     onClick={() => setSelectedB(col)}
                     className={`h-9 rounded-md font-mono text-xs font-bold transition-colors ${
                       col === selectedB
-                        ? 'bg-[#059669] text-white'
+                        ? 'bg-[#047857] text-white'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
@@ -240,7 +240,7 @@ export function MultiplicationTablesLab() {
                             isTarget
                               ? 'bg-[#2563EB] text-white font-bold ring-2 ring-blue-300'
                               : isMirror
-                              ? 'bg-[#059669] text-white font-bold ring-2 ring-emerald-200'
+                              ? 'bg-[#047857] text-white font-bold ring-2 ring-emerald-200'
                               : inRect
                               ? showFiveSplit && selectedA > 5 && row > 5
                                 ? 'bg-amber-100 text-amber-900 font-semibold'
@@ -309,7 +309,7 @@ export function MultiplicationTablesLab() {
             {/* Table Secret Card */}
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-5 space-y-2.5">
               <div className="flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                <Lightbulb className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
                 <div className="text-sm font-bold text-slate-900">
                   Tabla del {selectedA}: {secret.nickname}
                 </div>
@@ -354,7 +354,7 @@ export function MultiplicationTablesLab() {
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4">
               <div className="text-sm font-semibold text-slate-900">
                 La rana da <span className="text-[#2563EB] font-mono">{jumps}</span> saltos iguales de tamaño{' '}
-                <span className="text-[#059669] font-mono">{stepSize}</span> y aterriza en{' '}
+                <span className="text-[#047857] font-mono">{stepSize}</span> y aterriza en{' '}
                 <span className="font-mono font-bold text-slate-900">{jumpTotal}</span>
               </div>
 
@@ -417,7 +417,7 @@ export function MultiplicationTablesLab() {
                 {Array.from({ length: jumps }, (_, i) => (i + 1) * stepSize).map((val, idx) => (
                   <span key={val} className="text-slate-800 font-semibold">
                     {val}
-                    {idx < jumps - 1 && <span className="text-slate-400 ml-1.5">→</span>}
+                    {idx < jumps - 1 && <span className="text-slate-500 dark:text-slate-400 ml-1.5">→</span>}
                   </span>
                 ))}
               </div>
@@ -448,7 +448,7 @@ export function MultiplicationTablesLab() {
                 <label htmlFor="slider-step-size" className="text-slate-700">
                   Tamaño de cada salto (b)
                 </label>
-                <span className="font-mono font-bold text-[#059669] tabular-nums">+{stepSize} unidades</span>
+                <span className="font-mono font-bold text-[#047857] tabular-nums">+{stepSize} unidades</span>
               </div>
               <input
                 id="slider-step-size"
@@ -480,11 +480,11 @@ export function MultiplicationTablesLab() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-4 text-sm font-mono tabular-nums">
                 <span className="inline-flex items-center gap-1 font-bold text-slate-900">
-                  <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                  <Trophy className="w-4 h-4 text-amber-700" aria-hidden="true" />
                   {ninjaScore} pts
                 </span>
                 <span className="inline-flex items-center gap-1 font-bold text-amber-700">
-                  <Flame className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                  <Flame className="w-4 h-4 text-amber-700" aria-hidden="true" />
                   Racha {ninjaStreak}
                 </span>
               </div>

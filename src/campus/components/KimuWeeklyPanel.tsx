@@ -33,7 +33,7 @@ export function KimuWeeklyPanel({week,settings,todayPlan,language,onSettings,sto
     return <div key={d.day} className={'min-w-0 rounded-lg border p-1.5 text-center '+(d.day===week.today.day?'border-[#4B6E2A] bg-[#F0F6E9] dark:bg-[#243023]':'border-stone-100 bg-stone-50 dark:border-slate-800 dark:bg-slate-900')} aria-label={weekday(d.day)+(complete?' · '+t('recorrido completado','ibilbidea osatuta','path completed'):'')}>
       <p className="truncate text-[10px] font-semibold text-slate-600 dark:text-slate-300">{date(d.day,{weekday:'short'})}</p>
       <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{Number(d.day.slice(-2))}</p>
-      <div className="mt-1 flex min-h-3 items-center justify-center gap-0.5">{complete?<CheckCircle2 size={13} className="text-[#4B6E2A]"/>:d.study?<span className="h-1.5 w-1.5 rounded-full bg-[#759950]"/>:<span className="text-[9px] text-slate-500">–</span>}{Object.values(d.due).some(n=>n>0)&&<span className="h-1.5 w-1.5 rounded-full bg-[#B4691E]" title={t('Hay repasos programados','Errepasoak daude','Reviews scheduled')}/>}</div>
+      <div className="mt-1 flex min-h-3 items-center justify-center gap-0.5">{complete?<CheckCircle2 size={13} className="text-[#4B6E2A]"/>:d.study?<span className="h-1.5 w-1.5 rounded-full bg-[#759950]"/>:<span className="text-[9px] text-slate-500">–</span>}{Object.values(d.due).some(n=>n>0)&&<span className="h-1.5 w-1.5 rounded-full bg-[#A25E18]" title={t('Hay repasos programados','Errepasoak daude','Reviews scheduled')}/>}</div>
     </div>;
    })}
   </div>

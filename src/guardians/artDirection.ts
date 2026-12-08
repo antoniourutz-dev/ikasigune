@@ -118,7 +118,7 @@ export const WORLD_ART_SPECS: Record<Exclude<WorldId, 'ciencias'>, WorldArtSpec>
     ],
     lighting: 'Luz dorada de tarde serena que resalta la calidez de la madera y el cobre.',
     paletteHex: {
-      primary: '#B4691E',
+      primary: '#A25E18',
       secondary: '#E6A84E',
       mineralCream: '#F6ECD8',
       ink: '#2E251D',

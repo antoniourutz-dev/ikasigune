@@ -567,7 +567,7 @@ export const PitchRunnerGame: React.FC<{
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
               stageId === st.id
-                ? 'bg-[#B4691E] text-white shadow-xs'
+                ? 'bg-[#A25E18] text-white shadow-xs'
                 : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] hover:bg-[#F3E2C3]'
             }`}
           >
@@ -737,7 +737,7 @@ export const PitchRunnerGame: React.FC<{
                   void audioEngine.ensureStarted();
                   focus.startFocusWithCountdown();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm shadow-[0_3px_0_#7A420E] cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>{t('arcade.startPlay')}</span>
@@ -755,7 +755,7 @@ export const PitchRunnerGame: React.FC<{
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white font-bold text-sm cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('arcade.resume')}</span>
@@ -779,7 +779,7 @@ export const PitchRunnerGame: React.FC<{
             <button
               type="button"
               onPointerDown={() => moveLane(1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white text-xs font-bold cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white text-xs font-bold cursor-pointer shadow-xs"
             >
               <ArrowUp className="w-4 h-4" />
               <span>{t('arcade.moveUp')}</span>
@@ -802,7 +802,7 @@ export const PitchRunnerGame: React.FC<{
                 onPointerDown={() => setExactLane(laneIdx)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   hud.currentLane === laneIdx
-                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    ? 'bg-[#A25E18] text-white shadow-xs'
                     : 'bg-[#FAF1DF] dark:bg-[#2F2319] text-[#5B3C1C] dark:text-[#EAD8BC] border border-[#E6D3B3] dark:border-[#4A3726]'
                 }`}
               >

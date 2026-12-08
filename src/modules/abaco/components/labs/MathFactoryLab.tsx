@@ -451,7 +451,7 @@ export function MathFactoryLab() {
                     <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                     <span>¡Expresión desmontada sin caer en ninguna trampa!</span>
                   </div>
-                  <div className="font-mono text-4xl font-bold text-[#059669] tabular-nums">
+                  <div className="font-mono text-4xl font-bold text-[#047857] tabular-nums">
                     = {puzzle.finalAnswer}
                   </div>
                   <button
@@ -549,7 +549,7 @@ export function MathFactoryLab() {
                     className="p-2 rounded-lg bg-white border border-slate-200 text-center"
                   >
                     <div className="text-slate-500">n = {s.input}</div>
-                    <div className="font-bold text-[#059669] text-sm">→ {s.output}</div>
+                    <div className="font-bold text-[#047857] text-sm">→ {s.output}</div>
                   </div>
                 ))}
               </div>
@@ -575,7 +575,7 @@ export function MathFactoryLab() {
                 </li>
                 <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <span><strong>3º Multiplicación y división</strong></span>
-                  <span className="font-mono font-bold text-[#059669]">× · ÷</span>
+                  <span className="font-mono font-bold text-[#047857]">× · ÷</span>
                 </li>
                 <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <span><strong>4º Sumas y restas</strong> — El postre</span>
@@ -652,7 +652,7 @@ export function MathFactoryLab() {
             <div className="space-y-3 pt-4 border-t border-slate-100">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-slate-900 inline-flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                  <Sparkles className="w-4 h-4 text-amber-700" aria-hidden="true" />
                   2. ¿Cuál es la regla secreta?
                 </h4>
                 <button

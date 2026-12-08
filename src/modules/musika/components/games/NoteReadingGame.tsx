@@ -212,7 +212,7 @@ export const NoteReadingGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -245,7 +245,7 @@ export const NoteReadingGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -275,7 +275,7 @@ export const NoteReadingGame: React.FC<{
             onClick={() => audioEngine.playNote(currentNote, '2n', 'piano')}
             className={activity.secondary}
           >
-            <Volume2 className="w-4 h-4 text-[#B4691E] dark:text-[#F3C46B]" aria-hidden="true" />
+            <Volume2 className="w-4 h-4 text-[#A25E18] dark:text-[#F3C46B]" aria-hidden="true" />
             <span>{t('noteReading.listenNote')}</span>
           </button>
         </div>
@@ -291,7 +291,7 @@ export const NoteReadingGame: React.FC<{
             const isSelected = selectedAnswer === opt.key;
             const isRight = opt.key === expectedKey;
             let stateClasses =
-              'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#B4691E] hover:bg-[#FAF1DF]/60 dark:hover:bg-[#35261A]';
+              'bg-[#FFFDF9] dark:bg-[#241A12] border-[#E6D3B3] dark:border-[#4A3726] text-[#3B2616] dark:text-[#FDF6E9] hover:border-[#A25E18] hover:bg-[#FAF1DF]/60 dark:hover:bg-[#35261A]';
             if (isAnswered) {
               if (isRight) {
                 stateClasses =

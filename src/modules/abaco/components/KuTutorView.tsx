@@ -10,6 +10,7 @@ import type { StudentProgress } from '../math/progressStore';
 import { KU_MAP, KU_PATTERN_LABELS, checkKuQuestion, hasKuDiagnostic, type KuPattern, type KuQuestion } from '../math/kuCompetencies';
 import { kuDueTopics, kuInitialTopic, kuPrerequisite, kuTopicStatus, nextKuQuestion, normalizeKu, type KuObservation } from '../math/kuTutor';
 import { getTodayDateKey } from '../math/dailyChallenge';
+import { scrollBehavior } from '../../../campus/motion';
 
 type Props={progress:StudentProgress;initialTopicId?:TopicId;onObserve:(o:KuObservation)=>void;onPractice:(id:TopicId)=>void;onBack:()=>void};
 const activity=activityStyles('matematicas');
@@ -96,7 +97,7 @@ export function KuTutorView({progress,initialTopicId,onObserve,onPractice,onBack
         const row=state.entries.find(e=>e.topicId===t.topic.id);
         const status=kuTopicStatus(row,day);
         const patterns=row?Object.entries(row.patterns).filter(([,xs])=>xs.length>=2):[];
-        return <div key={t.topic.id} className="flex flex-wrap items-center gap-3 p-3"><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-900">{t.topic.shortTitle}</p><p className="text-xs text-slate-500">{statusLabels[status]}{row?' · '+row.firstCorrect+'/'+row.attempts+' sin ayuda':''}{t.diagnostic?'':' · práctica habitual'}</p>{row?.dueDay&&<p className="text-xs text-[#58527A]">{row.dueDay<=day?'Repasar hoy':fmt(row.dueDay)}</p>}{patterns.map(([key,xs])=><p key={key} className="mt-1 text-xs text-slate-600">Aspecto a comprobar: {KU_PATTERN_LABELS[key as KuPattern]} ({xs.length} ejercicios distintos)</p>)}</div><button type="button" className={secondary} onClick={()=>{if(t.diagnostic){setSelected(t.topic.id);setQuestion(null);setCompleted(false);window.scrollTo({top:0,behavior:'smooth'});}else onPractice(t.topic.id);}}>{t.diagnostic?'Seleccionar':'Practicar'}</button>{status==='retention'&&<CheckCircle2 size={17} className="text-[#58527A]"/>}</div>;
+        return <div key={t.topic.id} className="flex flex-wrap items-center gap-3 p-3"><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-900">{t.topic.shortTitle}</p><p className="text-xs text-slate-500">{statusLabels[status]}{row?' · '+row.firstCorrect+'/'+row.attempts+' sin ayuda':''}{t.diagnostic?'':' · práctica habitual'}</p>{row?.dueDay&&<p className="text-xs text-[#58527A]">{row.dueDay<=day?'Repasar hoy':fmt(row.dueDay)}</p>}{patterns.map(([key,xs])=><p key={key} className="mt-1 text-xs text-slate-600">Aspecto a comprobar: {KU_PATTERN_LABELS[key as KuPattern]} ({xs.length} ejercicios distintos)</p>)}</div><button type="button" className={secondary} onClick={()=>{if(t.diagnostic){setSelected(t.topic.id);setQuestion(null);setCompleted(false);window.scrollTo({top:0,behavior: scrollBehavior()});}else onPractice(t.topic.id);}}>{t.diagnostic?'Seleccionar':'Practicar'}</button>{status==='retention'&&<CheckCircle2 size={17} className="text-[#58527A]"/>}</div>;
       })}</div></div>)}
     </section>
   </div>;

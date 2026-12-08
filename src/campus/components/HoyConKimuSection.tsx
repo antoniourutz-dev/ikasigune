@@ -211,12 +211,12 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
 
           <div className="rounded-xl border border-stone-200/90 bg-stone-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <Trophy className="h-3.5 w-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <Trophy className="h-3.5 w-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
               <span>{t.pointsTitle}</span>
             </div>
             <p className="mt-1 font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
               {plan.gameRewards.totalXp} XP{' '}
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 · {plan.gameRewards.totalStars} ★
               </span>
             </p>
@@ -250,7 +250,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
             <div className="flex items-center gap-3.5">
               <GuardianAvatar guardian={plan.studyToday.guardianId} mood="encourage" size={56} />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   {plan.studyToday.worldName}
                 </p>
                 <h3 className="font-display text-xl font-bold leading-snug text-slate-950 dark:text-white">
@@ -299,7 +299,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                           <p className={`truncate text-xs font-semibold ${itemTheme.accentTextClass}`}>
                             {item.title}
                           </p>
-                          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="truncate text-[11px] text-slate-600 dark:text-slate-400">
                             {item.detail}
                           </p>
                         </div>
@@ -322,7 +322,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
                 <Target className="h-3.5 w-3.5 text-[#4B6E2A] dark:text-[#A9CE7A]" aria-hidden="true" />
                 <span>{t.nextGoalLabel}</span>
               </span>
-              <span className="font-mono text-[11px] font-semibold text-slate-500 tabular-nums dark:text-slate-400">
+              <span className="font-mono text-[11px] font-semibold text-slate-600 tabular-nums dark:text-slate-400">
                 {plan.nextGoal.current}/{plan.nextGoal.target}
               </span>
             </div>
@@ -351,7 +351,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {plan.recommendedGame.worldName}
               </p>
               <h3 className="font-display text-base font-bold leading-snug text-slate-950 dark:text-white">
@@ -385,7 +385,7 @@ export function HoyConKimuSection({ plan, language }: HoyConKimuSectionProps) {
             <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
               {t.sessionTitle}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.sessionSubtitle}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{t.sessionSubtitle}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span className="font-mono text-xs font-semibold text-[#3F5F22] tabular-nums dark:text-[#A9CE7A]">

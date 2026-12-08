@@ -281,7 +281,7 @@ function LegacyActivityDashboard({
 
             <div className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
                 <span>{t('Indicadores históricos de práctica', 'Praktikaren adierazle historikoak', 'Historical practice indicators')}</span>
               </p>
               {activeReport.math.weakTopics.length === 0 ? (
@@ -345,7 +345,7 @@ function LegacyActivityDashboard({
 
             <div className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
                 <span>{t('Conceptos con más errores', 'Akats gehieneko kontzeptuak', 'Concepts to reinforce')}</span>
               </p>
               {activeReport.music.weakConcepts.length === 0 ? (
@@ -414,7 +414,7 @@ function LegacyActivityDashboard({
 
             <div className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
                 <span>{t('Capítulos con una estrella', 'Izar bateko kapituluak', 'Chapters with one star')}</span>
               </p>
               {activeReport.euskara.weakChapters.length === 0 ? (

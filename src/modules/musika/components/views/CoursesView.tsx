@@ -124,11 +124,11 @@ export const CoursesView: React.FC<{
               onClick={() => setSelectedLevel(lvl.levelIndex)}
               className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
+                  ? 'bg-sky-700 border-sky-600 text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-sky-400'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-mono opacity-80">
+              <div className="flex items-center justify-between text-xs font-mono opacity-90">
                 <span>{t('courses.levelPrefix', { n: lvl.levelIndex })}</span>
                 <span>
                   {doneCount}/{lvl.lessons.length}
@@ -300,7 +300,7 @@ export const CoursesView: React.FC<{
                   <button
                     type="button"
                     onClick={() => onLaunchGame(lesson.practiceConfig)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-sky-600 hover:bg-sky-700 text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-sky-700 hover:bg-sky-800 text-white transition-colors cursor-pointer"
                   >
                     <Play className="w-4 h-4" aria-hidden="true" />
                     <span>{t('courses.practiceNow')}</span>

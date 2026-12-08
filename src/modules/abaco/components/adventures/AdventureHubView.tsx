@@ -42,6 +42,7 @@ import { ProportionObservatoryGame } from './ProportionObservatoryGame';
 import { PythagorasLaserGame } from './PythagorasLaserGame';
 import { SymmetryMosaicGame } from './SymmetryMosaicGame';
 import { SystemsReactorGame } from './SystemsReactorGame';
+import { scrollBehavior } from '../../../../campus/motion';
 
 interface AdventureHubViewProps {
   progress: StudentProgress;
@@ -179,7 +180,7 @@ export function AdventureHubView({
 
   const handleLaunchChapter = (id: AdventureChapterId) => {
     setActiveChapterId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const isCitadel = activeWorld === 'constructores';
@@ -307,7 +308,7 @@ export function AdventureHubView({
                     <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-slate-900">
                       {region.regionName}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[11px] text-slate-600">
                       {region.ageOrientation}
                     </p>
                   </div>
@@ -610,7 +611,7 @@ export function AdventureHubView({
                 handleSelectWorld(
                   isOrbital ? 'constructores' : isCitadel ? 'estrategas' : 'constructores'
                 );
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: scrollBehavior() });
               }}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#58527A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#433E5F] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
             >

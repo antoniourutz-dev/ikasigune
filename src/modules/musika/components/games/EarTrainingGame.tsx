@@ -621,9 +621,9 @@ export const EarTrainingGame: React.FC<{
               type="button"
               disabled={isAnswered||!!arena}
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-slate-800 dark:text-slate-100 hover:border-[#B4691E] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#EBDCB8] dark:border-[#3B2E1E] bg-white dark:bg-[#181410] text-slate-800 dark:text-slate-100 hover:border-[#A25E18] cursor-pointer"
             >
-              <Shuffle className="w-3.5 h-3.5 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <Shuffle className="w-3.5 h-3.5 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
               <span>{extra.shuffleBtn}</span>
             </button>
 
@@ -631,7 +631,7 @@ export const EarTrainingGame: React.FC<{
               type="button"
               data-testid="ear-listen-btn"
               onClick={playQuestionAudio}
-              className="inline-flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#945414] text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#945414] text-white transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('ear.playPrompt')}</span>
@@ -676,7 +676,7 @@ export const EarTrainingGame: React.FC<{
             const isSel = selected === opt.key;
             const isRight = opt.key === question.answerKey;
             let cls =
-              'bg-white dark:bg-[#181410] border-slate-200 dark:border-[#3B2E1E] text-slate-900 dark:text-slate-100 hover:border-[#B4691E]';
+              'bg-white dark:bg-[#181410] border-slate-200 dark:border-[#3B2E1E] text-slate-900 dark:text-slate-100 hover:border-[#A25E18]';
             if (isAnswered) {
               if (isRight) {
                 cls =
@@ -759,7 +759,7 @@ export const EarTrainingGame: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
               >
                 <span>{t('games.nextQuestion')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

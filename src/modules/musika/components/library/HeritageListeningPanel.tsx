@@ -85,7 +85,7 @@ export function HeritageListeningPanel() {
           </div>
           {selected.delivery === 'external_preview' && selected.mediaUrl && <div className="space-y-2">
             <p className="text-xs text-slate-600 dark:text-slate-400">{heritageText.external[language]}</p>
-            <button type="button" onClick={() => setPlayerOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500" aria-expanded={playerOpen}>
+            <button type="button" onClick={() => setPlayerOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500" aria-expanded={playerOpen}>
               {playerOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
               {heritageText[playerOpen ? 'close' : 'listen'][language]}
             </button>

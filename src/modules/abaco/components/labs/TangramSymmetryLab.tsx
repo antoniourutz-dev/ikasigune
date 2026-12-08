@@ -308,7 +308,7 @@ export function TangramSymmetryLab() {
                 Figura original (Área = 5 u² · Perímetro = 12 u)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-[#059669]/30 border border-[#059669]" />
+                <span className="w-3 h-3 rounded-xs bg-[#047857]/30 border border-[#059669]" />
                 Imagen congruente (Área = 5 u² · Perímetro = 12 u)
               </span>
             </div>

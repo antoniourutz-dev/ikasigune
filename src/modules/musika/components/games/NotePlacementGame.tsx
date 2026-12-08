@@ -202,7 +202,7 @@ export const NotePlacementGame: React.FC<{
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   clef === c
-                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    ? 'bg-[#A25E18] text-white shadow-xs'
                     : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
@@ -258,7 +258,7 @@ export const NotePlacementGame: React.FC<{
             <button
               type="button"
               onClick={handleCheck}
-              className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#B4691E] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
+              className="px-6 py-3 text-sm font-semibold rounded-xl bg-[#A25E18] hover:bg-[#965414] text-white shadow-[0_3px_0_#7A420E] transition-colors cursor-pointer"
             >
               {t('games.checkAnswer')}
             </button>
@@ -277,7 +277,7 @@ export const NotePlacementGame: React.FC<{
                     ? isCorrect
                       ? ['#059669']
                       : ['#e11d48', '#059669']
-                    : ['#B4691E']
+                    : ['#A25E18']
                 }
                 width={340}
                 height={165}
@@ -314,7 +314,7 @@ export const NotePlacementGame: React.FC<{
                     isTarget
                       ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-semibold'
                       : isSelected
-                        ? 'bg-[#B4691E] text-white font-semibold'
+                        ? 'bg-[#A25E18] text-white font-semibold'
                         : 'hover:bg-[#FAF1DF] dark:hover:bg-[#35261A] text-[#6B543F] dark:text-[#C7AE8D]'
                   }`}
                 >
@@ -366,7 +366,7 @@ export const NotePlacementGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

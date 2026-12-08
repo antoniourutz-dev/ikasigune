@@ -190,7 +190,7 @@ export const TximistaArcadeGame: React.FC<TximistaArcadeGameProps> = ({
                   <Zap className="h-4 w-4 text-amber-500 fill-amber-500" />
                   {score} pts
                 </span>
-                <span className="inline-flex items-center gap-1 text-amber-600">
+                <span className="inline-flex items-center gap-1 text-amber-700">
                   <Flame className="h-4 w-4" />
                   ×{multiplier}
                 </span>

@@ -823,7 +823,7 @@ export function ActivityWorkshop({
                 Verificar solución del problema
               </button>
               {creatorVerified && (
-                <span className="text-xs font-mono font-bold text-[#059669]">
+                <span className="text-xs font-mono font-bold text-[#047857]">
                   Solución verificada: {creatorPreview.answer}
                 </span>
               )}

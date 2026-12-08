@@ -195,7 +195,7 @@ export const RhythmDictationGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer ${
                     timeSig === sig
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -220,7 +220,7 @@ export const RhythmDictationGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     level === lvl
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -240,7 +240,7 @@ export const RhythmDictationGame: React.FC<{
               type="button"
               onClick={playTarget}
               disabled={isPlaying}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" aria-hidden="true" />
               <span>{t('rhythm.listenPattern')}</span>
@@ -308,7 +308,7 @@ export const RhythmDictationGame: React.FC<{
                 type="button"
                 disabled={!isFull}
                 onClick={handleCheck}
-                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white disabled:opacity-40 transition-colors cursor-pointer"
+                className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white disabled:opacity-40 transition-colors cursor-pointer"
               >
                 {t('games.checkAnswer')}
               </button>
@@ -368,7 +368,7 @@ export const RhythmDictationGame: React.FC<{
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#B4691E] hover:bg-[#965414] text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-[#A25E18] hover:bg-[#965414] text-white cursor-pointer"
             >
               <span>{t('games.nextQuestion')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

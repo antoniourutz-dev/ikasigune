@@ -166,7 +166,7 @@ export const MusicalMemoryGame: React.FC<{
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     clef === c
-                      ? 'bg-[#B4691E] text-white shadow-xs'
+                      ? 'bg-[#A25E18] text-white shadow-xs'
                       : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                   }`}
                 >
@@ -191,7 +191,7 @@ export const MusicalMemoryGame: React.FC<{
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   pairCount === opt.n
-                    ? 'bg-[#B4691E] text-white shadow-xs'
+                    ? 'bg-[#A25E18] text-white shadow-xs'
                     : 'text-[#5B3C1C] dark:text-[#EAD8BC]'
                 }`}
               >
@@ -238,8 +238,8 @@ export const MusicalMemoryGame: React.FC<{
                 isMatched
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700'
                   : isOpen
-                    ? 'bg-[#FFFDF9] dark:bg-[#241A12] border-[#B4691E] shadow-sm'
-                    : 'bg-[#FAF1DF] dark:bg-[#2F2319] border-[#E6D3B3] dark:border-[#4A3726] hover:border-[#B4691E]'
+                    ? 'bg-[#FFFDF9] dark:bg-[#241A12] border-[#A25E18] shadow-sm'
+                    : 'bg-[#FAF1DF] dark:bg-[#2F2319] border-[#E6D3B3] dark:border-[#4A3726] hover:border-[#A25E18]'
               }`}
             >
               {isOpen ? (

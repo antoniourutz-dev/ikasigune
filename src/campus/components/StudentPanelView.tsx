@@ -86,6 +86,7 @@ import { buildHoyConKimuFromStorage } from '../hoyConKimuEngine';
 import { LearningProfilePanel } from './LearningProfilePanel';
 import { ProfessionalCampusPreview } from './ProfessionalCampusPreview';
 import { BIRA_TUTOR_EVENT } from '../../modules/euskara/logic/biraTutor';
+import { scrollBehavior } from '../motion';
 
 const LazyTeacherDashboardView = lazy(() =>
   import('./TeacherDashboardView').then((m) => ({ default: m.TeacherDashboardView }))
@@ -184,7 +185,7 @@ export function StudentPanelView({
       const params = parseCampusHashParams(window.location.hash || '');
       if (params.get('focus') === 'srs') {
         window.setTimeout(() => {
-          document.getElementById('srs-review')?.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById('srs-review')?.scrollIntoView({ behavior: scrollBehavior() });
         }, 60);
       }
     };
@@ -522,7 +523,7 @@ export function StudentPanelView({
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Mat. gaiak' : language === 'en' ? 'Math topics' : 'Temas mat.'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -530,7 +531,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Mus. ikasgaiak' : language === 'en' ? 'Music lessons' : 'Lecc. música'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -538,7 +539,7 @@ export function StudentPanelView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {language === 'eu' ? 'Eusk. unitateak' : language === 'en' ? 'Basque units' : 'Unid. euskara'}
                 </p>
                 <p className="font-display text-lg font-bold text-slate-950 tabular-nums dark:text-white">
@@ -559,7 +560,7 @@ export function StudentPanelView({
 
           <div className="rounded-xl border border-stone-200/90 bg-stone-50/75 p-4 dark:border-slate-800 dark:bg-slate-950/60">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <Trophy className="h-4 w-4 text-[#B4691E] dark:text-[#F0B469]" aria-hidden="true" />
+              <Trophy className="h-4 w-4 text-[#A25E18] dark:text-[#F0B469]" aria-hidden="true" />
               <span>
                 {language === 'eu'
                   ? 'Puntuak, izarrak eta motibazioa'
@@ -636,7 +637,7 @@ export function StudentPanelView({
               {copy.panel.bestStreakLabel}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-slate-950 tabular-nums dark:text-white">
-              <Flame className="h-5 w-5 text-[#B4691E]" aria-hidden="true" />
+              <Flame className="h-5 w-5 text-[#A25E18]" aria-hidden="true" />
               <span>
                 {summary.activeStreakDays} {copy.home.daysUnit}
               </span>
@@ -793,7 +794,7 @@ export function StudentPanelView({
                         <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
                           {share.subjectLabel}
                         </span>
-                        <span className="hidden text-xs text-slate-400 sm:inline">
+                        <span className="hidden text-xs text-slate-600 dark:text-slate-400 sm:inline">
                           {share.appName}
                         </span>
                       </div>

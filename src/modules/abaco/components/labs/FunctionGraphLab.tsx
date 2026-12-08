@@ -244,7 +244,7 @@ export function FunctionGraphLab() {
         {/* Analytical Legend */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
           <span>
-            <strong className="text-[#059669]">Verde:</strong> Corte eje Y
+            <strong className="text-[#047857]">Verde:</strong> Corte eje Y
           </span>
           <span>
             <strong className="text-[#DC2626]">Rojo:</strong> Raíces (y = 0)

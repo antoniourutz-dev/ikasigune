@@ -257,7 +257,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
                       >
                         <span
                           className={`font-mono text-xs font-black ${
-                            selected ? 'text-[#D3F1F2]' : 'text-[#0B636A]'
+                            selected ? 'text-white' : 'text-[#0B636A]'
                           }`}
                         >
                           {meta.code}
@@ -336,7 +336,7 @@ export const EuskaraHomeView: React.FC<EuskaraHomeViewProps> = ({
               title={t('Biraren agurra entzun', 'Escuchar a Bira', 'Listen to Bira')}
               className="absolute right-4 bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white/95 p-3.5 text-left backdrop-blur-sm transition-transform hover:scale-[1.01]"
             >
-              <Star className="h-8 w-8 shrink-0 text-amber-600" aria-hidden="true" />
+              <Star className="h-8 w-8 shrink-0 text-amber-700" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-zinc-800">
                   <span className="truncate">
